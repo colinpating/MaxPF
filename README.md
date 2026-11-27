@@ -14,6 +14,8 @@ Mike Clay's ESPN projections are no longer used.
 - **Rookie board:** refresh with `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/rookies_2027.csv`
   whenever the prospect model's board changes (and after the NFL draft, when real picks replace projected ones).
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
+- **Hub page:** a weekly GitHub Action in `colinpating/vibe-projects-hub` runs `tools/publish.py` for the leagues in its
+  `maxpf/config.json` and commits the numbers the page at colinpating.github.io/vibe-projects-hub/maxpf/ shows.
 
 ## Layout
 | Path | What it does |

@@ -1,0 +1,171 @@
+"""Run the projections for a set of Sleeper leagues and write JSON for the hub page: latest.json (this season's pick
+odds, next season's, the check against Sleeper's Max PF) and history.json (one snapshot per run, so the page can show
+how the odds moved). A league that fails keeps its previous numbers, with the error recorded.
+
+usage: python3 -I tools/publish.py <config.json> <out_dir> [--mock <dir>] [--games-csv <file>]
+
+config.json: {"username": "sleeper name", "leagues": ["optional league ids"], "sims": 4000, "seed": 1}
+Without "leagues", every dynasty league the user has this season is used (all of them if none is marked dynasty).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import traceback
+
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
+sys.path.insert(0, ROOT)
+from maxpf import league as lg
+from maxpf import nextseason as ns
+from maxpf.sim import simulate
+from maxpf.sleeper import Sleeper, BASE
+
+KEEP_HISTORY = 400
+
+
+def mock_client(d):
+    def fetch(url):
+        p = os.path.join(d, url.replace(BASE, '').strip('/').replace('/', '_') + '.json')
+        if not os.path.exists(p):
+            return {} if ('stats' in url or url.endswith('players/nfl') or '/user/' in url and url.count('/') <= 5) else []
+        with open(p) as f:
+            return json.load(f)
+    return Sleeper(fetch)
+
+
+def r3(x):
+    return round(float(x), 3)
+
+
+def rows_now(L, res):
+    sp = res.slot_probs()
+    out = []
+    for i, t in enumerate(L.teams):
+        mp = res.maxpf[:, i]
+        owner = L.picks.get((L.season + 1, 1, i))
+        out.append({'i': i, 'team': t.name, 'exp_pick': r3(res.slot[:, i].mean()), 'p1': r3(sp[i, 0]), 'top3': r3(sp[i, :3].sum()),
+                    'playoffs': r3(res.playoffs[:, i].mean()), 'proj': round(float(mp.mean()), 1),
+                    'lo': round(float(np.percentile(mp, 10)), 1), 'hi': round(float(np.percentile(mp, 90)), 1),
+                    'banked': round(t.banked_maxpf, 1),
+                    'record': f"{int(t.wins)}-{int(t.losses)}" + (f"-{int(t.ties)}" if t.ties else ''),
+                    'owner_1st': L.teams[owner].name if owner is not None else None})
+    return out, [[r3(v) for v in row] for row in sp]
+
+
+def rows_next(L, rn, res, nr):
+    sp = rn.slot_probs()
+    change = float(rn.maxpf.mean() - res.maxpf.mean())
+    out = []
+    for i, t in enumerate(L.teams):
+        mp = rn.maxpf[:, i]
+        owner = L.picks.get((L.season + 2, 1, i))
+        out.append({'i': i, 'team': t.name, 'exp_pick': r3(rn.slot[:, i].mean()), 'p1': r3(sp[i, 0]), 'top3': r3(sp[i, :3].sum()),
+                    'playoffs': r3(rn.playoffs[:, i].mean()), 'proj': round(float(mp.mean()), 1),
+                    'lo': round(float(np.percentile(mp, 10)), 1), 'hi': round(float(np.percentile(mp, 90)), 1),
+                    'vs_league': round(float(mp.mean() - res.maxpf[:, i].mean() - change), 1),
+                    'rookies': round(float(mp.mean() - nr.maxpf[:, i].mean()), 1) if nr is not None else None,
+                    'owner_1st': L.teams[owner].name if owner is not None else None})
+    return out, [[r3(v) for v in row] for row in sp]
+
+
+def run_league(c, lid, user_id, sims, seed, games_csv):
+    fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
+    L = lg.load(c, lid, fetch_csv=fetch_csv)
+    res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed)
+    me = None
+    for i, r in enumerate(sorted(c.rosters(lid), key=lambda r: r.get('roster_id', 0))):
+        if user_id and (r.get('owner_id') == user_id or user_id in (r.get('co_owners') or [])):
+            me = i
+    now_rows, now_probs = rows_now(L, res)
+    out = {'id': lid, 'name': L.name, 'season': L.season, 'last_scored': L.last_scored, 'reg_end': L.reg_end,
+           'reg_left': list(L.sim.reg_weeks), 'playoff_teams': L.playoff_teams, 'slots': L.slots.label(), 'notes': L.notes,
+           'me': me, 'teams': [t.name for t in L.teams], 'sims': sims,
+           'now': {'rows': now_rows, 'probs': now_probs}}
+    ck = L.check
+    out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
+                    'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
+                             for a, b, cc, g in zip(ck['Team'], ck['Sleeper Max PF'], ck['Rebuilt'], ck['Gap'])]}
+    try:
+        path = os.path.join(ROOT, 'data', f'rookies_{L.season + 1}.csv')
+        board = pd.read_csv(path) if os.path.exists(path) else None
+        players, info, note = ns.build(L, res.slot, board, seed=seed)
+        rn = ns.simulate_next(L, players, sims, seed=seed)
+        nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None else None
+        rows, probs = rows_next(L, rn, res, nr)
+        out['next'] = {'rows': rows, 'probs': probs,
+                       'note': note or f'No {L.season + 1} rookie board, so rookies are left out.',
+                       'board': ', '.join(sorted(set(board.source))) if board is not None and 'source' in board else None}
+    except Exception as e:
+        out['next'] = {'error': f'{type(e).__name__}: {e}'}
+        traceback.print_exc()
+    return out
+
+
+def snapshot(at, d):
+    s = {'at': at, 'week': d['last_scored'],
+         'now': {r['team']: [r['exp_pick'], r['top3'], r['p1'], r['proj']] for r in d['now']['rows']}}
+    if 'rows' in d.get('next', {}):
+        s['next'] = {r['team']: [r['exp_pick'], r['top3'], r['p1'], r['proj']] for r in d['next']['rows']}
+    return s
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('config'); ap.add_argument('out')
+    ap.add_argument('--mock'); ap.add_argument('--games-csv')
+    a = ap.parse_args()
+    cfg = json.load(open(a.config))
+    c = mock_client(a.mock) if a.mock else Sleeper()
+    sims, seed = int(cfg.get('sims', 4000)), int(cfg.get('seed', 1))
+    user_id = None
+    leagues = list(cfg.get('leagues') or [])
+    if cfg.get('username'):
+        u = c.user(cfg['username'])
+        user_id = (u or {}).get('user_id')
+        if not leagues and user_id:
+            season = int(cfg.get('season') or c.state().get('season') or dt.date.today().year)
+            mine = c.user_leagues(user_id, season)
+            dyn = [x for x in mine if int((x.get('settings') or {}).get('type') or 0) == 2]
+            leagues = [x['league_id'] for x in (dyn or mine)]
+    if not leagues:
+        sys.exit('No leagues to run: set "leagues" or a "username" with leagues this season.')
+    os.makedirs(a.out, exist_ok=True)
+    p_latest, p_hist = os.path.join(a.out, 'latest.json'), os.path.join(a.out, 'history.json')
+    prev = json.load(open(p_latest)) if os.path.exists(p_latest) else {'leagues': []}
+    prev_by_id = {d['id']: d for d in prev.get('leagues', [])}
+    hist = json.load(open(p_hist)) if os.path.exists(p_hist) else {}
+    at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+    out, failures = [], 0
+    for lid in leagues:
+        print('league', lid, flush=True)
+        try:
+            d = run_league(c, lid, user_id, sims, seed, a.games_csv)
+            d['updated'] = at
+            d['error'] = None
+            h = hist.setdefault(lid, [])
+            snap = snapshot(at, d)
+            if h and h[-1]['week'] == snap['week'] and h[-1]['at'][:10] == at[:10]:
+                h[-1] = snap                                   # same week, same day: replace
+            else:
+                h.append(snap)
+            hist[lid] = h[-KEEP_HISTORY:]
+        except Exception as e:
+            failures += 1
+            traceback.print_exc()
+            d = dict(prev_by_id.get(lid, {'id': lid, 'name': lid}))
+            d['error'] = f'{type(e).__name__}: {e}'
+            d['error_at'] = at
+        out.append(d)
+    json.dump({'generated': at, 'username': cfg.get('username'), 'leagues': out}, open(p_latest, 'w'), separators=(',', ':'))
+    json.dump(hist, open(p_hist, 'w'), separators=(',', ':'))
+    print(f'wrote {p_latest} and {p_hist}; {len(out) - failures} of {len(out)} leagues updated')
+    if failures == len(out):
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
