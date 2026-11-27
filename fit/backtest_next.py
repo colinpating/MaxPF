@@ -12,7 +12,10 @@ no pickups. Then:
   baselines  persistence (next season's MaxPF = this season's) and "no aging": next-season level = this season's
              points per game, everyone plays, no rookies' value beyond their pick level
 
-usage: python3 -I fit/backtest_next.py <nflverse_data_dir> [n_sims]
+usage: python3 -I fit/backtest_next.py <nflverse_data_dir> [n_sims] [projection_params.json]
+
+With projection_params.json, the projections use that parameter file (the leagues are still drafted with
+maxpf/params.json), so two versions can be compared on the same leagues.
 """
 import os, sys, types
 import numpy as np
@@ -30,6 +33,14 @@ sys.argv = _argv
 N_SIMS = int(sys.argv[2]) if len(sys.argv) > 2 else 2000     # (the setup above set its own)
 from maxpf import model, nextseason as ns
 from maxpf.sim import Player, Team
+import json
+DRAFT_PARAMS = model.params()
+PROJ_PARAMS = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else DRAFT_PARAMS
+
+
+def use(p):
+    model.params = lambda p=p: p
+    model.noise_table.cache_clear()
 
 ROOKIE_ROUNDS = 3
 allr = meta[(meta.position.isin(POS))].copy()
@@ -37,6 +48,7 @@ allr['draft_pick'] = pd.read_parquet(f'{DATA}/players.parquet').drop_duplicates(
 rows = []
 rng = np.random.default_rng(11)
 for Y in range(2016, 2024):
+    use(DRAFT_PARAMS)
     P0 = build_pool(Y)
     R = draft(P0).reset_index(drop=True)
     dY, dN = d[d.season == Y], d[d.season == Y + 1]
@@ -69,6 +81,7 @@ for Y in range(2016, 2024):
     schedN = round_robin(NT, range(1, REG + 1), rng)
     maxN, slotN, _, _ = actual_outcome(MAXn, ACTn, schedN)
     # projection from the end of season Y
+    use(PROJ_PARAMS)
     players = []
     for r in R.itertuples():
         hist = []

@@ -42,32 +42,76 @@ def age_factor(pos, age):
     return float(np.exp(np.dot(basis, p['age_coef'])))
 
 
-def preseason_level(pos, hist, age, M, years_exp):
-    """hist: [(points per game, games)] for 1, 2 and 3 seasons back (games 0 if none).
-    Returns (level, relative sd of the true level)."""
+def history_weight(pos, hist):
+    """Games behind a player's preseason level: each season back counts d times the one after it (17 games max)."""
+    d = SOLO_PRE['d'] if pos in SOLO else params()['preseason'][pos]['d']
+    return float(sum((d ** j) * min(g, 17) for j, (_, g) in enumerate(hist)))
+
+
+def rookie_ratio(pos, pick):
+    """A rookie's level as a share of the position's pool average, from his overall NFL draft pick."""
+    bins = params()['rookie_by_pick'][pos]
+    for b in bins:
+        if b['from'] <= pick <= b['to']:
+            return b['ratio']
+    return bins[-1]['ratio']
+
+
+def _level_sd(pos, tier):
+    v = params()['level_rel_sd'][pos]
+    return v[tier] if isinstance(v, list) else v
+
+
+def preseason_level(pos, hist, age, M, years_exp, pick=None):
+    """hist: [(points per game, games)] for 1, 2 and 3 seasons back (games 0 if none); pick: overall NFL draft pick,
+    if known (rookies). Returns (level, relative sd of the true level)."""
     P = params()
-    if pos in SOLO:
-        pr, rel_sd = SOLO_PRE, SOLO_REL_SD
-    else:
-        pr, rel_sd = P['preseason'][pos], P['level_rel_sd'][pos]
+    pr = SOLO_PRE if pos in SOLO else P['preseason'][pos]
     d, K0, m = pr['d'], pr['K0'], pr['m']
-    W = sum((d ** j) * min(g, 17) for j, (_, g) in enumerate(hist))
+    W = history_weight(pos, hist)
     if W == 0 and pos in CORE and (years_exp or 0) == 0:
         r = P['rookie'][pos]
-        return r['ratio'] * M * age_factor(pos, age) / age_factor(pos, 22.5), min(r['rel_sd'], 0.8)
+        if pick:
+            return rookie_ratio(pos, pick) * M, min(r['rel_sd'], 0.8)
+        return r['ratio'] * M * age_factor(pos, age) / age_factor(pos, 22.5), min(r.get('rel_sd_unknown_pick', r['rel_sd']), 0.8)
     num = sum((d ** j) * min(g, 17) * ppg for j, (ppg, g) in enumerate(hist))
     base = (num + K0 * m * M) / (W + K0)
+    level = max(base * age_factor(pos, age), 0.0)
+    rel_sd = SOLO_REL_SD if pos in SOLO else _level_sd(pos, tier_of(pos, level, M))
     # less data -> wider range; the fitted sd is for a typical player with about two full seasons behind him
     typical = 17 + d * 17
     rel = rel_sd * np.sqrt((typical + K0) / (W + K0))
-    return max(base * age_factor(pos, age), 0.0), float(min(rel, 0.8))
+    return level, float(min(rel, 0.8))
 
 
-def inseason_level(pos, pre, pre_sd, n, c):
-    """Blend the preseason level with this season's points per game c over n games."""
-    K1 = SOLO_K1 if pos in SOLO else params()['inseason'][pos]['K1']
-    lvl = (n * c + K1 * pre) / (n + K1) if (n + K1) > 0 else pre
-    return lvl, pre_sd * np.sqrt(K1 / (K1 + n))
+def inseason_level(pos, pre, pre_sd, games, W=0.0, rookie=False, started=True, tier=1, use_x=True):
+    """Blend the preseason level with this season's games: [(week, points, expected points or None)].
+
+    Recent games count more (half-life in games); this season's points per game lean partly on usage-based expected
+    points; the preseason level counts as K games, fewer when it rests on little history (rookies have their own K);
+    a player who hasn't played yet once the season is under way is marked down, since such players score less than
+    their preseason level when they do play. Returns (level, sd of the true level as a share of it)."""
+    n = len(games)
+    if pos in SOLO:
+        c = float(np.mean([g[1] for g in games])) if n else 0.0
+        return (n * c + SOLO_K1 * pre) / (n + SOLO_K1), pre_sd * np.sqrt(SOLO_K1 / (SOLO_K1 + n))
+    P = params()
+    q = P['inseason'][pos] if use_x else P['inseason_no_x'][pos]
+    if n:
+        wk = np.array([g[0] for g in games], float)
+        pts = np.array([g[1] for g in games], float)
+        xp = np.array([g[1] if g[2] is None else g[2] for g in games], float)
+        wt = 0.5 ** ((wk.max() - wk) / q['half_life'])
+        a = q.get('alpha', 1.0)
+        obs = a * (wt @ pts) / wt.sum() + (1 - a) * (wt @ xp) / wt.sum()
+    else:
+        obs = 0.0
+    d = P['preseason'][pos]['d']
+    K = q['Kr'] if rookie else q['K1'] * (W + q['W0']) / (17 * (1 + d) + q['W0'])
+    level = (n * obs + K * pre) / (n + K)
+    if n == 0 and started:
+        level *= P['not_yet_played'][min(int(tier), 2)]
+    return level, pre_sd * np.sqrt(q['Ku'] / (q['Ku'] + n))
 
 
 @lru_cache(maxsize=None)

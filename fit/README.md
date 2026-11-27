@@ -1,16 +1,19 @@
 # Fitting and checking the player model
 
-`maxpf/params.json` is fitted on nflverse data (weekly player stats, players, schedules, injury reports) for
-2012–2025. Everything in it is scale-free (games, ratios, percentages), so it carries over to any league's scoring;
+`maxpf/params.json` is fitted on nflverse data (weekly player stats, players, schedules, injury reports, and
+ffopportunity's usage-based expected points) for 2012–2025. Everything in it is scale-free (games, ratios, percentages), so it carries over to any league's scoring;
 position averages come from the league's own scoring at run time. Needs `pyarrow` in addition to the app's packages.
 
 ```
 python -I fit/download.py <data_dir> 2012 2026
 python -I fit/fit_params.py <data_dir> maxpf/params.json > fit/fit_log.txt
 python -I fit/backtest_league.py <data_dir> 2000
+python -I fit/backtest_next.py <data_dir> 1500
+git show 8402f93:maxpf/params.json > before.json        # the Nov 27 2026 model, for a paired comparison
+python -I fit/compare_models.py <data_dir> before.json 5 1500
 ```
 
-## What was fitted (Nov 27 2026; full output in fit_log.txt)
+## What was fitted (refined Nov 27 2026; full output in fit_log.txt)
 **Preseason level** = recent seasons weighted by games (each older season counts about 0.33–0.53 as much), pulled
 toward a low target by K0 "games", times an age factor. Held-out seasons, players with 4+ games:
 
@@ -27,12 +30,42 @@ toward a low target by K0 "games", times an age factor. Held-out seasons, player
   Versus age 26: RB 0.93 at 28, 0.86 at 30, 0.79 at 32; WR 0.94 / 0.88 / 0.82; TE 0.97 / 0.94 / 0.91;
   QB 1.37 at 22, 1.11 at 24, about 0.95–0.99 from 28 on.
 
-**In season**, the preseason level counts as K1 games against this season's points per game: RB 4.2, TE 6.3,
-WR 7.0, QB 7.2 (stable early and late in the season). The blend beats either piece at every checkpoint (WR after
-week 6: blend 0.50, preseason 0.39, this season 0.27).
+**In season** (refined Nov 27 2026). The level blends the preseason level with this season's games:
+`(n × this season + K × preseason level) / (n + K)`.
+- This season's rate leans partly on usage-based expected points (what a player's targets, carries and throws usually
+  produce, from ffopportunity), so touchdown luck counts for less. Weight on usage: QB 51%, RB 43%, WR 38%, TE 63%.
+- Recent games count more: a game six games back counts half as much.
+- The preseason level counts as K games, fewer when it rests on little history: K = K1 × (W + W0) / (two full seasons
+  + W0), W = games behind it with older seasons discounted. K1: QB 6.7, RB 3.6, WR 5.8, TE 4.5; for QBs K is
+  proportional to history (a backup's preseason level counts for little). Rookies, whose preseason level comes from
+  their NFL draft slot, have their own K: QB 5.7, RB 2.9, WR 2.6, TE 3.7.
+- Not played yet once the season is under way: such players score 69% (tier 0), 78% (tier 1) and 96% (tier 2) of their
+  preseason level when they do play, so the level is marked down by that much.
 
-**Uncertainty** of a player's true level (sd, as a share of it): QB 0.22, RB 0.33, WR 0.22, TE 0.28, wider with less
-data, narrowing in season as games accrue.
+Held-out R² for points per game over the rest of the fantasy regular season (checkpoints after weeks 1–13 together;
+in brackets after weeks 3 / 6 / 9 / 11):
+
+| | Before (K1 only) | Without usage data | Refined |
+| --- | --- | --- | --- |
+| QB | 0.345 [0.41 / 0.38 / 0.35 / 0.22] | 0.383 | 0.390 [0.46 / 0.44 / 0.38 / 0.26] |
+| RB | 0.508 [0.53 / 0.55 / 0.50 / 0.42] | 0.524 | 0.530 [0.56 / 0.57 / 0.52 / 0.44] |
+| WR | 0.499 [0.56 / 0.55 / 0.48 / 0.41] | 0.507 | 0.510 [0.58 / 0.55 / 0.48 / 0.42] |
+| TE | 0.427 [0.49 / 0.45 / 0.43 / 0.37] | 0.432 | 0.442 [0.52 / 0.47 / 0.44 / 0.38] |
+
+"Without usage data" is the fallback the app uses when the expected-points file can't be downloaded. Most of the
+gain for QBs and RBs comes from the history-based K and the mark-down for players who haven't played.
+
+Tested and not used: usage-based expected points in the preseason and next-season level (held-out R² QB 0.393 →
+0.389, RB 0.439 → 0.437, WR 0.467 → 0.466, TE 0.379 → 0.375; last season's points per game already carry it);
+a half-life of 4 games instead of 6 (about the same).
+
+**Uncertainty** of a player's true level (sd, as a share of it), by tier, because stars' levels are steadier than
+depth players': QB 0.33 / 0.17 / 0.11, RB 0.37 / 0.31 / 0.20, WR 0.22 / 0.23 / 0.17, TE 0.29 / 0.29 / 0.18 (tiers
+0 / 1 / 2; one value per position before: 0.22, 0.33, 0.22, 0.28). Wider with less history. A rookie's level with his
+NFL draft slot known: QB 0.28, RB 0.52, WR 0.57, TE 0.35. In season the sd narrows as `sqrt(Ku / (Ku + n))`, with Ku
+(QB 8.5, RB 2.0, WR 2.9, TE 5.6) set so the predicted spread of rest-of-season points per game matches the real
+spread for starters (weeks 3 / 6 / 9 / 11, e.g. WR 0.19 / 0.17 / 0.15 / 0.14 predicted vs 0.18 / 0.16 / 0.18 / 0.18
+real).
 
 **Availability**, by position and tier (level vs the position average). Deep-bench players (tier 0) miss the next game
 13–26% of the time after playing, starters 5–9%. Injury report: Out 0%, Doubtful 1%, Questionable 67%, not listed
@@ -54,13 +87,33 @@ real weekly points. Mildly in-sample: params.json was fitted on these seasons.
 
 | | Preseason | After wk 6 | After wk 9 | After wk 11 |
 | --- | --- | --- | --- | --- |
-| Bias in final MaxPF | −61 | −9 | +4 | +7 |
-| Typical miss | 210 | 107 | 68 | 48 |
-| Real result inside the 80% range | 85% | 88% | 90% | 89% |
-| Top-3 pick, Brier (blind guess 0.19) | 0.18 | 0.10 | 0.08 | 0.07 |
+| Bias in final MaxPF | −42 | −12 | +2 | +7 |
+| Typical miss | 204 | 105 | 70 | 48 |
+| Real result inside the 80% range | 79% | 84% | 86% | 88% |
+| Top-3 pick, Brier (blind guess 0.19) | 0.19 | 0.10 | 0.09 | 0.06 |
 | Old app's structure: inside its 80% range | 28% | | | |
 
-The preseason ranking can't be judged here, because a snake draft makes the teams nearly equal.
+The preseason ranking can't be judged here, because a snake draft makes the teams nearly equal. Late in the season the
+MaxPF range is a little wider than it needs to be (88% inside an 80% range after week 11), but the pick and playoff
+odds are close to calibrated: in `compare_models.py`'s 50 leagues after week 9, teams given about 60% or 80% for a
+top-3 pick got one 59% and 83% of the time, and teams given about 40% or 60% for the playoffs made it 42% and 64%.
+
+## Before and after the Nov 27 2026 refinement (`compare_models.py`)
+The same 50 simulated leagues (five per season, 2016–2025, managers disagreeing a little in the draft), projected by
+the model as of Nov 27 2026 and by the refined one:
+
+| | Preseason | After wk 6 | After wk 9 | After wk 11 |
+| --- | --- | --- | --- | --- |
+| Typical miss in MaxPF, before → after | 214 → 204 | 109 → 107 | 71 → 70 | 47.6 → 46.8 |
+| Inside the 80% range | 80% → 80% | 85% → 83% | 88% → 87% | 89% → 88% |
+| Draft-slot log score (blind −2.48) | −2.49 → −2.48 | −2.02 → −2.02 | −1.79 → −1.76 | −1.54 → −1.52 |
+| Top-3 pick, Brier | 0.190 → 0.185 | 0.110 → 0.110 | 0.082 → 0.080 | 0.056 → 0.055 |
+
+Per league, the squared miss fell at every checkpoint (preseason by 4,290 ± 1,508, after week 9 by 200 ± 137, after
+week 11 by 72 ± 55; ± two standard errors), and the slot log score rose after week 9 (+0.022 ± 0.013). The gains are
+real but modest: once points are banked, most of what's left is week-to-week scatter that no data removes. The
+preseason gain comes mostly from rookies starting at their NFL draft slot instead of the rounds 1–3 average. Without
+the usage file, the in-season results are a little worse than with it (typical miss after week 9: 70.0 vs 69.6).
 
 ## One season ahead (`backtest_next.py`)
 Eight simulated leagues (end of 2016–2023): play season Y with real points, rookie draft in the real order with the
@@ -68,9 +121,11 @@ real NFL rookies in NFL-draft order (three rounds), rosters frozen, then project
 
 | | Model | Same as this season | No aging, no retirements |
 | --- | --- | --- | --- |
-| Typical miss in next-season MaxPF | 215 | 244 (rescaled) | 296 |
-| Rank correlation within the league | 0.34 | 0.25 | 0.29 |
+| Typical miss in next-season MaxPF | 204 | 235 (rescaled) | 296 |
+| Rank correlation within the league | 0.32 | 0.22 | 0.24 |
 
-The real result fell inside the 80% range 81% of the time; bias −43 (about −2.5%). For the next draft, the slot log
-score was −2.41 against −2.48 for a blind guess, and the top-3 Brier was 0.17 against 0.19. Snake-drafted leagues start
-nearly equal, so a real league with contenders and rebuilders should separate more.
+The real result fell inside the 80% range 79% of the time; bias −42 (about −2.5%). For the next draft, the slot log
+score was −2.43 against −2.48 for a blind guess, and the top-3 Brier was 0.17 against 0.19. Snake-drafted leagues start
+nearly equal, so a real league with contenders and rebuilders should separate more. On the same leagues, the model
+before the refinement (one uncertainty per position) scored the same within noise: miss 204, 80% inside, rank
+correlation 0.31, top-3 Brier 0.169 vs 0.167.

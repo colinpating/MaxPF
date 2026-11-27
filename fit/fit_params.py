@@ -5,9 +5,10 @@ usage: python3 -I fit/fit_params.py <nflverse_data_dir> <out_json>
 
 Pieces (all scale-free, so they carry over to any league's scoring):
   preseason   level = base * age factor (see levels.py), by position
-  rookie      a rookie's level as a share of the position's pool average (drafted in rounds 1-3)
-  uncertainty how far a player's true level can sit from the projection, as a share of it
-  inseason    this season's points per game blended with the preseason level, which counts as K1 games
+  rookie      a rookie's level as a share of the position's pool average, by NFL draft slot
+  uncertainty how far a player's true level can sit from the projection, as a share of it, by tier
+  inseason    this season's games (recent ones weighted up, partly usage-based expected points) blended with the
+              preseason level, which counts as K games; how fast the uncertainty narrows
   noise       how single games scatter around a player's level (quantiles of points / level), by position and tier
   availability the chance of missing the next game after playing, of staying out after missing, and of playing
                given the injury report
@@ -15,7 +16,7 @@ Pieces (all scale-free, so they carry over to any league's scoring):
 import json, sys, os
 import numpy as np
 import pandas as pd
-from scipy.optimize import least_squares, minimize_scalar
+from scipy.optimize import least_squares, minimize, brentq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from history import weekly, seasons, pool_means, team_games, injuries, POS, POOL_N, MIN_G
@@ -123,24 +124,29 @@ for pos in POS:
 P['noise'] = noise
 P['weekly_cv'] = cv                  # sd of points / level, per tier
 
-# ---------------------------------------------------------------- uncertainty of the preseason level
+# ---------------------------------------------------------------- uncertainty of the preseason level, by tier
+# How far a player's true level can sit from the projection, as a share of it: the spread of (actual / projected - 1)
+# over full seasons, less the part game-to-game noise explains. Stars' levels are steadier than depth players', so
+# each tier gets its own.
 E = X[X.y.notna() & (X.gy >= MIN_G)].copy()
 E['rel'] = E.y / E.pred - 1
 E['M1'] = [pm.get((a - 1, b), np.nan) for a, b in zip(E.season, E.position)]
 E['tier'] = np.digitize(E.pred / E.M1, TIERS)
 E['wcv'] = [cv[a][t] for a, t in zip(E.position, E.tier)]
-unc, implied = {}, {}
-print('\nPreseason uncertainty: sd of (actual / projected - 1), and the part that is true-level uncertainty')
+unc = {}
+print('\nPreseason level uncertainty (sd as a share of the level), after game-to-game noise, by tier 0 / 1 / 2:')
 for pos in POS:
+    unc[pos] = []
+    for t in range(3):
+        e = E[(E.position == pos) & (E.tier == t)]
+        unc[pos].append(round(float(np.sqrt(max(e.rel.var() - (e.wcv ** 2 / e.gy).mean(), 0.0025))), 4))
     e = E[E.position == pos]
-    tot_var = e.rel.var()
-    sampling = (e.wcv ** 2 / e.gy).mean()                     # each player's own tier
-    unc[pos] = round(float(np.sqrt(max(tot_var - sampling, 0.01))), 4)
-    implied[pos] = float((e.wcv ** 2).mean() / unc[pos] ** 2)
-    print(f'  {pos}: total {np.sqrt(tot_var):.2f}, from game-to-game noise {np.sqrt(sampling):.2f}, true level {unc[pos]:.2f}')
+    pooled = np.sqrt(max(e.rel.var() - (e.wcv ** 2 / e.gy).mean(), 0.01))
+    print(f'  {pos}: {" / ".join(f"{v:.2f}" for v in unc[pos])}  (one value for all tiers: {pooled:.2f}; '
+          f'n = {" / ".join(str(int(((E.position == pos) & (E.tier == t)).sum())) for t in range(3))})')
 P['level_rel_sd'] = unc
 
-# ---------------------------------------------------------------- rookies
+# ---------------------------------------------------------------- rookies (when the NFL draft slot isn't known)
 rk = s[(s.season == s.rookie) & s.season.between(2013, LAST) & (s.draft_round <= 3) & (s.g >= 1)].copy()
 rk['M'] = [pm.get((a - 1, b), np.nan) for a, b in zip(rk.season, rk.position)]
 rk['ratio'] = rk.ppg / rk.M
@@ -148,42 +154,210 @@ rook = {}
 print('\nRookie level (rounds 1-3) as a share of the pool average: mean, sd, n')
 for pos in POS:
     r = rk[rk.position == pos].ratio
-    rook[pos] = {'ratio': round(float(r.mean()), 4), 'rel_sd': round(float(r.std() / r.mean()), 4)}
+    rook[pos] = {'ratio': round(float(r.mean()), 4), 'rel_sd_unknown_pick': round(float(r.std() / r.mean()), 4)}
     print(f'  {pos}: {r.mean():.2f}, sd {r.std():.2f}, n {len(r)}')
 P['rookie'] = rook
 
-# ---------------------------------------------------------------- in-season update
-pre_lvl = X[['player_id', 'season', 'position', 'pred']].dropna()
-ins_rows = []
-for k in range(1, REG_WEEKS):
-    a = d[d.week <= k]
-    g = a.groupby(['player_id', 'season']).agg(c=('pts', 'mean'), n=('pts', 'size')).reset_index()
-    t = d[(d.week > k) & (d.week <= REG_WEEKS)].groupby(['player_id', 'season']).agg(y=('pts', 'mean'), ny=('pts', 'size')).reset_index()
-    z = pre_lvl.merge(g, on=['player_id', 'season'], how='left').merge(t, on=['player_id', 'season'])
-    z = z[z.ny >= 2].fillna({'c': 0.0, 'n': 0})
-    z['k'] = k
-    ins_rows.append(z)
-Z = pd.concat(ins_rows, ignore_index=True)
-ins = {}
-print('\nIn-season: preseason level counts as K1 games against this season\'s points per game (target: rest of the '
-      'season to week 14). R2 by week: preseason only / this season only / blend')
+# ---------------------------------------------------------------- rookies by NFL draft slot
+def pava(v, w, increasing=True):
+    """Weighted pool-adjacent-violators: the closest monotone sequence."""
+    v = list(v) if increasing else [-x for x in v]
+    blocks = [[x, wt, 1] for x, wt in zip(v, w)]
+    i = 0
+    while i < len(blocks) - 1:
+        if blocks[i][0] > blocks[i + 1][0] + 1e-12:
+            a, b = blocks[i], blocks[i + 1]
+            blocks[i] = [(a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1]), a[1] + b[1], a[2] + b[2]]
+            del blocks[i + 1]
+            i = max(i - 1, 0)
+        else:
+            i += 1
+    out = [x for x, _, c in blocks for _ in range(c)]
+    return out if increasing else [-x for x in out]
+
+
+rk = s[(s.season == s.rookie) & s.season.between(2013, LAST)].merge(
+    pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'draft_pick']].drop_duplicates('gsis_id'), left_on='player_id', right_on='gsis_id', how='left')
+allr = pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'position', 'rookie_season', 'draft_pick']].drop_duplicates('gsis_id')
+allr = allr[allr.position.isin(POS) & allr.rookie_season.between(2013, LAST) & allr.draft_pick.notna()].copy()
+g1 = s[s.season == s.rookie].set_index('player_id')
+allr['g'] = [float(g1.g.get(a, 0)) if a in g1.index else 0.0 for a in allr.gsis_id]
+allr['ppg'] = [float(g1.ppg.get(a, np.nan)) if a in g1.index else np.nan for a in allr.gsis_id]
+allr['M'] = [pm.get((int(y) - 1, q), np.nan) for y, q in zip(allr.rookie_season, allr.position)]
+EDGES = [1, 11, 33, 65, 101, 151, 300]
+allr['bin'] = pd.cut(allr.draft_pick, EDGES, right=False)
+rbp = {}
+print('\nRookie year by NFL draft pick: level as a share of the pool average (those who played), and chance of no games')
 for pos in POS:
-    z = Z[Z.position == pos]
-    def loss(K1):
-        lv = (z.n * z.c + K1 * z.pred) / (z.n + K1)
-        return ((z.y - lv) ** 2).mean()
-    K1 = minimize_scalar(loss, bounds=(0.5, 40), method='bounded').x
-    # stability: fit K1 on early / late cutoffs separately
-    Ke = minimize_scalar(lambda K: (((zz := z[z.k <= 6]).y - (zz.n * zz.c + K * zz.pred) / (zz.n + K)) ** 2).mean(), bounds=(.5, 40), method='bounded').x
-    Kl = minimize_scalar(lambda K: (((zz := z[z.k > 6]).y - (zz.n * zz.c + K * zz.pred) / (zz.n + K)) ** 2).mean(), bounds=(.5, 40), method='bounded').x
-    ins[pos] = {'K1': round(float(K1), 3)}
-    line = []
-    for k in (3, 6, 9, 11):
-        zk = z[(z.k == k) & (z.n >= 1)]
-        lv = (zk.n * zk.c + K1 * zk.pred) / (zk.n + K1)
-        line.append(f'wk{k}: {r2(zk.y, zk.pred):.2f}/{r2(zk.y, zk.c):.2f}/{r2(zk.y, lv):.2f}')
-    print(f'  {pos}: K1 {K1:.1f} games (weeks 1-6: {Ke:.1f}, 7-13: {Kl:.1f}; implied by noise/uncertainty {implied[pos]:.1f})  ' + '  '.join(line))
+    x = allr[allr.position == pos]
+    rows_ = []
+    for b, y in x.groupby('bin', observed=False):
+        pl = y[y.g >= 1]
+        ratio = float((pl.ppg * pl.g).sum() / (pl.M * pl.g).sum()) if len(pl) >= 6 else None
+        rows_.append({'from': int(b.left), 'to': int(b.right) - 1, 'n': len(y), 'ratio': None if ratio is None else round(ratio, 4),
+                      'no_games': round(float((y.g == 0).mean()), 4) if len(y) >= 8 else None})
+    for k in ('ratio', 'no_games'):                       # thin bins borrow from the nearest bin with data
+        vals = [r[k] for r in rows_]
+        for i in range(len(vals)):
+            if vals[i] is None:
+                later = [v for v in vals[i:] if v is not None]
+                earlier = [v for v in vals[:i] if v is not None]
+                vals[i] = earlier[-1] if earlier else later[0]
+        vals = pava(vals, [max(r['n'], 1) for r in rows_], increasing=(k == 'no_games'))   # later picks: no better
+        for r, v in zip(rows_, vals):
+            r[k] = round(float(v), 4)
+    rbp[pos] = rows_
+    print(' ', pos, '  '.join(f"{r['from']}-{r['to']}: {r['ratio']:.2f}, no games {r['no_games']:.0%} (n={r['n']})" for r in rows_))
+P['rookie_by_pick'] = rbp
+
+# ---------------------------------------------------------------- in-season level
+# level = (n * this season + K * preseason level) / (n + K), where
+#   this season = alpha * points per game + (1 - alpha) * usage-based expected points per game, recent games weighted
+#                 up (half-life HALF_LIFE games)
+#   K           = K1 * (W + W0) / (W_typical + W0) for veterans (W: games behind the preseason level, older seasons
+#                 discounted; W_typical = two full seasons), Kr for rookies (preseason level from the NFL draft slot)
+#   not played yet, season under way: level * f0[tier]
+# Target: points per game over the rest of the fantasy regular season (week k+1 to 14), players with 2+ such games,
+# checkpoints k = 1..13. Printed R2 is from seasons held out one at a time.
+HALF_LIFE = 6.0
+rbp_ratio = lambda pos, pick: next((b['ratio'] for b in rbp[pos] if b['from'] <= pick <= b['to']), rbp[pos][-1]['ratio'])
+pre_v = X[['player_id', 'season', 'position', 'pred', 'g1', 'g2', 'g3']].dropna(subset=['pred']).copy()
+pre_v['W'] = [min(a, 17) + P['preseason'][q]['d'] * min(b, 17) + P['preseason'][q]['d'] ** 2 * min(c, 17)
+              for q, a, b, c in zip(pre_v.position, pre_v.g1, pre_v.g2, pre_v.g3)]
+pre_v['rookie'] = False
+rkp = allr[allr.rookie_season.between(2015, LAST)].copy()
+rkp = rkp.assign(player_id=rkp.gsis_id, season=rkp.rookie_season.astype(int))
+rkp['pred'] = [rbp_ratio(q, k) * pm.get((y - 1, q), np.nan) for q, k, y in zip(rkp.position, rkp.draft_pick, rkp.season)]
+rkp = rkp.assign(W=0.0, rookie=True)[['player_id', 'season', 'position', 'pred', 'W', 'rookie']]
+pre_all = pd.concat([pre_v[['player_id', 'season', 'position', 'pred', 'W', 'rookie']], rkp], ignore_index=True)
+pre_all = pre_all[pre_all.pred > 0].drop_duplicates(['player_id', 'season'])
+G = d[d.week <= REG_WEEKS][['player_id', 'season', 'week', 'pts', 'xpts']]
+
+
+def checkpoints(h):
+    out = []
+    for k in range(1, REG_WEEKS):
+        a = G[G.week <= k]
+        w = np.ones(len(a)) if h is None else 0.5 ** ((k - a.week.values) / h)
+        agg = a.assign(w=w, wp=w * a.pts.values, wx=w * a.xpts.values).groupby(['player_id', 'season']).agg(
+            n=('pts', 'size'), sw=('w', 'sum'), swp=('wp', 'sum'), swx=('wx', 'sum')).reset_index()
+        t = G[G.week > k].groupby(['player_id', 'season']).agg(y=('pts', 'mean'), ny=('pts', 'size')).reset_index()
+        z = pre_all.merge(t, on=['player_id', 'season']).merge(agg, on=['player_id', 'season'], how='left')
+        z = z[z.ny >= 2].fillna({'n': 0, 'sw': 1.0, 'swp': 0.0, 'swx': 0.0})
+        z['c'], z['xc'], z['k'] = z.swp / z.sw, z.swx / z.sw, k
+        out.append(z)
+    return pd.concat(out, ignore_index=True)
+
+
+Z_eq, Z_rc = checkpoints(None), checkpoints(HALF_LIFE)
+M1_of = lambda z: np.array([pm.get((a - 1, b), np.nan) for a, b in zip(z.season, z.position)])
+for z in (Z_eq, Z_rc):
+    z['ptier'] = np.digitize(z.pred / M1_of(z), TIERS)
+
+# not played yet, season under way: actual / preseason level when they do play (last such checkpoint per player),
+# by tier, pulled toward 1 by sample size (n / (n + 20)), all positions together
+z0 = Z_rc[(Z_rc.n == 0) & (Z_rc.k >= 2)].sort_values('k').groupby(['player_id', 'season']).tail(1)
+f0 = []
+for t in range(3):
+    x = z0[z0.ptier == t]
+    raw_ = x.y.sum() / x.pred.sum() if len(x) else 1.0
+    f0.append(round(float(1 + (raw_ - 1) * len(x) / (len(x) + 20)), 4))
+print('\nIn season, not played yet once the season is under way: they score ' + ', '.join(
+    f'{f0[t]:.2f} (tier {t}, n={int((z0.ptier == t).sum())})' for t in range(3)) + ' of their preseason level when they play')
+P['not_yet_played'] = f0
+
+
+def level_of(par, z, pos):
+    a = par.get('alpha', 1.0)
+    obs = a * z.c + (1 - a) * z.xc
+    Wt = 17 * (1 + P['preseason'][pos]['d'])
+    K = np.where(z.rookie, par.get('Kr', par['K1']), par['K1'] * ((z.W + par['W0']) / (Wt + par['W0']) if 'W0' in par else 1.0))
+    lv = (z.n * obs + K * z.pred) / (z.n + K)
+    if par.get('f0'):
+        lv = np.where((z.n == 0) & (z.k >= 2), lv * np.asarray(f0)[z.ptier.values], lv)
+    return np.asarray(lv)
+
+
+INIT = {'K1': 6.0, 'Kr': 3.0, 'W0': 10.0, 'alpha': 0.6}
+BND = {'K1': (0.3, 40), 'Kr': (0.1, 40), 'W0': (0.5, 300), 'alpha': (-0.5, 1.5)}
+
+
+def fit_level(z, pos, keys, use_f0):
+    def loss(v):
+        par = dict(zip(keys, v), f0=use_f0)
+        return ((z.y.values - level_of(par, z, pos)) ** 2).mean()
+    r = minimize(loss, [INIT[k] for k in keys], bounds=[BND[k] for k in keys], method='L-BFGS-B')
+    return dict(zip(keys, r.x))
+
+
+def held_out(z, pos, keys, use_f0):
+    pred = np.full(len(z), np.nan)
+    for S in sorted(z.season.unique()):
+        te = (z.season == S).values
+        par = fit_level(z[~te], pos, keys, use_f0)
+        pred[te] = level_of(dict(par, f0=use_f0), z[te], pos)
+    return pred
+
+
+ins, ins_nx = {}, {}
+print('In season: held-out R2 for the rest of the season (weeks k+1 to 14), checkpoints 1-13 together and at 3/6/9/11')
+for pos in POS:
+    ze = Z_eq[Z_eq.position == pos].reset_index(drop=True)
+    zr = Z_rc[Z_rc.position == pos].reset_index(drop=True)
+    variants = [('before: preseason level as K1 games', ze, ['K1'], False),
+                ('no usage data (fallback)', zr, ['K1', 'Kr', 'W0'], True),
+                ('new', zr, ['K1', 'Kr', 'W0', 'alpha'], True)]
+    for name, z, keys, uf in variants:
+        pred = held_out(z, pos, keys, uf)
+        par = fit_level(z, pos, keys, uf)
+        wk = ' '.join(f'{k}: {r2(z.y[z.k == k], pred[(z.k == k).values]):.3f}' for k in (3, 6, 9, 11))
+        print(f'  {pos} {name:36s} R2 {r2(z.y, pred):.3f} [{wk}]  ' + ', '.join(f'{k} {v:.2f}' for k, v in par.items()))
+        if name == 'new':
+            ins[pos] = {**{k: round(float(v), 4) for k, v in par.items()}, 'half_life': HALF_LIFE}
+        elif name.startswith('no usage'):
+            ins_nx[pos] = {**{k: round(float(v), 4) for k, v in par.items()}, 'half_life': HALF_LIFE}
+
+# How fast the level's uncertainty narrows: sd = preseason sd * sqrt(Ku / (Ku + n)), with Ku set so the predicted
+# spread of rest-of-season points per game (level uncertainty plus game-to-game noise over the games left) matches
+# the real spread, for tier 1-2 players (the ones who carry a team's MaxPF).
+for pos in POS:
+    x = rkp[(rkp.position == pos)].merge(s[['player_id', 'season', 'g', 'ppg']], on=['player_id', 'season'])
+    x = x[x.g >= MIN_G]
+    rel = x.ppg / x.pred - 1
+    t_ = np.digitize(x.pred / M1_of(x), TIERS)
+    wc = np.array([cv[pos][t] for t in t_])
+    rook[pos]['rel_sd'] = round(float(np.sqrt(max(rel.var() - (wc ** 2 / x.g).mean(), 0.0025))), 4)
+print('\nRookie level uncertainty with the NFL draft slot known: ' + ', '.join(f"{q} {rook[q]['rel_sd']:.2f}" for q in POS))
+print('In-season narrowing of the level uncertainty (Ku games); predicted vs real spread at weeks 3 / 6 / 9 / 11, tiers 1-2:')
+for pos in POS:
+    for par_set in (ins, ins_nx):
+        par = par_set[pos]
+        z = Z_rc[(Z_rc.position == pos)].reset_index(drop=True)
+        lv = level_of(dict(par, f0=True), z, pos)
+        z = z.assign(lv=lv)
+        z = z[z.lv > 0.3].copy()
+        z['tier'] = np.digitize(z.lv / M1_of(z), TIERS)
+        dd_, K0 = P['preseason'][pos]['d'], P['preseason'][pos]['K0']
+        base = np.where(z.rookie, rook[pos]['rel_sd'], np.asarray(unc[pos])[z.ptier.values])
+        scale = np.where(z.rookie, 1.0, np.sqrt((17 + dd_ * 17 + K0) / (z.W + K0)))
+        z['psd'] = np.minimum(base * scale, 0.8)
+        z['noise2'] = [cv[pos][t] ** 2 for t in z.tier] / z.ny
+        z['rel2'] = (z.y / z.lv - 1) ** 2
+        m = (z.tier >= 1).values
+        gap = lambda K: (z.rel2.values[m] - z.noise2.values[m] - z.psd.values[m] ** 2 * K / (K + z.n.values[m])).sum()
+        g_lo, g_hi = gap(0.05), gap(500.0)                 # more Ku: more level uncertainty, smaller gap
+        Ku = brentq(gap, 0.05, 500.0) if g_lo > 0 > g_hi else (500.0 if g_hi >= 0 else 0.05)
+        par['Ku'] = round(float(Ku), 3)
+        if par_set is ins:
+            cells = []
+            for k in (3, 6, 9, 11):
+                c_ = z[(z.k == k) & (z.tier >= 1)]
+                real = np.sqrt(max(c_.rel2.mean() - c_.noise2.mean(), 0))
+                pred_ = np.sqrt((c_.psd ** 2 * Ku / (Ku + c_.n)).mean())
+                cells.append(f'{pred_:.2f} vs {real:.2f}')
+            print(f'  {pos}: Ku {Ku:.1f}; ' + ' | '.join(cells))
 P['inseason'] = ins
+P['inseason_no_x'] = ins_nx
 
 # ---------------------------------------------------------------- availability
 # Players a deep dynasty league would roster (top N by preseason level, not just the starter-level pool), with the
@@ -313,57 +487,6 @@ for pos in POS:
     print(' ', pos, '  '.join(f'tier {t}: ' + ', '.join(f'{a} {nso[pos][str(t)][a]:.0%}' for a in tab.columns) for t in range(3)))
 P['next_season_out'] = nso
 
-# ---------------------------------------------------------------- rookies by NFL draft slot
-def pava(v, w, increasing=True):
-    """Weighted pool-adjacent-violators: the closest monotone sequence."""
-    v = list(v) if increasing else [-x for x in v]
-    blocks = [[x, wt, 1] for x, wt in zip(v, w)]
-    i = 0
-    while i < len(blocks) - 1:
-        if blocks[i][0] > blocks[i + 1][0] + 1e-12:
-            a, b = blocks[i], blocks[i + 1]
-            blocks[i] = [(a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1]), a[1] + b[1], a[2] + b[2]]
-            del blocks[i + 1]
-            i = max(i - 1, 0)
-        else:
-            i += 1
-    out = [x for x, _, c in blocks for _ in range(c)]
-    return out if increasing else [-x for x in out]
-
-
-rk = s[(s.season == s.rookie) & s.season.between(2013, LAST)].merge(
-    pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'draft_pick']].drop_duplicates('gsis_id'), left_on='player_id', right_on='gsis_id', how='left')
-allr = pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'position', 'rookie_season', 'draft_pick']].drop_duplicates('gsis_id')
-allr = allr[allr.position.isin(POS) & allr.rookie_season.between(2013, LAST) & allr.draft_pick.notna()].copy()
-g1 = s[s.season == s.rookie].set_index('player_id')
-allr['g'] = [float(g1.g.get(a, 0)) if a in g1.index else 0.0 for a in allr.gsis_id]
-allr['ppg'] = [float(g1.ppg.get(a, np.nan)) if a in g1.index else np.nan for a in allr.gsis_id]
-allr['M'] = [pm.get((int(y) - 1, q), np.nan) for y, q in zip(allr.rookie_season, allr.position)]
-EDGES = [1, 11, 33, 65, 101, 151, 300]
-allr['bin'] = pd.cut(allr.draft_pick, EDGES, right=False)
-rbp = {}
-print('\nRookie year by NFL draft pick: level as a share of the pool average (those who played), and chance of no games')
-for pos in POS:
-    x = allr[allr.position == pos]
-    rows_ = []
-    for b, y in x.groupby('bin', observed=False):
-        pl = y[y.g >= 1]
-        ratio = float((pl.ppg * pl.g).sum() / (pl.M * pl.g).sum()) if len(pl) >= 6 else None
-        rows_.append({'from': int(b.left), 'to': int(b.right) - 1, 'n': len(y), 'ratio': None if ratio is None else round(ratio, 4),
-                      'no_games': round(float((y.g == 0).mean()), 4) if len(y) >= 8 else None})
-    for k in ('ratio', 'no_games'):                       # thin bins borrow from the nearest bin with data
-        vals = [r[k] for r in rows_]
-        for i in range(len(vals)):
-            if vals[i] is None:
-                later = [v for v in vals[i:] if v is not None]
-                earlier = [v for v in vals[:i] if v is not None]
-                vals[i] = earlier[-1] if earlier else later[0]
-        vals = pava(vals, [max(r['n'], 1) for r in rows_], increasing=(k == 'no_games'))   # later picks: no better
-        for r, v in zip(rows_, vals):
-            r[k] = round(float(v), 4)
-    rbp[pos] = rows_
-    print(' ', pos, '  '.join(f"{r['from']}-{r['to']}: {r['ratio']:.2f}, no games {r['no_games']:.0%} (n={r['n']})" for r in rows_))
-P['rookie_by_pick'] = rbp
 
 P['pool_n'] = POOL_N
 P['tier_cuts'] = TIERS

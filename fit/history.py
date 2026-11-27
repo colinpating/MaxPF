@@ -1,10 +1,17 @@
 """Past NFL seasons in the shape the fitting scripts need (nflverse files from fit/download.py).
 
 Points are half-PPR (nflverse standard + PPR, halved). The fitted parameters are scale-free, so the scoring used here
-only has to be typical, not identical to a league's.
+only has to be typical, not identical to a league's. Expected points (xpts) swap touchdowns, yards and catches for
+what ffopportunity's usage model expects from the same targets, carries and throws (maxpf/usage.py).
 """
+import os
+import sys
+
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+from maxpf.usage import luck, HALF_PPR
 
 POS = ['QB', 'RB', 'WR', 'TE']
 # Rostered-level pool per position: top N by points per game (4+ games). Roughly what 12-team dynasty rosters hold.
@@ -27,7 +34,28 @@ def weekly(data_dir, first=2012, last=2026):
     p['birth_date'] = pd.to_datetime(p.birth_date, errors='coerce')
     d = d.merge(p, left_on='player_id', right_on='gsis_id', how='left').drop(columns='gsis_id')
     d['age'] = (pd.to_datetime(d.season.astype(str) + '-09-01') - d.birth_date).dt.days / 365.25
+    lk = expected_luck(data_dir, first, last)
+    d = d.merge(lk, on=['season', 'week', 'player_id'], how='left') if len(lk) else d.assign(luck=np.nan)
+    d['has_ep'] = d.luck.notna()
+    d['xpts'] = d.pts - d.luck.fillna(0.0)          # no usage data for the game: expected = actual
     return d.sort_values(['season', 'week']).reset_index(drop=True)
+
+
+def expected_luck(data_dir, first, last):
+    """Half-PPR points above usage-based expectation, per player-game (ffopportunity weekly files)."""
+    rows = []
+    for y in range(first, last + 1):
+        path = f'{data_dir}/ep_weekly_{y}.parquet'
+        if not os.path.exists(path):
+            continue
+        e = pd.read_parquet(path)
+        e = e[e.player_id.notna()].copy()
+        e['luck'] = luck(e, HALF_PPR)
+        e['season'] = e.season.astype(int); e['week'] = e.week.astype(int); e['player_id'] = e.player_id.astype(str)
+        rows.append(e[['season', 'week', 'player_id', 'luck']])
+    if not rows:
+        return pd.DataFrame(columns=['season', 'week', 'player_id', 'luck'])
+    return pd.concat(rows, ignore_index=True).groupby(['season', 'week', 'player_id'], as_index=False).luck.sum()
 
 
 def seasons(d):

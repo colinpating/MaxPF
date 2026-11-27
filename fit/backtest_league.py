@@ -35,7 +35,7 @@ d = weekly(DATA, 2012, 2025)
 s = seasons(d)
 pm = pool_means(s)
 tg = team_games(DATA, 2012, 2025)
-meta = pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'birth_date', 'rookie_season', 'last_season', 'draft_round', 'position', 'display_name']]
+meta = pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'birth_date', 'rookie_season', 'last_season', 'draft_round', 'draft_pick', 'position', 'display_name']]
 meta = meta.drop_duplicates('gsis_id').set_index('gsis_id')
 meta['birth_date'] = pd.to_datetime(meta.birth_date, errors='coerce')
 S_IDX = s.set_index(['player_id', 'season'])
@@ -54,7 +54,7 @@ def build_pool(S):
     rows = []
     cand = set(s[s.season.between(S - 3, S - 1)].player_id)
     rook = meta[(meta.rookie_season == S) & (meta.draft_round <= 3) & meta.position.isin(POS)].index
-    for pid in cand | set(rook):
+    for pid in sorted(cand | set(rook)):                            # sorted: the same leagues on every run
         if pid not in meta.index:
             continue
         m = meta.loc[pid]
@@ -73,12 +73,15 @@ def build_pool(S):
         age = (pd.Timestamp(f'{S}-09-01') - m.birth_date).days / 365.25 if pd.notna(m.birth_date) else np.nan
         yexp = S - m.rookie_season if pd.notna(m.rookie_season) else 3
         M = float(pm.get((S - 1, pos), np.nan))
-        lvl, rel = model.preseason_level(pos, hist, age, M, yexp)
-        rows.append({'pid': pid, 'name': m.display_name, 'pos': pos, 'pre': lvl, 'rel': rel, 'M': M, 'age': age})
+        pick = float(m.draft_pick) if pd.notna(m.draft_pick) and yexp == 0 else None
+        lvl, rel = model.preseason_level(pos, hist, age, M, yexp, pick=pick)
+        W = model.history_weight(pos, hist)
+        rows.append({'pid': pid, 'name': m.display_name, 'pos': pos, 'pre': lvl, 'rel': rel, 'M': M, 'age': age,
+                     'W': W, 'rookie': W == 0 and yexp == 0})
     P = pd.DataFrame(rows)
     repl = {p: P[P.pos == p].pre.nlargest(REPL_N[p]).min() for p in POS}
     P['value'] = P.pre - P.pos.map(repl)
-    return P.sort_values('value', ascending=False).reset_index(drop=True)
+    return P.sort_values(['value', 'pid'], ascending=[False, True]).reset_index(drop=True)   # ties: rookies in one pick band
 
 
 def draft(P):
@@ -170,7 +173,9 @@ for S in range(2016, 2026):
             lost = model.season_out(r.pos, tier, r.age) if k == 0 else 0.0
             if k > 0:
                 g = ds[(ds.player_id == r.pid) & (ds.week <= k)]
-                lvl, sd = model.inseason_level(r.pos, r.pre, r.rel, len(g), g.pts.mean() if len(g) else 0.0)
+                games = list(zip(g.week, g.pts, g.xpts))
+                lvl, sd = model.inseason_level(r.pos, r.pre, r.rel, games, W=r.W, rookie=r.rookie, started=k >= 2,
+                                               tier=model.tier_of(r.pos, r.pre, r.M))
                 games = [w for w in tg.get((S, r.nfl), []) if w <= k]
                 run = 0
                 for w in reversed(games):

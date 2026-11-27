@@ -6,10 +6,19 @@ the rest of the season is simulated.
 
 **Each player's level** is his expected points per game when he plays, in your league's scoring.
 - Before the season: his last three seasons, weighted by games played (older seasons count less), pulled toward the
-  position's average, then adjusted for age.
-- During the season: that preseason level blended with this season's points per game. The preseason level counts as
-  about 4 games for RBs and 6–7 for QBs, WRs and TEs, so this season takes over as games pile up.
-- The level is uncertain, so each simulated season draws a true level once, with a narrower range as games accrue.
+  position's average, then adjusted for age. A rookie starts from where he went in the NFL draft: for example, a
+  running back taken in the top 10 starts at about 1.5× an average rostered back.
+- During the season, that preseason level is blended with this season's games:
+  - Recent games count more. A game six games back counts half as much as last week's.
+  - This season's scoring leans partly on usage: the points a player's targets, carries and throws usually produce
+    (nflverse's expected-points model). A run of touchdowns on few touches says less about next week than the touches
+    do. Usage gets about 40–50% of the weight for QBs, RBs and WRs and about 60% for TEs.
+  - The preseason level counts as a few games (about 3–7), and fewer when it rests on little history, such as a backup
+    QB's or a rookie's. So this season takes over as games pile up.
+  - A player who hasn't played yet once the season is under way is marked down. Such players score about 70–80% of
+    their preseason level when they do play. For the best players it's about 95%.
+- The level is uncertain, so each simulated season draws a true level once. Stars' levels are steadier than depth
+  players', so the range depends on how good he is, and it narrows as games accrue.
 
 **Availability.** Byes come from the NFL schedule. The injury report sets the next game: Out 0%, Doubtful about 1%,
 Questionable about 67%. After that, each player has a chance of missing a game and of coming back, by position and by
@@ -25,13 +34,15 @@ and the draft order.
 **How well it works** (fitted and checked on 2012–2025 NFL seasons):
 - Next-season points per game: the level explains 39% (QB), 44% (RB), 47% (WR) and 38% (TE) of the differences between
   players in held-out seasons, against 17–24% for last season alone.
-- In season the blend beats either piece alone. For WRs after week 6, it explains 50%, against 39% for the preseason
-  level and 27% for this season's points.
-- On simulated 12-team leagues drafted from each of 2016–2025, the 80% MaxPF range held the real result 85% of the time
-  from the preseason and about 89% during the season. The old version of this app, with a fresh bell-curve draw every
-  week and no injuries, held it 28% of the time.
-- The chance of a top-3 pick scored 0.10 after week 6 and 0.07 after week 11 (Brier score, lower is better), against
+- In season, for points per game over the rest of the fantasy regular season, the level explains 39% (QB), 53% (RB),
+  51% (WR) and 44% (TE) of the differences between players in held-out seasons. Before the Nov 27 2026 refinement it
+  was 35%, 51%, 50% and 43%.
+- On simulated 12-team leagues drafted from each of 2016–2025, the 80% MaxPF range held the real result 79% of the
+  time from the preseason and 84–88% during the season. The old version of this app, with a fresh bell-curve draw
+  every week and no injuries, held it 28% of the time.
+- The chance of a top-3 pick scored 0.10 after week 6 and 0.06 after week 11 (Brier score, lower is better), against
   0.19 for a blind guess.
+- Tested and left out: usage data for next season's level (last season's points already carry it).
 
 **Next season (second tab).** Rosters as they stand now, no trades or pickups, each player a year older.
 - Each veteran's next-season level comes from this season and the two before, the same way as the preseason level.

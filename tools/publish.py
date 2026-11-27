@@ -2,7 +2,7 @@
 odds, next season's, the check against Sleeper's Max PF) and history.json (one snapshot per run, so the page can show
 how the odds moved). A league that fails keeps its previous numbers, with the error recorded.
 
-usage: python3 -I tools/publish.py <config.json> <out_dir> [--mock <dir>] [--games-csv <file>]
+usage: python3 -I tools/publish.py <config.json> <out_dir> [--mock <dir>] [--games-csv <file>] [--usage-dir <dir>]
 
 config.json: {"username": "sleeper name", "leagues": ["optional league ids"], "sims": 4000, "seed": 1}
 Without "leagues", every dynasty league the user has this season is used (all of them if none is marked dynasty).
@@ -72,9 +72,14 @@ def rows_next(L, rn, res, nr):
     return out, [[r3(v) for v in row] for row in sp]
 
 
-def run_league(c, lid, user_id, sims, seed, games_csv):
+def local_files(d):
+    """fetch(url) -> bytes from a folder holding copies of the downloads (tests)."""
+    return None if not d else (lambda url: open(os.path.join(d, os.path.basename(url)), 'rb').read())
+
+
+def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
-    L = lg.load(c, lid, fetch_csv=fetch_csv)
+    L = lg.load(c, lid, fetch_csv=fetch_csv, fetch_bytes=local_files(usage_dir))
     res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed)
     me = None
     for i, r in enumerate(sorted(c.rosters(lid), key=lambda r: r.get('roster_id', 0))):
@@ -135,7 +140,7 @@ def snapshot(at, d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('config'); ap.add_argument('out')
-    ap.add_argument('--mock'); ap.add_argument('--games-csv')
+    ap.add_argument('--mock'); ap.add_argument('--games-csv'); ap.add_argument('--usage-dir')
     a = ap.parse_args()
     cfg = json.load(open(a.config))
     c = mock_client(a.mock) if a.mock else Sleeper()
@@ -162,7 +167,7 @@ def main():
     for lid in leagues:
         print('league', lid, flush=True)
         try:
-            d = run_league(c, lid, user_id, sims, seed, a.games_csv)
+            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir)
             d['updated'] = at
             d['error'] = None
             h = hist.setdefault(lid, [])

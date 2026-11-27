@@ -48,7 +48,9 @@ def find_leagues(username, season):
 def run(league_id, n_sims, seed):
     games_csv = os.environ.get('MAXPF_GAMES_CSV')
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
-    L = lg.load(client(), league_id, fetch_csv=fetch_csv)
+    usage_dir = os.environ.get('MAXPF_USAGE_DIR')              # tests: local copies of the usage and players files
+    fetch_bytes = (lambda url: open(os.path.join(usage_dir, os.path.basename(url)), 'rb').read()) if usage_dir else None
+    L = lg.load(client(), league_id, fetch_csv=fetch_csv, fetch_bytes=fetch_bytes)
     res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=n_sims, seed=seed)
     nxt = None
     try:
@@ -166,7 +168,8 @@ with tab_now:
         st.dataframe(tb.sort_values('Level', ascending=False), hide_index=True, width='stretch',
                      column_config={'Plays next': st.column_config.NumberColumn(format='percent')})
         st.caption('Level: expected points per game when he plays, in this league\u2019s scoring. Preseason level: from his last '
-                   'seasons and age. Plays next: chance he plays his next game.')
+                   'seasons and age. Expected pts/G: what his targets, carries and throws this season usually produce '
+                   '(nflverse usage model); the level leans partly on it. Plays next: chance he plays his next game.')
 
 with tab_next:
     if not nxt or 'error' in nxt:

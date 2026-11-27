@@ -10,6 +10,7 @@ import pandas as pd
 from . import model
 from . import schedule as nfl_schedule
 from . import scoring as sc
+from . import usage
 from .lineup import parse_slots, count_vectors, best_and_started, CORE, SOLO
 from .sim import Player, Team, Season
 
@@ -107,7 +108,8 @@ def last_scored_week(league, state):
     return 0
 
 
-def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None):
+def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None, fetch_bytes=None):
+    """fetch_csv() -> NFL games CSV text and fetch_bytes(url) -> bytes replace the downloads in tests."""
     league = client.league(league_id)
     if not league:
         raise RuntimeError(f'League {league_id} not found on Sleeper.')
@@ -199,6 +201,20 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     if taxi_listed is False:
         notes.append("Taxi players aren't on Sleeper's weekly lists, so they're left out here (check the rebuild table).")
 
+    # usage-based expected points this season (nflverse ffopportunity) and NFL draft slots (for rookies' levels)
+    progress('Usage-based expected points')
+    luck_w, nfl_picks, use_x = {}, {}, False
+    if last:
+        try:
+            luck_w = usage.weekly_luck(S, scoring, fetch=fetch_bytes)
+            use_x = bool(luck_w)
+        except Exception as e:  # file not reachable: levels lean on points alone (the fallback fit)
+            notes.append(f'Usage-based expected points unavailable ({type(e).__name__}); levels use points scored alone.')
+    try:
+        nfl_picks = usage.draft_picks(fetch=fetch_bytes)
+    except Exception:
+        nfl_picks = {}
+
     players, prow, raw = [], [], []
     for i, r in enumerate(rosters):
         ids = list(dict.fromkeys((r.get('players') or []) + (r.get('taxi') or []) + (r.get('reserve') or [])))
@@ -215,8 +231,14 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 x = (past[j] or {}).get(pid)
                 g = sc.games(x)
                 hist.append((sc.league_points(x, scoring) / g, g) if g > 0 else (0.0, 0.0))
-            pre, pre_sd = model.preseason_level(pos, hist, age, M[pos], yexp)
-            # this season so far
+            gsis = usage.gsis_of(pid, p)
+            W = model.history_weight(pos, hist)
+            rookie = pos in model.CORE and W == 0 and (yexp or 0) == 0
+            pick = None
+            if rookie and gsis and gsis in nfl_picks:
+                pick = nfl_picks[gsis] or 300.0             # undrafted: starts like the latest picks
+            pre, pre_sd = model.preseason_level(pos, hist, age, M[pos], yexp, pick=pick)
+            # this season so far: points, and usage-based expected points where the usage file has the game
             gw = {}
             for w in done_weeks:
                 x = (weekly.get(w) or {}).get(pid)
@@ -224,8 +246,11 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     gw[w] = sc.league_points(x, scoring)
             if pos in SOLO and not gw and pid in solo_pts:
                 gw = dict(solo_pts[pid])
+            games = [(w, gw[w], gw[w] - luck_w[(gsis, w)] if use_x and gsis and (gsis, w) in luck_w else None) for w in sorted(gw)]
             n, c = len(gw), (np.mean(list(gw.values())) if gw else 0.0)
-            level, sd = model.inseason_level(pos, pre, pre_sd, n, c)
+            xs = [g[2] for g in games if g[2] is not None]
+            level, sd = model.inseason_level(pos, pre, pre_sd, games, W=W, rookie=rookie, started=last >= 2,
+                                             tier=model.tier_of(pos, pre, M[pos]), use_x=use_x)
             tier = model.tier_of(pos, level, M[pos])
             status = p.get('injury_status')
             lost = 0.0
@@ -248,6 +273,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                         'hist': hist, 'n': n, 'c': float(c), 'status': status})
             prow.append({'Team': names[i], 'Player': name, 'Pos': pos, 'NFL': team or 'FA', 'Age': round(age, 1) if np.isfinite(age) else None,
                          'Level': round(level, 1), 'Preseason level': round(pre, 1), 'Games': n, 'Pts/G': round(c, 1) if n else None,
+                         'Expected pts/G': round(float(np.mean(xs)), 1) if xs else None,
                          'Status': status or '', 'Plays next': round(pf, 2), 'IR': pid in reserve_ids,
                          'Taxi': pid in (r.get('taxi') or [])})
 

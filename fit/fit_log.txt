@@ -12,11 +12,11 @@ Weekly scatter (points / level) by position and tier: share of near-zero games, 
   WR tier 0: n=17235 zero 22% p90 2.54 sd 1.43 mean 1.09 | tier 1: n=6698 zero 3% p90 1.96 sd 0.71 mean 1.03 | tier 2: n=3384 zero 1% p90 1.81 sd 0.59 mean 1.02
   TE tier 0: n=9259 zero 22% p90 2.57 sd 1.44 mean 1.10 | tier 1: n=2779 zero 3% p90 2.08 sd 0.78 mean 1.04 | tier 2: n=1373 zero 2% p90 1.93 sd 0.66 mean 1.03
 
-Preseason uncertainty: sd of (actual / projected - 1), and the part that is true-level uncertainty
-  QB: total 0.30, from game-to-game noise 0.21, true level 0.22
-  RB: total 0.45, from game-to-game noise 0.31, true level 0.33
-  WR: total 0.36, from game-to-game noise 0.29, true level 0.22
-  TE: total 0.41, from game-to-game noise 0.30, true level 0.28
+Preseason level uncertainty (sd as a share of the level), after game-to-game noise, by tier 0 / 1 / 2:
+  QB: 0.33 / 0.17 / 0.11  (one value for all tiers: 0.22; n = 82 / 222 / 24)
+  RB: 0.37 / 0.31 / 0.20  (one value for all tiers: 0.33; n = 292 / 211 / 89)
+  WR: 0.22 / 0.23 / 0.17  (one value for all tiers: 0.22; n = 312 / 344 / 88)
+  TE: 0.29 / 0.29 / 0.18  (one value for all tiers: 0.28; n = 144 / 143 / 38)
 
 Rookie level (rounds 1-3) as a share of the pool average: mean, sd, n
   QB: 0.71, sd 0.32, n 59
@@ -24,11 +24,33 @@ Rookie level (rounds 1-3) as a share of the pool average: mean, sd, n
   WR: 0.61, sd 0.37, n 168
   TE: 0.55, sd 0.37, n 69
 
-In-season: preseason level counts as K1 games against this season's points per game (target: rest of the season to week 14). R2 by week: preseason only / this season only / blend
-  QB: K1 7.2 games (weeks 1-6: 7.4, 7-13: 6.8; implied by noise/uncertainty 8.0)  wk3: 0.26/-0.29/0.34  wk6: 0.19/-0.01/0.31  wk9: 0.18/0.12/0.29  wk11: 0.10/0.15/0.22
-  RB: K1 4.2 games (weeks 1-6: 4.2, 7-13: 4.2; implied by noise/uncertainty 9.5)  wk3: 0.39/0.19/0.51  wk6: 0.35/0.40/0.53  wk9: 0.30/0.39/0.49  wk11: 0.22/0.36/0.41
-  WR: K1 7.0 games (weeks 1-6: 7.3, 7-13: 6.6; implied by noise/uncertainty 20.4)  wk3: 0.42/-0.09/0.50  wk6: 0.39/0.27/0.50  wk9: 0.31/0.32/0.42  wk11: 0.26/0.29/0.35
-  TE: K1 6.3 games (weeks 1-6: 7.8, 7-13: 4.9; implied by noise/uncertainty 13.7)  wk3: 0.35/-0.10/0.43  wk6: 0.27/0.10/0.37  wk9: 0.21/0.24/0.36  wk11: 0.16/0.26/0.31
+Rookie year by NFL draft pick: level as a share of the pool average (those who played), and chance of no games
+  QB 1-10: 0.86, no games 4% (n=28)  11-32: 0.80, no games 8% (n=13)  33-64: 0.68, no games 20% (n=10)  65-100: 0.53, no games 28% (n=18)  101-150: 0.53, no games 38% (n=26)  151-299: 0.50, no games 69% (n=52)
+  RB 1-10: 1.50, no games 3% (n=7)  11-32: 1.06, no games 3% (n=10)  33-64: 0.94, no games 3% (n=32)  65-100: 0.70, no games 3% (n=37)  101-150: 0.50, no games 8% (n=72)  151-299: 0.36, no games 21% (n=127)
+  WR 1-10: 0.95, no games 3% (n=17)  11-32: 0.84, no games 3% (n=37)  33-64: 0.64, no games 3% (n=62)  65-100: 0.48, no games 6% (n=54)  101-150: 0.35, no games 7% (n=70)  151-299: 0.31, no games 33% (n=165)
+  TE 1-10: 0.91, no games 0% (n=4)  11-32: 0.91, no games 0% (n=10)  33-64: 0.61, no games 4% (n=28)  65-100: 0.50, no games 11% (n=28)  101-150: 0.46, no games 12% (n=49)  151-299: 0.39, no games 42% (n=74)
+
+In season, not played yet once the season is under way: they score 0.69 (tier 0, n=304), 0.78 (tier 1, n=64), 0.96 (tier 2, n=15) of their preseason level when they play
+In season: held-out R2 for the rest of the season (weeks k+1 to 14), checkpoints 1-13 together and at 3/6/9/11
+  QB before: preseason level as K1 games  R2 0.345 [3: 0.405 6: 0.379 9: 0.346 11: 0.219]  K1 7.15
+  QB no usage data (fallback)             R2 0.383 [3: 0.449 6: 0.428 9: 0.381 11: 0.247]  K1 9.10, Kr 7.10, W0 0.50
+  QB new                                  R2 0.390 [3: 0.462 6: 0.440 9: 0.382 11: 0.256]  K1 6.68, Kr 5.74, W0 0.50, alpha 0.49
+  RB before: preseason level as K1 games  R2 0.508 [3: 0.530 6: 0.546 9: 0.498 11: 0.423]  K1 4.19
+  RB no usage data (fallback)             R2 0.524 [3: 0.554 6: 0.561 9: 0.512 11: 0.436]  K1 5.02, Kr 4.01, W0 13.26
+  RB new                                  R2 0.530 [3: 0.563 6: 0.567 9: 0.516 11: 0.442]  K1 3.56, Kr 2.86, W0 12.74, alpha 0.57
+  WR before: preseason level as K1 games  R2 0.499 [3: 0.558 6: 0.546 9: 0.479 11: 0.413]  K1 6.07
+  WR no usage data (fallback)             R2 0.507 [3: 0.571 6: 0.550 9: 0.482 11: 0.423]  K1 7.92, Kr 3.55, W0 12.33
+  WR new                                  R2 0.510 [3: 0.577 6: 0.553 9: 0.483 11: 0.420]  K1 5.78, Kr 2.59, W0 13.28, alpha 0.62
+  TE before: preseason level as K1 games  R2 0.427 [3: 0.489 6: 0.448 9: 0.429 11: 0.368]  K1 6.22
+  TE no usage data (fallback)             R2 0.432 [3: 0.500 6: 0.450 9: 0.430 11: 0.368]  K1 6.96, Kr 6.02, W0 40.03
+  TE new                                  R2 0.442 [3: 0.517 6: 0.467 9: 0.435 11: 0.375]  K1 4.52, Kr 3.74, W0 49.24, alpha 0.37
+
+Rookie level uncertainty with the NFL draft slot known: QB 0.28, RB 0.52, WR 0.57, TE 0.35
+In-season narrowing of the level uncertainty (Ku games); predicted vs real spread at weeks 3 / 6 / 9 / 11, tiers 1-2:
+  QB: Ku 8.5; 0.17 vs 0.18 | 0.16 vs 0.14 | 0.15 vs 0.12 | 0.14 vs 0.12
+  RB: Ku 2.0; 0.23 vs 0.25 | 0.19 vs 0.21 | 0.17 vs 0.21 | 0.16 vs 0.17
+  WR: Ku 2.9; 0.19 vs 0.18 | 0.17 vs 0.16 | 0.15 vs 0.18 | 0.14 vs 0.18
+  TE: Ku 5.6; 0.25 vs 0.24 | 0.22 vs 0.20 | 0.20 vs 0.16 | 0.19 vs 0.24
 
 Availability by tier (0 = below 80% of the pool average, 1 = 80-120%, 2 = above): chance of missing the next game after playing; chance of still being out after 1, 2, 3, 4, 5+ missed games
   QB tier 0: miss next 26.0%; still out 78%, 75%, 81%, 83%, 84%; long-run share ~47% (n=1226)
@@ -66,10 +88,4 @@ Next season: chance of no games at all (retirement included), rosterable players
   WR tier 0: <=25 9%, 26-29 21%, 30-32 36%, 33+ 57%  tier 1: <=25 5%, 26-29 5%, 30-32 8%, 33+ 8%  tier 2: <=25 0%, 26-29 0%, 30-32 0%, 33+ 0%
   TE tier 0: <=25 7%, 26-29 17%, 30-32 32%, 33+ 53%  tier 1: <=25 3%, 26-29 2%, 30-32 6%, 33+ 17%  tier 2: <=25 3%, 26-29 0%, 30-32 0%, 33+ 0%
 
-Rookie year by NFL draft pick: level as a share of the pool average (those who played), and chance of no games
-  QB 1-10: 0.86, no games 4% (n=28)  11-32: 0.80, no games 8% (n=13)  33-64: 0.68, no games 20% (n=10)  65-100: 0.53, no games 28% (n=18)  101-150: 0.53, no games 38% (n=26)  151-299: 0.50, no games 69% (n=52)
-  RB 1-10: 1.50, no games 3% (n=7)  11-32: 1.06, no games 3% (n=10)  33-64: 0.94, no games 3% (n=32)  65-100: 0.70, no games 3% (n=37)  101-150: 0.50, no games 8% (n=72)  151-299: 0.36, no games 21% (n=127)
-  WR 1-10: 0.95, no games 3% (n=17)  11-32: 0.84, no games 3% (n=37)  33-64: 0.64, no games 3% (n=62)  65-100: 0.48, no games 6% (n=54)  101-150: 0.35, no games 7% (n=70)  151-299: 0.31, no games 33% (n=165)
-  TE 1-10: 0.91, no games 0% (n=4)  11-32: 0.91, no games 0% (n=10)  33-64: 0.61, no games 4% (n=28)  65-100: 0.50, no games 11% (n=28)  101-150: 0.46, no games 12% (n=49)  151-299: 0.39, no games 42% (n=74)
-
-wrote /tmp/nfl/work/params.json
+wrote /tmp/nfl/work/params_new.json
