@@ -119,3 +119,18 @@ def first_game(status, pos='WR', tier=1):
         return 0.99, 0
     h = sp.get('healthy', 0.95)
     return (h[tier] if isinstance(h, list) else h), 0
+
+
+def next_season_out(pos, tier, age):
+    """Chance a player plays no games next season, retirement included (projections made a season ahead)."""
+    if pos in SOLO:
+        return 0.05
+    tab = params().get('next_season_out', {}).get(pos, {}).get(str(tier))
+    if not tab:
+        return 0.1
+    if age is None or not np.isfinite(age):
+        band = '26-29'
+    else:
+        band = '<=25' if age < 25.5 else '26-29' if age < 29.5 else '30-32' if age < 32.5 else '33+'
+    v = tab.get(band)
+    return float(v) if v is not None else 0.1

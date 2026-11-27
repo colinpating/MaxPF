@@ -32,6 +32,13 @@ class LeagueInputs:
     check: pd.DataFrame                         # rebuilt MaxPF vs Sleeper's, per team
     picks: dict = field(default_factory=dict)   # (season, round, original roster index) -> current owner index
     notes: list = field(default_factory=list)
+    raw: list = field(default_factory=list)     # per rostered player: history, this season, age, ... (next-season step)
+    M: dict = field(default_factory=dict)       # position averages used this season (last season's pool)
+    M_now: dict = field(default_factory=dict)   # this season's pool averages so far (next season's M)
+    waiver_next: dict = field(default_factory=dict)  # next-season level of the best unrostered players, by position
+    draft_rounds: int = 4
+    scoring: dict = field(default_factory=dict)
+    format: dict = field(default_factory=dict)  # superflex, TE premium
 
 
 def _f(x, default=0.0):
@@ -191,7 +198,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     if taxi_listed is False:
         notes.append("Taxi players aren't on Sleeper's weekly lists, so they're left out here (check the rebuild table).")
 
-    players, prow = [], []
+    players, prow, raw = [], [], []
     for i, r in enumerate(rosters):
         ids = list(dict.fromkeys((r.get('players') or []) + (r.get('taxi') or []) + (r.get('reserve') or [])))
         for pid in ids:
@@ -236,6 +243,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 if last == 0:
                     lost = model.season_out(pos, tier, age)
             players.append(Player(pid, name, pos, team, i, float(level), float(sd), tier, float(pf), int(run0), float(lost)))
+            raw.append({'pid': pid, 'name': name, 'pos': pos, 'team': team, 'owner': i, 'age': age, 'yexp': yexp,
+                        'hist': hist, 'n': n, 'c': float(c), 'status': status})
             prow.append({'Team': names[i], 'Player': name, 'Pos': pos, 'NFL': team or 'FA', 'Age': round(age, 1) if np.isfinite(age) else None,
                          'Level': round(level, 1), 'Preseason level': round(pre, 1), 'Games': n, 'Pts/G': round(c, 1) if n else None,
                          'Status': status or '', 'Plays next': round(pf, 2), 'IR': pid in reserve_ids,
@@ -251,6 +260,36 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         teams.append(Team(r['roster_id'], names[i], banked_maxpf=ppts if last else 0.0,
                           wins=_f(s_.get('wins')), losses=_f(s_.get('losses')), ties=_f(s_.get('ties')),
                           pf=_f(s_.get('fpts')) + _f(s_.get('fpts_decimal')) / 100))
+
+    # this season's pool averages so far (next season's M), and the best unrostered players for next season
+    rostered = {pid for r in rosters for pid in (r.get('players') or []) + (r.get('taxi') or []) + (r.get('reserve') or [])}
+    now = {}
+    for w in done_weeks:
+        for pid, x in (weekly.get(w) or {}).items():
+            if sc.games(x) > 0:
+                a = now.setdefault(pid, [0.0, 0])
+                a[0] += sc.league_points(x, scoring); a[1] += 1
+    M_now = {}
+    for pos in CORE:
+        v = sorted([t / g for pid, (t, g) in now.items() if g >= 4 and player_info(pid, db)[0] == pos], reverse=True)[:pool_n[pos]]
+        M_now[pos] = float(np.mean(v)) if len(v) >= 10 else M[pos]
+    for pos in SOLO:
+        M_now[pos] = M[pos]
+    fa = {pos: [] for pos in CORE}
+    for pid in set(now) | set(past[1] or {}):
+        pos, team, _, p = player_info(pid, db)
+        if pos not in CORE or pid in rostered:
+            continue
+        t, g = now.get(pid, (0.0, 0))
+        hist_next = [(t / g, g) if g else (0.0, 0.0)]
+        for j in (1, 2):
+            x = (past[j] or {}).get(pid)
+            gg = sc.games(x)
+            hist_next.append((sc.league_points(x, scoring) / gg, gg) if gg > 0 else (0.0, 0.0))
+        age = age_at(p, S + 1)
+        lv, _ = model.preseason_level(pos, hist_next, age, M_now[pos], (p.get('years_exp') or 0) + 1)
+        fa[pos].append(lv)
+    waiver_next = {pos: float(np.mean(sorted(v, reverse=True)[:12])) if len(v) >= 12 else 0.5 * M_now[pos] for pos, v in fa.items()}
 
     progress('Schedule')
     reg_left = [w for w in range(max(last + 1, start_week), reg_end + 1)]
@@ -284,8 +323,11 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 picks[(int(t['season']), int(t['round']), rid_index[t['roster_id']])] = rid_index[t['owner_id']]
     except Exception:
         pass
+    fmt = {'superflex': any(len(f) == 4 for f in slots.flex) or slots.dedicated.get('QB', 0) > 1,
+           'tep': float(scoring.get('bonus_rec_te') or 0) > 0}
     return LeagueInputs(league_id, league.get('name') or 'League', S, players, teams, slots, season, last, reg_end, P,
-                        pd.DataFrame(prow), check, picks, notes)
+                        pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
+                        draft_rounds=int(st.get('draft_rounds') or 4), scoring=scoring, format=fmt)
 
 
 def rebuild_check(rosters, names, mups, db, slots, reg_end, rid_index):

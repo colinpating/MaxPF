@@ -32,3 +32,19 @@ and the draft order.
   week and no injuries, held it 28% of the time.
 - The chance of a top-3 pick scored 0.10 after week 6 and 0.07 after week 11 (Brier score, lower is better), against
   0.19 for a blind guess.
+
+**Next season (second tab).** Rosters as they stand now, no trades or pickups, each player a year older.
+- Each veteran's next-season level comes from this season and the two before, the same way as the preseason level.
+- Each player also gets a chance of playing no games next season (retired, released or hurt all year), by position,
+  age and level. Deep-bench players 33 and older are gone about half the time; starters rarely are.
+- In each simulation, this season's finish sets the rookie-draft order (and traded picks follow their owners).
+  Picks go down the NFL prospect model's board for this league's format, with some shuffle because other managers
+  rank differently. A rookie's year-one level comes from his projected NFL draft slot. For example, a running back
+  taken in the top 10 starts at about 1.5× an average rostered back.
+- Each team can always add a waiver-level player at any position.
+- Next season's schedule and byes aren't out yet, so they're random.
+
+How well it works: on simulated leagues projected from the end of each of 2016–2023, the next season's real MaxPF fell
+inside the 80% range 81% of the time. The typical miss was 215 points, against 244 for "same as this season" and 296
+for ignoring aging and retirements, and the ranking matched better (0.34 against 0.25). A year out, the pick order is
+very uncertain: the chance of a top-3 pick scored 0.17, against 0.19 for a blind guess.

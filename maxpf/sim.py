@@ -25,6 +25,7 @@ class Player:
     p_first: float = 0.95    # chance he plays his next game
     run0: int = 0            # games already missed before the next one
     p_lost: float = 0.0      # chance he plays no games at all from here (used for preseason projections)
+    draws: object = None     # optional per-simulation level (n_sims,), e.g. which rookie a draft pick becomes
 
 
 @dataclass
@@ -75,12 +76,19 @@ def bracket_order(B):
     return order
 
 
-def _true_levels(players, rng, n):
-    lvl = np.array([p.level for p in players])
+def _base_levels(players, s0, n):
+    lvl = np.tile(np.array([p.level for p in players], np.float32), (n, 1))
+    for i, p in enumerate(players):
+        if p.draws is not None:
+            lvl[:, i] = p.draws[s0:s0 + n]
+    return lvl
+
+
+def _true_levels(players, base, rng):
     sd = np.array([p.rel_sd for p in players])
     sig = np.sqrt(np.log1p(sd ** 2))
-    z = rng.standard_normal((n, len(players)))
-    return lvl[None, :] * np.exp(sig[None, :] * z - sig[None, :] ** 2 / 2)
+    z = rng.standard_normal(base.shape)
+    return base * np.exp(sig[None, :] * z - sig[None, :] ** 2 / 2)
 
 
 def _availability(players, season, rng, n):
@@ -159,15 +167,15 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         pos_idx = {k: np.array(v, int) for k, v in pos_idx.items()}
         have = {k: len(v) for k, v in pos_idx.items()}
         team_cols.append(cols); team_pos.append(pos_idx); team_combos.append(count_vectors(slots, have))
-    level = np.array([p.level for p in players], np.float32)
     MAX = np.zeros((n_sims, W, T), np.float32)
     ACT = np.zeros((n_sims, W, T), np.float32)
     for s0 in range(0, n_sims, chunk):
         n = min(chunk, n_sims - s0)
-        true = _true_levels(players, rng, n).astype(np.float32)
+        base = _base_levels(players, s0, n)
+        true = _true_levels(players, base, rng).astype(np.float32)
         act = _availability(players, season, rng, n)
         scores = true[:, None, :] * _scatter(players, rng, (n, W, len(players))) * act
-        expected = level[None, None, :] * act
+        expected = base[:, None, :] * act
         for t in range(T):
             c = team_cols[t]
             if not len(c):

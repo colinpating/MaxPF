@@ -10,7 +10,9 @@ included, is simulated player by player: a data-driven level for every player, h
 Mike Clay's ESPN projections are no longer used.
 
 - **App:** `streamlit run app.py` (or `Launch MaxPF.bat`); deployed on Streamlit Cloud from `master`.
-- **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`.
+- **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`; add `--next` for next season.
+- **Rookie board:** refresh with `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/rookies_2027.csv`
+  whenever the prospect model's board changes (and after the NFL draft, when real picks replace projected ones).
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
 
 ## Layout
@@ -22,12 +24,15 @@ Mike Clay's ESPN projections are no longer used.
 | `maxpf/lineup.py` | Exact best-lineup math (MaxPF) and the lineup a manager would start |
 | `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
+| `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
+| `data/rookies_<year>.csv` | Rookie board from the NFL prospect model (`tools/export_rookies.py`) |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
 | `tests/` | Lineup math vs an exact solver; mock leagues built from real NFL data for end-to-end runs |
 
 ## Tests
 ```
 python -I tests/test_lineup.py
+python -I fit/backtest_next.py /path/to/nfl 2000           # one-season-ahead check
 python -I fit/download.py /path/to/nfl                 # nflverse files (needs pyarrow)
 python -I tests/make_mock_league.py /path/to/nfl /path/to/mock
 python -I tests/run_mock.py /path/to/mock mock_sf /path/to/nfl/games.csv

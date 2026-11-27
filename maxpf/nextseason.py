@@ -1,0 +1,158 @@
+"""Next season: rosters as they stand now (no trades), a year older, minus whoever doesn't play, plus the rookies
+each team's picks become; then the whole season, playoffs included, for the draft after it.
+
+- Veterans: next-season level from this season and the two before (games-weighted, pulled toward average, age).
+- Gone next season (retired, cut or hurt all year): chance by position, tier and age, fitted on 2015-2025.
+- Rookies: in each simulated season this year's finish sets next year's rookie-draft order; picks go down the prospect
+  model's board (by this league's format) with some shuffle, since other managers rank differently. A rookie's
+  year-one level comes from his projected NFL draft slot.
+- Waiver floor: each team can always add the kind of player that's left on waivers, so a hole at a position costs
+  at most down to that level.
+- Next season's schedule and byes aren't out: each batch of simulations gets a random schedule and random byes.
+"""
+import numpy as np
+import pandas as pd
+
+from . import model
+from .sim import Player, Team, Season, Result, simulate
+
+CORE = ('QB', 'RB', 'WR', 'TE')
+
+
+def rookie_level(pos, pick, M):
+    bins = model.params()['rookie_by_pick'][pos]
+    for b in bins:
+        if b['from'] <= pick <= b['to']:
+            return b['ratio'] * M, b['no_games']
+    b = bins[-1]
+    return b['ratio'] * M, b['no_games']
+
+
+def board_values(board, fmt):
+    v = board['value'].copy()
+    qb, te = board.pos == 'QB', board.pos == 'TE'
+    v[qb] = board.loc[qb, 'value_sf' if fmt.get('superflex') else 'value_1qb']
+    if fmt.get('tep'):
+        v[te] = board.loc[te, 'value_tep']
+    return v
+
+
+def round_robin(T, weeks, rng):
+    teams = list(rng.permutation(T))
+    rounds = []
+    for _ in range(T - 1):
+        rounds.append([(teams[i], teams[T - 1 - i]) for i in range(T // 2)])
+        teams = [teams[0]] + [teams[-1]] + teams[1:-1]
+    return {w: rounds[(w - 1) % (T - 1)] for w in weeks}
+
+
+def build(L, slot_now, board, seed=1):
+    """Players for next season. slot_now: (n_sims, T) this season's draft slots from the in-season simulation."""
+    rng = np.random.default_rng(seed)
+    n, T = slot_now.shape
+    S1 = L.season + 1
+    players, info = [], []
+    for r in L.raw:
+        pos = r['pos']
+        age = r['age'] + 1 if r['age'] is not None and np.isfinite(r['age']) else np.nan
+        M = L.M_now.get(pos, L.M[pos])
+        hist = [(r['c'], r['n'])] + list(r['hist'][:2])
+        lvl, sd = model.preseason_level(pos, hist, age, M, (r['yexp'] or 0) + 1)
+        tier = model.tier_of(pos, lvl, M)
+        lost = model.next_season_out(pos, tier, age)
+        if not r['team']:
+            lost = max(lost, 0.5)                       # no NFL team now: more likely gone (assumption)
+        players.append(Player(r['pid'], r['name'], pos, r['team'] or 'FA', r['owner'], float(lvl), float(sd), tier,
+                              model.first_game(None, pos, tier)[0], 0, float(lost)))
+        info.append({'Team': L.teams[r['owner']].name, 'Player': r['name'], 'Pos': pos, 'Age next': round(age, 1) if np.isfinite(age) else None,
+                     'Level now': round(next((p.level for p in L.players if p.pid == r['pid']), lvl), 1),
+                     'Level next': round(lvl, 1), 'Gone next season': round(lost, 2)})
+    # rookies
+    picks_note = None
+    if board is not None and len(board):
+        b = board.assign(v=board_values(board, L.format)).sort_values('v', ascending=False).reset_index(drop=True)
+        K = len(b)
+        rounds = max(0, min(L.draft_rounds, K // T))
+        rank = np.arange(1, K + 1)
+        noisy = rank[None, :] + rng.standard_normal((n, K)) * (1.5 + 0.2 * rank[None, :])
+        order = np.argsort(noisy, axis=1)                            # (n, K): rookie index taken at each overall pick
+        lvl_r = np.zeros(K); nog = np.zeros(K)
+        for i, x in b.iterrows():
+            lvl_r[i], nog[i] = rookie_level(x.pos, x.proj_pick, L.M_now.get(x.pos, L.M[x.pos]))
+        plays = rng.random((n, K)) >= nog[None, :]
+        rows = np.arange(n)
+        for rd in range(1, rounds + 1):
+            for o in range(T):
+                owner = L.picks.get((S1, rd, o), o)
+                overall = (rd - 1) * T + slot_now[:, o] - 1             # 0-based overall pick, per simulation
+                who = order[rows, overall]
+                lv = lvl_r[who] * plays[rows, who]
+                for pos in CORE:
+                    d = np.where(b.pos.values[who] == pos, lv, 0.0).astype(np.float32)
+                    if not d.any():
+                        continue
+                    typical = float(d[d > 0].mean()) if (d > 0).any() else 0.0
+                    tier = model.tier_of(pos, typical, L.M_now.get(pos, L.M[pos]))
+                    players.append(Player(f'pick{S1}.{rd}.{o}.{pos}', f"{S1} round {rd} pick ({L.teams[o].name}) as {pos}",
+                                          pos, 'ROOKIE', owner, typical, float(model.params()['rookie'][pos]['rel_sd']), tier,
+                                          model.first_game(None, pos, tier)[0], 0, 0.0, draws=d))
+        picks_note = f'{rounds} rookie rounds from the prospect model board ({K} prospects).'
+    # waiver floor
+    for t in range(T):
+        for pos in CORE:
+            lv = L.waiver_next.get(pos, 0.0)
+            tier = model.tier_of(pos, lv, L.M_now.get(pos, L.M[pos]))
+            players.append(Player(f'waiver.{t}.{pos}', f'Waiver {pos}', pos, 'WAIVER', t, float(lv), 0.3, tier,
+                                  model.first_game(None, pos, tier)[0], 0, 0.0))
+    return players, pd.DataFrame(info), picks_note
+
+
+def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
+    """Simulate next season in batches, each with its own random schedule and byes."""
+    T = len(L.teams)
+    weeks_reg = list(range(1, L.reg_end + 1))
+    po = [list(r) for r in L.sim.playoff_rounds]
+    weeks = weeks_reg + [w for r in po for w in r]
+    nfl = sorted({p.nfl_team for p in players if p.nfl_team not in ('FA', 'WAIVER')})
+    parts = []
+    edges = np.linspace(0, n_sims, batches + 1).astype(int)
+    for b in range(batches):
+        b0, b1 = edges[b], edges[b + 1]
+        rng = np.random.default_rng(seed * 1000 + b)
+        sched = round_robin(T, weeks_reg, rng)
+        byes = {t: {int(rng.integers(5, min(15, L.reg_end + 1)))} for t in nfl}
+        ps = []
+        for p in players:
+            q = Player(**{**p.__dict__})
+            if p.draws is not None:
+                q.draws = np.zeros(b1 - b0, np.float32) if without_rookies else p.draws[b0:b1]
+            ps.append(q)
+        season = Season(weeks=weeks, reg_weeks=weeks_reg, schedule=sched, byes=byes, playoff_teams=L.playoff_teams,
+                        playoff_rounds=po)
+        parts.append(simulate(ps, [Team(t.rid, t.name) for t in L.teams], L.slots, season, n_sims=b1 - b0, seed=seed * 7919 + b))
+    cat = lambda f: np.concatenate([getattr(r, f) for r in parts], 0)
+    wk = np.average(np.stack([r.week_maxpf for r in parts]), axis=0, weights=np.diff(edges))
+    return Result(teams=parts[0].teams, n_sims=n_sims, slot=cat('slot'), maxpf=cat('maxpf'), pf=cat('pf'), wins=cat('wins'),
+                  playoffs=cat('playoffs'), place=cat('place'), week_maxpf=wk)
+
+
+def summary_next(L, res_next, res_now, res_norook=None):
+    sp = res_next.slot_probs()
+    league_change = float(res_next.maxpf.mean() - res_now.maxpf.mean())
+    rows = []
+    for i, t in enumerate(L.teams):
+        mp = res_next.maxpf[:, i]
+        owner = L.picks.get((L.season + 2, 1, i))
+        r = {'Team': t.name,
+             'Exp pick': round(float(res_next.slot[:, i].mean()), 2),
+             'Pick 1': round(float(sp[i, 0]), 3),
+             'Top 3': round(float(sp[i, :3].sum()), 3),
+             'Playoffs': round(float(res_next.playoffs[:, i].mean()), 3),
+             'Proj MaxPF': round(float(mp.mean()), 1),
+             'Range (10-90%)': f"{np.percentile(mp, 10):,.0f}-{np.percentile(mp, 90):,.0f}",
+             'Change vs league': round(float((mp.mean() - res_now.maxpf[:, i].mean()) - league_change), 1)}
+        if res_norook is not None:
+            r['From rookies'] = round(float(mp.mean() - res_norook.maxpf[:, i].mean()), 1)
+        r['1st owned by'] = L.teams[owner].name if owner is not None else ''
+        rows.append(r)
+    return pd.DataFrame(rows).sort_values('Exp pick').reset_index(drop=True)

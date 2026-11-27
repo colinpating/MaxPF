@@ -11,7 +11,10 @@ import sys
 
 import pandas as pd
 
+import os
+
 from maxpf import league as lg
+from maxpf import nextseason as ns
 from maxpf.report import summary, slot_table
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper
@@ -25,6 +28,7 @@ def main():
     ap.add_argument('--sims', type=int, default=5000)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--csv', help='write the pick-odds table here')
+    ap.add_argument('--next', action='store_true', help='also project next season and the draft after it')
     a = ap.parse_args()
     c = Sleeper()
     lid = a.league_id
@@ -51,6 +55,14 @@ def main():
     print(L.check.to_string(index=False))
     if a.csv:
         S.to_csv(a.csv, index=False)
+    if a.next:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f'rookies_{L.season + 1}.csv')
+        board = pd.read_csv(path) if os.path.exists(path) else None
+        players, info, note = ns.build(L, res.slot, board, seed=a.seed)
+        rn = ns.simulate_next(L, players, a.sims, seed=a.seed)
+        nr = ns.simulate_next(L, players, a.sims, seed=a.seed, without_rookies=True) if board is not None else None
+        print(f'\nNext season ({L.season + 1}) and the {L.season + 2} draft. {note or "No rookie board: rookies left out."}')
+        print(ns.summary_next(L, rn, res, nr).to_string(index=False))
 
 
 if __name__ == '__main__':

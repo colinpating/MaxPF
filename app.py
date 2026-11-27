@@ -13,12 +13,14 @@ import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from maxpf import league as lg
+from maxpf import nextseason as ns
 from maxpf.report import summary, slot_table
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper, BASE
 
 st.set_page_config(page_title='MaxPF draft order', page_icon='🏈', layout='wide')
 MOCK = os.environ.get('MAXPF_MOCK_DIR')            # tests: read saved Sleeper responses instead of the API
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def client():
@@ -48,7 +50,19 @@ def run(league_id, n_sims, seed):
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
     L = lg.load(client(), league_id, fetch_csv=fetch_csv)
     res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=n_sims, seed=seed)
-    return L, res
+    nxt = None
+    try:
+        path = os.path.join(HERE, 'data', f'rookies_{L.season + 1}.csv')
+        board = pd.read_csv(path) if os.path.exists(path) else None
+        players, info, note = ns.build(L, res.slot, board, seed=seed)
+        res_next = ns.simulate_next(L, players, n_sims, seed=seed)
+        res_norook = ns.simulate_next(L, players, n_sims, seed=seed, without_rookies=True) if board is not None else None
+        nxt = {'res': res_next, 'norook': res_norook, 'info': info,
+               'note': note or f'No {L.season + 1} rookie board in data/, so rookies are left out.',
+               'board_source': ', '.join(sorted(set(board.source))) if board is not None and 'source' in board else ''}
+    except Exception as e:                      # the next-season view is extra; keep this season's results
+        nxt = {'error': str(e)}
+    return L, res, nxt
 
 
 st.title('MaxPF draft order')
@@ -92,67 +106,95 @@ if 'out' not in st.session_state:
         st.markdown(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs', 'how_it_works.md')).read())
     st.stop()
 
-L, res = st.session_state['out']
+L, res, nxt = st.session_state['out']
 T = len(L.teams)
-left = [w for w in L.sim.reg_weeks]
-st.subheader(f'{L.name}: {L.season + 1} rookie draft')
-if left:
-    st.caption(f'Banked through week {L.last_scored}; simulating weeks {left[0]}–{left[-1]} and the playoffs '
-               f'({res.n_sims:,} seasons). {L.playoff_teams} playoff teams; slots: {L.slots.label()}.')
-else:
-    st.caption(f'Regular season complete; simulating the playoffs ({res.n_sims:,} seasons).')
-for n in L.notes:
-    st.info(n)
-
-S = summary(L, res)
 H = 35 * (T + 1) + 3                                  # show every team without scrolling the table
-st.markdown('**Pick odds**')
-st.dataframe(
-    S, hide_index=True, width='stretch', height=H,
-    column_config={
-        'Playoffs': st.column_config.NumberColumn('Playoffs', format='percent'),
-        'Pick 1': st.column_config.NumberColumn('Pick 1', format='percent'),
-        'Top 3': st.column_config.NumberColumn('Top 3', format='percent'),
-        'MaxPF so far': st.column_config.NumberColumn(format='%.1f'),
-        'Proj MaxPF': st.column_config.NumberColumn('Proj MaxPF', format='%.1f', help='Regular season, average of the simulations'),
-        'Exp pick': st.column_config.NumberColumn('Exp pick', format='%.1f'),
-    })
+PCT = {c: st.column_config.NumberColumn(c, format='percent') for c in ('Pick 1', 'Top 3', 'Playoffs')}
 
-st.markdown('**Chance of each pick**')
-ST = slot_table(L, res)
-picks = [c for c in ST.columns if c != 'Team']
+
 def shade(v):
     return f'background-color: rgba(56, 139, 253, {0.08 + 0.85 * v:.2f})' if v >= 0.005 else ''
 
 
-st.dataframe(ST.style.format({c: (lambda v: '' if v < 0.005 else f'{v:.0%}') for c in picks}).map(shade, subset=picks),
-             hide_index=True, width='stretch', height=H)
+def pick_grid(probs, names, exp):
+    df = pd.DataFrame(probs, columns=[str(k + 1) for k in range(probs.shape[1])])
+    df.insert(0, 'Team', names)
+    df = df.assign(_e=exp).sort_values('_e').drop(columns='_e').reset_index(drop=True)
+    cols = [c for c in df.columns if c != 'Team']
+    st.dataframe(df.style.format({c: (lambda v: '' if v < 0.005 else f'{v:.0%}') for c in cols}).map(shade, subset=cols),
+                 hide_index=True, width='stretch', height=H)
 
-with st.expander('MaxPF by week, rest of the season'):
-    wk = [w for w in L.sim.reg_weeks]
-    if wk:
-        idx = [L.sim.weeks.index(w) for w in wk]
-        dfw = pd.DataFrame(res.week_maxpf[:, idx].round(1), columns=[f'Wk {w}' for w in wk])
-        dfw.insert(0, 'Team', [t.name for t in L.teams])
-        dfw['Banked'] = [round(t.banked_maxpf, 1) for t in L.teams]
-        st.dataframe(dfw, hide_index=True, width='stretch', height=H)
-        st.caption('Average simulated MaxPF per remaining week. Byes and injuries are in these.')
+
+st.subheader(L.name)
+for n in L.notes:
+    st.info(n)
+tab_now, tab_next = st.tabs([f'{L.season + 1} draft (this season)', f'{L.season + 2} draft (next season)'])
+
+with tab_now:
+    left = list(L.sim.reg_weeks)
+    if left:
+        st.caption(f'Banked through week {L.last_scored}; simulating weeks {left[0]}–{left[-1]} and the playoffs '
+                   f'({res.n_sims:,} seasons). {L.playoff_teams} playoff teams; slots: {L.slots.label()}.')
     else:
-        st.write('No regular-season weeks left.')
+        st.caption(f'Regular season complete; simulating the playoffs ({res.n_sims:,} seasons).')
+    S = summary(L, res)
+    st.markdown('**Pick odds**')
+    st.dataframe(S, hide_index=True, width='stretch', height=H, column_config={
+        **PCT, 'MaxPF so far': st.column_config.NumberColumn(format='%.1f'),
+        'Proj MaxPF': st.column_config.NumberColumn('Proj MaxPF', format='%.1f', help='Regular season, average of the simulations'),
+        'Exp pick': st.column_config.NumberColumn('Exp pick', format='%.1f')})
+    st.markdown('**Chance of each pick**')
+    pick_grid(res.slot_probs(), [t.name for t in L.teams], res.slot.mean(0))
+    with st.expander('MaxPF by week, rest of the season'):
+        if left:
+            idx = [L.sim.weeks.index(w) for w in left]
+            dfw = pd.DataFrame(res.week_maxpf[:, idx].round(1), columns=[f'Wk {w}' for w in left])
+            dfw.insert(0, 'Team', [t.name for t in L.teams])
+            dfw['Banked'] = [round(t.banked_maxpf, 1) for t in L.teams]
+            st.dataframe(dfw, hide_index=True, width='stretch', height=H)
+            st.caption('Average simulated MaxPF per remaining week. Byes and injuries are in these.')
+        else:
+            st.write('No regular-season weeks left.')
+    with st.expander('Check against Sleeper\u2019s Max PF'):
+        ck = L.check
+        st.caption(f"Each team's MaxPF rebuilt from Sleeper's weekly player points over {ck.attrs.get('weeks', 0)} completed "
+                   'weeks with this tool\u2019s lineup math. A gap near zero means the lineup rules match Sleeper.')
+        st.dataframe(ck, hide_index=True, width='stretch', height=H)
+    with st.expander('Player levels'):
+        tm = st.selectbox('Team', ['All'] + [t.name for t in L.teams], key='tm_now')
+        tb = L.table if tm == 'All' else L.table[L.table.Team == tm]
+        st.dataframe(tb.sort_values('Level', ascending=False), hide_index=True, width='stretch',
+                     column_config={'Plays next': st.column_config.NumberColumn(format='percent')})
+        st.caption('Level: expected points per game when he plays, in this league\u2019s scoring. Preseason level: from his last '
+                   'seasons and age. Plays next: chance he plays his next game.')
 
-with st.expander('Check against Sleeper’s Max PF'):
-    ck = L.check
-    st.caption(f"Each team's MaxPF rebuilt from Sleeper's weekly player points over {ck.attrs.get('weeks', 0)} completed "
-               'weeks with this tool’s lineup math. A gap near zero means the lineup rules match Sleeper.')
-    st.dataframe(ck, hide_index=True, width='stretch', height=H)
-
-with st.expander('Player levels'):
-    tm = st.selectbox('Team', ['All'] + [t.name for t in L.teams])
-    tb = L.table if tm == 'All' else L.table[L.table.Team == tm]
-    st.dataframe(tb.sort_values('Level', ascending=False), hide_index=True, width='stretch',
-                 column_config={'Plays next': st.column_config.NumberColumn(format='percent')})
-    st.caption('Level: expected points per game when he plays, in this league’s scoring. Preseason level: from his last '
-               'seasons and age. Plays next: chance he plays his next game.')
+with tab_next:
+    if not nxt or 'error' in nxt:
+        st.warning(f"Next season couldn't be projected: {(nxt or {}).get('error', 'unknown error')}")
+    else:
+        rn = nxt['res']
+        st.caption(f'Rosters as they stand now (no trades or pickups), a year older; this season\u2019s finish sets the '
+                   f'{L.season + 1} rookie draft in each simulation. {nxt["note"]} Next season\u2019s schedule and byes are '
+                   f'random. A year out the order is very uncertain: read these as leans.')
+        SN = ns.summary_next(L, rn, res, nxt['norook'])
+        st.markdown('**Pick odds a year out**')
+        st.dataframe(SN, hide_index=True, width='stretch', height=H, column_config={
+            **PCT, 'Proj MaxPF': st.column_config.NumberColumn('Proj MaxPF', format='%.1f', help='Next regular season'),
+            'Exp pick': st.column_config.NumberColumn('Exp pick', format='%.1f'),
+            'Change vs league': st.column_config.NumberColumn(format='%+.0f', help='Change from this season\u2019s projected MaxPF, '
+                                                               'relative to the league\u2019s average change'),
+            'From rookies': st.column_config.NumberColumn(format='%+.0f', help='Next season\u2019s MaxPF with the rookies minus without')})
+        st.markdown('**Chance of each pick**')
+        pick_grid(rn.slot_probs(), [t.name for t in L.teams], rn.slot.mean(0))
+        with st.expander('Players next season'):
+            tm2 = st.selectbox('Team', ['All'] + [t.name for t in L.teams], key='tm_next')
+            tb2 = nxt['info'] if tm2 == 'All' else nxt['info'][nxt['info'].Team == tm2]
+            st.dataframe(tb2.sort_values('Level next', ascending=False), hide_index=True, width='stretch',
+                         column_config={'Gone next season': st.column_config.NumberColumn(format='percent')})
+            st.caption('Level next: expected points per game next season when he plays. Gone next season: chance he plays no '
+                       'games (retired, released or hurt all year), by position, age and level, from 2015–2025.')
+        if nxt.get('board_source'):
+            st.caption(f"Rookie board: NFL prospect model ({nxt['board_source']}).")
 
 with st.expander('How it works'):
     st.markdown(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs', 'how_it_works.md')).read())
