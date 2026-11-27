@@ -1,5 +1,5 @@
 # Manual: saves Sleeper's weekly projections for past seasons to the "data" branch (sleeper_projections.csv.gz), for
-# testing them against real results. Sleeper still serves past weeks.
+# testing them against real results, and Sleeper's player ids (sleeper_players.csv.gz). Sleeper still serves past weeks.
 name: Collect Sleeper projections
 
 on:
@@ -32,7 +32,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan data
           git rm -rf -q .
-          cp /tmp/sleeper_projections.csv.gz .
-          git add sleeper_projections.csv.gz
+          cp /tmp/sleeper_projections.csv.gz /tmp/sleeper_players.csv.gz .
+          git add sleeper_projections.csv.gz sleeper_players.csv.gz
           git commit -q -m "Sleeper weekly projections ${{ inputs.first }}-${{ inputs.last }}"
           git push -f origin data

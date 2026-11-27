@@ -3,7 +3,11 @@ really happened (fit/README.md). Sleeper still serves past weeks' projections; r
 (the "Collect Sleeper projections" GitHub workflow does, and keeps the file on the repo's data branch).
 
 usage: python3 -I tools/collect_sleeper_projections.py <out.csv.gz> <first_season> <last_season> [last_week]
+
+Also writes sleeper_players.csv.gz next to it (Sleeper id, GSIS and ESPN ids, name, birth date, position, team), for
+matching Sleeper players to nflverse.
 """
+import os
 import csv
 import gzip
 import sys
@@ -33,6 +37,13 @@ def main():
     out, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     last_week = int(sys.argv[4]) if len(sys.argv) > 4 else 18
     players = get(f'{BASE}/players/nfl')
+    with gzip.open(os.path.join(os.path.dirname(os.path.abspath(out)), 'sleeper_players.csv.gz'), 'wt', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['player_id', 'gsis_id', 'espn_id', 'full_name', 'birth_date', 'position', 'team', 'years_exp'])
+        for pid, p in players.items():
+            if p.get('position') in POS:
+                w.writerow([pid, str(p.get('gsis_id') or '').strip(), p.get('espn_id') or '', p.get('full_name') or '',
+                            p.get('birth_date') or '', p.get('position'), p.get('team') or '', p.get('years_exp') if p.get('years_exp') is not None else ''])
     n = 0
     with gzip.open(out, 'wt', newline='') as f:
         w = csv.writer(f)
