@@ -1,0 +1,38 @@
+"""NFL bye weeks from the nflverse schedule (a public file on GitHub), cached for a day."""
+import io
+import os
+import time
+
+import pandas as pd
+import requests
+
+URL = 'https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv'
+CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'cache', 'nfl_games.csv')
+TO_SLEEPER = {'LA': 'LAR', 'STL': 'LAR', 'SD': 'LAC', 'OAK': 'LV'}
+
+
+def games(fetch_csv=None):
+    if fetch_csv is not None:
+        return pd.read_csv(io.StringIO(fetch_csv()))
+    if os.path.exists(CACHE) and time.time() - os.path.getmtime(CACHE) < 86400:
+        return pd.read_csv(CACHE)
+    r = requests.get(URL, timeout=60)
+    r.raise_for_status()
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    with open(CACHE, 'wb') as f:
+        f.write(r.content)
+    return pd.read_csv(io.BytesIO(r.content))
+
+
+def byes(season, last_week=18, fetch_csv=None):
+    """{Sleeper team abbreviation: set of regular-season weeks it doesn't play}. Empty if the schedule isn't out."""
+    g = games(fetch_csv)
+    g = g[(g.season == season) & (g.game_type == 'REG')]
+    if g.empty:
+        return {}
+    out = {}
+    weeks = set(range(1, last_week + 1))
+    for side in ('home_team', 'away_team'):
+        for t, w in g.groupby(side).week:
+            out.setdefault(TO_SLEEPER.get(t, t), set()).update(int(x) for x in w)
+    return {t: weeks - played for t, played in out.items()}

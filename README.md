@@ -1,0 +1,34 @@
+# MaxPF draft-order projector
+
+Projects where each team's next rookie-draft pick lands in a Sleeper dynasty league whose draft order is:
+- teams that miss the playoffs first, by regular-season MaxPF (max potential points), lowest first;
+- playoff teams after them, by playoff finish, champion last.
+
+Weeks already played come straight from Sleeper (Max PF, record, points for). The rest of the season, playoffs
+included, is simulated player by player: a data-driven level for every player, his availability week by week
+(byes, the injury report, chances of missing and returning), and weekly scores drawn from how real games scatter.
+Mike Clay's ESPN projections are no longer used.
+
+- **App:** `streamlit run app.py` (or `Launch MaxPF.bat`); deployed on Streamlit Cloud from `master`.
+- **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`.
+- **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
+
+## Layout
+| Path | What it does |
+| --- | --- |
+| `maxpf/sleeper.py` | Sleeper API client (small disk cache in `cache/`) |
+| `maxpf/league.py` | League → simulator inputs; rebuilds past weeks' MaxPF to check against Sleeper |
+| `maxpf/model.py` | Player levels, uncertainty, availability, weekly scatter (reads `maxpf/params.json`) |
+| `maxpf/lineup.py` | Exact best-lineup math (MaxPF) and the lineup a manager would start |
+| `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
+| `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
+| `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
+| `tests/` | Lineup math vs an exact solver; mock leagues built from real NFL data for end-to-end runs |
+
+## Tests
+```
+python -I tests/test_lineup.py
+python -I fit/download.py /path/to/nfl                 # nflverse files (needs pyarrow)
+python -I tests/make_mock_league.py /path/to/nfl /path/to/mock
+python -I tests/run_mock.py /path/to/mock mock_sf /path/to/nfl/games.csv
+```

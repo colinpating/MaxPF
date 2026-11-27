@@ -1,0 +1,224 @@
+"""Season simulator: player levels and availability -> weekly scores -> each team's MaxPF and started score ->
+head-to-head results, standings, playoff bracket -> rookie-draft order.
+
+Draft order (Colin's leagues): teams that miss the playoffs pick first by regular-season MaxPF, lowest first; playoff
+teams pick after them by playoff finish, champion last.
+"""
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import model
+from .lineup import Slots, count_vectors, best_and_started
+
+
+@dataclass
+class Player:
+    pid: str
+    name: str
+    pos: str
+    nfl_team: str            # '' if not on an NFL team (he scores nothing)
+    owner: int               # team index
+    level: float             # expected league points per game when he plays
+    rel_sd: float            # relative sd of his true level
+    tier: int                # scatter tier (level vs the position average)
+    p_first: float = 0.95    # chance he plays his next game
+    run0: int = 0            # games already missed before the next one
+    p_lost: float = 0.0      # chance he plays no games at all from here (used for preseason projections)
+
+
+@dataclass
+class Team:
+    rid: int
+    name: str
+    banked_maxpf: float = 0.0
+    wins: float = 0.0
+    losses: float = 0.0
+    ties: float = 0.0
+    pf: float = 0.0
+
+
+@dataclass
+class Season:
+    weeks: list                       # weeks to simulate, in order
+    reg_weeks: list                   # the regular-season weeks among them
+    schedule: dict                    # regular-season week -> [(team index, team index), ...]
+    byes: dict                        # NFL team -> set of weeks without a game
+    playoff_teams: int
+    playoff_rounds: list              # [[weeks of round 1], [weeks of round 2], ...]
+    median_win: bool = False
+    fixed_points: dict = field(default_factory=dict)   # week -> started points per team, for weeks already played
+
+
+@dataclass
+class Result:
+    teams: list
+    n_sims: int
+    slot: np.ndarray          # (n_sims, n_teams) draft pick, 1 = first
+    maxpf: np.ndarray         # (n_sims, n_teams) regular-season MaxPF (banked + simulated)
+    pf: np.ndarray            # (n_sims, n_teams) regular-season points for
+    wins: np.ndarray          # (n_sims, n_teams)
+    playoffs: np.ndarray      # (n_sims, n_teams) bool
+    place: np.ndarray         # (n_sims, n_teams) playoff finish (0 if missed)
+    week_maxpf: np.ndarray    # (n_teams, n_weeks) mean simulated MaxPF by week
+
+    def slot_probs(self):
+        n = len(self.teams)
+        return np.stack([(self.slot == k + 1).mean(0) for k in range(n)], 1)    # (team, pick)
+
+
+def bracket_order(B):
+    order = [1]
+    while len(order) < B:
+        m = 2 * len(order)
+        order = [x for s in order for x in (s, m + 1 - s)]
+    return order
+
+
+def _true_levels(players, rng, n):
+    lvl = np.array([p.level for p in players])
+    sd = np.array([p.rel_sd for p in players])
+    sig = np.sqrt(np.log1p(sd ** 2))
+    z = rng.standard_normal((n, len(players)))
+    return lvl[None, :] * np.exp(sig[None, :] * z - sig[None, :] ** 2 / 2)
+
+
+def _availability(players, season, rng, n):
+    """(n, n_weeks, n_players) bool: plays that week."""
+    nw, npl = len(season.weeks), len(players)
+    act = np.zeros((n, nw, npl), bool)
+    run = np.tile(np.array([p.run0 for p in players]), (n, 1))
+    first = np.ones((n, npl), bool)
+    h = np.array([model.availability(p.pos, p.tier)['miss_after_play'] for p in players])
+    stay = np.array([model.availability(p.pos, p.tier)['stay_out'] for p in players])        # (npl, 5)
+    pf = np.array([p.p_first for p in players])
+    lost = rng.random((n, npl)) < np.array([p.p_lost for p in players])[None, :]
+    for t, w in enumerate(season.weeks):
+        game = np.array([bool(p.nfl_team) and w not in season.byes.get(p.nfl_team, ()) for p in players])
+        if not game.any():
+            continue
+        p_miss_next = np.where(run == 0, h[None, :], stay[np.arange(npl)[None, :], np.clip(run - 1, 0, 4)])
+        p_play = np.where(first, pf[None, :], 1 - p_miss_next)
+        plays = (rng.random((n, npl)) < p_play) & game[None, :] & ~lost
+        act[:, t, :] = plays
+        run = np.where(game[None, :], np.where(plays, 0, run + 1), run)
+        first = first & ~game[None, :]
+    return act
+
+
+def _scatter(players, rng, shape):
+    """Points / level for each game, drawn from the position-and-tier quantile tables."""
+    out = np.empty(shape, np.float32)
+    groups = {}
+    for i, p in enumerate(players):
+        groups.setdefault((p.pos, p.tier), []).append(i)
+    for (pos, tier), cols in groups.items():
+        q = model.noise_table(pos, tier)
+        u = rng.random(shape[:-1] + (len(cols),)) * (len(q) - 1)
+        lo = np.floor(u).astype(int)
+        fr = u - lo
+        out[..., cols] = q[lo] + fr * (q[np.minimum(lo + 1, len(q) - 1)] - q[lo])
+    return out
+
+
+def _play_bracket(entries, rounds, pts, wk_index):
+    """entries: (n, m) team indices in bracket order (-1 = bye). Returns (n, k) finishing order."""
+    n, m = entries.shape
+    if m == 1:
+        return entries
+    weeks = rounds[0] if rounds else []
+    rest = rounds[1:] if len(rounds) > 1 else rounds
+    a, b = entries[:, 0::2], entries[:, 1::2]
+
+    def score(t):
+        s = np.zeros(t.shape)
+        for w in weeks:
+            s += np.take_along_axis(pts[:, wk_index[w], :], np.maximum(t, 0), 1)
+        return np.where(t >= 0, s, -np.inf)
+    sa, sb = score(a), score(b)
+    win = np.where(b < 0, a, np.where(a < 0, b, np.where(sa >= sb, a, b)))
+    lose = np.where((a < 0) | (b < 0), -1, np.where(sa >= sb, b, a))
+    keep = ~(lose < 0).all(0)
+    top = _play_bracket(win, rest, pts, wk_index)
+    if keep.any():
+        return np.concatenate([top, _play_bracket(lose[:, keep], rest, pts, wk_index)], 1)
+    return top
+
+
+def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500):
+    rng = np.random.default_rng(seed)
+    T, W = len(teams), len(season.weeks)
+    wk_index = {w: i for i, w in enumerate(season.weeks)}
+    owner = np.array([p.owner for p in players])
+    team_cols, team_pos, team_combos = [], [], []
+    for t in range(T):
+        cols = np.where(owner == t)[0]
+        pos_idx = {}
+        for j, c in enumerate(cols):
+            pos_idx.setdefault(players[c].pos, []).append(j)
+        pos_idx = {k: np.array(v, int) for k, v in pos_idx.items()}
+        have = {k: len(v) for k, v in pos_idx.items()}
+        team_cols.append(cols); team_pos.append(pos_idx); team_combos.append(count_vectors(slots, have))
+    level = np.array([p.level for p in players], np.float32)
+    MAX = np.zeros((n_sims, W, T), np.float32)
+    ACT = np.zeros((n_sims, W, T), np.float32)
+    for s0 in range(0, n_sims, chunk):
+        n = min(chunk, n_sims - s0)
+        true = _true_levels(players, rng, n).astype(np.float32)
+        act = _availability(players, season, rng, n)
+        scores = true[:, None, :] * _scatter(players, rng, (n, W, len(players))) * act
+        expected = level[None, None, :] * act
+        for t in range(T):
+            c = team_cols[t]
+            if not len(c):
+                continue
+            mx, st = best_and_started(scores[..., c], expected[..., c], team_pos[t], slots, team_combos[t])
+            MAX[s0:s0 + n, :, t] = mx
+            ACT[s0:s0 + n, :, t] = st
+    for w, pts in season.fixed_points.items():
+        if w in wk_index:
+            ACT[:, wk_index[w], :] = np.asarray(pts, np.float32)[None, :]
+    return _finish(teams, season, MAX, ACT, wk_index, n_sims)
+
+
+def _finish(teams, season, MAX, ACT, wk_index, n_sims):
+    T = len(teams)
+    wins = np.tile([t.wins for t in teams], (n_sims, 1)).astype(float)
+    ties = np.tile([t.ties for t in teams], (n_sims, 1)).astype(float)
+    pf = np.tile([t.pf for t in teams], (n_sims, 1)).astype(float)
+    maxpf = np.tile([t.banked_maxpf for t in teams], (n_sims, 1)).astype(float)
+    for w in season.reg_weeks:
+        i = wk_index[w]
+        a = ACT[:, i, :]
+        pf += a
+        maxpf += MAX[:, i, :]
+        for x, y in season.schedule.get(w, []):
+            wins[:, x] += a[:, x] > a[:, y]
+            wins[:, y] += a[:, y] > a[:, x]
+            ties[:, x] += a[:, x] == a[:, y]
+            ties[:, y] += a[:, x] == a[:, y]
+        if season.median_win:
+            rank = (-a).argsort(1).argsort(1)
+            wins += rank < T // 2
+    key = wins + 0.5 * ties
+    seeds = np.lexsort((-pf, -key), axis=1)                                 # wins first, then points for
+    P = min(season.playoff_teams, T)
+    playoffs = np.zeros((n_sims, T), bool)
+    place = np.zeros((n_sims, T), int)
+    slot = np.zeros((n_sims, T), int)
+    rows = np.arange(n_sims)[:, None]
+    if P > 0:
+        top = seeds[:, :P]
+        playoffs[rows, top] = True
+        B = 1 << (P - 1).bit_length()
+        order = bracket_order(B)
+        entries = np.stack([top[:, s - 1] if s <= P else np.full(n_sims, -1) for s in order], 1)
+        finish = _play_bracket(entries, list(season.playoff_rounds), ACT, wk_index)
+        place[rows, finish] = np.arange(1, finish.shape[1] + 1)[None, :]
+        slot[rows, finish] = T - np.arange(finish.shape[1])[None, :]          # champion picks last
+    out = np.where(playoffs, np.inf, maxpf)
+    order_np = np.argsort(out, 1)[:, :T - P]
+    slot[rows, order_np] = np.arange(1, T - P + 1)[None, :]
+    week_maxpf = MAX.mean(0).T if len(season.weeks) else np.zeros((T, 0))
+    return Result(teams=teams, n_sims=n_sims, slot=slot, maxpf=maxpf, pf=pf, wins=wins + 0.5 * ties,
+                  playoffs=playoffs, place=place, week_maxpf=week_maxpf)

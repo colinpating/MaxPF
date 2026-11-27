@@ -1,0 +1,62 @@
+Preseason level, held-out seasons 2015-2025 (players with 4+ games in the target season)
+pos   n  R2 last season  R2 model  typical miss    d  K0    m
+ QB 328           0.173     0.393          3.91 0.53 9.9 0.26
+ RB 592           0.238     0.439          3.72 0.37 4.5 0.28
+ WR 744           0.237     0.467          3.00 0.53 2.6 0.10
+ TE 325           0.202     0.379          2.56 0.33 2.6 0.28
+
+Weekly scatter (points / level) by position and tier: share of near-zero games, 90th percentile, sd
+  QB tier 0: n=1663 zero 9% p90 1.97 sd 1.04 mean 1.07 | tier 1: n=4089 zero 1% p90 1.60 sd 0.45 mean 1.01 | tier 2: n=1021 zero 0% p90 1.48 sd 0.37 mean 1.01
+  RB tier 0: n=10432 zero 17% p90 2.56 sd 1.42 mean 1.10 | tier 1: n=3886 zero 2% p90 1.99 sd 0.72 mean 1.04 | tier 2: n=3163 zero 1% p90 1.75 sd 0.54 mean 1.02
+  WR tier 0: n=17235 zero 22% p90 2.54 sd 1.43 mean 1.09 | tier 1: n=6698 zero 3% p90 1.96 sd 0.71 mean 1.03 | tier 2: n=3384 zero 1% p90 1.81 sd 0.59 mean 1.02
+  TE tier 0: n=9259 zero 22% p90 2.57 sd 1.44 mean 1.10 | tier 1: n=2779 zero 3% p90 2.08 sd 0.78 mean 1.04 | tier 2: n=1373 zero 2% p90 1.93 sd 0.66 mean 1.03
+
+Preseason uncertainty: sd of (actual / projected - 1), and the part that is true-level uncertainty
+  QB: total 0.30, from game-to-game noise 0.21, true level 0.22
+  RB: total 0.45, from game-to-game noise 0.31, true level 0.33
+  WR: total 0.36, from game-to-game noise 0.29, true level 0.22
+  TE: total 0.41, from game-to-game noise 0.30, true level 0.28
+
+Rookie level (rounds 1-3) as a share of the pool average: mean, sd, n
+  QB: 0.71, sd 0.32, n 59
+  RB: 0.84, sd 0.47, n 86
+  WR: 0.61, sd 0.37, n 168
+  TE: 0.55, sd 0.37, n 69
+
+In-season: preseason level counts as K1 games against this season's points per game (target: rest of the season to week 14). R2 by week: preseason only / this season only / blend
+  QB: K1 7.2 games (weeks 1-6: 7.4, 7-13: 6.8; implied by noise/uncertainty 8.0)  wk3: 0.26/-0.29/0.34  wk6: 0.19/-0.01/0.31  wk9: 0.18/0.12/0.29  wk11: 0.10/0.15/0.22
+  RB: K1 4.2 games (weeks 1-6: 4.2, 7-13: 4.2; implied by noise/uncertainty 9.5)  wk3: 0.39/0.19/0.51  wk6: 0.35/0.40/0.53  wk9: 0.30/0.39/0.49  wk11: 0.22/0.36/0.41
+  WR: K1 7.0 games (weeks 1-6: 7.3, 7-13: 6.6; implied by noise/uncertainty 20.4)  wk3: 0.42/-0.09/0.50  wk6: 0.39/0.27/0.50  wk9: 0.31/0.32/0.42  wk11: 0.26/0.29/0.35
+  TE: K1 6.3 games (weeks 1-6: 7.8, 7-13: 4.9; implied by noise/uncertainty 13.7)  wk3: 0.35/-0.10/0.43  wk6: 0.27/0.10/0.37  wk9: 0.21/0.24/0.36  wk11: 0.16/0.26/0.31
+
+Availability by tier (0 = below 80% of the pool average, 1 = 80-120%, 2 = above): chance of missing the next game after playing; chance of still being out after 1, 2, 3, 4, 5+ missed games
+  QB tier 0: miss next 26.0%; still out 78%, 75%, 81%, 83%, 84%; long-run share ~47% (n=1226)
+  QB tier 1: miss next 5.9%; still out 71%, 79%, 76%, 87%, 90%; long-run share ~81% (n=2999)
+  QB tier 2: miss next 6.7%; still out 60%, 60%, 60%, 60%, 60%; long-run share ~86% (n=312)
+  RB tier 0: miss next 13.5%; still out 61%, 73%, 84%, 79%, 90%; long-run share ~71% (n=5379)
+  RB tier 1: miss next 8.1%; still out 69%, 72%, 71%, 81%, 93%; long-run share ~79% (n=2657)
+  RB tier 2: miss next 7.1%; still out 66%, 76%, 70%, 70%, 92%; long-run share ~80% (n=1218)
+  WR tier 0: miss next 12.9%; still out 54%, 66%, 76%, 85%, 88%; long-run share ~76% (n=7040)
+  WR tier 1: miss next 7.4%; still out 58%, 66%, 76%, 84%, 91%; long-run share ~84% (n=4462)
+  WR tier 2: miss next 4.8%; still out 65%, 65%, 65%, 65%, 86%; long-run share ~88% (n=1221)
+  TE tier 0: miss next 13.8%; still out 49%, 70%, 69%, 87%, 85%; long-run share ~75% (n=2802)
+  TE tier 1: miss next 8.6%; still out 54%, 79%, 83%, 81%, 91%; long-run share ~80% (n=1831)
+  TE tier 2: miss next 8.9%; still out 56%, 56%, 56%, 56%, 56%; long-run share ~83% (n=496)
+
+No games all season (not retired), by tier and age:
+  QB tier 0: <=25 13%, 26-29 15%, 30+ 9%  tier 1: <=25 2%, 26-29 5%, 30+ 1%  tier 2: <=25 0%, 26-29 0%, 30+ 0%
+  RB tier 0: <=25 12%, 26-29 12%, 30+ 3%  tier 1: <=25 2%, 26-29 3%, 30+ 5%  tier 2: <=25 0%, 26-29 2%, 30+ 0%
+  WR tier 0: <=25 7%, 26-29 12%, 30+ 7%  tier 1: <=25 5%, 26-29 5%, 30+ 4%  tier 2: <=25 0%, 26-29 0%, 30+ 8%
+  TE tier 0: <=25 5%, 26-29 8%, 30+ 8%  tier 1: <=25 3%, 26-29 2%, 30+ 6%  tier 2: <=25 0%, 26-29 0%, 30+ 0%
+
+Chance of playing given the injury report:
+                mean  size
+report_status             
+Doubtful       0.011   374
+Note           1.000     1
+Out            0.000  2023
+Probable       0.951   511
+Questionable   0.671  2822
+not listed (and played one of the last two games), by tier: 0.853 (n=14321), 0.950 (n=8840), 0.961 (n=2325)
+
+wrote /tmp/nfl/work/params.json
