@@ -22,7 +22,7 @@ toward a low target by K0 "games", times an age factor. Held-out seasons, player
 | TE | 0.20 | 0.38 | 2.6 |
 
 - Pulling toward the position average with the strength that game-to-game noise implies did worse (WR 0.47 → 0.41)
-  and overrated players with few recent games by 1.5–4 pts/g; the fitted pull is unbiased for them.
+  and overrated players with few recent games by 1.7–4.2 pts/g; the fitted pull is unbiased for them.
 - Age: a steady % change per year beat curves with 1–4 bends for RBs, WRs and TEs; QBs keep bends at 25 and 33.
   Versus age 26: RB 0.93 at 28, 0.86 at 30, 0.79 at 32; WR 0.94 / 0.88 / 0.82; TE 0.97 / 0.94 / 0.91;
   QB 1.37 at 22, 1.11 at 24, about 0.95–0.99 from 28 on.

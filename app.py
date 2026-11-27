@@ -89,7 +89,7 @@ with st.container(border=True):
     else:
         league_id = st.text_input('Sleeper league ID', key='lid').strip() or None
     with st.expander('Settings'):
-        n_sims = st.select_slider('Simulated seasons', [1000, 2000, 5000, 10000, 20000], value=5000)
+        n_sims = st.select_slider('Simulated seasons', [1000, 3000, 5000, 10000], value=3000)
         seed = st.number_input('Random seed', value=1, step=1)
     go = st.button('Project the draft order', type='primary', disabled=not league_id, width='stretch')
 
