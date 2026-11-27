@@ -37,6 +37,7 @@ class LeagueInputs:
     M_now: dict = field(default_factory=dict)   # this season's pool averages so far (next season's M)
     waiver_next: dict = field(default_factory=dict)  # next-season level of the best unrostered players, by position
     draft_rounds: int = 4
+    draft_type: str = 'linear'                  # the league's last rookie draft: 'linear' or 'snake'
     scoring: dict = field(default_factory=dict)
     format: dict = field(default_factory=dict)  # superflex, TE premium
 
@@ -125,7 +126,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     P = int(st.get('playoff_teams') or 6)
     rounds = playoff_rounds(pws, P, int(st.get('playoff_round_type') or 0))
     if int(st.get('divisions') or 0) > 1:
-        notes.append('This league has divisions; playoff spots are projected on record and points for only.')
+        notes.append('Division winners get playoff spots and the top seeds, as Sleeper does.')
     if int(st.get('playoff_seed_type') or 0):
         notes.append("This league re-seeds or uses another playoff seeding; the bracket here doesn't re-seed.")
 
@@ -313,8 +314,11 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     pts[rid_index[m['roster_id']]] = _f(m.get('points'))
             fixed[w] = pts
     weeks = reg_left + [w for w in po_weeks if w > last or w in fixed]
+    division = None
+    if int(st.get('divisions') or 0) > 1:
+        division = [int((r.get('settings') or {}).get('division') or 0) for r in rosters]
     season = Season(weeks=weeks, reg_weeks=reg_left, schedule=schedule, byes=bye, playoff_teams=P, playoff_rounds=rounds,
-                    median_win=bool(st.get('league_average_match')), fixed_points=fixed)
+                    median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division)
 
     picks = {}
     try:
@@ -323,11 +327,17 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 picks[(int(t['season']), int(t['round']), rid_index[t['roster_id']])] = rid_index[t['owner_id']]
     except Exception:
         pass
+    draft_type = 'linear'                       # rookie drafts are usually linear; a league in its first season
+    try:                                        # only has its startup draft to go on, so it keeps the default
+        if league.get('draft_id') and league.get('previous_league_id'):
+            draft_type = (client.get(f"draft/{league['draft_id']}") or {}).get('type') or 'linear'
+    except Exception:
+        pass
     fmt = {'superflex': any(len(f) == 4 for f in slots.flex) or slots.dedicated.get('QB', 0) > 1,
            'tep': float(scoring.get('bonus_rec_te') or 0) > 0}
     return LeagueInputs(league_id, league.get('name') or 'League', S, players, teams, slots, season, last, reg_end, P,
                         pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
-                        draft_rounds=int(st.get('draft_rounds') or 4), scoring=scoring, format=fmt)
+                        draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt)
 
 
 def rebuild_check(rosters, names, mups, db, slots, reg_end, rid_index):

@@ -84,7 +84,8 @@ def run_league(c, lid, user_id, sims, seed, games_csv):
     out = {'id': lid, 'name': L.name, 'season': L.season, 'last_scored': L.last_scored, 'reg_end': L.reg_end,
            'reg_left': list(L.sim.reg_weeks), 'playoff_teams': L.playoff_teams, 'slots': L.slots.label(), 'notes': L.notes,
            'me': me, 'teams': [t.name for t in L.teams], 'sims': sims,
-           'now': {'rows': now_rows, 'probs': now_probs}}
+           'now': {'rows': now_rows, 'probs': now_probs, 'mine': my_picks(L, res.slot, L.season + 1, me)},
+           'draft_rounds': L.draft_rounds}
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
@@ -96,13 +97,31 @@ def run_league(c, lid, user_id, sims, seed, games_csv):
         rn = ns.simulate_next(L, players, sims, seed=seed)
         nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None else None
         rows, probs = rows_next(L, rn, res, nr)
-        out['next'] = {'rows': rows, 'probs': probs,
+        out['next'] = {'rows': rows, 'probs': probs, 'mine': my_picks(L, rn.slot, L.season + 2, me),
                        'note': note or f'No {L.season + 1} rookie board, so rookies are left out.',
                        'board': ', '.join(sorted(set(board.source))) if board is not None and 'source' in board else None}
     except Exception as e:
         out['next'] = {'error': f'{type(e).__name__}: {e}'}
         traceback.print_exc()
     return out
+
+
+def my_picks(L, slot, season, me):
+    """The picks `me` owns in `season`'s rookie draft, with where each lands (slot: (n_sims, T) draft slots of the
+    original teams), and who owns me's own 1st."""
+    if me is None:
+        return None
+    T = len(L.teams)
+    snake = getattr(L, 'draft_type', 'linear') == 'snake'
+    picks = []
+    for rd in range(1, L.draft_rounds + 1):
+        for o in range(T):
+            if L.picks.get((season, rd, o), o) == me:
+                x = T + 1 - slot[:, o] if snake and rd % 2 == 0 else slot[:, o]     # a snake runs even rounds backward
+                picks.append({'round': rd, 'from': L.teams[o].name, 'own': o == me, 'exp': r3(x.mean()),
+                              'p1': r3((x == 1).mean()), 'top3': r3((x <= 3).mean())})
+    owner = L.picks.get((season, 1, me), me)
+    return {'picks': picks, 'own_1st_owner': None if owner == me else L.teams[owner].name}
 
 
 def snapshot(at, d):

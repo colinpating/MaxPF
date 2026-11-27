@@ -49,6 +49,7 @@ class Season:
     playoff_rounds: list              # [[weeks of round 1], [weeks of round 2], ...]
     median_win: bool = False
     fixed_points: dict = field(default_factory=dict)   # week -> started points per team, for weeks already played
+    division: list = None             # division of each team (Sleeper's roster setting); None if no divisions
 
 
 @dataclass
@@ -211,6 +212,19 @@ def _finish(teams, season, MAX, ACT, wk_index, n_sims):
     key = wins + 0.5 * ties
     seeds = np.lexsort((-pf, -key), axis=1)                                 # wins first, then points for
     P = min(season.playoff_teams, T)
+    div = np.asarray(season.division) if season.division is not None else None
+    if div is not None and len(set(div.tolist())) > 1 and P >= len(set(div.tolist())):
+        # Sleeper: each division winner makes the playoffs and they take the top seeds (by record, then points
+        # for); the remaining spots go to the best of the rest
+        rank = np.argsort(seeds, axis=1)                                    # 0 = best overall
+        big = T + 1
+        winners = np.stack([np.argmin(np.where(div[None, :] == d, rank, big), axis=1) for d in sorted(set(div.tolist()))], 1)
+        rows_ = np.arange(n_sims)[:, None]
+        winners = np.take_along_axis(winners, np.argsort(rank[rows_, winners], axis=1), 1)
+        rest_rank = rank.copy()
+        rest_rank[rows_, winners] = big + rest_rank[rows_, winners]
+        rest = np.argsort(rest_rank, axis=1)[:, :T - winners.shape[1]]
+        seeds = np.concatenate([winners, rest], 1)
     playoffs = np.zeros((n_sims, T), bool)
     place = np.zeros((n_sims, T), int)
     slot = np.zeros((n_sims, T), int)
