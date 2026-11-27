@@ -61,14 +61,16 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 ## Status (Nov 27 2026)
 - Done: the in-season engine (banked Max PF + simulation, pick odds under the league rule) and the next-season view
   (second tab). Fitted and checked on 2012–2025 NFL data: `fit/README.md`.
-- Not yet run on a real league from here: this workspace can't reach Sleeper. The app runs where Sleeper is reachable
-  (Streamlit Cloud or a local copy). On the first real run, check the "Check against Sleeper's Max PF" table: a gap
-  near zero means the lineup rules and the IR/taxi handling match Sleeper.
+- First real run (cpdodger's two leagues, through week 11): rebuilding Max PF from Sleeper's weekly player points
+  matched Sleeper exactly for 22 of 24 teams; the other two were 1.7 and 5.9 points short over 11 weeks. Projections
+  start from Sleeper's own Max PF, so those gaps don't move the numbers.
+- Divisions: division winners make the playoffs and take the top seeds, as Sleeper does.
+- Weekly page: `tools/publish.py` writes JSON for the hub page (vibe-projects-hub `maxpf/`), run every Tuesday by that
+  repo's GitHub Action. It lists the picks the user owns and who holds their own 1st.
 
 ## Next
-1. First real run: confirm the rebuilt Max PF matches Sleeper; fix anything the live API does differently from the mock.
-2. After the NFL draft (late April): refresh `data/rookies_2027.csv` from the prospect model so real draft slots replace
+1. After the NFL draft (late April): refresh `data/rookies_2027.csv` from the prospect model so real draft slots replace
    projected ones. After the rookie draft, the rookies are on rosters and the board is no longer needed.
-3. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.
-4. Challengers to test on held-out seasons: market projections (Sleeper weekly), Vegas team totals, a hurt teammate's
+2. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.
+3. Challengers to test on held-out seasons: market projections (Sleeper weekly), Vegas team totals, a hurt teammate's
    touches going to his backup, in-season waiver pickups for next season.
