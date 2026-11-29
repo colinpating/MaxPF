@@ -211,9 +211,10 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         except Exception as e:  # file not reachable: levels lean on points alone (the fallback fit)
             notes.append(f'Usage-based expected points unavailable ({type(e).__name__}); levels use points scored alone.')
     try:
-        nfl_picks = usage.draft_picks(fetch=fetch_bytes)
-    except Exception:
-        nfl_picks = {}
+        nf = usage.nfl_players(fetch=fetch_bytes)
+        nfl_picks, match = usage.draft_picks(nf), usage.Matcher(nf)
+    except Exception:  # no nflverse player list: Sleeper's own GSIS ids only, rookies at the rounds 1-3 average
+        nfl_picks, match = {}, (lambda pid, p: str(p.get('gsis_id') or '').strip() or (pid if str(pid).startswith('00-') else None))
 
     players, prow, raw = [], [], []
     for i, r in enumerate(rosters):
@@ -231,7 +232,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 x = (past[j] or {}).get(pid)
                 g = sc.games(x)
                 hist.append((sc.league_points(x, scoring) / g, g) if g > 0 else (0.0, 0.0))
-            gsis = usage.gsis_of(pid, p)
+            gsis = match(pid, p)
             W = model.history_weight(pos, hist)
             rookie = pos in model.CORE and W == 0 and (yexp or 0) == 0
             pick = None
@@ -276,6 +277,12 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                          'Expected pts/G': round(float(np.mean(xs)), 1) if xs else None,
                          'Status': status or '', 'Plays next': round(pf, 2), 'IR': pid in reserve_ids,
                          'Taxi': pid in (r.get('taxi') or [])})
+
+    with_games = [x for x in prow if x['Games'] and x['Pos'] in model.CORE]
+    if use_x and with_games:
+        share = sum(x['Expected pts/G'] is not None for x in with_games) / len(with_games)
+        if share < 0.9:
+            notes.append(f'Usage-based expected points matched {share:.0%} of players with games; the rest lean on points alone.')
 
     teams = []
     for i, r in enumerate(rosters):

@@ -52,7 +52,10 @@ in brackets after weeks 3 / 6 / 9 / 11):
 | WR | 0.499 [0.56 / 0.55 / 0.48 / 0.41] | 0.507 | 0.510 [0.58 / 0.55 / 0.48 / 0.42] |
 | TE | 0.427 [0.49 / 0.45 / 0.43 / 0.37] | 0.432 | 0.442 [0.52 / 0.47 / 0.44 / 0.38] |
 
-"Without usage data" is the fallback the app uses when the expected-points file can't be downloaded. Most of the
+"Without usage data" is the fallback the app uses when the expected-points file can't be downloaded. Sleeper lists
+nflverse (GSIS) ids for only about a quarter of fantasy-relevant players, so the app matches players by GSIS id, then
+ESPN id, then name and birth date (`maxpf/usage.py`, Matcher): all 514 players with a 3+ point Sleeper projection in
+a 2025–26 week match. Most of the
 gain for QBs and RBs comes from the history-based K and the mark-down for players who haven't played.
 
 Tested and not used: usage-based expected points in the preseason and next-season level (held-out R² QB 0.393 →
@@ -114,6 +117,34 @@ week 11 by 72 ± 55; ± two standard errors), and the slot log score rose after 
 real but modest: once points are banked, most of what's left is week-to-week scatter that no data removes. The
 preseason gain comes mostly from rookies starting at their NFL draft slot instead of the rounds 1–3 average. Without
 the usage file, the in-season results are a little worse than with it (typical miss after week 9: 70.0 vs 69.6).
+
+## Tested and not used: matchups and Sleeper's projections (Nov 28 2026)
+**Opponent strength and betting lines.** Opponent: points the defense has allowed to the position so far, against the
+league average, as `1 + b × (factor − 1)` (b fitted, 0.07–0.16: mostly regression). Line: the team's implied points
+for the next game from the spread and total, as `(implied / average) ^ g` (g 0.29–0.39); only the next game has a
+line when the app runs. Held-out R² for the next game, without → with both: QB 0.184 → 0.193, RB 0.306 → 0.312, WR
+0.246 → 0.250, TE 0.203 → 0.213. For points per game over the rest of the season: −0.002 to +0.002. Matchups average
+out over several weeks.
+
+**Sleeper's weekly projections**, 2020–2025 (the "Collect Sleeper projections" job keeps them on the data branch;
+`fit/fit_sleeper.py`), rescored in the fit's half-PPR. Sleeper's projection for the next game, as is and blended with
+the level (weight for the next game, and for the games after it):
+
+| | Next game: ours / Sleeper / blend | Rest of season: ours / Sleeper / blend | Weight on Sleeper |
+| --- | --- | --- | --- |
+| QB | 0.166 / 0.147 / 0.179 | 0.265 / 0.154 / 0.280 | 0.40 / 0.36 |
+| RB | 0.289 / 0.337 / 0.335 | 0.516 / 0.539 / 0.559 | 0.88 / 0.47 |
+| WR | 0.241 / 0.267 / 0.269 | 0.500 / 0.501 / 0.523 | 0.78 / 0.45 |
+| TE | 0.163 / 0.165 / 0.176 | 0.346 / 0.338 / 0.370 | 0.52 / 0.44 |
+
+Sharper for single players, especially running backs and receivers (injuries and depth charts). But on 30 paired
+simulated leagues (`compare_models.py` with the Sleeper folder, 2020–2025), the pick and playoff odds were within
+noise of the model without them: draft-slot log score +0.005 ± 0.018, +0.016 ± 0.011 and −0.000 ± 0.016 after weeks
+6, 9 and 11 with Sleeper's numbers rescaled to average the same as ours. As is, they moved every team's MaxPF up
+together (the league-wide part of the miss after week 11 went from 14 to 23; Sleeper's QB projections run about a
+point per game high in this scoring). What's left at the team level is mostly week-to-week scatter. The test also
+flatters Sleeper: it has Sleeper's last projection before each game, while the app would read Tuesday's. So neither
+is used.
 
 ## One season ahead (`backtest_next.py`)
 Eight simulated leagues (end of 2016–2023): play season Y with real points, rookie draft in the real order with the

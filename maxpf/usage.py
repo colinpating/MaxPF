@@ -10,7 +10,9 @@ Also: each NFL player's draft slot (nflverse players file), which sets a rookie'
 """
 import io
 import os
+import re
 import time
+import unicodedata
 
 import numpy as np
 import pandas as pd
@@ -90,16 +92,59 @@ def weekly_luck(season, scoring, fetch=None):
     return {(str(p), int(w)): float(v) for (p, w), v in g.items() if np.isfinite(w)}
 
 
-def draft_picks(fetch=None):
-    """{gsis id: overall NFL draft pick, or None if undrafted}."""
+def nfl_players(fetch=None):
+    """nflverse's player list: GSIS id, name, birth date, position, ESPN id, overall NFL draft pick."""
     raw = _cached(PLAYERS_URL, 'nflverse_players.csv', 24 * 3600, fetch)
-    p = pd.read_csv(io.BytesIO(raw), usecols=['gsis_id', 'draft_pick'], low_memory=False).dropna(subset=['gsis_id'])
-    return {str(a): (float(b) if pd.notna(b) else None) for a, b in zip(p.gsis_id, p.draft_pick)}
+    cols = ['gsis_id', 'display_name', 'last_name', 'birth_date', 'position', 'espn_id', 'draft_pick']
+    return pd.read_csv(io.BytesIO(raw), usecols=cols, dtype=str, low_memory=False).fillna('')
 
 
-def gsis_of(pid, p):
-    """A Sleeper player's GSIS id (Sleeper pads some with a space); test leagues use GSIS ids as player ids."""
-    g = str(p.get('gsis_id') or '').strip()
-    if g:
-        return g
-    return pid if str(pid).startswith('00-') else None
+def draft_picks(nf):
+    """{gsis id: overall NFL draft pick, or None if undrafted}."""
+    return {g: (float(k) if k else None) for g, k in zip(nf.gsis_id, nf.draft_pick) if g}
+
+
+SUFFIX = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
+
+
+def _norm(name):
+    s = unicodedata.normalize('NFKD', str(name or '')).encode('ascii', 'ignore').decode().lower()
+    s = re.sub(r"[.'`\u2019]", '', s)
+    return ' '.join(w for w in re.sub(r'[^a-z ]', ' ', s).split() if w not in SUFFIX)
+
+
+class Matcher:
+    """Sleeper player -> nflverse GSIS id. Sleeper fills its gsis_id for only about a quarter of fantasy-relevant
+    players, so: GSIS id, then ESPN id, then name and birth date, then last name, birth date and position, then name
+    and position when only one player fits. All 514 players with a 3+ point Sleeper projection in a 2025-26 week match."""
+
+    def __init__(self, nf):
+        nf = nf[nf.gsis_id != '']
+        self.gsis = set(nf.gsis_id)
+        self.espn = {e: g for e, g in zip(nf.espn_id, nf.gsis_id) if e}
+        nm = [_norm(x) for x in nf.display_name]
+        self.name_birth = {(a, b): g for a, b, g in zip(nm, nf.birth_date, nf.gsis_id) if a and b}
+        self.last_birth, self.name_pos = {}, {}
+        for a, ln, b, q, g in zip(nm, nf.last_name, nf.birth_date, nf.position, nf.gsis_id):
+            if b:
+                self.last_birth.setdefault((_norm(ln), b, q), []).append(g)
+            self.name_pos.setdefault((a, q), []).append(g)
+
+    def __call__(self, pid, p):
+        g = str(p.get('gsis_id') or '').strip()
+        if g in self.gsis:
+            return g
+        if str(pid).startswith('00-'):                                  # test leagues use GSIS ids as player ids
+            return str(pid)
+        e = str(p.get('espn_id') or '').strip()
+        if e in self.espn:
+            return self.espn[e]
+        name, birth, pos = _norm(p.get('full_name') or f"{p.get('first_name', '')} {p.get('last_name', '')}"), \
+            str(p.get('birth_date') or ''), p.get('position')
+        if (name, birth) in self.name_birth:
+            return self.name_birth[(name, birth)]
+        v = self.last_birth.get((name.split(' ')[-1] if name else '', birth, pos))
+        if v and len(v) == 1:
+            return v[0]
+        v = self.name_pos.get((name, pos))
+        return v[0] if v and len(v) == 1 else None

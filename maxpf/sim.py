@@ -26,6 +26,7 @@ class Player:
     run0: int = 0            # games already missed before the next one
     p_lost: float = 0.0      # chance he plays no games at all from here (used for preseason projections)
     draws: object = None     # optional per-simulation level (n_sims,), e.g. which rookie a draft pick becomes
+    week_mult: dict = None   # optional {week: multiplier on the level}, e.g. from Sleeper's projection for the next game
 
 
 @dataclass
@@ -170,13 +171,18 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         team_cols.append(cols); team_pos.append(pos_idx); team_combos.append(count_vectors(slots, have))
     MAX = np.zeros((n_sims, W, T), np.float32)
     ACT = np.zeros((n_sims, W, T), np.float32)
+    WM = np.ones((W, len(players)), np.float32)
+    for i, p in enumerate(players):
+        for w, m in (p.week_mult or {}).items():
+            if w in wk_index:
+                WM[wk_index[w], i] = m
     for s0 in range(0, n_sims, chunk):
         n = min(chunk, n_sims - s0)
         base = _base_levels(players, s0, n)
         true = _true_levels(players, base, rng).astype(np.float32)
         act = _availability(players, season, rng, n)
-        scores = true[:, None, :] * _scatter(players, rng, (n, W, len(players))) * act
-        expected = base[:, None, :] * act
+        scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players))) * act
+        expected = base[:, None, :] * WM[None] * act
         for t in range(T):
             c = team_cols[t]
             if not len(c):

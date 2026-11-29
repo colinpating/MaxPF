@@ -77,8 +77,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 1. After the NFL draft (late April): refresh `data/rookies_2027.csv` from the prospect model so real draft slots replace
    projected ones. After the rookie draft, the rookies are on rosters and the board is no longer needed.
 2. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.
-3. Challengers to test on held-out seasons: market projections (Sleeper weekly), Vegas team totals, a hurt teammate's
-   touches going to his backup, in-season waiver pickups for next season, route data (Fantasy Points Data exports;
-   no API) for next season's WR/TE levels.
+3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
+   for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels. Tested and not
+   used (fit/README.md): Sleeper's weekly projections, opponent strength, betting lines.
 4. Late in the season the MaxPF range is a little wide (88% inside an 80% range after week 11) while the pick odds are
    close to calibrated; likely the weekly-scatter tables absorbing some within-season level drift.
