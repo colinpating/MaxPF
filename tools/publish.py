@@ -91,6 +91,12 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
            'me': me, 'teams': [t.name for t in L.teams], 'sims': sims,
            'now': {'rows': now_rows, 'probs': now_probs, 'mine': my_picks(L, res.slot, L.season + 1, me)},
            'draft_rounds': L.draft_rounds}
+    # how many QBs, RBs, WRs and TEs each team holds (taxi and IR as the model counts them), for fit/calibrate_levels.py
+    cnt = [{p: 0 for p in ('QB', 'RB', 'WR', 'TE')} for _ in L.teams]
+    for r in L.raw:
+        if r['pos'] in cnt[r['owner']]:
+            cnt[r['owner']][r['pos']] += 1
+    out['roster_counts'] = cnt
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
