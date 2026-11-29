@@ -64,6 +64,14 @@ and the draft order.
   projected NFL draft slot (the NFL prospect model's consensus big-board rank; for the few players it doesn't have,
   estimated from his place at his position in the dynasty consensus). For example, a running back taken in the top 10
   starts at about 1.5× an average rostered back.
+- On the hub page, your own picks go down the NFL prospect model's board for the league instead (its value at the
+  replacement levels measured for that league), since that's the board you'd draft from; everyone else's follow the
+  consensus.
+- **Rookies for your roster** (hub page): for each of the consensus top 30 (plus the prospect model's top 12), your
+  title odds and MaxPF next season with him on your roster against without him, no other rookies drafted, on the same
+  simulated seasons (each player gets his own random draws, so the only difference is him). His first season comes from
+  his position and projected NFL draft range, so players in the same range tie; the prospect model's three-season
+  value sits beside it.
 - Each team can always add a waiver-level player at any position.
 - Next season's schedule and byes aren't out yet, so they're random.
 

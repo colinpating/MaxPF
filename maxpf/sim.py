@@ -117,14 +117,16 @@ def _availability(players, season, rng, n):
 
 
 def _scatter(players, rng, shape):
-    """Points / level for each game, drawn from the position-and-tier quantile tables."""
+    """Points / level for each game, drawn from the position-and-tier quantile tables. Each player column gets its own
+    uniform draws, so adding or swapping one player leaves everyone else's games unchanged (common random numbers)."""
     out = np.empty(shape, np.float32)
+    u_all = rng.random(shape, np.float32)
     groups = {}
     for i, p in enumerate(players):
         groups.setdefault((p.pos, p.tier), []).append(i)
     for (pos, tier), cols in groups.items():
         q = model.noise_table(pos, tier)
-        u = rng.random(shape[:-1] + (len(cols),)) * (len(q) - 1)
+        u = u_all[..., cols] * np.float32(len(q) - 1)
         lo = np.floor(u).astype(int)
         fr = u - lo
         out[..., cols] = q[lo] + fr * (q[np.minimum(lo + 1, len(q) - 1)] - q[lo])

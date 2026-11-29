@@ -6,7 +6,9 @@ each team's picks become; then the whole season, playoffs included, for the draf
 - Rookies: in each simulated season this year's finish sets next year's rookie-draft order; picks go down a consensus
   of published dynasty rookie rankings and mocks for this league's format (superflex or 1QB; see
   tools/consensus_board.py), with some shuffle, since managers rank differently: roughly as much as those sources
-  disagree with each other. A rookie's year-one level comes from his projected NFL draft slot.
+  disagree with each other. A rookie's year-one level comes from his projected NFL draft slot. Given a manager's
+  own board (build's me and own), his picks go down that board instead; rookie_adds says what each top rookie would add
+  to his next season.
 - Waiver floor: each team can always add the kind of player that's left on waivers, so a hole at a position costs
   at most down to that level.
 - Next season's schedule and byes aren't out: each batch of simulations gets a random schedule and random byes.
@@ -64,8 +66,18 @@ def round_robin(T, weeks, rng):
     return {w: rounds[(w - 1) % (T - 1)] for w in weeks}
 
 
-def build(L, slot_now, board, seed=1):
-    """Players for next season. slot_now: (n_sims, T) this season's draft slots from the in-season simulation."""
+def own_values(board, own, fmt):
+    """A manager's own board (the prospect model's, data/prospect_model_<year>.csv) for this league's format, lined up
+    with the consensus board's rows by name: higher goes earlier; players his board doesn't have go after the rest."""
+    v = pd.Series(board_values(own, fmt).values, index=own.player.values)
+    v = v[~v.index.duplicated()]
+    return board.player.map(v).astype(float).fillna(-1e9).values
+
+
+def build(L, slot_now, board, seed=1, me=None, own=None):
+    """Players for next season. slot_now: (n_sims, T) this season's draft slots from the in-season simulation. With me (a
+    team index) and own (that manager's board), team me drafts by its own board and the others by the consensus, each
+    taking the best still on the board at its pick (both with the same shuffle)."""
     rng = np.random.default_rng(seed)
     n, T = slot_now.shape
     S1 = L.season + 1
@@ -99,11 +111,28 @@ def build(L, slot_now, board, seed=1):
             lvl_r[i], nog[i] = rookie_level(x.pos, x.proj_pick, L.M_now.get(x.pos, L.M[x.pos]))
         plays = rng.random((n, K)) >= nog[None, :]
         rows = np.arange(n)
+        mine = me is not None and own is not None and len(own)
+        if mine:
+            # team me goes down its own board, everyone else down the consensus, each skipping who's gone
+            orank = pd.Series(-own_values(b, own, L.format)).rank(method='first').values
+            onoisy = orank[None, :] + rng.standard_normal((n, K)) * (1.5 + 0.2 * orank[None, :])
+            team_at = np.argsort(slot_now, axis=1)                   # (n, T): the original team at slot 1, 2, ...
+            taken = np.zeros((n, K), bool)
+            picked = {}
+            for rd in range(1, rounds + 1):
+                own_rd = np.array([L.picks.get((S1, rd, o), o) for o in range(T)])
+                got = np.zeros((n, T), int)
+                for k in range(T):
+                    o = team_at[:, k]
+                    who = np.where(own_rd[o] == me, np.where(taken, np.inf, onoisy).argmin(1), np.where(taken, np.inf, noisy).argmin(1))
+                    taken[rows, who] = True
+                    got[rows, o] = who
+                picked[rd] = got
         for rd in range(1, rounds + 1):
             for o in range(T):
                 owner = L.picks.get((S1, rd, o), o)
                 overall = (rd - 1) * T + slot_now[:, o] - 1             # 0-based overall pick, per simulation
-                who = order[rows, overall]
+                who = picked[rd][:, o] if mine else order[rows, overall]
                 lv = lvl_r[who] * plays[rows, who]
                 for pos in CORE:
                     d = np.where(b.pos.values[who] == pos, lv, 0.0).astype(np.float32)
@@ -116,6 +145,9 @@ def build(L, slot_now, board, seed=1):
                                           model.first_game(None, pos, tier)[0], 0, 0.0, draws=d))
         picks_note = (f'{rounds} rookie rounds, in the order of consensus dynasty rookie rankings and mocks ({K} prospects).'
                       if is_consensus(board) else f'{rounds} rookie rounds from the prospect model board ({K} prospects).')
+        if mine:
+            picks_note = picks_note[:-1] + f'; {L.teams[me].name} drafts by the prospect model\'s board for this league, the others by the consensus.'
+        L._rookie_board = b                                           # for rookie_adds
     # waiver floor
     for t in range(T):
         for pos in CORE:
@@ -176,3 +208,35 @@ def summary_next(L, res_next, res_now, res_norook=None):
         r['1st owned by'] = L.teams[owner].name if owner is not None else ''
         rows.append(r)
     return pd.DataFrame(rows).sort_values('Exp pick').reset_index(drop=True)
+
+
+def rookie_adds(L, players, me, n_sims=1500, seed=1, top=30, own=None):
+    """What each top rookie would add to team me next season, given its roster: its title odds and MaxPF with him on the
+    roster against without him, no other rookies drafted (so it isolates him), on the same simulated seasons. Candidates:
+    the consensus board's top `top` for this league, plus the prospect model's top 12 if not among them. Returns the
+    team's title odds and MaxPF without a rookie, and one row per candidate with what he adds, best first."""
+    b = getattr(L, '_rookie_board', None)
+    if b is None or me is None:
+        return {}
+    cand = list(b.index[:top])
+    ov = own_values(b, own, L.format) if own is not None and len(own) else np.full(len(b), -1e9)
+    cand += [i for i in np.argsort(-ov)[:12] if i not in cand and ov[i] > -1e8]
+    # rookies drafted by anyone score nothing here
+    base = [Player(**{**p.__dict__, 'draws': None, 'level': 0.0, 'p_lost': 1.0}) if p.draws is not None else p for p in players]
+    spot = Player('cand', 'candidate', 'WR', 'ROOKIE', me, 0.0, 0.3, 2, model.first_game(None, 'WR', 2)[0], 0, 1.0)
+    r0 = simulate_next(L, base + [spot], n_sims, seed=seed)
+    t0, m0 = (r0.place[:, me] == 1).mean(), r0.maxpf[:, me].mean()
+    out = []
+    for i in cand:
+        x = b.loc[i]
+        M = L.M_now.get(x.pos, L.M[x.pos])
+        lvl, nog = rookie_level(x.pos, x.proj_pick, M)
+        tier = model.tier_of(x.pos, lvl, M)
+        c = Player('cand', x.player, x.pos, 'ROOKIE', me, float(lvl), float(model.params()['rookie'][x.pos]['rel_sd']), tier,
+                   model.first_game(None, x.pos, tier)[0], 0, float(nog))
+        r = simulate_next(L, base + [c], n_sims, seed=seed)
+        out.append({'player': x.player, 'pos': x.pos, 'board': int(i) + 1, 'nfl_pick': float(x.proj_pick),
+                    'title': round(float((r.place[:, me] == 1).mean() - t0), 4), 'maxpf': round(float(r.maxpf[:, me].mean() - m0), 1),
+                    'model': round(float(ov[i]), 1) if ov[i] > -1e8 else None})
+    return {'title0': round(float(t0), 4), 'maxpf0': round(float(m0), 1),
+            'rows': sorted(out, key=lambda d: (-d['title'], -d['maxpf'], d['board']))}

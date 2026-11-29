@@ -104,13 +104,16 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
     try:
         path = os.path.join(ROOT, 'data', f'rookies_{L.season + 1}.csv')
         board = pd.read_csv(path) if os.path.exists(path) else None
-        players, info, note = ns.build(L, res.slot, board, seed=seed)
+        op = os.path.join(ROOT, 'data', f'prospect_model_{L.season + 1}.csv')
+        own = pd.read_csv(op) if os.path.exists(op) else None           # your picks go down your own board
+        players, info, note = ns.build(L, res.slot, board, seed=seed, me=me, own=own)
         rn = ns.simulate_next(L, players, sims, seed=seed)
         nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None else None
         rows, probs = rows_next(L, rn, res, nr)
         out['next'] = {'rows': rows, 'probs': probs, 'mine': my_picks(L, rn.slot, L.season + 2, me),
                        'note': note or f'No {L.season + 1} rookie board, so rookies are left out.',
-                       'board': ns.board_label(board) or None}
+                       'board': ns.board_label(board) or None,
+                       'for_me': ns.rookie_adds(L, players, me, n_sims=min(sims, 2000), seed=seed, own=own) if me is not None else {}}
     except Exception as e:
         out['next'] = {'error': f'{type(e).__name__}: {e}'}
         traceback.print_exc()
