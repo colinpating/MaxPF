@@ -165,3 +165,40 @@ score was −2.43 against −2.48 for a blind guess, and the top-3 Brier was 0.1
 nearly equal, so a real league with contenders and rebuilders should separate more. On the same leagues, the model
 before the refinement (one uncertainty per position) scored the same within noise: miss 204, 80% inside, rank
 correlation 0.31, top-3 Brier 0.169 vs 0.167.
+
+## Rookie value and titles: are QBs priced right? (Nov 29 2026; `title_value.py`, `title_value_report.py`)
+The NFL prospect model values a rookie by his points above the average backup at his position over his first three
+seasons (in the superflex league: QBs above QB25-36, 10.19 a game; backs and receivers above the 24 best left out of
+the lineups; TEs above TE13-24). The question: does a point of that value buy as many titles at QB as elsewhere?
+
+Set up before running. Replay 2015-2025 as the superflex TE-premium league with real weekly points: per season, 300
+drafts of 12 rosters of 26 from preseason levels (with noise), each played under 60 random schedules; lineups started on
+the in-season levels; 6-team bracket. Each drafted QB, RB, WR and TE in his first three seasons goes to a random team
+(leaving the team that drafted him, which adds the best undrafted player at his position), and we record that team's
+title odds, started points and MaxPF with and without him. Primary metric: title odds per 100 points of the model's
+value, QB over RB, WR and TE together, ranges from resampling whole draft classes. Classes 2015-2023, 1,950
+player-seasons.
+
+| Superflex league | QB / others | 95% range |
+| --- | --- | --- |
+| Title odds per value point (primary) | 0.52 | 0.39-0.64 |
+| Same, at most 3 QBs a team (36 rostered, not about 44) | 0.55 | 0.41-0.68 |
+| Started points per value point | 0.64 | 0.61-0.67 |
+| Title odds per started point | 0.82 | 0.64-0.98 |
+
+Against WRs alone 0.63 (0.47-0.81); against RBs 0.45 (0.32-0.57). Most of the gap is roster context: a QB added to a
+superflex team pushes out the team's worse starting QB (there are about 32 NFL starters for 24 spots), not a backup, so
+he adds about two-thirds of his value in started points; backs, receivers and TEs add about all of theirs (1.01), since
+three flex spots make the player they push out about as good as the average backup. QB points also bought fewer titles
+per started point. Valuing QBs against about 13.6 a game makes the title rates match (13.85 is QB24, the last
+superflex starter); that halves the model's superflex QB values. On the 2027 board, QB values times 0.52 leave 4 QBs in
+the superflex top 12 instead of 6 (Mestemaker 4th, Carr 8th, Sellers 11th, Mensah 12th), the same number as the
+consensus of rankings and mocks.
+
+1QB league (2 flex, no TE premium, the model's 1QB QB value above QB13-24, 15.03): QB / others 0.64 (0.44-0.86) in
+title odds per value point, 0.78 (0.70-0.95) in started points; the rates match near 17 a game (QB12 averages 17.56).
+
+Exploratory, not set up in advance: big seasons buy more titles per point at every position (others: 0.042 per 100
+value points in seasons worth 0-50, 0.071 in seasons worth 100+), and RB points bought more titles than WR points
+(1.39, 1.20-1.72), partly because more of RB value comes in big seasons (52% against 28%). In the 1QB league the shared
+back-and-receiver level overstates WRs (0.69 started points per value point against 0.91 for RBs).
