@@ -73,6 +73,10 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   fell at every checkpoint. Usage data didn't help next season's levels, so it's in-season only.
 - Weekly page: `tools/publish.py` writes JSON for the hub page (vibe-projects-hub `maxpf/`), run every Tuesday by that
   repo's GitHub Action. It lists the picks the user owns and who holds their own 1st.
+- Nov 29 2026: on the page, the user's own picks next season go down the NFL prospect model's board for the league
+  (values at the replacement levels measured for it); "Rookies for your roster" shows what each top rookie adds to the
+  user's next-season title odds and MaxPF (`nextseason.rookie_adds`). Each player now gets his own random game draws,
+  so with/without comparisons differ only by the player added.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to
@@ -84,5 +88,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels. Tested and not
    used (fit/README.md): opponent strength and betting lines. Used since Nov 29 2026: Sleeper's projection for the
    next game (rescaled, players without an injury tag).
-4. Late in the season the MaxPF range is a little wide (88% inside an 80% range after week 11) while the pick odds are
+4. Rookie first-season levels come from position and projected NFL draft range, so "Rookies for your roster" ties
+   players in the same range (Jeremiah Smith and Charlie Becker, say). Challenger: the prospect model's own
+   first-season projection for each player; test it on past rookies' first seasons before switching.
+5. Late in the season the MaxPF range is a little wide (88% inside an 80% range after week 11) while the pick odds are
    close to calibrated; likely the weekly-scatter tables absorbing some within-season level drift.
