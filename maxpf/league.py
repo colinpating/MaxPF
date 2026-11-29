@@ -216,6 +216,16 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     except Exception:  # no nflverse player list: Sleeper's own GSIS ids only, rookies at the rounds 1-3 average
         nfl_picks, match = {}, (lambda pid, p: str(p.get('gsis_id') or '').strip() or (pid if str(pid).startswith('00-') else None))
 
+    # Sleeper's projection for the next game: it knows news, depth charts and the matchup that games so far can't show
+    proj_next, SP = {}, model.params().get('sleeper_next') or {}
+    if last >= 1 and SP:
+        try:
+            for pid, st in (client.week_projections(S, last + 1) or {}).items():
+                if isinstance(st, dict):
+                    proj_next[pid] = sc.league_points(st.get('stats', st), scoring)
+        except Exception as e:
+            notes.append(f"Sleeper's projections unavailable ({type(e).__name__}); levels use games played alone.")
+
     players, prow, raw = [], [], []
     for i, r in enumerate(rosters):
         ids = list(dict.fromkeys((r.get('players') or []) + (r.get('taxi') or []) + (r.get('reserve') or [])))
@@ -275,8 +285,32 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             prow.append({'Team': names[i], 'Player': name, 'Pos': pos, 'NFL': team or 'FA', 'Age': round(age, 1) if np.isfinite(age) else None,
                          'Level': round(level, 1), 'Preseason level': round(pre, 1), 'Games': n, 'Pts/G': round(c, 1) if n else None,
                          'Expected pts/G': round(float(np.mean(xs)), 1) if xs else None,
+                         'Sleeper next wk': round(proj_next[pid], 1) if pid in proj_next and pos in model.CORE else None,
+                         'Next game': round(level, 1),
                          'Status': status or '', 'Plays next': round(pf, 2), 'IR': pid in reserve_ids,
                          'Taxi': pid in (r.get('taxi') or [])})
+
+    # blend Sleeper in, for players without an injury tag (for the others the injury model already gives a chance of
+    # sitting): rescaled so that, by position, it averages the same as our levels over the league's players, then
+    # weighted heavily for the next game and about half for the games after it (fit/README.md)
+    if proj_next:
+        ok = [(pl, row) for pl, row in zip(players, prow) if pl.pos in SP and not row['Status'] and pl.level > 0.1
+              and (proj_next.get(pl.pid) or 0) > 0.5]
+        fac = {}
+        for q in {pl.pos for pl, _ in ok}:
+            grp = [pl for pl, _ in ok if pl.pos == q]
+            fac[q] = sum(pl.level for pl in grp) / sum(proj_next[pl.pid] for pl in grp)
+        later = [w for w in range(last + 2, 19)]
+        for pl, row in ok:
+            q = SP[pl.pos]
+            s_ = proj_next[pl.pid] * fac[pl.pos]
+            nxt = float(np.clip(((1 - q['w_next']) * pl.level + q['w_next'] * s_) / pl.level, 0.2, 5))
+            lat = float(np.clip(((1 - q['w_later']) * pl.level + q['w_later'] * s_) / pl.level, 0.2, 5))
+            pl.week_mult = {last + 1: nxt, **{w: lat for w in later}}
+            pl.rel_sd = float(pl.rel_sd * q['sd_scale'])
+            row['Next game'] = round(pl.level * nxt, 1)
+        if ok:
+            notes.append(f"Sleeper's projections for week {last + 1} are blended in for {len(ok)} players without an injury tag.")
 
     with_games = [x for x in prow if x['Games'] and x['Pos'] in model.CORE]
     if use_x and with_games:

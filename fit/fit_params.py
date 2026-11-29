@@ -492,5 +492,10 @@ P['pool_n'] = POOL_N
 P['tier_cuts'] = TIERS
 P['reg_weeks'] = REG_WEEKS
 P['fitted'] = {'inputs_from': FIRST, 'targets': f'2015-{LAST}', 'scoring': 'half-PPR (scale-free parameters)'}
+# fitted separately, from Sleeper's past projections (fit/fit_sleeper.py, run after this): kept if already there
+if os.path.exists(OUT):
+    prev = json.load(open(OUT))
+    if 'sleeper_next' in prev:
+        P['sleeper_next'] = prev['sleeper_next']
 json.dump(P, open(OUT, 'w'), indent=1)
 print('\nwrote', OUT)

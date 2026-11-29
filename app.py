@@ -169,7 +169,9 @@ with tab_now:
                      column_config={'Plays next': st.column_config.NumberColumn(format='percent')})
         st.caption('Level: expected points per game when he plays, in this league\u2019s scoring. Preseason level: from his last '
                    'seasons and age. Expected pts/G: what his targets, carries and throws this season usually produce '
-                   '(nflverse usage model); the level leans partly on it. Plays next: chance he plays his next game.')
+                   '(nflverse usage model); the level leans partly on it. Sleeper next wk: Sleeper\u2019s projection for the next game, '
+                   'in this scoring. Next game: the level for that game with Sleeper blended in (players without an injury tag). '
+                   'Plays next: chance he plays his next game.')
 
 with tab_next:
     if not nxt or 'error' in nxt:

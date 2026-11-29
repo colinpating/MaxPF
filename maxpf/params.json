@@ -3212,5 +3212,27 @@
   "inputs_from": 2012,
   "targets": "2015-2025",
   "scoring": "half-PPR (scale-free parameters)"
+ },
+ "sleeper_next": {
+  "QB": {
+   "w_next": 0.592,
+   "w_later": 0.637,
+   "sd_scale": 0.92
+  },
+  "RB": {
+   "w_next": 0.883,
+   "w_later": 0.491,
+   "sd_scale": 0.789
+  },
+  "WR": {
+   "w_next": 0.886,
+   "w_later": 0.545,
+   "sd_scale": 0.878
+  },
+  "TE": {
+   "w_next": 0.603,
+   "w_later": 0.467,
+   "sd_scale": 0.933
+  }
  }
 }

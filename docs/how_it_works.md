@@ -17,6 +17,9 @@ the rest of the season is simulated.
     QB's or a rookie's. So this season takes over as games pile up.
   - A player who hasn't played yet once the season is under way is marked down. Such players score about 70–80% of
     their preseason level when they do play. For the best players it's about 95%.
+  - Sleeper's projection for the next game is blended in for players without an injury tag. Sleeper knows news,
+    depth charts and matchups that games so far can't show. It gets about 60–90% of the weight for that game and
+    about half for the games after it, after its numbers are rescaled so each position averages the same as ours.
 - The level is uncertain, so each simulated season draws a true level once. Stars' levels are steadier than depth
   players', so the range depends on how good he is, and it narrows as games accrue.
 
@@ -42,7 +45,11 @@ and the draft order.
   every week and no injuries, held it 28% of the time.
 - The chance of a top-3 pick scored 0.10 after week 6 and 0.06 after week 11 (Brier score, lower is better), against
   0.19 for a blind guess.
-- Tested and left out: usage data for next season's level (last season's points already carry it).
+- Sleeper's projection for the next game raised that accuracy further for 2020–2025: for the rest of the season, QB
+  47% → 49%, RB 54% → 57%, WR 54% → 56%, TE 38% → 40% (all players, held-out seasons). Over a whole team the gain is
+  small, because most of what's left in a team's MaxPF is week-to-week scatter.
+- Tested and left out: usage data for next season's level (last season's points already carry it), and matchups
+  (opponent strength, betting lines) on top of Sleeper's projection.
 
 **Next season (second tab).** Rosters as they stand now, no trades or pickups, each player a year older.
 - Each veteran's next-season level comes from this season and the two before, the same way as the preseason level.

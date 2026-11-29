@@ -75,3 +75,7 @@ class Sleeper:
 
     def week_stats(self, season, week, final=True):
         return self.get(f'stats/nfl/regular/{season}/{week}', 24 * 30 if final else 1) or {}
+
+    def week_projections(self, season, week):
+        """Sleeper's projected stat lines for one week ({player id: stats}); they change through the week."""
+        return self.get(f'projections/nfl/regular/{season}/{week}', 3) or {}

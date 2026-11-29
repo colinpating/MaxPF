@@ -8,9 +8,9 @@ Versions: "before" is the model as of Nov 27 2026 (one level uncertainty per pos
 games against this season's points per game, rookies at the rounds 1-3 average); "after" is maxpf/params.json;
 "after, no usage data" is the fallback used when the expected-points file can't be had.
 
-With a folder holding Sleeper's past projections and the blend weights fit_sleeper.py writes (sleeper_weights.json),
-the check runs on 2020-2025 and compares "after" with "after + Sleeper" (the level blended with Sleeper's projection
-for the next game) and "after + Sleeper, relative" (Sleeper's numbers first rescaled to average the same as ours).
+With a folder holding Sleeper's past projections (see fit_sleeper.py), the check runs on 2020-2025 and compares
+"after" without and with Sleeper's projection for the next game blended in, as the app does (rescaled to average the
+same as our levels by position over the league's players; players with an injury tag that week left alone).
 
 usage: python3 -I fit/compare_models.py <nflverse_data_dir> <before_params.json> [leagues_per_season] [n_sims] [sleeper_dir]
 """
@@ -63,9 +63,11 @@ if SDIR:
     pr['gsis'] = pr.player_id.map(gs)
     pr['sproj'] = sum(pd.to_numeric(pr[k], errors='coerce').fillna(0) * v for k, v in HALF.items())
     PROJ = pr.dropna(subset=['gsis']).groupby(['gsis', 'season', 'week']).sproj.max().to_dict()
-    VERSIONS = {'after': VERSIONS['after'], 'after + Sleeper': (AFTER, True, True), 'after + Sleeper, relative': (AFTER, True, True)}
+    VERSIONS = {'after, no Sleeper': (AFTER, True, True), 'after': (AFTER, True, True)}
+    from history import injuries
+    _i = injuries(DATA, 2020, 2025)
+    TAGGED = set(zip(*_i[_i.report_status.isin(['Questionable', 'Doubtful', 'Out'])][['gsis_id', 'season', 'week']].values.T))
     SEASONS = range(2020, 2026)
-    SW = json.load(open(f'{SDIR}/sleeper_weights.json'))
 
 
 def use(p):
@@ -129,17 +131,15 @@ for S in SEASONS:
                         if run:
                             pf_, run0 = 1 - model.availability(r.pos, tier)['stay_out'][min(run, 5) - 1], run
                     players.append(Player(r.pid, r.name, r.pos, r.nfl, int(r.owner), float(lvl), float(sd), tier, pf_, run0, lost))
-                if vname.startswith('after + Sleeper') and k > 0:
+                if SDIR and vname == 'after' and k > 0:
+                    SP = AFTER['sleeper_next']
                     sv = {pl.pid: PROJ.get((pl.pid, S, k + 1)) for pl in players}
-                    ok = [pl for pl in players if sv[pl.pid] is not None and sv[pl.pid] > 0.5 and pl.level > 0.1 and pl.pos in SW]
-                    # relative: rescale Sleeper's numbers so they average the same as our levels, by position, over the
-                    # league's rostered players (keeps who-is-better, drops Sleeper's overall level)
-                    fac = {}
-                    for q_ in {pl.pos for pl in ok}:
-                        a_ = [pl for pl in ok if pl.pos == q_]
-                        fac[q_] = sum(pl.level for pl in a_) / sum(sv[pl.pid] for pl in a_) if vname.endswith('relative') else 1.0
+                    ok = [pl for pl in players if pl.pos in SP and pl.level > 0.1 and (sv[pl.pid] or 0) > 0.5
+                          and (pl.pid, S, k + 1) not in TAGGED]
+                    fac = {q_: sum(pl.level for pl in ok if pl.pos == q_) / sum(sv[pl.pid] for pl in ok if pl.pos == q_)
+                           for q_ in {pl.pos for pl in ok}}
                     for pl in ok:
-                        q = SW[pl.pos]
+                        q = SP[pl.pos]
                         spv = sv[pl.pid] * fac[pl.pos]
                         mn = float(np.clip(((1 - q['w_next']) * pl.level + q['w_next'] * spv) / pl.level, 0.2, 5))
                         ml = float(np.clip(((1 - q['w_later']) * pl.level + q['w_later'] * spv) / pl.level, 0.2, 5))
@@ -181,7 +181,7 @@ print(f'\n{B.groupby(["season", "rep"]).ngroups} leagues x {NT} teams, the same 
       f'Blind guess: slot log score {np.log(1 / NT):.2f}, top-3 Brier 0.188')
 print(T.to_string())
 # paired differences, with a rough standard error from league-to-league variation
-NEW, OLD = ('after + Sleeper', 'after') if SDIR else ('after', 'before')
+NEW, OLD = ('after', 'after, no Sleeper') if SDIR else ('after', 'before')
 print(f'\n{NEW} minus {OLD}, per league (mean, and 2 standard errors):')
 for k in CHECKS:
     a = B[(B.k == k) & (B.version == NEW)].set_index(['season', 'rep', 'team'])
