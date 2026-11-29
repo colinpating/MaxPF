@@ -19,6 +19,12 @@ def main():
     r = requests.get(URL, timeout=60, headers={'User-Agent': 'Mozilla/5.0 (MaxPF rookie board)'})
     print('status', r.status_code, 'bytes', len(r.content))
     open(os.path.join(out, 'ktc_devy.html'), 'w').write(r.text)
+    # the full player list lives in a script the page loads first (/early/dataCache.js)
+    m = re.search(r'src="(/early/dataCache\.js[^"]*)"', r.text)
+    if m:
+        c = requests.get('https://keeptradecut.com' + m.group(1), timeout=60, headers={'User-Agent': 'Mozilla/5.0 (MaxPF rookie board)'})
+        print('dataCache status', c.status_code, 'bytes', len(c.content))
+        open(os.path.join(out, 'ktc_dataCache.js'), 'w').write(c.text)
     # report every script variable with its size, and keep the biggest JSON-looking one
     found = []
     for m in re.finditer(r'var\s+(\w+)\s*=\s*', r.text):
