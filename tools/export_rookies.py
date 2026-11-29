@@ -1,4 +1,5 @@
-"""Copy the NFL prospect model's latest rookie board into this repo: data/rookies_<year>.csv.
+"""Copy the NFL prospect model's latest rookie board into this repo: data/prospect_model_<year>.csv. The simulation
+uses its projected NFL draft slots; tools/consensus_board.py builds the draft order (data/rookies_<year>.csv).
 
 Takes the newest forecasts/<year>/<pos>_<date>.csv for each position from a clone of colinpating/NFL-prospect-model:
 the player, his projected NFL pick (consensus rank) and his dynasty value by format.

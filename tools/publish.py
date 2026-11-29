@@ -104,7 +104,7 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
         rows, probs = rows_next(L, rn, res, nr)
         out['next'] = {'rows': rows, 'probs': probs, 'mine': my_picks(L, rn.slot, L.season + 2, me),
                        'note': note or f'No {L.season + 1} rookie board, so rookies are left out.',
-                       'board': ', '.join(sorted(set(board.source))) if board is not None and 'source' in board else None}
+                       'board': ns.board_label(board) or None}
     except Exception as e:
         out['next'] = {'error': f'{type(e).__name__}: {e}'}
         traceback.print_exc()

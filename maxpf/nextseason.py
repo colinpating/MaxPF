@@ -3,9 +3,10 @@ each team's picks become; then the whole season, playoffs included, for the draf
 
 - Veterans: next-season level from this season and the two before (games-weighted, pulled toward average, age).
 - Gone next season (retired, cut or hurt all year): chance by position, tier and age, fitted on 2015-2025.
-- Rookies: in each simulated season this year's finish sets next year's rookie-draft order; picks go down the prospect
-  model's board (by this league's format) with some shuffle, since other managers rank differently. A rookie's
-  year-one level comes from his projected NFL draft slot.
+- Rookies: in each simulated season this year's finish sets next year's rookie-draft order; picks go down a consensus
+  of published dynasty rookie rankings and mocks for this league's format (superflex or 1QB; see
+  tools/consensus_board.py), with some shuffle, since managers rank differently: roughly as much as those sources
+  disagree with each other. A rookie's year-one level comes from his projected NFL draft slot.
 - Waiver floor: each team can always add the kind of player that's left on waivers, so a hole at a position costs
   at most down to that level.
 - Next season's schedule and byes aren't out: each batch of simulations gets a random schedule and random byes.
@@ -28,7 +29,24 @@ def rookie_level(pos, pick, M):
     return b['ratio'] * M, b['no_games']
 
 
+def is_consensus(board):
+    return board is not None and {'rank_sf', 'rank_1qb'} <= set(board.columns)
+
+
+def board_label(board):
+    """What the rookie board is, for captions."""
+    if board is None or not len(board):
+        return ''
+    if is_consensus(board):
+        return str(board['source'].iloc[0])
+    return 'NFL prospect model (' + ', '.join(sorted(set(board.source))) + ')' if 'source' in board else 'NFL prospect model'
+
+
 def board_values(board, fmt):
+    """Higher goes earlier. A consensus board gives the order by format (superflex leagues use the superflex order,
+    TE premium or not); the prospect model's board gives values by format."""
+    if is_consensus(board):
+        return -board['rank_sf' if fmt.get('superflex') else 'rank_1qb'].astype(float)
     v = board['value'].copy()
     qb, te = board.pos == 'QB', board.pos == 'TE'
     v[qb] = board.loc[qb, 'value_sf' if fmt.get('superflex') else 'value_1qb']
@@ -96,7 +114,8 @@ def build(L, slot_now, board, seed=1):
                     players.append(Player(f'pick{S1}.{rd}.{o}.{pos}', f"{S1} round {rd} pick ({L.teams[o].name}) as {pos}",
                                           pos, 'ROOKIE', owner, typical, float(model.params()['rookie'][pos]['rel_sd']), tier,
                                           model.first_game(None, pos, tier)[0], 0, 0.0, draws=d))
-        picks_note = f'{rounds} rookie rounds from the prospect model board ({K} prospects).'
+        picks_note = (f'{rounds} rookie rounds, in the order of consensus dynasty rookie rankings and mocks ({K} prospects).'
+                      if is_consensus(board) else f'{rounds} rookie rounds from the prospect model board ({K} prospects).')
     # waiver floor
     for t in range(T):
         for pos in CORE:

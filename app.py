@@ -61,7 +61,7 @@ def run(league_id, n_sims, seed):
         res_norook = ns.simulate_next(L, players, n_sims, seed=seed, without_rookies=True) if board is not None else None
         nxt = {'res': res_next, 'norook': res_norook, 'info': info,
                'note': note or f'No {L.season + 1} rookie board in data/, so rookies are left out.',
-               'board_source': ', '.join(sorted(set(board.source))) if board is not None and 'source' in board else ''}
+               'board_source': ns.board_label(board)}
     except Exception as e:                      # the next-season view is extra; keep this season's results
         nxt = {'error': str(e)}
     return L, res, nxt
@@ -199,7 +199,7 @@ with tab_next:
             st.caption('Level next: expected points per game next season when he plays. Gone next season: chance he plays no '
                        'games (retired, released or hurt all year), by position, age and level, from 2015–2025.')
         if nxt.get('board_source'):
-            st.caption(f"Rookie board: NFL prospect model ({nxt['board_source']}).")
+            st.caption(f"Rookie board: {nxt['board_source']}.")
 
 with st.expander('How it works'):
     st.markdown(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs', 'how_it_works.md')).read())

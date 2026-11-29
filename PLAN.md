@@ -40,8 +40,9 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 ## Next season (stage 2)
 - Age curve and the pull toward average from the preseason model.
 - Retirement and attrition: chance a player is gone next season by position and age; announced retirements override.
-- Rookies: each team's picks, in the draft order the simulation produces, become rookies in the prospect model's board
-  order (`colinpating/NFL-prospect-model`), with rookie-year levels by position and draft capital.
+- Rookies: each team's picks, in the draft order the simulation produces, become rookies in the order of a consensus
+  of published dynasty rookie rankings and mocks for the league's format (`tools/consensus_board.py`), with rookie-year
+  levels by position and projected NFL draft capital (`colinpating/NFL-prospect-model`).
 - Free agents' landing spots are unknown in November, so their ranges widen rather than guessing. Rerun after free
   agency, the NFL draft, the rookie draft and the schedule release.
 - Waiver floor: no lineup spot projects below the best unrostered player at that position.
@@ -74,8 +75,10 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   repo's GitHub Action. It lists the picks the user owns and who holds their own 1st.
 
 ## Next
-1. After the NFL draft (late April): refresh `data/rookies_2027.csv` from the prospect model so real draft slots replace
-   projected ones. After the rookie draft, the rookies are on rosters and the board is no longer needed.
+1. Refresh the consensus rookie board as new rankings and mocks come out (add them to
+   `data/rookies_2027_consensus_sources.csv`, run `tools/consensus_board.py`). After the NFL draft (late April): real
+   draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
+   rosters and the board is no longer needed.
 2. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels. Tested and not

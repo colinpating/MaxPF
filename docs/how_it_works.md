@@ -56,9 +56,14 @@ and the draft order.
 - Each player also gets a chance of playing no games next season (retired, released or hurt all year), by position,
   age and level. Deep-bench players 33 and older are gone about half the time; starters rarely are.
 - In each simulation, this season's finish sets the rookie-draft order (and traded picks follow their owners).
-  Picks go down the NFL prospect model's board for this league's format, with some shuffle because other managers
-  rank differently. A rookie's year-one level comes from his projected NFL draft slot. For example, a running back
-  taken in the top 10 starts at about 1.5× an average rostered back.
+  Picks go down a consensus of published dynasty rookie rankings and mock drafts for this league's format: Draft
+  Sharks, Dynasty Nerds, RotoBaller and KeepTradeCut, superflex and 1QB lists (superflex leagues use the superflex
+  order, TE premium or not). A player's consensus is his average spot across that format's lists; a list too short to
+  reach him counts him just past its end. Each simulation shuffles the order a little, because managers rank
+  differently: roughly as much as those lists disagree with each other. A rookie's year-one level comes from his
+  projected NFL draft slot (the NFL prospect model's consensus big-board rank; for the few players it doesn't have,
+  estimated from his place at his position in the dynasty consensus). For example, a running back taken in the top 10
+  starts at about 1.5× an average rostered back.
 - Each team can always add a waiver-level player at any position.
 - Next season's schedule and byes aren't out yet, so they're random.
 
