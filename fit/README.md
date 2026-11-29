@@ -202,3 +202,46 @@ Exploratory, not set up in advance: big seasons buy more titles per point at eve
 value points in seasons worth 0-50, 0.071 in seasons worth 100+), and RB points bought more titles than WR points
 (1.39, 1.20-1.72), partly because more of RB value comes in big seasons (52% against 28%). In the 1QB league the shared
 back-and-receiver level overstates WRs (0.69 started points per value point against 0.91 for RBs).
+
+## Replacement levels, measured (Nov 29 2026; `calibrate_levels.py`, `calibrate_report.py`)
+A player's value to a team is its best lineup with him less its best lineup without him; points above a replacement
+level L (his points less L a game in the games he plays, a season at least zero) is the shortcut, and L is what has to
+be right. This measures L for any league setup (`fit/leagues/<name>.json`: teams, lineup, scoring, and each real
+team's QB, RB, WR and TE counts, which `tools/publish.py` now records). Replay 2015-2025 with real weekly points: per
+season 150 drafts of rosters shaped like the real league's (the real teams' counts, shuffled), each played under 40
+schedules; managers start the lineup that is best on the in-season level, blended for 2020-2025 with Sleeper's weekly
+projection as the live model blends it; every player who played goes to a random team, and we record the started
+points, MaxPF and title odds he adds. L by position is fitted by least squares; for titles with one curve for all
+positions, title odds = k x (value / 100)^g, or a straight line (g = 1). Ranges from resampling whole seasons. 6,318
+player-seasons per league; results in `fit/leagues/<name>_levels.json`.
+
+Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs, 10.1 WRs and 4.3 TEs a team):
+
+| | QB | RB | WR | TE |
+| --- | --- | --- | --- | --- |
+| Prospect model now | 13.33 | 8.14 | 8.14 | 7.33 |
+| Started lineups | 12.7 (12.3-13.0) | 7.3 (7.1-7.4) | 7.9 (7.8-8.1) | 7.5 (7.4-7.7) |
+| MaxPF | 9.9 (9.5-10.2) | 4.5 (4.4-4.5) | 4.8 (4.7-4.9) | 4.4 (4.3-4.5) |
+| Titles, straight line | 14.5 (13.5-15.2) | 8.7 (8.1-9.2) | 9.5 (8.8-9.9) | 8.8 (8.1-9.3) |
+| Titles, with the curve (g 1.72, 1.48-2.06) | 11.3 (10.0-12.4) | 5.5 (4.1-6.5) | 6.3 (5.2-7.4) | 5.6 (4.4-6.5) |
+
+1QB league (no TE premium, K and DEF left out; real rosters 3.2 QBs, 7.5 RBs, 10.2 WRs and 3.5 TEs a team):
+
+| | QB | RB | WR | TE |
+| --- | --- | --- | --- | --- |
+| Prospect model now | 15.03 | 8.33 | 8.33 | 6.76 |
+| Started lineups | 16.9 (16.2-17.5) | 8.0 (7.9-8.2) | 8.9 (8.7-9.1) | 7.0 (6.8-7.2) |
+| MaxPF | 14.4 (13.8-15.0) | 5.5 (5.4-5.7) | 6.1 (6.0-6.3) | 4.2 (4.0-4.4) |
+| Titles, straight line | 18.4 (17.4-19.1) | 9.4 (8.9-10.0) | 10.1 (9.5-10.6) | 8.1 (7.5-8.8) |
+| Titles, with the curve (g 1.77, 1.54-2.26) | 15.2 (13.9-16.4) | 6.4 (4.6-7.7) | 7.0 (5.6-8.3) | 5.1 (3.5-6.1) |
+
+- WRs need a higher level than RBs in both leagues, by 0.6-0.9 a game for started points and titles: one level for
+  both overvalues receivers against backs (in 1QB, a WR value point at 8.33 adds 0.82 started points, an RB's 1.10).
+- 1QB QBs: 15.03 (the average backup) is too low; at it a QB value point adds 0.77 started points.
+- Superflex QBs at 13.33 sit between the started (12.7) and title (14.5) levels; title odds per value point at the
+  model's levels are now about even across positions (QB 0.059 per 100, RB 0.064, WR 0.048, TE 0.050).
+- Titles reward big seasons: title odds grow with a season's value to the power 1.7-1.8, so a 200-point season is
+  worth about 3.3 100-point seasons. The curve explains a little more of title odds than the line (0.78 against 0.76).
+- MaxPF levels are far lower (4-6 a game for RB, WR and TE): best-in-hindsight lineups use depth players' big weeks.
+- The shortcut itself holds: points above the started level explain 0.94-0.98 of the points players add (QBs in 1QB
+  0.79, where a QB value point adds less the bigger the season: free slope 0.59).

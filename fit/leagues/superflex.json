@@ -1,0 +1,94 @@
+{
+ "name": "superflex",
+ "about": "Colin's superflex league (Super Dynasty): 12 teams, half PPR, TE catches 1.25; rosters as of Nov 29, 2026",
+ "teams": 12,
+ "slots": [
+  "QB",
+  "RB",
+  "RB",
+  "WR",
+  "WR",
+  "TE",
+  "FLEX",
+  "FLEX",
+  "FLEX",
+  "SUPER_FLEX"
+ ],
+ "playoff_teams": 6,
+ "te_bonus": 0.75,
+ "ppr": 0.5,
+ "rosters": [
+  {
+   "QB": 3,
+   "RB": 7,
+   "WR": 11,
+   "TE": 6
+  },
+  {
+   "QB": 3,
+   "RB": 10,
+   "WR": 7,
+   "TE": 4
+  },
+  {
+   "QB": 7,
+   "RB": 3,
+   "WR": 14,
+   "TE": 2
+  },
+  {
+   "QB": 4,
+   "RB": 5,
+   "WR": 13,
+   "TE": 5
+  },
+  {
+   "QB": 4,
+   "RB": 6,
+   "WR": 13,
+   "TE": 4
+  },
+  {
+   "QB": 8,
+   "RB": 8,
+   "WR": 8,
+   "TE": 3
+  },
+  {
+   "QB": 5,
+   "RB": 8,
+   "WR": 9,
+   "TE": 3
+  },
+  {
+   "QB": 5,
+   "RB": 9,
+   "WR": 6,
+   "TE": 7
+  },
+  {
+   "QB": 6,
+   "RB": 8,
+   "WR": 9,
+   "TE": 3
+  },
+  {
+   "QB": 2,
+   "RB": 8,
+   "WR": 12,
+   "TE": 5
+  },
+  {
+   "QB": 4,
+   "RB": 7,
+   "WR": 11,
+   "TE": 4
+  },
+  {
+   "QB": 7,
+   "RB": 5,
+   "WR": 8,
+   "TE": 6
+  }
+ ]
+}

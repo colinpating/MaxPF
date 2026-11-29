@@ -1,0 +1,92 @@
+{
+ "name": "1qb",
+ "about": "Colin's 1QB league (Die Nasty): 12 teams, half PPR, 2 flex (K and DEF left out); rosters as of Nov 29, 2026",
+ "teams": 12,
+ "slots": [
+  "QB",
+  "RB",
+  "RB",
+  "WR",
+  "WR",
+  "TE",
+  "FLEX",
+  "FLEX"
+ ],
+ "playoff_teams": 6,
+ "te_bonus": 0.0,
+ "ppr": 0.5,
+ "rosters": [
+  {
+   "QB": 3,
+   "RB": 3,
+   "WR": 12,
+   "TE": 4
+  },
+  {
+   "QB": 5,
+   "RB": 7,
+   "WR": 9,
+   "TE": 4
+  },
+  {
+   "QB": 3,
+   "RB": 8,
+   "WR": 10,
+   "TE": 5
+  },
+  {
+   "QB": 5,
+   "RB": 5,
+   "WR": 10,
+   "TE": 4
+  },
+  {
+   "QB": 4,
+   "RB": 8,
+   "WR": 10,
+   "TE": 2
+  },
+  {
+   "QB": 3,
+   "RB": 10,
+   "WR": 10,
+   "TE": 3
+  },
+  {
+   "QB": 3,
+   "RB": 9,
+   "WR": 9,
+   "TE": 3
+  },
+  {
+   "QB": 1,
+   "RB": 7,
+   "WR": 11,
+   "TE": 4
+  },
+  {
+   "QB": 4,
+   "RB": 9,
+   "WR": 9,
+   "TE": 2
+  },
+  {
+   "QB": 4,
+   "RB": 10,
+   "WR": 8,
+   "TE": 3
+  },
+  {
+   "QB": 2,
+   "RB": 8,
+   "WR": 10,
+   "TE": 5
+  },
+  {
+   "QB": 2,
+   "RB": 6,
+   "WR": 14,
+   "TE": 3
+  }
+ ]
+}
