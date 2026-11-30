@@ -12,6 +12,9 @@ Picks are named the way KTC names them, by the expected spot in the round: Early
 "2027 Mid 1st (Rb Factory)" for a pick expected at 1.06; KTC's value and the gap to its line are shown for the three
 picks in KTC's top 50 (ktc_sf_picks_2026-11-30.csv), the only ones a page fetch shows.
 
+Each league also carries its trades this season (from MaxPF's latest.json, tools/publish.py), mapped to the page's
+players and picks, for loading as examples as they happened.
+
 Each league also carries the contender edge (fit/leagues/<league>_contender.json, from MaxPF's fit/contender.py):
 the title odds a point adds by the team's preseason rank, against an average team. The page applies it to 2027 at the
 team's projected 2027 rank, as a line under the trade, and leaves the headline in the average team's terms.
@@ -63,12 +66,41 @@ def pick_rows(L, key):
         t = [round(v * x, 2) for v, x in zip(p['t'], w)]          # the same discount as the players'
         tier = tier_of(p['exp'])
         row = {'n': f"{p['season']} {tier} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t), 1),
+               'season': p['season'], 'rd': r, 'frm': p['frm'],
                     'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"}
         if key == 'sf':                                           # KTC is superflex: its pick value, where it has one
             kp = KTC_PICKS.get((p['season'], tier, r))
             if kp is not None:
                 row['k'] = kp
         out.append(row)
+    return out
+
+
+def league_trades(L, rows):
+    """The league's trades this season (MaxPF's latest.json, newest first) in the page's terms: each player or pick that
+    moved as a page id with the team it went to and came from; what the page can't value (a player no longer rostered,
+    a kicker, a pick from a draft already held) as a label."""
+    by_pid = {r['pid']: f"{r['name']}|{r['pos']}" for r in L['rosters'] if r['pos'] in ('QB', 'RB', 'WR', 'TE')}
+    ids = {f"{z['n']}|{z['p']}" for z in rows}
+    picks = {(z['season'], z['rd'], z['frm']): f"{z['n']}|PICK" for z in rows if z['p'] == 'PICK'}
+    out = []
+    for t in L.get('trades') or []:
+        items, other = [], []
+        for m in t['moves']:
+            i = by_pid.get(m['pid'])
+            if i in ids and m['to'] is not None and m['from'] is not None:
+                items.append({'id': i, 'to': m['to'], 'from': m['from']})
+            else:
+                other.append({'label': f"{m['name']} ({m['pos'] or '?'})", 'to': m['to'], 'from': m['from']})
+        for d in t['picks']:
+            i = picks.get((d['season'], d['round'], d['orig']))
+            if i and d['to'] is not None and d['from'] is not None:
+                items.append({'id': i, 'to': d['to'], 'from': d['from']})
+            else:
+                orig = L['teams'][d['orig']] if d['orig'] is not None else '?'
+                other.append({'label': f"{d['season']} {ORD.get(d['round'], str(d['round']) + 'th')} ({orig})", 'to': d['to'], 'from': d['from']})
+        if items or other:
+            out.append({'when': t['when'], 'teams': t['teams'], 'items': items, 'other': other})
     return out
 
 
@@ -147,6 +179,7 @@ def main():
                 z['gap'] = int(round(z['k'] - np.polyval(b1, z['t5'])))
         rows += prow
         rows.sort(key=lambda z: -(z.get('t5') or -1))
+        trades = league_trades(L, rows)
         lineup = {'QB': 0, 'RB': 0, 'WR': 0, 'TE': 0, 'FLEX': 0, 'SFLEX': 0}
         for part in L['slots'].split(','):
             n, what = part.strip().split(' ', 1)
@@ -157,7 +190,7 @@ def main():
         cj = f"/home/claude/maxpf/fit/leagues/{'superflex' if sf else '1qb'}_contender.json"
         contend = json.load(open(cj))['multiplier'] if os.path.exists(cj) else None
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
-                               'contend': contend, 'ktc_picks': kpicks,
+                               'contend': contend, 'ktc_picks': kpicks, 'trades': trades,
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'disc': recal.DISCOUNT, 'players': rows,
                                'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']

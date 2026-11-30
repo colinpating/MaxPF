@@ -173,6 +173,17 @@ the partner's lineup change (one partner only) sit beside it. Super Dynasty exam
 contender's edge from the same points is measured since Nov 30 (MaxPF's fit/contender.py, below) and shown as a
 line under the trade, not in the headline.
 
+## Recent trades (Nov 30; Colin: "bring in recent trades in both leagues as clickable trade examples")
+
+MaxPF's `tools/publish.py` now writes each league's completed trades this season into latest.json (Sleeper's
+transactions, newest first; the hub's weekly job runs it, since Sleeper isn't reachable from a Claude session), and
+`roster_titles.py` maps them to the page's players and picks (`league_trades`). Under the trade box the page lists them
+("Nov 14 · cpdodger gets F. Mendoza, J. Coleman, ... · Rb Factory gets C. McCaffrey, J. Allen"); a tap loads one as it
+happened: as your team if you were in it, else the first team, with the rosters as they were before it (its players
+and picks count as their old teams', `S.over` in the page), so the lineups and the contender line read as on the day.
+What the page can't value (a player since dropped, a pick from a draft already held or past 2028) is listed, not
+counted. On Nov 30: 12 trades in Super Dynasty, 9 in Die Nasty.
+
 ## Contenders (Nov 30; Colin: "Sure run the replays too")
 
 Is a point worth more to a team that's already strong? MaxPF's `fit/contender.py` reruns the replays (2015-2025, 100

@@ -113,6 +113,15 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .sticky b{font:700 22px "Barlow Condensed",sans-serif}
 .sticky button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgb(255 255 255/.7);background:transparent;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
 .seg[hidden]{display:none}
+.rt{grid-column:1/-1;margin-top:2px}
+.rt[hidden]{display:none}
+.rt-h{font-size:16px;margin:0 0 8px}
+.rt-h span{font-weight:500;color:var(--mute)}
+.rt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px}
+.rtb{display:block;text-align:left;width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);font:14px/1.4 Barlow,sans-serif;cursor:pointer}
+.rtb[aria-pressed=true]{border-color:var(--pylon);box-shadow:inset 4px 0 0 var(--pylon)}
+.rtb .d{display:block;color:var(--mute);font-size:13px}
+.rtb b{font-weight:600}
 .jump{margin:10px 0 0}
 .link{font:600 15px Barlow,sans-serif;color:var(--turf);background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 :root[data-theme=dark] .link{color:#7fd39b}
@@ -192,6 +201,11 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
     </div>
     <div class="boxw scroll"><table class="box" id="box"></table></div>
     <p class="warn" id="warn"></p>
+    <div class="rt" id="rtWrap" hidden>
+      <h3 class="rt-h">Recent trades in this league <span>· tap one to load it as it happened</span></h3>
+      <div class="rt-list" id="rtList"></div>
+      <button type="button" class="link" id="rtMore" hidden>Show all</button>
+    </div>
   </section>
 </div>
 </header>
@@ -272,9 +286,12 @@ let S = null, panelSeen = true;
 const saveLocal = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
 const loadLocal = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } };
 
+// A past trade loaded from the list is scored with the rosters as they were before it: its players and picks count
+// as their old teams' (S.over), the rest of the league as it is now.
+const own = (L, p) => { const o = S.over[L.key]; return o && Object.prototype.hasOwnProperty.call(o, p.id) ? o[p.id] : p.o; };
 function sides(L) {
   const me = S.as[L.key], out = {give: [], get: []};
-  for (const id of S.trade[L.key]) { const p = L.ix[id]; if (p) out[p.o === me ? 'give' : 'get'].push(p); }
+  for (const id of S.trade[L.key]) { const p = L.ix[id]; if (p) out[own(L, p) === me ? 'give' : 'get'].push(p); }
   const sum = a => {
     const t = L.years.map(() => 0); let k = 0, kAll = true;
     for (const p of a) { (p.t || []).forEach((v, i) => { t[i] += v; }); if (p.k == null) kAll = false; else k += p.k; }
@@ -316,16 +333,13 @@ function teamValue(L, roster, h) {
 // The contender edge (MaxPF fit/contender.py): in the replays the same points added more title odds to a team that
 // started the season among the strongest (L.contend, by preseason rank). Applied to 2027 at each team's projected rank.
 function ranks2027(L) {
-  if (!L.r27) {
-    const v = L.teams.map((_, t) => teamValue(L, L.players.filter(p => p.o === t), 0));
-    L.r27 = [];
-    v.map((x, t) => [x, t]).sort((a, b) => b[0] - a[0]).forEach(([, t], i) => { L.r27[t] = i + 1; });
-  }
-  return L.r27;
+  const v = L.teams.map((_, t) => teamValue(L, L.players.filter(p => own(L, p) === t), 0)), r = [];
+  v.map((x, t) => [x, t]).sort((a, b) => b[0] - a[0]).forEach(([, t], i) => { r[t] = i + 1; });
+  return r;
 }
 const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th'));
 function lineupDelta(L, team, out, inn) {
-  const before = L.players.filter(p => p.o === team), gone = new Set(out.map(p => p.id));
+  const before = L.players.filter(p => own(L, p) === team), gone = new Set(out.map(p => p.id));
   const after = before.filter(p => !gone.has(p.id)).concat(inn);
   return L.years.map((_, h) => teamValue(L, after, h) - teamValue(L, before, h));
 }
@@ -335,7 +349,7 @@ function renderTrade(L) {
   const chip = (p, cls) => `<button type="button" class="chip ${cls}" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.n)}">${esc(p.n)} <span>${f1(p.t5)}</span><i aria-hidden="true">×</i></button>`;
   $('cGive').innerHTML = X.give.length ? X.give.map(p => chip(p, 'give')).join('') : `<span class="empty">Tap a ${esc(L.teams[me])} player below</span>`;
   $('cGet').innerHTML = X.get.length ? X.get.map(p => chip(p, 'get')).join('') : '<span class="empty">Tap another team\'s player below</span>';
-  const froms = [...new Set(X.get.map(p => L.teams[p.o]))];
+  const froms = [...new Set(X.get.map(p => L.teams[own(L, p)]))];
   $('from').textContent = froms.length ? 'from ' + froms.join(', ') : '';
   const top = Math.max(X.G.t5, X.R.t5, 10), step = top > 40 ? 10 : 5, mx = Math.ceil(top / step) * step;
   $('track').style.setProperty('--u', (step / mx * 100) + '%');
@@ -349,7 +363,7 @@ function renderTrade(L) {
   bar($('bGive'), $('tGive'), X.G, mx, 'give');
   bar($('bGet'), $('tGet'), X.R, mx, 'get');
   const net = X.R.t5 - X.G.t5;
-  const partners = [...new Set(X.get.map(p => p.o))];
+  const partners = [...new Set(X.get.map(p => own(L, p)))];
   const dMe = lineupDelta(L, me, X.give, X.get);
   const dP = partners.length === 1 ? lineupDelta(L, partners[0], X.get, X.give) : null;
   const lnet = dMe.reduce((a, b) => a + b, 0);
@@ -376,7 +390,13 @@ function renderTrade(L) {
   if (un.length) w.push('Not valued, so counted as zero: ' + un.map(p => `${p.n} (${p.f === 'few' ? p.g + ' games over 2025–26' : 'no NFL games over 2025–26'})`).join(', ') + '.');
   const noK = sf ? all.filter(p => p.k == null) : [];
   if (noK.length) w.push('KTC totals need everything in the trade in KTC\'s top 50 (47 players and three picks); not there: ' + noK.map(p => p.n).join(', ') + '.');
+  const lt = S.loaded[L.key] ? (L.trades || []).find(t => tkey(t) === S.loaded[L.key]) : null;
+  if (lt) {
+    const oth = lt.other.map(o => o.label);
+    w.unshift(`From the trade of ${fdate(lt.when)}, scored with the rosters as they were before it.` + (oth.length ? ` Not counted, as the page has no value for ${oth.length === 1 ? 'it' : 'them'}: ${oth.join(', ')}.` : ''));
+  }
   $('warn').textContent = w.join(' ');
+  renderTrades(L);
   upSticky();
 }
 
@@ -490,6 +510,36 @@ function renderList(L) {
   if (chart) renderScatter();
 }
 
+// the league's trades this season, newest first; one tap loads a trade as it happened
+const fdate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
+const idName = id => { const [n, p] = id.split('|'); return p === 'PICK' ? n : shortName(n); };
+const tkey = t => t.when + '|' + t.items.map(x => x.id).concat(t.other.map(o => o.label)).join(',');
+function renderTrades(L) {
+  const T = L.trades || [];
+  $('rtWrap').hidden = !T.length;
+  if (!T.length) return;
+  const n = S.rtAll ? T.length : Math.min(T.length, 6);
+  $('rtList').innerHTML = T.slice(0, n).map((t, i) => {
+    const side = tm => {
+      const got = t.items.filter(x => x.to === tm).map(x => idName(x.id)).concat(t.other.filter(o => o.to === tm).map(o => o.label));
+      return `<b>${esc(L.teams[tm])}</b> gets ${got.length ? esc(got.join(', ')) : 'nothing listed'}`;
+    };
+    return `<button type="button" class="rtb" data-i="${i}" aria-pressed="${S.loaded[L.key] === tkey(t)}"><span class="d">${fdate(t.when)}</span>${t.teams.map(side).join('<br>')}</button>`;
+  }).join('');
+  $('rtMore').hidden = T.length <= 6;
+  $('rtMore').textContent = S.rtAll ? 'Show fewer' : `Show all ${T.length}`;
+}
+function loadTrade(L, i) {
+  const t = (L.trades || [])[i];
+  if (!t) return;
+  S.trade[L.key] = t.items.map(x => x.id).filter(id => L.ix[id]);
+  S.over[L.key] = Object.fromEntries(t.items.map(x => [x.id, x.from]));
+  S.as[L.key] = t.teams.includes(L.me) ? L.me : t.teams[0];
+  S.example[L.key] = false; S.loaded[L.key] = tkey(t);
+  render();
+  $('trade').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+
 function renderTable(L) {
   const sf = L.key === 'sf', me = S.as[L.key];
   if (!sf && (S.sort === 'k' || S.sort === 'gap')) { S.sort = 't5'; S.dir = -1; }
@@ -505,7 +555,7 @@ function renderTable(L) {
   $('lhd').innerHTML = `<tr><th class="add"><span class="sr">In the trade</span></th>${th('n', 'Player', 'pl')}<th class="pos">Pos</th><th class="tm pl">Team</th>${th('t1', '<span class="full">2027</span><span class="short">’27</span>')}${th('t5', '<span class="full">2027–31</span><span class="short">5 yrs</span>')}${sf ? th('k', '<span class="full">KTC TE+</span><span class="short">KTC</span>') + th('gap', '<span class="full">vs KTC line</span><span class="short">vs line</span>') : ''}</tr>`;
   const inT = new Set(S.trade[L.key]);
   $('lbd').innerHTML = rows.length ? rows.map(p => {
-    const on = inT.has(p.id), side = p.o === me ? 'give' : 'get';
+    const on = inT.has(p.id), side = own(L, p) === me ? 'give' : 'get';
     const pick = p.p === 'PICK';
     const sub = pick ? `projected pick ${p.x}${p.lo !== p.hi ? ` (${p.lo} to ${p.hi})` : ''}`
       : [p.nfl, p.age != null ? p.age.toFixed(1) : null, p.g ? p.g + ' games' : null, p.t5 == null ? (p.f === 'few' ? 'too few to value' : 'no NFL games yet') : null].filter(Boolean).join(', ');
@@ -545,7 +595,9 @@ function wire() {
   $('as').addEventListener('change', e => { S.as[S.lg] = +e.target.value; S.example[S.lg] = false; render(); });
   const rm = e => { const b = e.target.closest('button[data-id]'); if (b) toggle(b.dataset.id, false); };
   $('cGive').addEventListener('click', rm); $('cGet').addEventListener('click', rm);
-  $('clear').addEventListener('click', () => { S.trade[S.lg] = []; S.example[S.lg] = false; render(); });
+  $('clear').addEventListener('click', () => { S.trade[S.lg] = []; S.example[S.lg] = false; S.over[S.lg] = {}; S.loaded[S.lg] = null; render(); });
+  $('rtList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) loadTrade(LG[S.lg], +b.dataset.i); });
+  $('rtMore').addEventListener('click', () => { S.rtAll = !S.rtAll; renderTrades(LG[S.lg]); });
   $('team').addEventListener('change', e => { S.team = e.target.value; renderList(LG[S.lg]); saveLocal(); });
   $('pos').addEventListener('click', e => { const b = e.target.closest('button[data-pos]'); if (!b) return; S.pos = b.dataset.pos; renderList(LG[S.lg]); });
   $('q').addEventListener('input', e => { S.q = e.target.value; renderList(LG[S.lg]); });
@@ -569,11 +621,14 @@ function wire() {
 
 function start(saved) {
   const s = saved && saved.trade ? saved : (loadLocal() || {});
-  S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}, view: s.view === 'chart' ? 'chart' : 'table'};
+  S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}, view: s.view === 'chart' ? 'chart' : 'table',
+       over: {}, loaded: {}, rtAll: false};
   if (['t5', 't1', 'k', 'gap', 'n'].includes(s.sort)) { S.sort = s.sort; S.dir = s.dir === 1 ? 1 : -1; }
   for (const k of KEYS) {
     const L = LG[k];
     S.as[k] = Number.isInteger(s.as?.[k]) && s.as[k] >= 0 && s.as[k] < L.teams.length ? s.as[k] : L.me;
+    S.over[k] = s.over?.[k] && typeof s.over[k] === 'object' ? s.over[k] : {};
+    S.loaded[k] = typeof s.loaded?.[k] === 'string' && (L.trades || []).some(t => tkey(t) === s.loaded[k]) ? s.loaded[k] : null;
     if (Array.isArray(s.trade?.[k])) { S.trade[k] = s.trade[k].filter(id => L.ix[id]); S.example[k] = !!s.example?.[k]; }
     else { S.trade[k] = EX[k].filter(id => L.ix[id]); S.example[k] = true; }
   }
