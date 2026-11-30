@@ -281,7 +281,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     lost = model.season_out(pos, tier, age)
             players.append(Player(pid, name, pos, team, i, float(level), float(sd), tier, float(pf), int(run0), float(lost)))
             raw.append({'pid': pid, 'name': name, 'pos': pos, 'team': team, 'owner': i, 'age': age, 'yexp': yexp,
-                        'hist': hist, 'n': n, 'c': float(c), 'status': status})
+                        'hist': hist, 'n': n, 'c': float(c), 'status': status, 'gsis': gsis,
+                        'ir': pid in reserve_ids, 'taxi': pid in (r.get('taxi') or [])})
             prow.append({'Team': names[i], 'Player': name, 'Pos': pos, 'NFL': team or 'FA', 'Age': round(age, 1) if np.isfinite(age) else None,
                          'Level': round(level, 1), 'Preseason level': round(pre, 1), 'Games': n, 'Pts/G': round(c, 1) if n else None,
                          'Expected pts/G': round(float(np.mean(xs)), 1) if xs else None,

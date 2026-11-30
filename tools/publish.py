@@ -97,6 +97,14 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
         if r['pos'] in cnt[r['owner']]:
             cnt[r['owner']][r['pos']] += 1
     out['roster_counts'] = cnt
+    # every rostered QB, RB, WR and TE with its owner (an index into teams), and who owns the next two drafts' picks,
+    # for pages that value whole rosters (fit/ktc/roster_titles.py)
+    fin = lambda x: round(float(x), 1) if x is not None and np.isfinite(x) else None
+    out['rosters'] = [{'pid': r['pid'], 'gsis': r.get('gsis'), 'name': r['name'], 'pos': r['pos'], 'nfl': r['team'] or 'FA',
+                       'owner': r['owner'], 'age': fin(r['age']), 'yexp': r['yexp'], 'status': r['status'] or '',
+                       'ir': bool(r.get('ir')), 'taxi': bool(r.get('taxi'))} for r in L.raw]
+    out['pick_owners'] = [{'season': s, 'round': rd, 'from': o, 'owner': L.picks.get((s, rd, o), o)}
+                          for s in (L.season + 1, L.season + 2) for rd in range(1, L.draft_rounds + 1) for o in range(len(L.teams))]
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
