@@ -26,7 +26,7 @@ for c in yrs:
     O[c] = O[c] * np.array(f)
 O['title3'] = O[yrs[:3]].sum(axis=1); O['title5'] = O[yrs].sum(axis=1)
 norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', re.sub(r"[^a-z ]", '', s.lower())).strip()
-K = pd.read_csv('ktc_sf_top47.csv')
+K = pd.read_csv('ktc_sf_top47_2026-11-29.csv')
 O['key'] = O.name.map(norm); K['key'] = K.name.map(norm)
 M = K.merge(O.drop(columns=['name', 'pos', 'age']), on='key', how='left')
 rookies = ['Jeremiyah Love', 'Jonah Coleman', 'Carnell Tate', 'Fernando Mendoza']
