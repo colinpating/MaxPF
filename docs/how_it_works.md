@@ -70,8 +70,8 @@ and the draft order.
 - **Rookies for your roster** (hub page): for each of the consensus top 30 (plus the prospect model's top 12), your
   title odds and MaxPF next season with him on your roster against without him, no other rookies drafted, on the same
   simulated seasons (each player gets his own random draws, so the only difference is him). His first season comes from
-  his position and projected NFL draft range, so players in the same range tie; the prospect model's three-season
-  value sits beside it.
+  his position and projected NFL draft range, so players in the same range tie. Beside it, the prospect model's title
+  odds for him: what he'd add to an average team over his first three seasons (its title_ fields).
 - Each team can always add a waiver-level player at any position.
 - Next season's schedule and byes aren't out yet, so they're random.
 

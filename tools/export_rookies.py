@@ -5,7 +5,9 @@ for Colin's team); tools/consensus_board.py builds everyone else's draft order (
 Takes the newest forecasts/<year>/<pos>_<date>.csv for each position from a clone of colinpating/NFL-prospect-model:
 the player and his projected NFL pick (consensus rank); his dynasty value by format comes from the model's outputs at
 the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m fields for backs, receivers and TEs,
-and each league's value for QBs), falling back to the snapshot's value.
+and each league's value for QBs), falling back to the snapshot's value; and the title odds each adds to an average
+team over his first three seasons, by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_
+fields).
 
 usage: python3 -I tools/export_rookies.py <prospect_model_dir> <year> <out_csv>
 """
@@ -34,6 +36,11 @@ for pos in ('qb', 'rb', 'wr', 'te'):
                      'value_sf': g(r.player, 'value_superflex', float(getattr(r, 'value_superflex', v))) if pos == 'qb' else v,
                      'value_1qb': g(r.player, 'value_1qb', float(getattr(r, 'value_1qb', v))) if pos == 'qb' else v,
                      'value_tep': g(r.player, 'value_tep_m', float(getattr(r, 'value_tep', v))) if pos == 'te' else v,
+                     # title odds added to an average team over his first three seasons, by league (TEs with and without
+                     # the TE premium), from the model's title_ fields (since Nov 29, 2026)
+                     'title_sf': g(r.player, 'title_superflex', float('nan')), 'title_1qb': g(r.player, 'title_1qb', float('nan')),
+                     'title_tep_sf': g(r.player, 'title_tep_superflex' if pos == 'te' else 'title_superflex', float('nan')),
+                     'title_tep_1qb': g(r.player, 'title_tep_1qb' if pos == 'te' else 'title_1qb', float('nan')),
                      'source': os.path.basename(f)})
 out = pd.DataFrame(rows).sort_values('value_sf', ascending=False)
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)

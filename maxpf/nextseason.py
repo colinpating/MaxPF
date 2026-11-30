@@ -57,6 +57,20 @@ def board_values(board, fmt):
     return v
 
 
+def own_titles(board, own, fmt):
+    """The manager's board's title odds (board_titles), lined up with `board`'s players; NaN where it has none."""
+    v = pd.Series(board_titles(own, fmt).values, index=own.player.values)
+    v = v[~v.index.duplicated()]
+    return board.player.map(v).astype(float).values
+
+
+def board_titles(board, fmt):
+    """The prospect model's title odds added over three seasons, for the league's format (NaN where it has none)."""
+    sf, tep = bool(fmt.get('superflex')), bool(fmt.get('tep'))
+    col = f"title{'_tep' if tep else ''}_{'sf' if sf else '1qb'}"
+    return board[col].astype(float) if col in board else pd.Series(np.nan, index=board.index)
+
+
 def round_robin(T, weeks, rng):
     teams = list(rng.permutation(T))
     rounds = []
@@ -214,12 +228,14 @@ def rookie_adds(L, players, me, n_sims=1500, seed=1, top=30, own=None):
     """What each top rookie would add to team me next season, given its roster: its title odds and MaxPF with him on the
     roster against without him, no other rookies drafted (so it isolates him), on the same simulated seasons. Candidates:
     the consensus board's top `top` for this league, plus the prospect model's top 12 if not among them. Returns the
-    team's title odds and MaxPF without a rookie, and one row per candidate with what he adds, best first."""
+    team's title odds and MaxPF without a rookie, and one row per candidate with what he adds, best first, beside the
+    prospect model's value for him (model) and the title odds it adds to an average team over three seasons (model_title)."""
     b = getattr(L, '_rookie_board', None)
     if b is None or me is None:
         return {}
     cand = list(b.index[:top])
     ov = own_values(b, own, L.format) if own is not None and len(own) else np.full(len(b), -1e9)
+    ot = own_titles(b, own, L.format) if own is not None and len(own) else np.full(len(b), np.nan)
     cand += [i for i in np.argsort(-ov)[:12] if i not in cand and ov[i] > -1e8]
     # rookies drafted by anyone score nothing here
     base = [Player(**{**p.__dict__, 'draws': None, 'level': 0.0, 'p_lost': 1.0}) if p.draws is not None else p for p in players]
@@ -237,6 +253,7 @@ def rookie_adds(L, players, me, n_sims=1500, seed=1, top=30, own=None):
         r = simulate_next(L, base + [c], n_sims, seed=seed)
         out.append({'player': x.player, 'pos': x.pos, 'board': int(i) + 1, 'nfl_pick': float(x.proj_pick),
                     'title': round(float((r.place[:, me] == 1).mean() - t0), 4), 'maxpf': round(float(r.maxpf[:, me].mean() - m0), 1),
-                    'model': round(float(ov[i]), 1) if ov[i] > -1e8 else None})
+                    'model': round(float(ov[i]), 1) if ov[i] > -1e8 else None,
+                    'model_title': round(float(ot[i]), 4) if np.isfinite(ot[i]) else None})
     return {'title0': round(float(t0), 4), 'maxpf0': round(float(m0), 1),
             'rows': sorted(out, key=lambda d: (-d['title'], -d['maxpf'], d['board']))}

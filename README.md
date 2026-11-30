@@ -32,7 +32,7 @@ Mike Clay's ESPN projections are no longer used.
 | `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list |
-| `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, and values by format for your own picks (`tools/export_rookies.py`) |
+| `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, values by format for your own picks, and title odds added over three seasons by league (`tools/export_rookies.py`) |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
 | `tests/` | Lineup math vs an exact solver; mock leagues built from real NFL data for end-to-end runs |
 
