@@ -100,7 +100,13 @@ def main():
             rows.append(row)
         rows += pick_rows(L, 'sf' if sf else '1qb')
         rows.sort(key=lambda z: -(z.get('t5') or -1))
-        res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'me': L['me'],
+        lineup = {'QB': 0, 'RB': 0, 'WR': 0, 'TE': 0, 'FLEX': 0, 'SFLEX': 0}
+        for part in L['slots'].split(','):
+            n, what = part.strip().split(' ', 1)
+            key = {'flex': 'FLEX', 'superflex': 'SFLEX'}.get(what.strip(), what.strip())
+            if key in lineup:
+                lineup[key] += int(n)
+        res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'players': rows,
                                'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']

@@ -45,7 +45,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .chip i{font-style:normal;color:var(--mute);font-size:19px;line-height:1}
 .empty{color:var(--mute);font-size:15px;align-self:center}
 .clear{margin-left:auto;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
-.field{background:var(--turf);border-radius:6px;padding:12px 16px 10px;color:var(--chalk)}
+.field{align-self:start;background:var(--turf);border-radius:6px;padding:12px 16px 10px;color:var(--chalk)}
 .track{position:relative;padding-bottom:22px;background:repeating-linear-gradient(90deg,var(--turf2) 0 var(--u,10%),transparent var(--u,10%) calc(var(--u,10%) * 2)) 0 0/100% calc(100% - 22px) no-repeat}
 #lines{position:absolute;inset:0;pointer-events:none}
 .yl{position:absolute;top:0;bottom:22px;width:2px;margin-left:-1px;background:rgb(255 255 255/.45)}
@@ -65,6 +65,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .big{font-size:clamp(56px,7vw,80px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .net p{margin:8px 0 0;color:var(--mute);font-size:15px}
 .net .ex{color:var(--ink);font-size:14px}
+.net .np{color:var(--ink);margin-top:4px}
+.net .np:empty{display:none}
+.box tr.lu td{font-weight:700}
 .boxw{grid-column:1/-1}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -146,6 +149,8 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
     <div class="net">
       <div class="big" id="net">0.0</div>
       <p id="netw">Even over 2027–31</p>
+      <p class="np" id="np"></p>
+      <p class="np" id="nt"></p>
       <p class="ex" id="ex">An example trade to start: tap players to change it.</p>
     </div>
     <div class="boxw scroll"><table class="box" id="box"></table></div>
@@ -171,7 +176,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
     <div>
       <h3>What the number is</h3>
       <p>The percentage points a player adds to a team's chance of winning the title, against a waiver-wire player at his position, in that league's lineup and scoring. The table adds up 2027 to 2031, so 20 is about a fifth of a title.</p>
-      <p>A waiver-level player counts zero, so a two-for-one compares fairly when the spare roster spot goes to a waiver pickup. A player who would sit on your bench is worth less to you than his number.</p>
+      <p>A trade is scored through each team's lineup: every season, the best lineup the league's slots allow, before and after, with backups counting a quarter of their value for the weeks they fill in (the four best only). That is where a two-for-one shows: the team getting the best player opens a spot for its next man, and a second player who wouldn't start adds little. KTC needs a big adjustment for this because its values don't fall to zero at a waiver-level player: the line through its top 47 crosses zero title odds at about 4,700. Title odds already do.</p>
     </div>
     <div>
       <h3>How it's built</h3>
@@ -243,6 +248,27 @@ function bar(el, lab, T, mx, side) {
   lab.style.color = inside ? (side === 'give' ? '#14512c' : '#141414') : '#fff';
 }
 
+// A trade through each team's lineup: every season, the best lineup the league's slots allow, before and after.
+// Backups count a quarter of their value (the weeks they fill in), the four best only.
+const BENCH_SHARE = 0.25, BENCH_N = 4;
+function teamValue(L, roster, h) {
+  const lu = L.lineup, v = p => (p.t ? p.t[h] : 0);
+  const pool = roster.slice().sort((a, b) => v(b) - v(a)), used = new Set();
+  let start = 0;
+  const fill = (ok, n) => { for (const p of pool) { if (n <= 0) return; if (!used.has(p) && ok(p)) { used.add(p); start += v(p); n--; } } };
+  fill(p => p.p === 'QB', lu.QB); fill(p => p.p === 'RB', lu.RB); fill(p => p.p === 'WR', lu.WR); fill(p => p.p === 'TE', lu.TE);
+  fill(p => p.p === 'RB' || p.p === 'WR' || p.p === 'TE' || p.p === 'PICK', lu.FLEX);
+  fill(() => true, lu.SFLEX);
+  let bench = 0, k = 0;
+  for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
+  return start + BENCH_SHARE * bench;
+}
+function lineupDelta(L, team, out, inn) {
+  const before = L.players.filter(p => p.o === team), gone = new Set(out.map(p => p.id));
+  const after = before.filter(p => !gone.has(p.id)).concat(inn);
+  return L.years.map((_, h) => teamValue(L, after, h) - teamValue(L, before, h));
+}
+
 function renderTrade(L) {
   const X = sides(L), me = S.as[L.key], sf = L.key === 'sf', yrs = L.years;
   const chip = (p, cls) => `<button type="button" class="chip ${cls}" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.n)}">${esc(p.n)} <span>${f1(p.t5)}</span><i aria-hidden="true">×</i></button>`;
@@ -262,13 +288,20 @@ function renderTrade(L) {
   bar($('bGive'), $('tGive'), X.G, mx, 'give');
   bar($('bGet'), $('tGet'), X.R, mx, 'get');
   const net = X.R.t5 - X.G.t5;
-  $('net').textContent = sg(net);
-  $('sNet').textContent = sg(net);
-  $('netw').textContent = Math.abs(net) < 0.05 ? 'Even in title odds over 2027–31' : `points of title odds ${net > 0 ? 'in your favour' : 'against you'} over 2027–31`;
+  const partners = [...new Set(X.get.map(p => p.o))];
+  const dMe = lineupDelta(L, me, X.give, X.get);
+  const dP = partners.length === 1 ? lineupDelta(L, partners[0], X.get, X.give) : null;
+  const lnet = dMe.reduce((a, b) => a + b, 0);
+  $('net').textContent = sg(lnet);
+  $('sNet').textContent = sg(lnet);
+  $('netw').textContent = Math.abs(lnet) < 0.05 ? 'Even for your lineup over 2027–31' : `points of title odds for your lineup over 2027–31, ${lnet > 0 ? 'in your favour' : 'against you'}`;
+  $('np').textContent = (X.give.length || X.get.length) ? `Adding up the players: ${sg(net)}` : '';
+  $('nt').textContent = dP ? `${L.teams[partners[0]]}'s lineup: ${sg(dP.reduce((a, b) => a + b, 0))}` : '';
   $('ex').hidden = !S.example[L.key];
   const N = {t: yrs.map((_, i) => X.R.t[i] - X.G.t[i]), t5: net, k: X.R.k != null && X.G.k != null ? X.R.k - X.G.k : null};
   const row = (lab, T) => `<tr><td>${lab}</td>${T.t.map(v => `<td>${f1(v)}</td>`).join('')}<td><b>${f1(T.t5)}</b></td>${sf ? `<td>${kf(T.k)}</td>` : ''}</tr>`;
-  $('box').innerHTML = `<thead><tr><th>Title odds</th>${yrs.map(y => `<th><span class="full">${y}</span><span class="short">’${String(y).slice(2)}</span></th>`).join('')}<th><span class="full">2027–31</span><span class="short">Total</span></th>${sf ? '<th><span class="full">KTC TE+</span><span class="short">KTC</span></th>' : ''}</tr></thead><tbody>${row('You give', X.G)}${row('You get', X.R)}<tr class="n"><td>Net</td>${N.t.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(N.t5)}</td>${sf ? `<td>${ks(N.k)}</td>` : ''}</tr></tbody>`;
+  const lrow = (lab, d, cls) => `<tr class="${cls}"><td>${lab}</td>${d.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(d.reduce((a, b) => a + b, 0))}</td>${sf ? '<td></td>' : ''}</tr>`;
+  $('box').innerHTML = `<thead><tr><th>Title odds</th>${yrs.map(y => `<th><span class="full">${y}</span><span class="short">’${String(y).slice(2)}</span></th>`).join('')}<th><span class="full">2027–31</span><span class="short">Total</span></th>${sf ? '<th><span class="full">KTC TE+</span><span class="short">KTC</span></th>' : ''}</tr></thead><tbody>${row('You give', X.G)}${row('You get', X.R)}<tr><td>Players, net</td>${N.t.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(N.t5)}</td>${sf ? `<td>${ks(N.k)}</td>` : ''}</tr>${lrow('Your lineup', dMe, 'lu')}${dP ? lrow('Their lineup', dP, '') : ''}</tbody>`;
   const all = [...X.give, ...X.get], w = [];
   const un = all.filter(p => p.t5 == null);
   if (un.length) w.push('Not valued, so counted as zero: ' + un.map(p => `${p.n} (${p.f === 'few' ? p.g + ' games over 2025–26' : 'no NFL games over 2025–26'})`).join(', ') + '.');

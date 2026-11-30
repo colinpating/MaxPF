@@ -71,6 +71,23 @@ rest on a few stars (Elliott, Gurley, Barkley, McCaffrey, Chase); FantasyPros' r
 the order of older classes is inferred from how 2021-25 drafts treated each position and slot; the 2028 order rests
 on a projected 2027 season.
 
+## Two-for-ones: trades scored through both lineups
+
+Colin asked whether KTC-style two-for-one adjustments make sense in the title-odds framework. Mostly they patch KTC's
+own scale: its values don't fall to zero at a waiver-level player (the TE+ line crosses zero title odds at about 4,700),
+so adding up KTC values overrates quantity by about that much per extra player. Title odds are measured above a
+waiver-level player, so adding them up already discounts depth. What adding up misses is the lineup: whether each
+incoming player would start for the team getting him, and who fills the spot a departing starter leaves.
+
+So the page scores a trade through each team's lineup (page/template.html, teamValue and lineupDelta): every season
+2027-31, the best lineup the league's slots allow (Super Dynasty QB, 2 RB, 2 WR, TE, 3 flex, superflex; Die Nasty QB,
+2 RB, 2 WR, TE, 2 flex; picks fill flex spots), from each player's title odds that season, before and after the trade;
+the four best backups count a quarter of their value for the weeks they fill in, deeper backups nothing. The headline is
+your lineup's change over 2027-31; the plain sum and the partner's lineup change (one partner only) sit beside it.
+Example, Jeanty + Olave for Nacua in Super Dynasty: players -1.0, your lineup +1.3, hnlzack's lineup -3.7. Olave + Rice
+for Nacua: players +8.8, your lineup +12.4. Jeanty for Pickens + Higgins: players +7.7, your lineup +0.6. Rosters
+stay as they are for all five seasons, and the bench shares are a judgment, not a fit.
+
 ## TE+ as the base (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
 
 KTC applies its TE premium in the browser (a cookie picks the tier), so a page fetch only gets the no-premium values.
