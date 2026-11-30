@@ -25,11 +25,13 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
 - Players with about three full seasons behind their level (81 weighted games as of week 12, near-perfect attendance)
   take half their projection from smooth age curves (Colin: "use age curve... when we have more data on who a player
   is"): his level moved along his position's curve of year-to-year change, the chance of a 6-game season from age and
-  level, a normal spread around it, title odds above the level. Held out (base seasons 2016-2020, five seasons), the
-  curves ranked these players better than the comparables (Super Dynasty 0.668 against 0.644 at half weight, Die
-  Nasty 0.495 against 0.438) while everyone together ranked the same (0.567 and 0.567; 0.509 and 0.506); for players
-  with less behind them the curves ranked worse, so they stay on the comparables. A small group (about 21 a season
-  then, 12 players now), so a lean, not a verdict.
+  level, a normal spread around it, title odds above the level. Held out (curve_blend_check.py --strict: base seasons
+  2016-2020, five seasons, curves fitted without the projected players' own later seasons), the curves ranked these
+  players better than the comparables (Super Dynasty 0.648 against 0.627 at half weight, Die Nasty 0.477 against
+  0.427) while everyone together ranked the same (0.567 and 0.567; 0.506 and 0.504); starting at 60 or 70 games cost
+  more overall than it gained. About 21 such players a season then, 12 now, and half of Super Dynasty's gain is
+  Travis Kelce and Tom Brady, so a lean, not a verdict. The curves have little pull back toward the pack, so they lift
+  the very best most (Jahmyr Gibbs).
 
 usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
 """
@@ -123,18 +125,21 @@ _ix = _F.set_index(['player_id', 'season'])
 _tr = []
 for _r in _F[(_F.g >= 6) & (_F.season <= 2024)].itertuples():       # 2025 to 2026 isn't over yet
     _q = _ix.loc[(_r.player_id, _r.season + 1)] if (_r.player_id, _r.season + 1) in _ix.index else None
-    _tr.append(dict(pos=_r.pos, s=_r.season, age=_r.age, ppg=_r.ppg, g=_r.g, back=_q is not None and _q.g >= 6,
+    _tr.append(dict(pid=_r.player_id, pos=_r.pos, s=_r.season, age=_r.age, ppg=_r.ppg, g=_r.g, back=_q is not None and _q.g >= 6,
                     ppg1=_q.ppg if _q is not None and _q.g >= 6 else np.nan, g1=_q.g if _q is not None else 0))
 TR = pd.DataFrame(_tr)
 CURVE_AGES = np.arange(17, 48)
 
 
-def fit_curve(pos, hold=None):
+def fit_curve(pos, hold=None, drop=()):
     """The position's age curve (smoothed year-to-year change in points a game for players who kept playing), the
     spread around it, the chance of a 6-game season next year (logistic in age, age squared and level) and games
-    when playing; leaving out transitions from base season hold."""
+    when playing; leaving out transitions from base season hold, and those of the players in drop from hold on
+    (their own futures, when they are the ones being projected)."""
     from scipy.optimize import minimize
     D = TR[(TR.pos == pos) & (TR.s != hold)]
+    if len(drop):
+        D = D[~(D.pid.isin(drop) & (D.s >= hold))]
     Bk = D[D.back]
     w = 2 / (1 / Bk.g + 1 / Bk.g1)
     dd = (Bk.ppg1 - Bk.ppg).values
@@ -215,9 +220,9 @@ if __name__ == '__main__':
     chk = []
     for t in range(2016, 2023):
         for p in LV:
-            cm = fit_curve(p, t)
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
+            cm = fit_curve(p, t, drop=set(tg.player_id))     # none of their own seasons from t on
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]          # none of his own seasons
                 pr = with_curve([predict(cx, h, x) for h in (1, 2, 3)], x, cm)
@@ -248,7 +253,7 @@ if __name__ == '__main__':
         pr = with_curve([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)], x, curves[x.pos])
         if x.pos == 'QB':
             pr = [QB_MIX * v + (1 - QB_MIX) * flat(x) for v in pr]
-        out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), age=round(x.age + 0.25, 1),
+        out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), n=int(x.n), age=round(x.age + 0.25, 1),
                         level=round(x.level_raw, 2), level_used=round(x.level, 2), avail=round(x.avail, 2), pick=int(x.pick),
                         exp=int(x.exp) if pd.notna(x.exp) else None, **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))
     O = pd.DataFrame(out)

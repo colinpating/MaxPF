@@ -10,7 +10,13 @@ in seasons 3-5 (players past 28 fade faster than their comparables did on averag
 out a season at a time (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93 Die Nasty) while
 players rank the same (0.568 and 0.567; 0.505 and 0.502). Refitted once dynasty_title.predict adjusted for age too
 (Nov 30): 0.82 to 0.95 and 0.81 to 0.94; past 28 it now cuts seasons 3-5 to 0.86, 0.82 and 0.64 of the projection in
-Super Dynasty. recal.apply uses it (season_age_<league>.json).
+Super Dynasty. Refitted with the age curves for players with three full seasons (Nov 30): 0.80 to 0.94 and 0.76 to
+0.91; past 28, seasons 3-5 at 0.85, 0.79 and 0.61. recal.apply uses it (season_age_<league>.json).
+
+Also tested (Nov 30), the last scheme printed, not used: a correction for veterans by weighted games behind their level.
+Veterans with 40-60 (a lot of missed time) came out at 0.62 of their projection, those with 81+ at 1.18; correcting for
+it ranked players about the same (0.570 against 0.567), but the first gap swings from 0.25 to 1.11 season to season and
+the second is mostly Travis Kelce.
 
 usage: python3 horizon_check.py [sf|1qb]     (writes season_age_<league>.json beside it and /tmp/nfl/ktc/horizon_<league>.csv)
 """
@@ -28,6 +34,7 @@ import dynasty_title as T                      # reads the league from the comma
 import recal
 
 AB, AL = [0, 25, 28, 45], ['<25', '25-28', '28+']
+EB, EL = [0, 40, 60, 81, 999], ['<40', '40-60', '60-81', '81+']   # weighted games behind the level (3:2:1, week 12)
 SHRINK_W = 0.25
 
 
@@ -37,15 +44,15 @@ def rows():
     out = []
     for t in range(2016, 2021):
         for p in T.LV:
-            cm = T.fit_curve(p, t)
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > T.LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
+            cm = T.fit_curve(p, t, drop=set(tg.player_id))
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]
                 pr = T.with_curve([T.predict(cx, h, x) for h in range(1, 6)], x, cm)
                 if p == 'QB':
                     pr = [T.QB_MIX * v + (1 - T.QB_MIX) * T.flat(x) for v in pr]
-                out.append(dict(player_id=x.player_id, pos=p, t=t, age=x.age, pick=x.pick, exp=x.exp,
+                out.append(dict(player_id=x.player_id, pos=p, t=t, age=x.age, pick=x.pick, exp=x.exp, n=x.n,
                                 **{f'p{h}': pr[h - 1] for h in range(1, 6)},
                                 **{f'a{h}': m.get((x.player_id, t + h), 0.0) for h in range(1, 6)}))
     return pd.DataFrame(out)
@@ -74,25 +81,60 @@ def season_age(tr):
     return g
 
 
+def projected5(fr, X):
+    """X's five-season title odds after recal and the season-by-age correction, both fitted on fr."""
+    f = recal_factor(fr, X)
+    g = season_age(fr)
+    ab = pd.cut(X.age, AB, labels=AL)
+    return sum(X[f'p{h}'].values * f * np.array([g[a][h - 1] for a in ab]) for h in range(1, 6))
+
+
+def evidence(tr):
+    """Veterans (past their first two seasons; recal already sets the young by draft round): after recal and the
+    season-by-age correction, actual over projected five-season title odds by weighted games behind the level, shrunk
+    toward 1 with a quarter of the bin's weight."""
+    r = projected5(tr, tr)
+    a = sum(tr[f'a{h}'].values for h in range(1, 6))
+    eb = pd.cut(tr.n, EB, labels=EL, right=False).astype(str).values
+    vet = ~recal.young(tr.exp)
+    out = {}
+    for e in EL:
+        m = (eb == e) & vet
+        den = r[m].sum()
+        out[e] = round(float((a[m].sum() + SHRINK_W * den) / (den + SHRINK_W * den)), 3)
+    return out
+
+
 if __name__ == '__main__':
     H = rows()
     H.to_csv(f'/tmp/nfl/ktc/horizon_{T.LG}.csv', index=False)
     print(f'{T.LG}: {len(H)} players, base seasons 2016-2020')
-    for scheme in ('recal', 'recal + season x age'):
+    for scheme in ('recal', 'recal + season x age', '+ weighted games'):      # the last tested, not used (see above)
         parts = []
         for t in sorted(H.t.unique()):
             tr, te = H[H.t != t], H[H.t == t].copy()
             f = recal_factor(tr, te)
             g = season_age(tr) if scheme != 'recal' else None
             ab = pd.cut(te.age, AB, labels=AL)
-            te['r5'] = sum(te[f'p{h}'].values * f * (np.array([g[a][h - 1] for a in ab]) if g else 1.0) for h in range(1, 6))
-            te['a5'] = sum(te[f'a{h}'] for h in range(1, 6))
+            r5 = sum(te[f'p{h}'].values * f * (np.array([g[a][h - 1] for a in ab]) if g else 1.0) for h in range(1, 6))
+            if scheme == '+ weighted games':
+                ev = evidence(tr)
+                vet = ~recal.young(te.exp)
+                r5 = r5 * np.where(vet, [ev[e] for e in pd.cut(te.n, EB, labels=EL, right=False).astype(str)], 1.0)
+            te['r5'] = r5
+            te['act5'] = sum(te[f'a{h}'] for h in range(1, 6))
             parts.append(te)
         O = pd.concat(parts)
-        r = np.mean([spearmanr(q.r5, q.a5)[0] for _, q in O.groupby('t')])
-        calb = ' '.join(f'{a} {q.a5.sum() / q.r5.sum():.2f}' for a, q in O.groupby(pd.cut(O.age, AB, labels=AL), observed=True))
-        print(f'  {scheme:22s} held out: five-season rank {r:.3f}, actual/projected by age: {calb}')
+        r = np.mean([spearmanr(q.r5, q.act5)[0] for _, q in O.groupby('t')])
+        calb = ' '.join(f'{a} {q.act5.sum() / q.r5.sum():.2f}' for a, q in O.groupby(pd.cut(O.age, AB, labels=AL), observed=True))
+        cale = ' '.join(f'{a} {q.act5.sum() / q.r5.sum():.2f}' for a, q in O.groupby(pd.cut(O.n, EB, labels=EL, right=False), observed=True))
+        V = O[~recal.young(O.exp)]
+        calv = ' '.join(f'{a} {q.act5.sum() / q.r5.sum():.2f}' for a, q in V.groupby(pd.cut(V.n, EB, labels=EL, right=False), observed=True))
+        print(f'  {scheme:22s} held out: five-season rank {r:.3f}, actual/projected by age: {calb}; by weighted games: {cale}; '
+              f'veterans by weighted games: {calv}')
     g = season_age(H)
+    ev = evidence(H)
+    print('  veterans by weighted games x (not used)', ev)
     for a in AL:
         print(f'  {a}: seasons 1-5 x', g[a])
     json.dump({'about': 'horizon_check.py: after recal, each season (1 = 2027) times this, by age band at the base season '
