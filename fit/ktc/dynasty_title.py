@@ -22,6 +22,15 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   0.561 (Super Dynasty) and 0.411 (Die Nasty), recent form alone 0.543 and 0.435, the mix 0.574 and 0.440 (flat from
   50:50 to 80:20). Backs, receivers and tight ends gain nothing from it.
 
+- Players with about three full seasons behind their level (81 weighted games as of week 12, near-perfect attendance)
+  take half their projection from smooth age curves (Colin: "use age curve... when we have more data on who a player
+  is"): his level moved along his position's curve of year-to-year change, the chance of a 6-game season from age and
+  level, a normal spread around it, title odds above the level. Held out (base seasons 2016-2020, five seasons), the
+  curves ranked these players better than the comparables (Super Dynasty 0.668 against 0.644 at half weight, Die
+  Nasty 0.495 against 0.438) while everyone together ranked the same (0.567 and 0.567; 0.509 and 0.506); for players
+  with less behind them the curves ranked worse, so they stay on the comparables. A small group (about 21 a season
+  then, 12 players now), so a lean, not a verdict.
+
 usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
 """
 import sys
@@ -45,6 +54,7 @@ POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 WEEK_NOW, POSS_NOW = 12, 11    # 2026 through week 12: 11 games; every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
 QB_MIX = 0.7                   # quarterbacks: this much comparables, the rest recent seasons held flat
+CURVE_FROM, CURVE_W = 81, 0.5  # players with about three full seasons behind their level: half from the age curves
 H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
 
@@ -103,6 +113,69 @@ def build():
 
 B, TYPICAL = build()
 
+# ---- smooth age curves, for players with about three full seasons behind them ----
+_F = FULL.copy()
+_F['age'] = [(pd.Timestamp(f'{s}-09-01') - pd.to_datetime(info.birth.get(p))).days / 365.25 if pd.notna(info.birth.get(p)) else np.nan
+             for p, s in zip(_F.player_id, _F.season)]
+_F = _F.dropna(subset=['age'])
+_F['ppg'] = _F.pts / _F.g
+_ix = _F.set_index(['player_id', 'season'])
+_tr = []
+for _r in _F[(_F.g >= 6) & (_F.season <= 2024)].itertuples():       # 2025 to 2026 isn't over yet
+    _q = _ix.loc[(_r.player_id, _r.season + 1)] if (_r.player_id, _r.season + 1) in _ix.index else None
+    _tr.append(dict(pos=_r.pos, s=_r.season, age=_r.age, ppg=_r.ppg, g=_r.g, back=_q is not None and _q.g >= 6,
+                    ppg1=_q.ppg if _q is not None and _q.g >= 6 else np.nan, g1=_q.g if _q is not None else 0))
+TR = pd.DataFrame(_tr)
+CURVE_AGES = np.arange(17, 48)
+
+
+def fit_curve(pos, hold=None):
+    """The position's age curve (smoothed year-to-year change in points a game for players who kept playing), the
+    spread around it, the chance of a 6-game season next year (logistic in age, age squared and level) and games
+    when playing; leaving out transitions from base season hold."""
+    from scipy.optimize import minimize
+    D = TR[(TR.pos == pos) & (TR.s != hold)]
+    Bk = D[D.back]
+    w = 2 / (1 / Bk.g + 1 / Bk.g1)
+    dd = (Bk.ppg1 - Bk.ppg).values
+    curve = {}
+    for a in CURVE_AGES:
+        k = np.exp(-0.5 * ((Bk.age.values - (a + 0.5)) / 2.0) ** 2) * w.values
+        X = np.c_[np.ones(len(Bk)), Bk.age.values - (a + 0.5)]
+        WX = X * k[:, None]
+        curve[a] = float(np.linalg.solve(X.T @ WX + 1e-9 * np.eye(2), WX.T @ dd)[0])
+    at = lambda a: curve[min(max(int(np.floor(a)), CURVE_AGES[0]), CURVE_AGES[-1])]
+    pred = Bk.ppg.values + np.array([at(a) for a in Bk.age.values])
+    sd = float(np.sqrt(np.average((Bk.ppg1.values - pred) ** 2, weights=w)))
+    x = np.c_[np.ones(len(D)), D.age.values - 27, (D.age.values - 27) ** 2, D.ppg.values - LV[pos]]
+    y = D.back.values.astype(float)
+    beta = minimize(lambda b: -np.sum(y * (x @ b) - np.logaddexp(0, x @ b)) + 0.01 * b @ b, np.zeros(4), method='BFGS').x
+    return at, sd, beta, float(Bk.g1.mean())
+
+
+def curve_projection(m, x, H=5):
+    """Title odds for seasons 1..H from the age curve: his level moved along it, the chance he's still playing,
+    a normal spread, title odds above the level (the replays' straight line)."""
+    from scipy.stats import norm
+    at, sd, beta, games = m
+    lv = LV[x.pos]
+    level, age, alive, out = x.level, x.age, 1.0, []
+    for h in range(1, H + 1):
+        alive *= 1 / (1 + np.exp(-(beta @ np.array([1, age - 27, (age - 27) ** 2, level - lv]))))
+        level = level + at(age)
+        age += 1
+        z = (level - lv) / sd
+        out.append(alive * games * K * ((level - lv) * norm.cdf(z) + sd * norm.pdf(z)))
+    return out
+
+
+def with_curve(pr, x, m):
+    """Half the projection from the age curve once about three full seasons stand behind his level."""
+    if x.n < CURVE_FROM or not LINE:
+        return pr
+    cv = curve_projection(m, x, len(pr))
+    return [(1 - CURVE_W) * a + CURVE_W * b for a, b in zip(pr, cv)]
+
 
 def predict(comps, h, x):
     """Kernel-weighted average of the comparable players' value h seasons later, adjusted for where he sits within
@@ -142,11 +215,12 @@ if __name__ == '__main__':
     chk = []
     for t in range(2016, 2023):
         for p in LV:
+            cm = fit_curve(p, t)
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]          # none of his own seasons
-                pr = [predict(cx, h, x) for h in (1, 2, 3)]
+                pr = with_curve([predict(cx, h, x) for h in (1, 2, 3)], x, cm)
                 naive = flat(x)
                 if p == 'QB':
                     pr = [QB_MIX * v + (1 - QB_MIX) * naive for v in pr]
@@ -168,9 +242,10 @@ if __name__ == '__main__':
     C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{"_curve" if CURVE else ""}.csv', index=False)
     # everyone now: 2027-2031
     now = B[(B.t == 2026)].copy()
+    curves = {p: fit_curve(p) for p in LV}
     out = []
     for _, x in now.iterrows():
-        pr = [predict(comps_all[x.pos], h, x) for h in range(1, H + 1)]
+        pr = with_curve([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)], x, curves[x.pos])
         if x.pos == 'QB':
             pr = [QB_MIX * v + (1 - QB_MIX) * flat(x) for v in pr]
         out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), age=round(x.age + 0.25, 1),

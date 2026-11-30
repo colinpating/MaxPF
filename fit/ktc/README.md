@@ -88,6 +88,15 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   It was a little better calibrated past 28 (0.86 against 0.82 of the projection, 0.85 against 0.81), which the
   season-by-age correction already covers; a 50/50 mix tied the comparables. One curve a position misses how
   aging and dropping out differ with how good a player is; the comparables take that from players at his level.
+  By how much is known about a player (Colin: "use age curve... when we have more data on who a player is"): for
+  players with about three full seasons behind their level (81 weighted games as of week 12, near-perfect
+  attendance; about 21 a season in 2016-2020), the curves ranked better (Super Dynasty 0.680 against 0.644, Die
+  Nasty 0.513 against 0.438), and for everyone else worse. So since Nov 30 those players take half their projection
+  from the curves (`dynasty_title.fit_curve`, `curve_projection`, `with_curve`): held out, those players 0.668 and
+  0.495 against 0.644 and 0.438, everyone together unchanged (0.567; 0.509 against 0.506); starting the curves
+  lower (70 games, or ramping in from 40 or 60) cost more than it gained. Twelve players qualify now, Jahmyr Gibbs
+  among them (Super Dynasty 21.5 to 27.7 over 2027-31); with them KTC follows the five-season totals a little
+  better (R2 0.57 against 0.54; line 4,831 + 174 a point). A small group, so a lean, not a verdict.
 - Tested on Nov 30 and dropped (held out, against the replays' title odds): the prospect model's projection blended
   into players' first two seasons (0.541 against 0.538 for young players in Super Dynasty, 0.457 against 0.467 in Die
   Nasty; on top of the draft-round factors, worse in both: the round already carries what the model adds once NFL games

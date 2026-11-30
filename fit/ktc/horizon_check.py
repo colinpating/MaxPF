@@ -37,11 +37,12 @@ def rows():
     out = []
     for t in range(2016, 2021):
         for p in T.LV:
+            cm = T.fit_curve(p, t)
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > T.LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]
-                pr = [T.predict(cx, h, x) for h in range(1, 6)]
+                pr = T.with_curve([T.predict(cx, h, x) for h in range(1, 6)], x, cm)
                 if p == 'QB':
                     pr = [T.QB_MIX * v + (1 - T.QB_MIX) * T.flat(x) for v in pr]
                 out.append(dict(player_id=x.player_id, pos=p, t=t, age=x.age, pick=x.pick, exp=x.exp,
