@@ -17,8 +17,8 @@ title odds are fitted to, so veterans, past rookies and 2027 prospects are all i
 line runs about 10% low in Super Dynasty and about 10% high in Die Nasty (backs and receivers). Five-season title odds
 add up 2027-31, each season after 2027 counted 8% less a year (2028 0.93, 2029 0.86, 2030 0.79, 2031 0.74; Colin, Nov
 30: a title sooner is worth more, and everything is less certain further out). The rate is a choice, not a fit: KTC's
-values follow the five-season totals about as well at any rate from 0% to 20% (R2 0.478 at 0%, 0.478 at 8%, 0.475 at
-20%, with the top pulled in), so the market doesn't pin it down either. Totals fall about 12% for players under 23 and 9% past 30: the
+values follow the five-season totals about as well at any rate from 0% to 20% (R2 0.424 at 0%, 0.424 at 8%, 0.422 at
+20%, with the top pulled in and touchdowns at usage), so the market doesn't pin it down either. Totals fall about 12% for players under 23 and 9% past 30: the
 projections already fade older players, so the discount moves young against old only a little.
 
 `curve.py` holds the replays' big-season curve (100 x k x (v / 100) ^ g above lower levels, g 1.72 and 1.77), which
@@ -39,7 +39,17 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   the replays' measured title odds): ranking accuracy unchanged (0.558 Super Dynasty with or without the pull, 0.485
   against 0.487 Die Nasty), while players with short runs and high levels (few of them), over-projected by a fifth to a
   third against everyone else before, come out within about a tenth in Super Dynasty and a fifth in Die Nasty; a heavier
-  pull ranked no better. Tried and dropped: expected points from usage in the level, and draft pick or games played as
+  pull ranked no better. Touchdowns at what usage predicts (Nov 30, Colin: "look at available research"): touchdowns
+  are the noisiest part of fantasy scoring and expected touchdowns from usage hold up better year to year (PFF found
+  them stickier than actual touchdowns; Mike Clay's yearly touchdown-regression lists at ESPN), so for QBs, WRs and TEs
+  the level counts touchdowns at ffopportunity's expected touchdowns (outcomes stay actual; `--tdreg`, `--tdskip`).
+  Held out on the same players (selected on actual points, `level_sel`): three seasons 2016-2022 0.659 to 0.663 in
+  Super Dynasty and 0.632 to 0.639 in Die Nasty (QB 0.619 to 0.629 and 0.484 to 0.535, TE 0.601 to 0.621 and 0.542 to
+  0.555, WR 0.707 to 0.710); five seasons 2016-2020 after recalibration 0.567 to 0.573 and 0.504 to 0.515, above zero
+  in 96% and 98% of resamples. RBs lost with it (0.653 to 0.634), so they keep actual touchdowns. Biggest moves in Super
+  Dynasty: Matthew Golden 8.7 to 14.3, Malik Nabers 9.4 to 11.9, Jayden Daniels 11.5 to 13.7; Tee Higgins 8.0 to 4.9,
+  George Kittle 8.4 to 5.8, Joe Burrow 14.9 to 12.4. KTC follows our totals less closely with it (R2 0.48 to 0.42).
+  Tried and dropped: expected points from usage in the level, and draft pick or games played as
   comparable dimensions (none ranked better). Quarterbacks mix the comparables with their recent seasons held flat,
   70:30 (Nov 30, Colin: "suggest and test more improvements"): against the replays' title odds QBs ranked 0.561
   (comparables) and 0.543 (recent form) in Super Dynasty, 0.574 mixed; 0.411, 0.435 and 0.440 in Die Nasty; no gain at
@@ -65,8 +75,8 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   five-season totals ran about right under 25 and about a quarter too high past 28, mostly in seasons 3-5. A correction
   by season and age band fixes it held out (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93
   Die Nasty) while players rank the same; recal.apply uses it (`season_age_sf.json`, `season_age_1qb.json`). Refitted
-  Nov 30 (28 and up 0.82 to 0.95 and 0.81 to 0.94): past 28 it cuts seasons 3-5 to 0.86, 0.82 and 0.64 of the
-  projection in Super Dynasty.
+  Nov 30 with touchdowns at usage (28 and up 0.81 to 0.94 and 0.80 to 0.94): past 28 it cuts seasons 3-5 to 0.85,
+  0.80 and 0.63 of the projection in Super Dynasty.
   The top pulled in (Nov 30, Colin: "ok to fix the top projections"): held out, after recal and the season-by-age
   correction, five-season projections above about 15 ran high (the six highest each base season produced 0.81 of
   their projection in Super Dynasty, 0.77 in Die Nasty; projected 20-25 at 0.69 and 0.85, 25+ at 0.76 and 0.70) and
@@ -74,7 +84,9 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   the held-out rows (`top_fit`): the part of a five-season total above 15 counts at 0.428 (Die Nasty 0.487), the rest
   at 1.095 (1.097); every season of a player scaled alike, order unchanged. Tested a base season at a time: squared
   error 69.8 to 68.3 (57.9 to 57.0); by rank a season, the top 6 at 1.07 (0.95), 7-12 0.76 (1.04), 13-24 1.10 (1.03),
-  25-48 1.06 (0.98), 49-96 0.96 (1.03); knees from 10 to 18 did about as well. recal.apply uses it (`season_age_<league>.json`,
+  25-48 1.06 (0.98), 49-96 0.96 (1.03); knees from 10 to 18 did about as well. Refitted with touchdowns at usage: x
+  1.096 below, 0.431 above (Die Nasty 1.104, 0.472); the top 6 from 0.82 to 1.06 (0.73 to 0.89), squared error 69.6
+  to 68.0 (58.0 to 57.0). recal.apply uses it (`season_age_<league>.json`,
   "top"). JSN 22.9 to 18.7, Nacua 21.8 to 18.3, Gibbs 21.4 to 18.0 in Super Dynasty; the middle about 10% up.
 - `curve_blend_check.py [sf|1qb] [--strict]`: how much of the projection to take from the age curves, by weighted
   games behind a player's level; `pergame_check.py [sf|1qb]`: points a game and games played projected apart, curve
@@ -163,17 +175,17 @@ position buttons filter it and a team or search highlights. A dot's height off t
 line".
 
 Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix, the QB mix, the season-by-age correction, the
-discount and the top pulled in):
-- One line for all four positions: KTC = 4,462 + 207 x five-season title odds, R2 0.48 (4,772 + 182 and 0.54 before
-  the top was pulled in: KTC's top already ran steeper than title odds, and now further). At the same title odds,
-  against WRs: QBs -148 (se 372), RBs -406 (se 405), TEs -230 (se 639), all within noise. KTC per point of five-season
-  title odds: WR 661, QB 562, RB 544, TE 492.
-- Furthest below the line (cheapest): Ashton Jeanty (-1,883), De'Von Achane, Bucky Irving, Tetairoa McMillan, George
-  Pickens, Puka Nacua, Colston Loveland, Drake Maye, Patrick Mahomes, Christian McCaffrey (-644). Furthest above
-  (dearest): Josh Allen (+1,911), Jahmyr Gibbs, Jaxon Smith-Njigba, Justin Jefferson, Bijan Robinson, Ja'Marr Chase,
-  Brock Bowers, Malik Nabers, Caleb Williams, Joe Burrow (+642). Some star premium is fair (see two-for-ones).
-- Rookies (not in the line): Jonah Coleman 10.8 at KTC 5,576 (20.5 before the fix), Carnell Tate 8.1 at 5,663,
-  Jeremiyah Love 6.0 at 6,108, Fernando Mendoza 2.5 at 5,934 (three games, so the page values him from the prospect
+discount, the top pulled in and touchdowns at usage):
+- One line for all four positions: KTC = 4,620 + 192 x five-season title odds, R2 0.42 (0.54 before the top was
+  pulled in, 0.48 before touchdowns at usage: KTC follows actual touchdowns and a steeper top). At the same title odds,
+  against WRs: QBs +135 (se 382), RBs -257 (se 422), TEs -194 (se 674), all within noise. KTC per point of five-season
+  title odds: WR 628, QB 593, RB 543, TE 465.
+- Furthest below the line (cheapest): Ashton Jeanty (-1,798), De'Von Achane, George Pickens, Tetairoa McMillan, Bucky
+  Irving, Colston Loveland, Puka Nacua, Matthew Golden, Jayden Daniels, Patrick Mahomes (-674). Furthest above
+  (dearest): Josh Allen (+2,182), Jaxon Smith-Njigba, Jahmyr Gibbs, Ja'Marr Chase, Bijan Robinson, Joe Burrow, Justin
+  Jefferson, Brock Bowers, Caleb Williams, Malik Nabers (+421). Some star premium is fair (see two-for-ones).
+- Rookies (not in the line): Jonah Coleman 11.0 at KTC 5,576 (20.5 before the fix), Carnell Tate 8.5 at 5,663,
+  Jeremiyah Love 6.1 at 6,108, Fernando Mendoza 1.6 at 5,934 (three games, so the page values him from the prospect
   model).
 - KTC's three picks in its top 50, at their tier's average here: 2027 Early 1st 11.3 (KTC 6,584), 2027 Mid 1st 6.3
   (5,495), 2028 Early 1st 12.2 (5,552).

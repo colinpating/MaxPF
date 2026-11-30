@@ -22,6 +22,13 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   0.561 (Super Dynasty) and 0.411 (Die Nasty), recent form alone 0.543 and 0.435, the mix 0.574 and 0.440 (flat from
   50:50 to 80:20). Backs, receivers and tight ends gain nothing from it.
 
+- Touchdowns at what usage predicts (Nov 30, Colin: "look at available research"): touchdowns are the noisiest part of
+  fantasy scoring, and expected touchdowns from usage hold up better year to year (PFF; Mike Clay's touchdown
+  regression at ESPN). So the level counts QB, WR and TE touchdowns at ffopportunity's expected touchdowns from their
+  usage (the outcomes stay actual). Held out, same players: three seasons 2016-2022, 0.659 to 0.663 Super Dynasty and
+  0.632 to 0.639 Die Nasty; five seasons 2016-2020 after recalibration, 0.567 to 0.573 and 0.504 to 0.515 (above zero
+  in 96% and 98% of resamples); gains at QB, WR and TE. RBs lost (0.653 to 0.634 over three seasons), so they keep
+  their actual touchdowns.
 - Age curves, tested and not used (Colin, Nov 30: "use age curve... when we have more data on who a player is";
   "per game projection with an age curve should stabilize after like 2 seasons"). Half from smooth age curves for
   players with three full seasons behind them ranked them a little better held out (curve_blend_check.py) but everyone
@@ -45,6 +52,12 @@ import curve
 
 CURVE = '--curve' in sys.argv
 LINE = not CURVE
+# The level (not the outcomes) counts touchdowns at what usage predicts (ffopportunity's expected touchdowns) for QBs,
+# WRs and TEs; RBs keep their actual touchdowns (Nov 30, from the research Colin asked for; see the top).
+# --tdreg=w mixes w x expected + (1 - w) x actual (default 1; 0 turns it off); --tdskip=RB,... leaves positions as they are.
+TDREG = float(next((a.split('=')[1] for a in sys.argv if a.startswith('--tdreg=')), 1))
+TDSKIP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--tdskip=')), ['RB'])
+TAG = ('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
 LV = dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225) if LG == 'sf' else dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475)
@@ -61,14 +74,27 @@ BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2
 d = weekly('/tmp/nfl/raw', 2012, 2026)
 d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])].copy()
 d['pts_lg'] = d.pts + np.where(d.position == 'TE', TE_BONUS * d.receptions.fillna(0), 0.0)
+d['pts_lvl'] = d.pts_lg
+if TDREG:
+    _td = []
+    for _y in range(2012, 2027):
+        _e = pd.read_parquet(f'/tmp/nfl/raw/ep_weekly_{_y}.parquet', columns=['season', 'week', 'player_id', 'pass_touchdown_diff',
+                                                                            'rec_touchdown_diff', 'rush_touchdown_diff'])
+        _e = _e[_e.player_id.notna()]
+        _td.append(_e.assign(tdluck=4 * _e.pass_touchdown_diff.fillna(0) + 6 * (_e.rec_touchdown_diff.fillna(0) + _e.rush_touchdown_diff.fillna(0)),
+                             season=_e.season.astype(int), week=_e.week.astype(int), player_id=_e.player_id.astype(str))
+                   [['season', 'week', 'player_id', 'tdluck']])
+    _td = pd.concat(_td).groupby(['season', 'week', 'player_id'], as_index=False).tdluck.sum()
+    d = d.merge(_td, on=['season', 'week', 'player_id'], how='left')
+    d['pts_lvl'] = d.pts_lg - TDREG * d.tdluck.fillna(0.0) * ~d.position.isin(TDSKIP)
 pos = d.groupby('player_id').position.agg(lambda s: s.value_counts().index[0])
 info = d.groupby('player_id').agg(name=('player_display_name', 'last'), birth=('birth_date', 'first'),
                                   rookie=('rookie_season', 'first'), pick=('draft_pick', 'first'))
 info['pos'] = pos
 
 
-def seasons(x):
-    return x.groupby(['player_id', 'season']).agg(g=('pts', 'size'), pts=('pts_lg', 'sum')).reset_index()
+def seasons(x, col='pts_lg'):
+    return x.groupby(['player_id', 'season']).agg(g=('pts', 'size'), pts=(col, 'sum')).reset_index()
 
 
 FULL = seasons(d)
@@ -81,18 +107,21 @@ FULL['value'] = (K * np.maximum(0.0, FULL.pts - FULL.pos.map(LV) * FULL.g) if LI
 def build():
     """One row per player and base season t: production through week 12 of t with the full seasons t-1 and t-2,
     age, share of games played, draft pick and NFL seasons before t; outcomes t+1..t+5 (full seasons)."""
-    base = seasons(d[d.week <= WEEK_NOW]).rename(columns={'season': 't'})
-    f = FULL[['player_id', 'season', 'g', 'pts']]
-    p1 = f.rename(columns={'season': 't', 'g': 'g1', 'pts': 'p1'}).assign(t=lambda z: z.t + 1)
-    p2 = f.rename(columns={'season': 't', 'g': 'g2', 'pts': 'p2'}).assign(t=lambda z: z.t + 2)
+    base = seasons(d[d.week <= WEEK_NOW], 'pts_lvl').rename(columns={'season': 't'})
+    base['pa'] = seasons(d[d.week <= WEEK_NOW]).pts.values               # actual points (the same rows, same order)
+    f = seasons(d, 'pts_lvl')[['player_id', 'season', 'g', 'pts']]          # = FULL's unless --tdreg
+    f['pa'] = seasons(d).pts.values
+    p1 = f.rename(columns={'season': 't', 'g': 'g1', 'pts': 'p1', 'pa': 'p1a'}).assign(t=lambda z: z.t + 1)
+    p2 = f.rename(columns={'season': 't', 'g': 'g2', 'pts': 'p2', 'pa': 'p2a'}).assign(t=lambda z: z.t + 2)
     B = base.merge(p1, on=['player_id', 't'], how='left').merge(p2, on=['player_id', 't'], how='left')
     # players hurt all of 2026 so far keep their 2025 and 2024 lines
-    hurt = FULL[(FULL.season == 2025) & ~FULL.player_id.isin(FULL[FULL.season == 2026].player_id)][['player_id']]
-    hurt = hurt.assign(t=2026, g=0, pts=0.0).merge(p1, on=['player_id', 't'], how='left').merge(p2, on=['player_id', 't'], how='left')
+    hurt = FULL[(FULL.season == 2025) & ~FULL.player_id.isin(FULL[FULL.season == 2026].player_id)][['player_id']]   # noqa
+    hurt = hurt.assign(t=2026, g=0, pts=0.0, pa=0.0).merge(p1, on=['player_id', 't'], how='left').merge(p2, on=['player_id', 't'], how='left')
     B = pd.concat([B, hurt], ignore_index=True)
-    B[['g1', 'g2', 'p1', 'p2']] = B[['g1', 'g2', 'p1', 'p2']].fillna(0)
+    B[['g1', 'g2', 'p1', 'p2', 'p1a', 'p2a']] = B[['g1', 'g2', 'p1', 'p2', 'p1a', 'p2a']].fillna(0)
     B['n'] = 3 * B.g + 2 * B.g1 + B.g2                       # three seasons, the latest counted three times
     B['level_raw'] = (3 * B.pts + 2 * B.p1 + B.p2) / B.n.replace(0, np.nan)
+    B['level_sel'] = (3 * B.pa + 2 * B.p1a + B.p2a) / B.n.replace(0, np.nan)   # actual points: who is tested, whatever --tdreg
     I = info.reindex(B.player_id)
     B['name'], B['pos'] = I.name.values, I.pos.values
     ok = (B.g + B.g1 >= 4) & B.level_raw.notna()
@@ -211,7 +240,7 @@ if __name__ == '__main__':
     for t in range(2016, 2023):
         for p in LV:
             c = comps_all[p][comps_all[p].t != t]
-            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
+            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_sel > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]          # none of his own seasons
                 pr = [predict(cx, h, x) for h in (1, 2, 3)]
@@ -233,7 +262,7 @@ if __name__ == '__main__':
     # by age: are the projections calibrated for young and old players at each position?
     C['ageband'] = pd.cut(C.age, [0, 24, 27, 30, 45], labels=['<24', '24-27', '27-30', '30+'])
     print((C.groupby(['pos', 'ageband'], observed=True)[['pred3', 'act3']].mean().round(1)).unstack('ageband').to_string())
-    C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{"_curve" if CURVE else ""}.csv', index=False)
+    C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{TAG}.csv', index=False)
     # everyone now: 2027-2031
     now = B[(B.t == 2026)].copy()
     out = []
@@ -249,5 +278,5 @@ if __name__ == '__main__':
         O[f't{2026 + h}'] = O[f'v{2026 + h}'].round(2)          # percentage points of title odds
     O['title3'] = O[['t2027', 't2028', 't2029']].sum(axis=1).round(1)
     O['title5'] = O[[f't{y}' for y in range(2027, 2032)]].sum(axis=1).round(1)
-    O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}{"_curve" if CURVE else ""}.csv', index=False)
+    O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}{TAG}.csv', index=False)
     print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'level_used', 'avail', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))

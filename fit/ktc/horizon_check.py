@@ -17,7 +17,8 @@ The top pulled in (Nov 30, Colin: "ok to fix the top projections"): after recal 
 held-out five-season projections above about 15 ran high (top 6 a base season at 0.81 of projection, Die Nasty 0.77)
 and those below a little low; top_fit sets one line with a knee at 15 (Super Dynasty: x 1.095 below, x 0.428 above;
 Die Nasty 1.097, 0.487), tested a base season at a time (top 6 to 1.07 and 0.95, squared error 69.8 to 68.3 and 57.9
-to 57.0, order unchanged), written to season_age_<league>.json as "top" for recal.apply.
+to 57.0, order unchanged), written to season_age_<league>.json as "top" for recal.apply. Refitted with touchdowns at
+usage (dynasty_title.py, Nov 30): x 1.096 and 0.431 (1.104, 0.472); five-season rank 0.573 (0.515).
 
 Also tested (Nov 30), the last scheme printed, not used: a correction for veterans by weighted games behind their level.
 Veterans with 40-60 (a lot of missed time) came out at 0.62 of their projection, those with 81+ at 1.18; correcting for
@@ -53,7 +54,7 @@ def rows():
     for t in range(2016, 2021):
         for p in T.LV:
             c = comps_all[p][comps_all[p].t != t]
-            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > T.LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
+            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_sel > T.LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]
                 pr = [T.predict(cx, h, x) for h in range(1, 6)]
