@@ -219,7 +219,7 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
 
 | | QB | RB | WR | TE |
 | --- | --- | --- | --- | --- |
-| Prospect model now | 13.33 | 8.14 | 8.14 | 7.33 |
+| Prospect model then (average backup) | 13.33 | 8.14 | 8.14 | 7.33 |
 | Started lineups | 12.7 (12.3-13.0) | 7.3 (7.1-7.4) | 7.9 (7.8-8.1) | 7.5 (7.4-7.7) |
 | MaxPF | 9.9 (9.5-10.2) | 4.5 (4.4-4.5) | 4.8 (4.7-4.9) | 4.4 (4.3-4.5) |
 | Titles, straight line | 14.5 (13.5-15.2) | 8.7 (8.1-9.2) | 9.5 (8.8-9.9) | 8.8 (8.1-9.3) |
@@ -229,7 +229,7 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
 
 | | QB | RB | WR | TE |
 | --- | --- | --- | --- | --- |
-| Prospect model now | 15.03 | 8.33 | 8.33 | 6.76 |
+| Prospect model then (average backup) | 15.03 | 8.33 | 8.33 | 6.76 |
 | Started lineups | 16.9 (16.2-17.5) | 8.0 (7.9-8.2) | 8.9 (8.7-9.1) | 7.0 (6.8-7.2) |
 | MaxPF | 14.4 (13.8-15.0) | 5.5 (5.4-5.7) | 6.1 (6.0-6.3) | 4.2 (4.0-4.4) |
 | Titles, straight line | 18.4 (17.4-19.1) | 9.4 (8.9-10.0) | 10.1 (9.5-10.6) | 8.1 (7.5-8.8) |
@@ -247,5 +247,9 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
   worse than the straight line at the measured levels, and with the seasons known the line tracks them better (0.685
   against 0.660 superflex, 0.611 against 0.576 1QB): the higher level already rewards big seasons, so it stays.
 - MaxPF levels are far lower (4-6 a game for RB, WR and TE): best-in-hindsight lineups use depth players' big weeks.
+- Used since by: the prospect model (the title levels for every tab, and its title odds fitted to these replays' title
+  odds) and `fit/ktc` (the trade check: veterans and past rookies recalibrated to these replays' measured title odds,
+  `fit/ktc/replay_title_odds_<league>.csv`). The big-season curve was briefly tried there too and dropped for the same
+  reason as in the prospect model.
 - The shortcut itself holds: points above the started level explain 0.94-0.98 of the points players add (QBs in 1QB
   0.79, where a QB value point adds less the bigger the season: free slope 0.59).

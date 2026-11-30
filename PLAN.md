@@ -77,6 +77,12 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   (values at the replacement levels measured for it); "Rookies for your roster" shows what each top rookie adds to the
   user's next-season title odds and MaxPF (`nextseason.rookie_adds`). Each player now gets his own random game draws,
   so with/without comparisons differ only by the player added.
+- Nov 29 2026 (night): a separate dynasty tool, not part of the MaxPF engine: `fit/ktc` values every rostered player and
+  pick in both leagues in title odds over 2027-31 (comparable players' seasons at the measured levels, recalibrated to
+  the title odds MaxPF's replays measured, the unit the prospect model's title odds use), sets KTC (TE+) against it and
+  scores trades through both teams' lineups, on a claude.ai page ("Dynasty trade check"). `tools/publish.py` now writes
+  every team's roster and who owns the next two drafts' picks into latest.json for it. The page is a snapshot: rebuild
+  it after rosters change (fit/ktc/README.md).
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to
