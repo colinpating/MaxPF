@@ -1,5 +1,6 @@
 """KTC (crowdsourced superflex, .5 PPR; top 47, Nov 29 2026) against projected title odds over the next seasons in
-Colin's superflex league, with each position's projections recalibrated on the held-out check (recal.py).
+Colin's superflex league, with each position's projections recalibrated on the held-out check to the title odds the
+replays measured (recal.py).
 
 The base comparison is KTC's TE+ (one TE premium), the setting closest to the league's +0.75 a catch for tight ends.
 A page fetch serves only KTC's no-premium values; the site raises TEs to TE+ in the browser, with the formula in its
@@ -36,7 +37,7 @@ def main():
     ap.add_argument('--tep', type=int, default=1)
     a = ap.parse_args()
     C = pd.read_csv('dynasty_title_check.csv')
-    O, cal, cell = recal.apply(pd.read_csv('dynasty_title.csv'), C)
+    O, cal, cell = recal.apply(pd.read_csv('dynasty_title.csv'), C, '/home/claude/maxpf/fit/ktc/replay_title_odds_sf.csv')
     print('recalibration (actual / predicted, three seasons):', {p: round(v, 3) for p, v in cal.items()})
     print('by age:', {f'{p} {b}': round(v, 2) for (p, b), v in cell.items()})
     yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]

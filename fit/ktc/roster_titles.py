@@ -27,7 +27,9 @@ norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', s
 
 
 def league_values(suf):
-    O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'))
+    key = 'sf' if suf == '' else '1qb'
+    O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
+                               f'/home/claude/maxpf/fit/ktc/replay_title_odds_{key}.csv')
     return O
 
 

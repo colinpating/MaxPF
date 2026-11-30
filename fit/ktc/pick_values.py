@@ -3,8 +3,9 @@
 A pick is worth the title odds its player adds over his first seasons inside 2027-31: five for a 2027 pick, four for a
 2028 pick.
 
-Every season is in title odds at the league's measured levels and straight-line rate, like the players on the page
-(--curve: the replays' big-season curve instead, curve.py; tested and not adopted, see dynasty_title.py).
+Every season is in the title odds the replays measured, like the players on the page: points above the league's
+measured levels at the straight-line rate, scaled by position to what the replays measured for drafted rookies'
+seasons (--curve: the replays' big-season curve instead, curve.py; tested and not adopted, see dynasty_title.py).
 
 2027 picks: the prospect model's title odds for the 2027 class over three NFL seasons (data/prospect_model_2027.csv,
 from its own curve fitted to the same replays), taken in the consensus rookie order (data/rookies_2027.csv, the order the MaxPF
@@ -85,6 +86,23 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
         R.loc[g.index, 'order'] = kern(np.log(f.pick), f.lr, np.log(g.pick), 0.35)
     R = R.sort_values(['rookie_season', 'order', 'pick'])
     R['spot'] = R.groupby('rookie_season').cumcount() + 1
+    # in the title odds the replays measured, like the players: each position's measured over straight-line title odds,
+    # over the drafted rookies' seasons the replays cover (2015-2025)
+    if not CURVE:
+        m = pd.read_csv(f'/home/claude/maxpf/fit/ktc/replay_title_odds_{lgkey}.csv').set_index(['pid', 'season']).d_title * 100
+        top = R[R.spot <= N]
+        num, den = {}, {}
+        for _, x in top.iterrows():
+            for h in range(1, H + 1):
+                yr = int(x.rookie_season) + h - 1
+                if 2015 <= yr <= 2025:
+                    num[x.position] = num.get(x.position, 0.0) + m.get((x.gsis_id, yr), 0.0)
+                    den[x.position] = den.get(x.position, 0.0) + x[f'y{h}']
+        ratio = {p: num[p] / den[p] for p in num}
+        print(f'  past rookies, measured over straight-line title odds: ' + ', '.join(f'{p} {r:.2f}' for p, r in sorted(ratio.items())))
+        for c in YS:
+            R[c] = R[c] * R.position.map(ratio).values
+        R['y'] = R[YS].sum(axis=1)
     return R
 
 

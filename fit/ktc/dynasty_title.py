@@ -102,7 +102,8 @@ if __name__ == '__main__':
                 pr = [predict(cx, h, x) for h in (1, 2, 3)]
                 gn = POSS * min(1.0, x.avail)
                 naive = (K * max(0.0, x.level - LV[p]) * gn if LINE else float(curve.title_odds(x.level * gn, gn, p, LG)[0]))
-                chk.append(dict(pos=p, t=t, name=x['name'], age=x.age, pred3=sum(pr), naive3=3 * naive, act3=x.y1 + x.y2 + x.y3))
+                chk.append(dict(player_id=x.player_id, pos=p, t=t, name=x['name'], age=x.age, pred3=sum(pr), naive3=3 * naive,
+                                act3=x.y1 + x.y2 + x.y3))
     C = pd.DataFrame(chk)
     from scipy.stats import spearmanr
     print('held out by base season 2016-2022: rank correlation with what they produced over the next three seasons')

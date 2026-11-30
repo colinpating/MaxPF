@@ -1,7 +1,12 @@
 """Recalibrates the five-season projections on their own held-out check (dynasty_title_check*.csv): one factor a
 position (actual over predicted, three seasons, through the origin so the best players weigh most), then one for each
 age band within it, shrunk toward the position's factor with 30 players' weight. The check under-projected players
-under 24 and over-projected backs and receivers past 30. Shared by compare_ktc.py and roster_titles.py."""
+under 24 and over-projected backs and receivers past 30. Shared by compare_ktc.py and roster_titles.py.
+
+"Actual" is the title odds the replays measured for those seasons (replay_title_odds_<league>.csv, from MaxPF's
+fit/title_value.py: each player-season moved to a random team, the title odds it added), the yardstick the prospect
+model's title odds are fitted to, so veterans and prospects end up in the same unit. Against it the straight line runs
+about 10% low in Super Dynasty and about 10% high in Die Nasty."""
 import re
 
 import numpy as np
@@ -21,9 +26,17 @@ def factors(C):
     return cal, cell
 
 
-def apply(O, C):
+def measured(C, replay):
+    """The check's actual three seasons as the replays measured them (percentage points; a season not played adds 0)."""
+    m = pd.read_csv(replay).set_index(['pid', 'season']).d_title * 100
+    return C.assign(act3=[sum(m.get((pid, t + h), 0.0) for h in (1, 2, 3)) for pid, t in zip(C.player_id, C.t)])
+
+
+def apply(O, C, replay=None):
     """O: dynasty_title*.csv (age is now, a quarter past the base season's September). Returns a copy with each
     season's title odds (t2027...) recalibrated, title3 and title5 recomputed, and the factor used."""
+    if replay:
+        C = measured(C, replay)
     cal, cell = factors(C)
     yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]
     O = O.copy()
