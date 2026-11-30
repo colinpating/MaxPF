@@ -49,6 +49,14 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   in 96% and 98% of resamples. RBs lost with it (0.653 to 0.634), so they keep actual touchdowns. Biggest moves in Super
   Dynasty: Matthew Golden 8.7 to 14.3, Malik Nabers 9.4 to 11.9, Jayden Daniels 11.5 to 13.7; Tee Higgins 8.0 to 4.9,
   George Kittle 8.4 to 5.8, Joe Burrow 14.9 to 12.4. KTC follows our totals less closely with it (R2 0.48 to 0.42).
+  Marcel-style against the comparables (Nov 30, Colin: "is Marcel style projection better than the comp style we
+  use?"; `marcel_check.py`): his level plus an age adjustment for points a game (Mr: the level's coefficient fitted
+  too, i.e. pulled further toward the middle), games from his availability, age and level, title odds from those,
+  every piece fitted by position on the other base seasons. Held out 2016-2020, after recalibration: five seasons Mr
+  0.587 against 0.573 for the comparables in Super Dynasty, 0.525 against 0.515 in Die Nasty (better in 100% and 97% of
+  resamples), three seasons 0.557 against 0.549 and 0.495 against 0.490; most of it at QB and TE, RBs a little worse.
+  It puts the top too high (top 6 a season at 0.66 of projection), but with the top pull-in refitted for it its
+  squared error is 62.7 against 68.0 (53.6 against 57.0) and the top 6 come in at 0.97 (0.95). Not adopted yet.
   Tried and dropped: expected points from usage in the level, and draft pick or games played as
   comparable dimensions (none ranked better). Quarterbacks mix the comparables with their recent seasons held flat,
   70:30 (Nov 30, Colin: "suggest and test more improvements"): against the replays' title odds QBs ranked 0.561
