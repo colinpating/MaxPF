@@ -242,6 +242,10 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
   model's levels are now about even across positions (QB 0.059 per 100, RB 0.064, WR 0.048, TE 0.050).
 - Titles reward big seasons: title odds grow with a season's value to the power 1.7-1.8, so a 200-point season is
   worth about 3.3 100-point seasons. The curve explains a little more of title odds than the line (0.78 against 0.76).
+  Tested in the NFL prospect model (Nov 29, 2026; its NEXT_STEPS.md): a rookie target built on the curve ranks
+  players by the title odds they added here (`<out>_players.csv`, first three seasons, classes 2015-2023) slightly
+  worse than the straight line at the measured levels, and with the seasons known the line tracks them better (0.685
+  against 0.660 superflex, 0.611 against 0.576 1QB): the higher level already rewards big seasons, so it stays.
 - MaxPF levels are far lower (4-6 a game for RB, WR and TE): best-in-hindsight lineups use depth players' big weeks.
 - The shortcut itself holds: points above the started level explain 0.94-0.98 of the points players add (QBs in 1QB
   0.79, where a QB value point adds less the bigger the season: free slope 0.59).
