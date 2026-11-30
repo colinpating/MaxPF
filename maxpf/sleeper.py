@@ -67,6 +67,10 @@ class Sleeper:
     def traded_picks(self, lid):
         return self.get(f'league/{lid}/traded_picks') or []
 
+    def transactions(self, lid, rnd):
+        """The league's transactions in one round (week) of its season: trades, waivers, free agents."""
+        return self.get(f'league/{lid}/transactions/{rnd}') or []
+
     def players(self):
         return self.get('players/nfl', 12) or {}
 

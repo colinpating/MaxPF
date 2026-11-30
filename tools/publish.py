@@ -105,6 +105,13 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
                        'ir': bool(r.get('ir')), 'taxi': bool(r.get('taxi'))} for r in L.raw]
     out['pick_owners'] = [{'season': s, 'round': rd, 'from': o, 'owner': L.picks.get((s, rd, o), o)}
                           for s in (L.season + 1, L.season + 2) for rd in range(1, L.draft_rounds + 1) for o in range(len(L.teams))]
+    # the season's trades, newest first, for the trade-check page's examples (fit/ktc/roster_titles.py); a failure here
+    # leaves the rest of the league's numbers alone
+    try:
+        out['trades'] = season_trades(c, lid)
+    except Exception as e:
+        out['trades_error'] = f'{type(e).__name__}: {e}'
+        traceback.print_exc()
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
@@ -126,6 +133,33 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
         out['next'] = {'error': f'{type(e).__name__}: {e}'}
         traceback.print_exc()
     return out
+
+
+def season_trades(c, lid, rounds=range(0, 19), keep=40):
+    """Completed trades in the league's season, newest first: when, the teams (indexes into teams, by roster id as
+    everywhere here), each player who moved (Sleeper id, name, position, to and from) and each draft pick (season,
+    round, its original team, to and from)."""
+    rid = {r['roster_id']: i for i, r in enumerate(sorted(c.rosters(lid), key=lambda r: r.get('roster_id', 0)))}
+    db = c.players()
+    out, seen = [], set()
+    for rnd in rounds:
+        for t in c.transactions(lid, rnd):
+            if t.get('type') != 'trade' or t.get('status') != 'complete' or t.get('transaction_id') in seen:
+                continue
+            seen.add(t.get('transaction_id'))
+            adds, drops = t.get('adds') or {}, t.get('drops') or {}
+            moves = []
+            for pid, to in adds.items():
+                p = db.get(str(pid)) or {}
+                name = p.get('full_name') or ' '.join(x for x in (p.get('first_name'), p.get('last_name')) if x) or str(pid)
+                moves.append({'pid': str(pid), 'name': name, 'pos': p.get('position') or '', 'to': rid.get(to), 'from': rid.get(drops.get(pid))})
+            picks = [{'season': int(d['season']), 'round': int(d['round']), 'orig': rid.get(d.get('roster_id')),
+                      'to': rid.get(d.get('owner_id')), 'from': rid.get(d.get('previous_owner_id'))} for d in (t.get('draft_picks') or [])]
+            when = dt.datetime.fromtimestamp((t.get("status_updated") or t.get("created") or 0) / 1000, dt.timezone.utc)
+            out.append({'when': when.strftime('%Y-%m-%d'), 'ts': int(when.timestamp()), 'week': t.get('leg'),
+                        'teams': sorted({rid[r] for r in (t.get('roster_ids') or []) if r in rid}), 'moves': moves, 'picks': picks})
+    out.sort(key=lambda z: -z['ts'])
+    return out[:keep]
 
 
 def my_picks(L, slot, season, me):
