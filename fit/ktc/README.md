@@ -17,8 +17,8 @@ title odds are fitted to, so veterans, past rookies and 2027 prospects are all i
 line runs about 10% low in Super Dynasty and about 10% high in Die Nasty (backs and receivers). Five-season title odds
 add up 2027-31, each season after 2027 counted 8% less a year (2028 0.93, 2029 0.86, 2030 0.79, 2031 0.74; Colin, Nov
 30: a title sooner is worth more, and everything is less certain further out). The rate is a choice, not a fit: KTC's
-values follow the five-season totals about as well at any rate from 0% to 20% (R2 0.424 at 0%, 0.424 at 8%, 0.422 at
-20%, with the top pulled in and touchdowns at usage), so the market doesn't pin it down either. Totals fall about 12% for players under 23 and 9% past 30: the
+values follow the five-season totals about as well at any rate from 0% to 20% (R2 0.425 at 0%, 0.422 at 8%, 0.415 at
+20%, with the top pulled in, touchdowns at usage and the Marcel-style projection), so the market doesn't pin it down either. Totals fall about 12% for players under 23 and 9% past 30: the
 projections already fade older players, so the discount moves young against old only a little.
 
 `curve.py` holds the replays' big-season curve (100 x k x (v / 100) ^ g above lower levels, g 1.72 and 1.77), which
@@ -27,10 +27,29 @@ then went back: the same curve was tested as the prospect model's target that af
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
 
+## The projection (since Nov 30: Marcel-style for QBs, WRs and TEs)
+
+Colin: "is Marcel style projection better than the comp style we use?", then "Ok yes please". QBs, WRs and TEs are
+projected Marcel-style (`dynasty_title.marcel_fit`, `marcel`): for each season ahead, least-squares fits on every
+player at the position, base seasons 2013-2024 with the outcome season complete, turn his level (3:2:1, pulled toward
+the typical level by 12 weighted games, touchdowns at usage) and age into points a game (seasons of 6+ games), and his
+availability, age, age squared and level into games (0 for those out of the league); title odds are games x the line's
+title odds a game above the level, points a game spread normally by the fit's residual. RBs stay on the comparables
+(below), which ranked them better. QBs still mix in 30% recent seasons held flat. Held out (`marcel_check.py`,
+`horizon_check.py`), 2016-2020, five seasons after recalibration: 0.590 against 0.573 for comparables everywhere in
+Super Dynasty, 0.526 against 0.515 in Die Nasty; squared error with the top pulled in 63.1 against 68.0 (54.2 against
+57.0). Three seasons over 2016-2022 against the measured title odds before recalibration, a tie (0.566 against 0.562;
+0.498 against 0.497): QBs better (0.610 against 0.596; 0.541 against 0.495), WRs and TEs the same. Marcel for RBs too
+ranked them worse in every test (five seasons 0.523 against 0.528, 0.490 against 0.503; three seasons 0.493 against
+0.521, 0.456 against 0.492). `--comps` runs the comparables for everyone. Biggest moves in Super Dynasty: Trey McBride
+19.2 to 24.2, Brock Bowers 16.5 to 20.2, Jaxon Smith-Njigba 17.8 to 21.3, Amon-Ra St. Brown 13.8 to 16.2; young WRs
+and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuka 8.0 to 6.0).
+
 ## Files
 
 - `curve.py`: the curve above.
-- `dynasty_title.py [sf|1qb] [--curve]`: each player's title odds 1-5 seasons ahead from comparable players at his
+- `dynasty_title.py [sf|1qb] [--comps] [--tdreg=w] [--tdskip=RB,...] [--curve]`: since Nov 30 Marcel-style for QBs, WRs
+  and TEs (above); before, and still for RBs: each player's title odds 1-5 seasons ahead from comparable players at his
   position, seasons 2013-2025, weighted by closeness in points a game (last three seasons, 3:2:1), age and share of games
   played. Since Nov 30 (Colin: Jonah Coleman, a 4th-round rookie with six games at 14.9 a game, came out the No. 2 back
   at 20.5): every past base season is cut at week 12, where 2026 is, so comparables have as many games behind their
@@ -56,7 +75,8 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   0.587 against 0.573 for the comparables in Super Dynasty, 0.525 against 0.515 in Die Nasty (better in 100% and 97% of
   resamples), three seasons 0.557 against 0.549 and 0.495 against 0.490; most of it at QB and TE, RBs a little worse.
   It puts the top too high (top 6 a season at 0.66 of projection), but with the top pull-in refitted for it its
-  squared error is 62.7 against 68.0 (53.6 against 57.0) and the top 6 come in at 0.97 (0.95). Not adopted yet.
+  squared error is 62.7 against 68.0 (53.6 against 57.0) and the top 6 come in at 0.97 (0.95). Adopted Nov 30 for
+  QBs, WRs and TEs, RBs on the comparables (see "The projection" above).
   Tried and dropped: expected points from usage in the level, and draft pick or games played as
   comparable dimensions (none ranked better). Quarterbacks mix the comparables with their recent seasons held flat,
   70:30 (Nov 30, Colin: "suggest and test more improvements"): against the replays' title odds QBs ranked 0.561
@@ -83,8 +103,8 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   five-season totals ran about right under 25 and about a quarter too high past 28, mostly in seasons 3-5. A correction
   by season and age band fixes it held out (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93
   Die Nasty) while players rank the same; recal.apply uses it (`season_age_sf.json`, `season_age_1qb.json`). Refitted
-  Nov 30 with touchdowns at usage (28 and up 0.81 to 0.94 and 0.80 to 0.94): past 28 it cuts seasons 3-5 to 0.85,
-  0.80 and 0.63 of the projection in Super Dynasty.
+  Nov 30 with the Marcel-style projection: past 28 it cuts seasons 3-5 to 0.84, 0.78 and 0.61 of the projection in
+  Super Dynasty (0.77, 0.73, 0.57 in Die Nasty).
   The top pulled in (Nov 30, Colin: "ok to fix the top projections"): held out, after recal and the season-by-age
   correction, five-season projections above about 15 ran high (the six highest each base season produced 0.81 of
   their projection in Super Dynasty, 0.77 in Die Nasty; projected 20-25 at 0.69 and 0.85, 25+ at 0.76 and 0.70) and
@@ -94,7 +114,8 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   error 69.8 to 68.3 (57.9 to 57.0); by rank a season, the top 6 at 1.07 (0.95), 7-12 0.76 (1.04), 13-24 1.10 (1.03),
   25-48 1.06 (0.98), 49-96 0.96 (1.03); knees from 10 to 18 did about as well. Refitted with touchdowns at usage: x
   1.096 below, 0.431 above (Die Nasty 1.104, 0.472); the top 6 from 0.82 to 1.06 (0.73 to 0.89), squared error 69.6
-  to 68.0 (58.0 to 57.0). recal.apply uses it (`season_age_<league>.json`,
+  to 68.0 (58.0 to 57.0). Refitted for the Marcel-style projection: x 1.161 below, 0.330 above (1.146, 0.343); the
+  top 6 from 0.61 to 0.86 (0.69 to 0.95), squared error 66.8 to 63.1 (57.2 to 54.2). recal.apply uses it (`season_age_<league>.json`,
   "top"). JSN 22.9 to 18.7, Nacua 21.8 to 18.3, Gibbs 21.4 to 18.0 in Super Dynasty; the middle about 10% up.
 - `curve_blend_check.py [sf|1qb] [--strict]`: how much of the projection to take from the age curves, by weighted
   games behind a player's level; `pergame_check.py [sf|1qb]`: points a game and games played projected apart, curve
@@ -183,17 +204,16 @@ position buttons filter it and a team or search highlights. A dot's height off t
 line".
 
 Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix, the QB mix, the season-by-age correction, the
-discount, the top pulled in and touchdowns at usage):
-- One line for all four positions: KTC = 4,620 + 192 x five-season title odds, R2 0.42 (0.54 before the top was
-  pulled in, 0.48 before touchdowns at usage: KTC follows actual touchdowns and a steeper top). At the same title odds,
-  against WRs: QBs +135 (se 382), RBs -257 (se 422), TEs -194 (se 674), all within noise. KTC per point of five-season
-  title odds: WR 628, QB 593, RB 543, TE 465.
-- Furthest below the line (cheapest): Ashton Jeanty (-1,798), De'Von Achane, George Pickens, Tetairoa McMillan, Bucky
-  Irving, Colston Loveland, Puka Nacua, Matthew Golden, Jayden Daniels, Patrick Mahomes (-674). Furthest above
-  (dearest): Josh Allen (+2,182), Jaxon Smith-Njigba, Jahmyr Gibbs, Ja'Marr Chase, Bijan Robinson, Joe Burrow, Justin
-  Jefferson, Brock Bowers, Caleb Williams, Malik Nabers (+421). Some star premium is fair (see two-for-ones).
-- Rookies (not in the line): Jonah Coleman 11.0 at KTC 5,576 (20.5 before the fix), Carnell Tate 8.5 at 5,663,
-  Jeremiyah Love 6.1 at 6,108, Fernando Mendoza 1.6 at 5,934 (three games, so the page values him from the prospect
+discount, the top pulled in, touchdowns at usage and the Marcel-style projection):
+- One line for all four positions: KTC = 4,911 + 159 x five-season title odds, R2 0.42 (0.54 before the top was
+  pulled in, 0.48 before touchdowns at usage). At the same title odds, against WRs: QBs +224 (se 377), RBs -263 (se
+  419), TEs -411 (se 683), all within noise. KTC per point of five-season title odds: WR 604, QB 588, RB 512, TE 401.
+- Furthest below the line (cheapest): De'Von Achane (-1,762), Ashton Jeanty, George Pickens, Bucky Irving, Tetairoa
+  McMillan, Puka Nacua, Trey McBride, Christian McCaffrey, Colston Loveland, Jayden Daniels (-606). Furthest above
+  (dearest): Josh Allen (+2,378), Jahmyr Gibbs, Jaxon Smith-Njigba, Bijan Robinson, Ja'Marr Chase, Joe Burrow, Justin
+  Jefferson, Caleb Williams, Brock Bowers, Christian Watson (+335). Some star premium is fair (see two-for-ones).
+- Rookies (not in the line): Jonah Coleman 13.5 at KTC 5,576 (20.5 before the fix), Carnell Tate 7.2 at 5,663,
+  Jeremiyah Love 7.1 at 6,108, Fernando Mendoza 1.8 at 5,934 (three games, so the page values him from the prospect
   model).
 - KTC's three picks in its top 50, at their tier's average here: 2027 Early 1st 11.3 (KTC 6,584), 2027 Mid 1st 6.3
   (5,495), 2028 Early 1st 12.2 (5,552).
@@ -301,4 +321,6 @@ lineups project 9th in Super Dynasty and 8th in Die Nasty, where the edge is abo
 Production, age and games, and draft round in a player's first two seasons (no team, quarterback or contract, so
 Jefferson's down seasons count in full, and 2026 rookies rest on their first games, pulled toward a typical player);
 five seasons undersell the very young, quarterbacks most; KTC's top 47 only. The top is pulled in by one fitted
-line (above), not by position or age; picks and prospect-model rookies keep that model's calibration.
+line (above), not by position or age; picks and prospect-model rookies keep that model's calibration. The Marcel-style
+fits are straight lines by position in level and age, so an unusual player (very young, very old, or far above the
+rest) leans on the line's ends.

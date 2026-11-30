@@ -1,4 +1,10 @@
-"""Dynasty title odds: each veteran's title odds over the next seasons, from comparable players carried forward.
+"""Dynasty title odds: each veteran's title odds over the next seasons.
+
+Since Nov 30, 2026 (Colin: "is Marcel style projection better than the comp style we use?" ... "Ok yes please"): QBs,
+WRs and TEs are projected Marcel-style (marcel_fit, marcel: least-squares fits by position and season ahead, level and
+age to points a game, availability, age and level to games); RBs stay on the comparable players below, which ranked
+them better. Held out 2016-2020, five seasons after recalibration: 0.590 against 0.573 (Super Dynasty), 0.526 against
+0.515 (Die Nasty), with smaller squared errors; see README "The projection". --comps runs the comparables for everyone.
 
 Comparable players: the same position, seasons 2013-2025, weighted by how close they were in production (points a game
 over the last three seasons, counted 3:2:1 from the latest), age and share of games played. What they went on to produce 1-5
@@ -57,7 +63,10 @@ LINE = not CURVE
 # --tdreg=w mixes w x expected + (1 - w) x actual (default 1; 0 turns it off); --tdskip=RB,... leaves positions as they are.
 TDREG = float(next((a.split('=')[1] for a in sys.argv if a.startswith('--tdreg=')), 1))
 TDSKIP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--tdskip=')), ['RB'])
-TAG = ('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
+COMPS = '--comps' in sys.argv  # the comparables (the projection until Nov 30) instead of the Marcel-style one
+MARCEL_POS = [] if COMPS else ['QB', 'WR', 'TE']   # RBs stay on the comparables (they ranked better there, both tests)
+TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
+       + ('_comps' if COMPS else ''))
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
 LV = dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225) if LG == 'sf' else dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475)
@@ -67,7 +76,7 @@ SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 WEEK_NOW, POSS_NOW = 12, 11    # 2026 through week 12: 11 games; every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
-QB_MIX = 0.7                   # quarterbacks: this much comparables, the rest recent seasons held flat
+QB_MIX = 0.7                   # quarterbacks: this much projection, the rest recent seasons held flat
 H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
 
@@ -134,9 +143,12 @@ def build():
     B['avail'] = (B.g + B.g1) / (POSS_NOW + poss_prev)
     B['g_prev'] = B.g1
     for h in range(1, H + 1):
-        y = FULL[['player_id', 'season', 'value']].rename(columns={'season': 't', 'value': f'y{h}'}).assign(t=lambda z: z.t - h)
+        y = FULL[['player_id', 'season', 'value', 'g', 'pts']].rename(columns={'season': 't', 'value': f'y{h}'}).assign(t=lambda z: z.t - h)
         B = B.merge(y, on=['player_id', 't'], how='left')
         B[f'y{h}'] = B[f'y{h}'].fillna(0.0)
+        B[f'gm{h}'] = B.g_y.fillna(0.0) if 'g_y' in B else 0.0          # games h seasons later (0 out of the league)
+        B[f'pg{h}'] = np.where(B[f'gm{h}'] >= 6, B.pts_y / B[f'gm{h}'].clip(lower=1), np.nan)   # points a game, 6+ games
+        B = B.drop(columns=['g_y', 'pts_y']).rename(columns={'g_x': 'g', 'pts_x': 'pts'})
     return B.dropna(subset=['level', 'age']).reset_index(drop=True), typical
 
 
@@ -201,6 +213,39 @@ def curve_projection(m, x, H=5):
     return out
 
 
+def _gx(D, lv):
+    a = D.age.values - 27
+    return np.c_[np.ones(len(D)), D.avail.values, a, a ** 2, D.level.values - lv]
+
+
+def _px(D):
+    return np.c_[np.ones(len(D)), D.level.values, D.age.values - 27]
+
+
+def marcel_fit(pool, h, lv):
+    """The Marcel-style pieces for h seasons ahead, fitted on the pool's players (by least squares): games (0 for those
+    out of the league) on availability, age, age squared and level; points a game (seasons of 6+ games) on level and
+    age; the spread of points a game around that."""
+    q = pool[pool.t <= 2025 - h]
+    g = np.linalg.lstsq(_gx(q, lv), q[f'gm{h}'].values, rcond=None)[0]
+    r = q[q[f'pg{h}'].notna()]
+    b = np.linalg.lstsq(_px(r), r[f'pg{h}'].values, rcond=None)[0]
+    return g, b, float(np.std(r[f'pg{h}'].values - _px(r) @ b))
+
+
+def marcel(fits, X, lv):
+    """Title odds for each row of X, one column per season ahead: games x the line's title odds a game above the level,
+    with points a game spread normally around the projection."""
+    from scipy.stats import norm
+    out = []
+    for g, b, sd in fits:
+        games = np.clip(_gx(X, lv) @ g, 0, 17)
+        ppg = _px(X) @ b
+        z = (ppg - lv) / sd
+        out.append(games * K * ((ppg - lv) * norm.cdf(z) + sd * norm.pdf(z)))
+    return np.array(out).T
+
+
 def predict(comps, h, x):
     """Kernel-weighted average of the comparable players' value h seasons later, adjusted for where he sits within
     them by slopes in production and in age taken over a neighbourhood twice as wide (steadier than purely local
@@ -241,9 +286,13 @@ if __name__ == '__main__':
         for p in LV:
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_sel > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
-            for _, x in tg.iterrows():
-                cx = c[c.player_id != x.player_id]          # none of his own seasons
-                pr = [predict(cx, h, x) for h in (1, 2, 3)]
+            M = marcel([marcel_fit(c, h, LV[p]) for h in (1, 2, 3)], tg, LV[p]) if p in MARCEL_POS else None
+            for i, (_, x) in enumerate(tg.iterrows()):
+                if p not in MARCEL_POS:
+                    cx = c[c.player_id != x.player_id]      # none of his own seasons
+                    pr = [predict(cx, h, x) for h in (1, 2, 3)]
+                else:
+                    pr = list(M[i])
                 naive = flat(x)
                 if p == 'QB':
                     pr = [QB_MIX * v + (1 - QB_MIX) * naive for v in pr]
@@ -257,7 +306,7 @@ if __name__ == '__main__':
         r1 = np.mean([spearmanr(g.pred3, g.act3)[0] for _, g in cc.groupby('t')])
         r0 = np.mean([spearmanr(g.naive3, g.act3)[0] for _, g in cc.groupby('t')])
         top = cc.groupby('t', group_keys=False).apply(lambda g: g.nlargest(12, 'pred3'))
-        print(f'   {p:4s} n {len(cc):5d}  comparable players {r1:.3f}  last two seasons held flat {r0:.3f} | '
+        print(f'   {p:4s} n {len(cc):5d}  projection {r1:.3f}  last two seasons held flat {r0:.3f} | '
               f'top 12 a season: predicted {top.pred3.mean():.1f}, actual {top.act3.mean():.1f}')
     # by age: are the projections calibrated for young and old players at each position?
     C['ageband'] = pd.cut(C.age, [0, 24, 27, 30, 45], labels=['<24', '24-27', '27-30', '30+'])
@@ -265,9 +314,11 @@ if __name__ == '__main__':
     C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{TAG}.csv', index=False)
     # everyone now: 2027-2031
     now = B[(B.t == 2026)].copy()
+    fits = {p: [marcel_fit(comps_all[p], h, LV[p]) for h in range(1, H + 1)] for p in LV}
     out = []
     for _, x in now.iterrows():
-        pr = [predict(comps_all[x.pos], h, x) for h in range(1, H + 1)]
+        pr = ([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)] if x.pos not in MARCEL_POS
+              else list(marcel(fits[x.pos], now.loc[[x.name]], LV[x.pos])[0]))
         if x.pos == 'QB':
             pr = [QB_MIX * v + (1 - QB_MIX) * flat(x) for v in pr]
         out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), n=int(x.n), age=round(x.age + 0.25, 1),

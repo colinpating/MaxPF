@@ -18,7 +18,8 @@ held-out five-season projections above about 15 ran high (top 6 a base season at
 and those below a little low; top_fit sets one line with a knee at 15 (Super Dynasty: x 1.095 below, x 0.428 above;
 Die Nasty 1.097, 0.487), tested a base season at a time (top 6 to 1.07 and 0.95, squared error 69.8 to 68.3 and 57.9
 to 57.0, order unchanged), written to season_age_<league>.json as "top" for recal.apply. Refitted with touchdowns at
-usage (dynasty_title.py, Nov 30): x 1.096 and 0.431 (1.104, 0.472); five-season rank 0.573 (0.515).
+usage (dynasty_title.py, Nov 30): x 1.096 and 0.431 (1.104, 0.472); five-season rank 0.573 (0.515). Refitted again for
+the Marcel-style projection (QBs, WRs, TEs): x 1.161 and 0.330 (1.146, 0.343); five-season rank 0.590 (0.526).
 
 Also tested (Nov 30), the last scheme printed, not used: a correction for veterans by weighted games behind their level.
 Veterans with 40-60 (a lot of missed time) came out at 0.62 of their projection, those with 81+ at 1.18; correcting for
@@ -55,9 +56,13 @@ def rows():
         for p in T.LV:
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_sel > T.LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
-            for _, x in tg.iterrows():
-                cx = c[c.player_id != x.player_id]
-                pr = [T.predict(cx, h, x) for h in range(1, 6)]
+            M = T.marcel([T.marcel_fit(c, h, T.LV[p]) for h in range(1, 6)], tg, T.LV[p]) if p in T.MARCEL_POS else None
+            for i, (_, x) in enumerate(tg.iterrows()):
+                if p not in T.MARCEL_POS:
+                    cx = c[c.player_id != x.player_id]
+                    pr = [T.predict(cx, h, x) for h in range(1, 6)]
+                else:
+                    pr = list(M[i])
                 if p == 'QB':
                     pr = [T.QB_MIX * v + (1 - T.QB_MIX) * T.flat(x) for v in pr]
                 out.append(dict(player_id=x.player_id, pos=p, t=t, age=x.age, pick=x.pick, exp=x.exp, n=x.n,

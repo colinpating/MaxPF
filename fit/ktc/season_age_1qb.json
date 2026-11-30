@@ -13,31 +13,31 @@
  ],
  "factors": {
   "<25": [
-   0.99,
-   1.013,
-   0.996,
-   1.062,
-   0.977
+   0.985,
+   1.017,
+   1.026,
+   1.139,
+   1.085
   ],
   "25-28": [
-   0.91,
-   0.956,
-   1.015,
-   1.041,
-   0.975
+   0.9,
+   0.953,
+   1.066,
+   1.153,
+   1.182
   ],
   "28+": [
-   0.939,
-   0.954,
-   0.768,
-   0.753,
-   0.569
+   0.91,
+   0.947,
+   0.773,
+   0.729,
+   0.566
   ]
  },
  "top": {
   "about": "then each player's five-season total r (undiscounted) becomes below x min(r, knee) + above x max(0, r - knee), every season scaled alike: the top ran high held out (horizon_check.py)",
   "knee": 15,
-  "below": 1.104,
-  "above": 0.472
+  "below": 1.146,
+  "above": 0.343
  }
 }

@@ -23,7 +23,8 @@ A+R 0.578 in Super Dynasty; A 0.515, M 0.522, Mr 0.525, R 0.499, A+M 0.522, A+R 
 in 100% and 97% of resamples, three seasons too (0.557 against 0.549; 0.495 against 0.490); gains at QB (0.618 to
 0.640; 0.492 to 0.562) and TE, RBs a little worse. Marcel puts the top too high (top 6 a season produced 0.66 of
 projection, A 0.82), but with the top pull-in refitted for it (nested, a base season at a time) Mr's squared error is
-62.7 against 68.0 for A (Die Nasty 53.6 against 57.0) and the top 6 come in at 0.97 (0.95). Not on the page yet.
+62.7 against 68.0 for A (Die Nasty 53.6 against 57.0) and the top 6 come in at 0.97 (0.95). On the page since Nov 30 for
+QBs, WRs and TEs (dynasty_title.marcel); RBs stay on the comparables, which ranked them better in every test.
 
 usage: python3 marcel_check.py [sf|1qb]
 """
