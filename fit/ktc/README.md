@@ -149,8 +149,31 @@ RB, 2 WR, TE, 2 flex; picks fill flex spots), before and after the trade; the fo
 their value for the weeks they fill in, deeper backups nothing. The headline is your lineup's change; the plain sum and
 the partner's lineup change (one partner only) sit beside it. Super Dynasty example (sum, your lineup, theirs; Nov
 30): Jeanty + Olave for Nacua -3.6, -0.4, -0.9. Rosters stay as they are for all five seasons; the bench shares are a judgment, not a fit. A
-contender's extra edge from the same points (title odds rising faster with team strength) isn't in it: the replays
-gave each player to a random team, so they can't separate it; a replay that records team strength would.
+contender's edge from the same points is measured since Nov 30 (MaxPF's fit/contender.py, below) and shown as a
+line under the trade, not in the headline.
+
+## Contenders (Nov 30; Colin: "Sure run the replays too")
+
+Is a point worth more to a team that's already strong? MaxPF's `fit/contender.py` reruns the replays (2015-2025, 100
+drafts x 40 schedules a season, 631,800 player-season draws a league) recording each receiving team's strength before
+the season: its best lineup on preseason levels, ranked 1-12. Title odds per 100 points above the level, against all
+teams (95% ranges, resampling seasons):
+
+| Preseason rank | Super Dynasty | Die Nasty |
+| --- | --- | --- |
+| 1-4 | 1.14 (1.11-1.17) | 1.08 (1.03-1.14) |
+| 5-10 | 0.98 (0.97-1.00) | 1.02 (0.99-1.05) |
+| 11 | 0.89 (0.82-0.97) | 0.85 (0.77-0.95) |
+| 12 | 0.64 (0.56-0.71) | 0.72 (0.64-0.81) |
+
+A modest contender edge, and much less for the weakest teams. No extra stud premium: by the size of the season, strong
+and weak teams' rates have the same shape. Strength before a season predicts titles only loosely (the top-ranked team's
+title odds average 13-14%, the 12th's 3-4%), which keeps the edge small; teams in the hunt once the season was known
+(5-20% title odds) gained about twice the average rate, but that isn't known in advance. The page applies the multiplier to 2027 only, at the
+viewing team's projected 2027 rank (its lineup on this page's values), as a line under the trade ("projects 1st of 12
+... 14% more ... +32.5 for you"); the headline stays in an average team's terms, since strength two or more seasons out
+is anyone's guess. The multipliers: `fit/leagues/<league>_contender.json`. With Colin's rosters on Nov 30 his 2027
+lineups project 9th in Super Dynasty and 8th in Die Nasty, where the edge is about zero.
 
 ## Limits
 

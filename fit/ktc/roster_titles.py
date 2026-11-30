@@ -8,12 +8,17 @@ from pick_values.py (pick_values.json beside the projections, if it is there).
 
 Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
 
+Each league also carries the contender edge (fit/leagues/<league>_contender.json, from MaxPF's fit/contender.py):
+the title odds a point adds by the team's preseason rank, against an average team. The page applies it to 2027 at the
+team's projected 2027 rank, as a line under the trade, and leaves the headline in the average team's terms.
+
 A player needs 4 games over 2025-26 to be valued (the held-out check had the same floor); fewer and he shows as
 unvalued rather than taking a projection from one or two games.
 
 usage: python3 roster_titles.py <latest.json> <out.json>
 """
 import json
+import os
 import re
 import sys
 
@@ -112,7 +117,11 @@ def main():
             key = {'flex': 'FLEX', 'superflex': 'SFLEX'}.get(what.strip(), what.strip())
             if key in lineup:
                 lineup[key] += int(n)
+        # the contender edge from the replays (fit/contender.py): title odds per point by preseason rank, against average
+        cj = f"/home/claude/maxpf/fit/leagues/{'superflex' if sf else '1qb'}_contender.json"
+        contend = json.load(open(cj))['multiplier'] if os.path.exists(cj) else None
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
+                               'contend': contend,
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'disc': recal.DISCOUNT, 'players': rows,
                                'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']

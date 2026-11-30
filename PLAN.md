@@ -83,6 +83,10 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   scores trades through both teams' lineups, on a claude.ai page ("Dynasty trade check"). `tools/publish.py` now writes
   every team's roster and who owns the next two drafts' picks into latest.json for it. The page is a snapshot: rebuild
   it after rosters change (fit/ktc/README.md).
+- Nov 30 2026: the trade check counts short runs for less (Jonah Coleman, a 4th-round rookie with six games, had come
+  out the No. 2 back) and recalibrates players in their first two seasons by draft round; later seasons count 8% less a
+  year (Colin); and `fit/contender.py` measured the contender edge (a top-four team gets 8-14% more title odds from the
+  same points, the weakest two 11-36% less), shown under each trade for 2027.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's

@@ -203,6 +203,13 @@ value points in seasons worth 0-50, 0.071 in seasons worth 100+), and RB points 
 (1.39, 1.20-1.72), partly because more of RB value comes in big seasons (52% against 28%). In the 1QB league the shared
 back-and-receiver level overstates WRs (0.69 started points per value point against 0.91 for RBs).
 
+## Contenders (Nov 30 2026; `contender.py`)
+Is a point worth more to a team that's already strong? The replays below, rerun recording each receiving team's
+preseason strength (best lineup on preseason levels, ranked 1-12): title odds per 100 points above the level, against
+all teams, for ranks 1-4, 5-10, 11 and 12: Super Dynasty 1.14, 0.98, 0.89, 0.64; Die Nasty 1.08, 1.02, 0.85, 0.72 (ranges
+in the script). A modest contender edge, much less for the weakest; no extra stud premium for contenders. The trade
+check (`fit/ktc`) shows it for 2027 under each trade (`leagues/<league>_contender.json`).
+
 ## Replacement levels, measured (Nov 29 2026; `calibrate_levels.py`, `calibrate_report.py`)
 A player's value to a team is its best lineup with him less its best lineup without him; points above a replacement
 level L (his points less L a game in the games he plays, a season at least zero) is the shortcut, and L is what has to

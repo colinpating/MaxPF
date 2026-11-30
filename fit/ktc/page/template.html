@@ -151,6 +151,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
       <p id="netw">Even over 2027–31</p>
       <p class="np" id="np"></p>
       <p class="np" id="nt"></p>
+      <p class="np" id="ctd"></p>
       <p class="ex" id="ex">An example trade to start: tap players to change it.</p>
     </div>
     <div class="boxw scroll"><table class="box" id="box"></table></div>
@@ -177,6 +178,8 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
       <h3>What the number is</h3>
       <p>The percentage points a player adds to a team's chance of winning the title, in that league's lineup and scoring, from replays of the league. The table adds up 2027 to 2031, so 20 is about a fifth of a title, with each season after 2027 counted 8% less a year (2028 at 0.93, 2031 at 0.74): a title sooner is worth more than one later, and the league, the rosters and the projections are all less certain further out. The seasons in the trade box are shown that way too.</p>
       <p>A trade is scored through each team's lineup: every season, the best lineup the league's slots allow, before and after, with backups counting a quarter of their value for the weeks they fill in (the four best only). That is where a two-for-one shows: the team getting the best player opens a spot for its next man, and a second player who wouldn't start adds little. KTC needs a big adjustment for this because its values don't fall to zero at a waiver-level player: the line through its top 47 crosses zero title odds at about <span id="lineA2">4,500</span>. Title odds already do.</p>
+      <h3>Contenders</h3>
+      <p>Replays that recorded each team's strength before the season found a modest contender edge: a team starting the season in the top four got 8–14% more title odds from the same points than an average team, mid-table teams about the same, and the two weakest 11–36% less. Big seasons carry no extra premium for contenders. Strength before a season predicts titles only loosely, which keeps the edge small. The line under a trade applies it to 2027 at your lineup's projected rank; the headline stays in an average team's terms, since strength further out is anyone's guess.</p>
       <h3>Draft picks</h3>
       <p>A 2027 pick is worth the prospect model's title odds (the same as its dashboard) for the players likely to be there in the consensus rookie order, with seasons 4 and 5 added from what past rookies at each position went on to do. A 2028 pick, with no class to project yet, is worth the title odds past rookies taken at that spot added, from rookie drafts rebuilt from the 2013–21 NFL classes in the order real rookie drafts give each position and NFL draft slot (learned from FantasyPros' rookie rankings, 2021–25). Only seasons inside 2027–31 count: five for a 2027 pick, four for a 2028 pick. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
     </div>
@@ -264,6 +267,17 @@ function teamValue(L, roster, h) {
   for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
   return start + BENCH_SHARE * bench;
 }
+// The contender edge (MaxPF fit/contender.py): in the replays the same points added more title odds to a team that
+// started the season among the strongest (L.contend, by preseason rank). Applied to 2027 at each team's projected rank.
+function ranks2027(L) {
+  if (!L.r27) {
+    const v = L.teams.map((_, t) => teamValue(L, L.players.filter(p => p.o === t), 0));
+    L.r27 = [];
+    v.map((x, t) => [x, t]).sort((a, b) => b[0] - a[0]).forEach(([, t], i) => { L.r27[t] = i + 1; });
+  }
+  return L.r27;
+}
+const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th'));
 function lineupDelta(L, team, out, inn) {
   const before = L.players.filter(p => p.o === team), gone = new Set(out.map(p => p.id));
   const after = before.filter(p => !gone.has(p.id)).concat(inn);
@@ -298,6 +312,14 @@ function renderTrade(L) {
   $('netw').textContent = Math.abs(lnet) < 0.05 ? 'Even for your lineup over 2027–31' : `points of title odds for your lineup over 2027–31, ${lnet > 0 ? 'in your favour' : 'against you'}`;
   $('np').textContent = (X.give.length || X.get.length) ? `Adding up the players: ${sg(net)}` : '';
   $('nt').textContent = dP ? `${L.teams[partners[0]]}'s lineup: ${sg(dP.reduce((a, b) => a + b, 0))}` : '';
+  let ctd = '';
+  if (L.contend && (X.give.length || X.get.length)) {
+    const r = ranks2027(L)[me], m = L.contend[r - 1], d = Math.round((m - 1) * 100);
+    ctd = Math.abs(d) < 3
+      ? `Your 2027 lineup projects ${ordn(r)} of ${L.teams.length}: in the replays a team there got about an average team's title odds from the same points, so no change for you.`
+      : `Your 2027 lineup projects ${ordn(r)} of ${L.teams.length}: in the replays a team there got ${Math.abs(d)}% ${d > 0 ? 'more' : 'less'} title odds from the same points, so with 2027 counted that way, ${sg(lnet + (m - 1) * dMe[0])} for you.`;
+  }
+  $('ctd').textContent = ctd;
   $('ex').hidden = !S.example[L.key];
   const N = {t: yrs.map((_, i) => X.R.t[i] - X.G.t[i]), t5: net, k: X.R.k != null && X.G.k != null ? X.R.k - X.G.k : null};
   const row = (lab, T) => `<tr><td>${lab}</td>${T.t.map(v => `<td>${f1(v)}</td>`).join('')}<td><b>${f1(T.t5)}</b></td>${sf ? `<td>${kf(T.k)}</td>` : ''}</tr>`;
