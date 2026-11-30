@@ -77,6 +77,17 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   Nasty (0.447 to 0.437 at k 12), lower squared error at small k; it raised early picks and dropped later ones that had
   already produced. Draft capital still counts through the draft-round recalibration. Rookie-draft slots can't be
   tested yet: FantasyPros' rookie rankings in hand start with the 2021 class.
+- Explicit age curves (Nov 30, Colin: "why shouldn't we use this for the trade check? Isn't this just better"):
+  smooth curves by position (year-to-year change in points a game for players who kept playing, local linear over
+  ages; players who never had another 6-game season counted at the position's bench level) show the shape: QBs +4
+  points a game from 21 to 25 and flat to about 30; WRs and TEs +2 from 21 to 24-25; RBs +1.5 from 21 to 24, then
+  -1.8 by 27, -4.4 by 29, -9.6 by 32; WRs a year behind; TEs gentle. A projection built on them (his shrunk level
+  moved along the curve, the chance of a 6-game season from age and level, a normal spread around it, title odds
+  above the level) lost to the comparables held out: three-season rank 0.544 against 0.553 in Super Dynasty, 0.483
+  against 0.492 in Die Nasty; five seasons 0.559 against 0.567, 0.501 against 0.506, players 28 and up included.
+  It was a little better calibrated past 28 (0.86 against 0.82 of the projection, 0.85 against 0.81), which the
+  season-by-age correction already covers; a 50/50 mix tied the comparables. One curve a position misses how
+  aging and dropping out differ with how good a player is; the comparables take that from players at his level.
 - Tested on Nov 30 and dropped (held out, against the replays' title odds): the prospect model's projection blended
   into players' first two seasons (0.541 against 0.538 for young players in Super Dynasty, 0.457 against 0.467 in Die
   Nasty; on top of the draft-round factors, worse in both: the round already carries what the model adds once NFL games
