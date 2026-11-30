@@ -8,9 +8,9 @@ Found: the five-season totals came out about right for players under 25 and abou
 in seasons 3-5 (players past 28 fade faster than their comparables did on average). A correction for each season
 (1-5) and age band (under 25, 25-27, 28 and up), shrunk toward 1 with a quarter of the cell's weight, fixes that held
 out a season at a time (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93 Die Nasty) while
-players rank the same (0.568 and 0.567; 0.505 and 0.502). Past 28 it cuts seasons 3-5 to 0.83, 0.79 and 0.62 of the
-projection in Super Dynasty; under 25 it adds about 5-8% to seasons 4-5. recal.apply uses it
-(season_age_<league>.json).
+players rank the same (0.568 and 0.567; 0.505 and 0.502). Refitted once dynasty_title.predict adjusted for age too
+(Nov 30): 0.82 to 0.95 and 0.81 to 0.94; past 28 it now cuts seasons 3-5 to 0.86, 0.82 and 0.64 of the projection in
+Super Dynasty. recal.apply uses it (season_age_<league>.json).
 
 usage: python3 horizon_check.py [sf|1qb]     (writes season_age_<league>.json beside it and /tmp/nfl/ktc/horizon_<league>.csv)
 """
