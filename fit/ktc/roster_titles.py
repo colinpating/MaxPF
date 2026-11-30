@@ -8,6 +8,10 @@ from pick_values.py (pick_values.json beside the projections, if it is there).
 
 Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
 
+Picks are named the way KTC names them, by the expected spot in the round: Early (1-4), Mid (5-8), Late (9-12), e.g.
+"2027 Mid 1st (Rb Factory)" for a pick expected at 1.06; KTC's value and the gap to its line are shown for the three
+picks in KTC's top 50 (ktc_sf_picks_2026-11-30.csv), the only ones a page fetch shows.
+
 Each league also carries the contender edge (fit/leagues/<league>_contender.json, from MaxPF's fit/contender.py):
 the title odds a point adds by the team's preseason rank, against an average team. The page applies it to 2027 at the
 team's projected 2027 rank, as a line under the trade, and leaves the headline in the average team's terms.
@@ -57,9 +61,26 @@ def pick_rows(L, key):
     for p in PICKS.get(key, {}).get('picks', []):
         r = p['round']
         t = [round(v * x, 2) for v, x in zip(p['t'], w)]          # the same discount as the players'
-        out.append({'n': f"{p['season']} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t), 1),
-                    'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"})
+        tier = tier_of(p['exp'])
+        row = {'n': f"{p['season']} {tier} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t), 1),
+                    'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"}
+        if key == 'sf':                                           # KTC is superflex: its pick value, where it has one
+            kp = KTC_PICKS.get((p['season'], tier, r))
+            if kp is not None:
+                row['k'] = kp
+        out.append(row)
     return out
+
+
+def tier_of(spot):
+    """KTC's names for a pick's place in its round: Early (1-4), Mid (5-8), Late (9-12), by the expected spot."""
+    s = round(spot)
+    return 'Early' if s <= 4 else ('Mid' if s <= 8 else 'Late')
+
+
+# KTC's superflex values for the picks it has in its top 50 (a page fetch shows no more); others show no KTC value
+_kp = pd.read_csv('/home/claude/maxpf/fit/ktc/ktc_sf_picks_2026-11-30.csv')
+KTC_PICKS = {(int(a), b, int(c)): int(v) for a, b, c, v in zip(_kp.season, _kp.tier, _kp['round'], _kp.ktc)}
 
 
 def main():
@@ -109,7 +130,11 @@ def main():
                     if len(gg):
                         row['gap'] = int(round(float(gg.gap.iloc[0])))
             rows.append(row)
-        rows += pick_rows(L, 'sf' if sf else '1qb')
+        prow = pick_rows(L, 'sf' if sf else '1qb')
+        for z in prow:
+            if 'k' in z:
+                z['gap'] = int(round(z['k'] - np.polyval(b1, z['t5'])))
+        rows += prow
         rows.sort(key=lambda z: -(z.get('t5') or -1))
         lineup = {'QB': 0, 'RB': 0, 'WR': 0, 'TE': 0, 'FLEX': 0, 'SFLEX': 0}
         for part in L['slots'].split(','):
