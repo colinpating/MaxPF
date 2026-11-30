@@ -175,15 +175,16 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <div class="cols">
     <div>
       <h3>What the number is</h3>
-      <p>The percentage points a player adds to a team's chance of winning the title, against a waiver-wire player at his position, in that league's lineup and scoring. The table adds up 2027 to 2031, so 20 is about a fifth of a title.</p>
-      <p>A trade is scored through each team's lineup: every season, the best lineup the league's slots allow, before and after, with backups counting a quarter of their value for the weeks they fill in (the four best only). That is where a two-for-one shows: the team getting the best player opens a spot for its next man, and a second player who wouldn't start adds little. KTC needs a big adjustment for this because its values don't fall to zero at a waiver-level player: the line through its top 47 crosses zero title odds at about 4,700. Title odds already do.</p>
+      <p>The percentage points a player adds to a team's chance of winning the title, in that league's lineup and scoring, from replays of the league. The table adds up 2027 to 2031, so 20 is about a fifth of a title.</p>
+      <p>A trade is scored through each team's lineup: every season, the best lineup the league's slots allow, before and after, with backups counting a quarter of their value for the weeks they fill in (the four best only). That is where a two-for-one shows: the team getting the best player opens a spot for its next man, and a second player who wouldn't start adds little. KTC needs a big adjustment for this because its values don't fall to zero at a waiver-level player: the line through its top 47 crosses zero title odds at about <span id="lineA2">4,500</span>. Title odds already do.</p>
+      <h3>Draft picks</h3>
+      <p>A 2027 pick is worth the prospect model's projection for the players likely to be there in the consensus rookie order, with seasons 4 and 5 added from what past rookies at each position went on to do. A 2028 pick, with no class to project yet, is worth what past rookies taken at that spot added, from rookie drafts rebuilt from the 2013–21 NFL classes in the order real rookie drafts give each position and NFL draft slot (learned from FantasyPros' rookie rankings, 2021–25). Only seasons inside 2027–31 count: five for a 2027 pick, four for a 2028 pick. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
     </div>
     <div>
       <h3>How it's built</h3>
-      <p>Each player is matched with players at his position since 2013 who were close to him in points a game over their last three seasons (the latest counted most), in age and in games played. What they scored over the next five seasons is valued above each league's replacement level, in points a game:</p>
-      <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>14.8</td><td>9.0</td><td>9.8</td><td>9.1</td></tr><tr><td>Die Nasty</td><td>18.0</td><td>9.0</td><td>9.8</td><td>7.8</td></tr></tbody></table>
-      <p>Replays of your leagues turn points into title odds: 100 points above replacement in a season is worth 7.1 points of title odds in Super Dynasty and 8.6 in Die Nasty. The projections are then recalibrated by position and age on seasons they didn't see. Tested on 2016–22, they ranked players' next three seasons at 0.66, against 0.58 for assuming each player repeats his recent seasons.</p>
-      <p>A 2027 pick is worth the prospect model's projection for the players likely to be there in the consensus rookie order, with seasons 4 and 5 added from what past rookies at each position went on to do. A 2028 pick, with no class to project yet, is worth what past rookies taken at that spot added, from rookie drafts rebuilt from the 2013–21 NFL classes in the order real rookie drafts give each position and NFL draft slot (learned from FantasyPros' rookie rankings, 2021–25). Only seasons inside 2027–31 count: five for a 2027 pick, four for a 2028 pick. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
+      <p>Each player is matched with players at his position since 2013 who were close to him in points a game over their last three seasons (the latest counted most), in age and in games played. Each of their next five seasons is turned into title odds on a curve fitted to replays of your leagues, 2015–25: a season counts from the points a game below and rises faster than points for big seasons, so 250 points above that level is worth about three times 125.</p>
+      <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>11.3</td><td>5.5</td><td>6.3</td><td>5.6</td></tr><tr><td>Die Nasty</td><td>15.2</td><td>6.4</td><td>7.0</td><td>5.1</td></tr></tbody></table>
+      <p>The projections are then recalibrated by position and age on seasons they didn't see. Tested on 2016–22, they ranked players' next three seasons at 0.70 in Super Dynasty and 0.68 in Die Nasty, against 0.62 and 0.60 for assuming each player repeats his recent seasons.</p>
     </div>
     <div>
       <h3>Read with care</h3>
@@ -393,7 +394,7 @@ function start(saved) {
     else { S.trade[k] = EX[k].filter(id => L.ix[id]); S.example[k] = true; }
   }
   const sfL = LG.sf;
-  if (sfL && sfL.line) { $('lineA').textContent = sfL.line.a.toLocaleString('en-US'); $('lineB').textContent = sfL.line.b; }
+  if (sfL && sfL.line) { $('lineA').textContent = sfL.line.a.toLocaleString('en-US'); $('lineB').textContent = sfL.line.b; $('lineA2').textContent = (Math.round(sfL.line.a / 100) * 100).toLocaleString('en-US'); }
   wire(); render();
 }
 

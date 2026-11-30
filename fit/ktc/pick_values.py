@@ -3,8 +3,10 @@
 A pick is worth the title odds its player adds over his first seasons inside 2027-31: five for a 2027 pick, four for a
 2028 pick.
 
-2027 picks: the prospect model's projection for the 2027 class (data/prospect_model_2027.csv: points above the league's
-measured level over three NFL seasons), taken in the consensus rookie order (data/rookies_2027.csv, the order the MaxPF
+Every season is in title odds on the replays' curve for the league (curve.py), like the players on the page.
+
+2027 picks: the prospect model's title odds for the 2027 class over three NFL seasons (data/prospect_model_2027.csv,
+from its own curve fitted to the same replays), taken in the consensus rookie order (data/rookies_2027.csv, the order the MaxPF
 2027 projection uses). Each spot's value averages 4,000 simulated drafts in which the order moves around the consensus
 by a spread that grows down the board (0.5 + 0.2 x average rank). Seasons 4 and 5 come from past rookies at the same position:
 what rookies taken in the first four rounds of a rookie draft added in their fourth and fifth seasons, against their
@@ -28,8 +30,9 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit')
+sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 from history import weekly
+import curve
 
 DATA = '/home/claude/maxpf/data'
 LEAGUES = {'sf': dict(LV=dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225), K=0.0712, TE_BONUS=0.75, rank='sf'),
@@ -57,7 +60,7 @@ def loclin(x, y, x0, bw):
     return np.array(out)
 
 
-def rebuilt_drafts(d, P, lg, F):
+def rebuilt_drafts(d, P, lg, F, lgkey):
     """Every QB, RB, WR and TE of the 2013-21 classes with his title odds in each of his first five seasons and his
     spot in his class's rebuilt rookie draft (F: rookie_ranks.csv rows for this league)."""
     tep = np.where(P.set_index('gsis_id').position.reindex(d.player_id).values == 'TE', lg['TE_BONUS'], 0.0)
@@ -66,10 +69,10 @@ def rebuilt_drafts(d, P, lg, F):
     R = P[P.rookie_season.isin(CLASSES) & P.position.isin(list(lg['LV']))].copy()
     R['pick'] = R.draft_pick.fillna(UDFA).clip(upper=UDFA)
     for h in range(1, H + 1):
-        key = list(zip(R.gsis_id, R.rookie_season.astype(int) + h - 1))
-        g = np.array([S.g.get(k, 0) for k in key], float)
-        p = np.array([S.pts.get(k, 0.0) for k in key])
-        R[f'y{h}'] = lg['K'] * np.maximum(0.0, p - R.position.map(lg['LV']).values * g)
+        kk = list(zip(R.gsis_id, R.rookie_season.astype(int) + h - 1))
+        g = np.array([S.g.get(k, 0) for k in kk], float)
+        p = np.array([S.pts.get(k, 0.0) for k in kk])
+        R[f'y{h}'] = curve.title_odds(p, g, R.position.values, lgkey)
     R['y'] = R[YS].sum(axis=1)
     # the order real rookie drafts give a position and NFL slot: expected log rank among the class, from FantasyPros
     F = F.assign(lr=np.log(F['rank'].where(F.ranked, F.n_ranked + 20)))
@@ -94,13 +97,11 @@ def model_spots(R, key, lg, sims=4000, seed=1):
     also who goes at each spot most often."""
     rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
     m = pd.read_csv(f'{DATA}/prospect_model_2027.csv')
-    x = rk.merge(m[['player', 'pos', 'value', 'value_sf', 'value_1qb', 'value_tep']], on=['player', 'pos'], how='left')
-    if key == 'sf':
-        x['v3'] = np.select([x.pos == 'QB', x.pos == 'TE'], [x.value_sf, x.value_tep], x.value)
-    else:
-        x['v3'] = np.where(x.pos == 'QB', x.value_1qb, x.value)
+    x = rk.merge(m[['player', 'pos', 'title_sf', 'title_1qb', 'title_tep_sf', 'title_tep_1qb']], on=['player', 'pos'], how='left')
+    # the model's three-season title odds in this league (TE premium in Super Dynasty), percentage points
+    x['v3'] = 100 * (np.where(x.pos == 'TE', x.title_tep_sf, x.title_sf) if key == 'sf' else x.title_1qb)
     # no model projection: what past rookies at his position and projected NFL slot added over three seasons
-    R3 = R.assign(y3=R[YS[:3]].sum(axis=1) / lg['K'])
+    R3 = R.assign(y3=R[YS[:3]].sum(axis=1))
     miss = x.v3.isna()
     for i in x.index[miss]:
         g = R3[R3.position == x.pos[i]]
@@ -110,7 +111,7 @@ def model_spots(R, key, lg, sims=4000, seed=1):
     top = R[R.spot <= N]
     sh = top.groupby('position')[YS].sum()
     share = sh.div(sh[YS[:3]].sum(axis=1), axis=0)
-    T = np.array([lg['K'] * x.v3.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H)
+    T = np.array([x.v3.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H), percentage points
     avg = x[f'avg_{lg["rank"]}'].values
     sd = 0.5 + 0.2 * avg            # how far a player's draft spot strays from his average rank: more further down the board
     rng = np.random.default_rng(seed)
@@ -162,7 +163,7 @@ def main():
     for L in D['leagues']:
         key = 'sf' if 'superflex' in L['slots'] else '1qb'
         lg = LEAGUES[key]
-        R = rebuilt_drafts(d, P, lg, FR[FR.league == key])
+        R = rebuilt_drafts(d, P, lg, FR[FR.league == key], key)
         Vh, raw = history_spots(R)
         Vm, who, share = model_spots(R, key, lg)
         print(f"{L['name']}: seasons 1-5 against the first three, past rookies by position:",
