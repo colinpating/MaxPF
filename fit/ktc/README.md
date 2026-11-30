@@ -20,6 +20,33 @@ with nflverse weekly data in /tmp/nfl/raw; their inputs and outputs are kept her
   latest.json, which tools/publish.py now writes), with KTC TE+ and the gap to the TE+ line in Super Dynasty. A player
   needs 4 games over 2025-26 to be valued. Output: `roster_titles_2026-11-29.json`, the data behind the trade-check
   page (`page/`: `python3 page/build.py roster_titles_2026-11-29.json index.html`), published as a claude.ai artifact.
+- `pick_values.py`: every 2027 and 2028 pick in both leagues, in the same title odds (below). Output:
+  `pick_values_2026-11-29.json` (each spot's value by season, and each pick's owner, odds of where it lands and value);
+  roster_titles.py adds the picks to the page when the file is beside it.
+
+## Draft picks
+
+A pick is worth what past rookies taken at that spot added over their first seasons inside 2027-31 (five for a 2027
+pick, four for a 2028 pick). Past rookie drafts are rebuilt from the NFL classes of 2013-2021 (five seasons of results
+each): each class's QBs, RBs, WRs and TEs in order of what their position and NFL draft slot were worth in that league
+(a kernel in log pick, by position, fitted on the other eight classes so a class's own results don't set its own
+order). Values by spot are averaged over the nine classes, smoothed over neighbouring spots (2 spots) and kept from
+rising down the board. A pick's spot follows the MaxPF page's odds of each team's draft slot (now.probs for 2027,
+next.probs for 2028; both leagues draft the same order every round).
+
+Five-season title odds by spot:
+- Super Dynasty, round 1: 17.1 15.6 13.7 11.8 10.0 8.6 7.5 6.7 6.3 6.0 5.9 5.8; round 2 5.8 to 3.1; round 3 3.1 to
+  1.1; round 4 1.0 to 0.2.
+- Die Nasty, round 1: 18.9 16.7 14.3 12.0 10.3 9.3 8.9 8.7 8.4 8.2 7.7 6.8; round 2 5.8 to 3.0; round 3 2.7 to 1.4;
+  round 4 1.4 to 0.2.
+
+So a top-three 2027 pick sits with the best veterans (1.01 at 17.1 against Bijan Robinson's 16.9), a mid 1st near
+Malik Nabers (10.4), and the gap from 1.06 to 1.12 is smaller than from 1.01 to 1.06. KTC's two pick values in its top
+50 sit below what the TE+ line pays for their title odds: a 2027 mid 1st (8.2) at 5,495 against 6,149 on the line
+(-654), a 2028 early 1st (11.6 inside 2027-31) at 5,552 against 6,757 (-1,205). That line was fitted on veterans and
+runs only to KTC's top 47, so read it loosely. Limits: nine classes, so the top spots rest on
+a few stars (McCaffrey, Barkley, Allen, Mahomes); nothing about the 2027 class's strength; the 2028 order rests on a
+projected 2027 season.
 
 ## TE+ as the base (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
 

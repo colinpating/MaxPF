@@ -3,7 +3,8 @@
 Inputs, from the folder it runs in: the projections from dynasty_title.py for each league (dynasty_title.csv in Super
 Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) with their held-out checks, recalibrated by recal.py; KTC's
 values (ktc_sf_top47_*.csv, TE+ by compare_ktc.tep_value) and each veteran's gap to the TE+ line
-(ktc_vs_dynasty_title_tep.csv), Super Dynasty only. Rosters come from the MaxPF page's latest.json (tools/publish.py).
+(ktc_vs_dynasty_title_tep.csv), Super Dynasty only. Rosters come from the MaxPF page's latest.json (tools/publish.py); draft picks, with their title odds,
+from pick_values.py (pick_values.json beside the projections, if it is there).
 
 A player needs 4 games over 2025-26 to be valued (the held-out check had the same floor); fewer and he shows as
 unvalued rather than taking a projection from one or two games.
@@ -28,6 +29,26 @@ norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', s
 def league_values(suf):
     O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'))
     return O
+
+
+ORD = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}
+PICKS = None
+
+
+def pick_rows(L, key):
+    """The league's picks as rows of the page: 'PICK' for the position, the original team in the name."""
+    global PICKS
+    if PICKS is None:
+        try:
+            PICKS = json.load(open('pick_values.json'))
+        except FileNotFoundError:
+            PICKS = {}
+    out = []
+    for p in PICKS.get(key, {}).get('picks', []):
+        r = p['round']
+        out.append({'n': f"{p['season']} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': p['t'], 't5': p['t5'],
+                    'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"})
+    return out
 
 
 def main():
@@ -77,11 +98,12 @@ def main():
                     if len(gg):
                         row['gap'] = int(round(float(gg.gap.iloc[0])))
             rows.append(row)
+        rows += pick_rows(L, 'sf' if sf else '1qb')
         rows.sort(key=lambda z: -(z.get('t5') or -1))
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'me': L['me'],
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'players': rows,
                                'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
-        v = [z for z in rows if 't5' in z]
+        v = [z for z in rows if 't5' in z and z['p'] != 'PICK']
         print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('f') == 'few' for z in rows)} with few games, "
               f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
         tot = pd.DataFrame(v).groupby('o').t5.sum().sort_values(ascending=False)
