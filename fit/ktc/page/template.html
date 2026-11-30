@@ -112,15 +112,29 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .sticky[hidden]{display:none}
 .sticky b{font:700 22px "Barlow Condensed",sans-serif}
 .sticky button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgb(255 255 255/.7);background:transparent;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
-.ktcb{border-top:1px solid var(--rule)}
-.sc{position:relative;margin-top:12px;max-width:900px}
+.seg[hidden]{display:none}
+.jump{margin:10px 0 0}
+.link{font:600 15px Barlow,sans-serif;color:var(--turf);background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=dark] .link{color:#7fd39b}
+.ch-t{font:700 clamp(28px,4.4vw,40px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;font-style:italic;letter-spacing:-.01em;margin:6px 0 0}
+.ch-s{margin:6px 0 0;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.sc{position:relative;margin-top:10px;max-width:980px}
 .sc svg{display:block;overflow:visible}
-.sc .ax{stroke:var(--rule);stroke-width:1}
-.sc .tk{fill:var(--mute);font:13px Barlow,sans-serif}
+.sc .gr{stroke:var(--rule);stroke-width:1}
+.sc .ax{stroke:var(--ink);stroke-width:1}
+.sc .tk{fill:var(--mute);font:12px Barlow,sans-serif}
+.sc .axt{fill:var(--ink);font:italic 700 13px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.sc .q{stroke:light-dark(#e2a6a4,#8a4d4b);stroke-width:1.2;stroke-dasharray:6 5}
+.sc .tag rect{fill:var(--bg);stroke:light-dark(#d98886,#a35b58);stroke-width:1}
+.sc .tag text{fill:light-dark(#b23b37,#f0a19e);font:700 10px Barlow,sans-serif;letter-spacing:.06em}
+.sc .fit{stroke:var(--pylon);stroke-width:2}
 .sc .dot{fill:var(--ink);stroke:var(--bg);stroke-width:2}
 .sc .dot.rk{fill:var(--bg);stroke:var(--ink)}
-.sc .fit{stroke:var(--pylon);stroke-width:2}
-.sc .lab{fill:var(--ink);font:600 13px Barlow,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.sc .pk{fill:var(--turf);stroke:var(--bg);stroke-width:2}
+.sc .lab{fill:var(--ink);font:600 11px Barlow,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.sc .lab.pkl{fill:var(--turf)}
+:root[data-theme=dark] .sc .lab.pkl{fill:#7fd39b}
+.sc .fade{opacity:.16}
 .sc .hit{fill:transparent;cursor:pointer;outline:none}
 .sc .hit:focus-visible{stroke:var(--pylon);stroke-width:3}
 .tip{position:absolute;z-index:2;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;max-width:260px}
@@ -130,7 +144,9 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink)}
 .key i.rk{background:transparent;border:2px solid var(--ink)}
+.key i.pk{border-radius:1px;background:var(--turf)}
 .key i.ln{width:18px;height:2px;border-radius:0;background:var(--pylon)}
+.ch-n{margin:8px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
 @media(max-width:860px){.trade{grid-template-columns:minmax(0,1fr)}.net{border-left:0;padding-left:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.net p{margin:0}.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:600px){.sides{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}th{font-size:13px}.box th,.box td{padding:6px 3px}.list .tm,.list .pos,.full{display:none}.list .add{width:38px}.add button{width:34px;height:34px;font-size:18px}.own,.pp,.short{display:inline}.big{font-size:56px}input[type=search]{width:100%}.lhead h2{width:100%}.net{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.bar,.tot{transition:none}}
@@ -143,6 +159,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
     <div>
       <h1>Trade check</h1>
       <p class="lede">Title odds each player and pick adds over 2027–31, later seasons counted 8% less a year, for every rostered player and draft pick in your two leagues. Tap them in the table to build a trade.</p>
+      <p class="jump"><button type="button" class="link" id="toChart">KTC vs. title odds chart ↓</button></p>
     </div>
     <div class="seg" id="lgs" role="group" aria-label="League"></div>
   </div>
@@ -181,23 +198,25 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 <main class="band">
 <div class="wrap">
   <div class="lhead">
-    <h2>Players</h2>
+    <h2 id="plh">Players</h2>
+    <div class="seg" id="view" role="group" aria-label="View"><button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="chart" aria-pressed="false">KTC chart</button></div>
     <label class="sr" for="team">Team</label><select id="team"></select>
     <div class="seg" id="pos" role="group" aria-label="Position"><button type="button" data-pos="All" aria-pressed="true">All</button><button type="button" data-pos="QB" aria-pressed="false">QB</button><button type="button" data-pos="RB" aria-pressed="false">RB</button><button type="button" data-pos="WR" aria-pressed="false">WR</button><button type="button" data-pos="TE" aria-pressed="false">TE</button><button type="button" data-pos="PICK" aria-pressed="false">Picks</button></div>
     <label class="sr" for="q">Search players</label><input type="search" id="q" placeholder="Search players, picks or teams" autocomplete="off">
   </div>
-  <div class="scroll"><table class="list" id="list"><thead id="lhd"></thead><tbody id="lbd"></tbody></table></div>
-  <p class="cnt" id="cnt"></p>
+  <div id="tableView">
+    <div class="scroll"><table class="list" id="list"><thead id="lhd"></thead><tbody id="lbd"></tbody></table></div>
+    <p class="cnt" id="cnt"></p>
+  </div>
+  <div id="chartView" hidden>
+    <h3 class="ch-t">KTC vs. title odds</h3>
+    <p class="ch-s">Super Dynasty · KTC TE+, its top 50 · title odds 2027–31, 8% less a year after 2027</p>
+    <div class="sc" id="sc"></div>
+    <p class="key"><span><i></i>Player</span><span><i class="rk"></i>Rookie (not in the line)</span><span><i class="pk"></i>Pick (its tier's average)</span><span><i class="ln"></i>What KTC pays on average</span><span id="scOff"></span></p>
+    <p class="ch-n">The orange line is what KTC pays on average for title odds, <span id="scA">4,687</span> + <span id="scB">188</span> a point through 43 veterans; a dot's height above or below it is the table's vs KTC line. The dashed lines are the middle of each axis. The position buttons filter the chart (RB, say, to spread it out); a team or a search highlights its players. Tap a dot for the numbers, including the few with no room for a name.</p>
+  </div>
 </div>
 </main>
-<section class="band ktcb" id="ktcBand" aria-labelledby="ktcH">
-<div class="wrap">
-  <h2 id="ktcH">KTC against title odds</h2>
-  <p class="lede">Super Dynasty: KTC's top 47 superflex players (TE+), each at his title odds over 2027–31 here (across) and his KTC value (up). The orange line is what KTC pays on average for title odds, <span id="scA">4,687</span> + <span id="scB">188</span> a point through 43 veterans. A dot's height above or below it is the table's vs KTC line: below is cheap on KTC for his title odds, above is dear. Tap a dot for the player.</p>
-  <div class="sc" id="sc"></div>
-  <p class="key"><span><i></i>Veteran</span><span><i class="rk"></i>Rookie (not in the line)</span><span><i class="ln"></i>KTC's average price for title odds</span><span id="scOff"></span></p>
-</div>
-</section>
 <section class="band notes" aria-label="How to read it">
 <div class="wrap">
   <div class="cols">
@@ -361,61 +380,114 @@ function renderTrade(L) {
   upSticky();
 }
 
-// KTC against title odds: Super Dynasty's KTC top 47, the line through the veterans, a tooltip per dot
+// KTC vs. title odds: Super Dynasty's KTC top 50 (players, and picks at their tier's average), the line KTC pays through
+// the veterans, the middle of each axis dashed, every point labelled; the position buttons filter it, a team or a
+// search highlights.
+const shortName = n => { const w = n.split(' '); return w.length > 1 ? w[0][0] + '. ' + w.slice(1).join(' ') : n; };
 function renderScatter() {
   const L = LG.sf, box = $('sc');
-  if (!L || !L.line || !box) { if ($('ktcBand')) $('ktcBand').hidden = true; return; }
-  const pts = L.players.filter(p => p.k != null && p.t5 != null && p.p !== 'PICK');
-  const a = L.line.a, b = L.line.b, gapOf = p => p.gap != null ? p.gap : p.k - (a + b * p.t5);
-  const W = Math.max(300, Math.round(box.clientWidth || 600)), H = Math.round(Math.min(460, Math.max(300, W * 0.6)));
-  const m = {l: 40, r: 10, t: 26, b: 40};
-  const xMax = Math.ceil(Math.max(...pts.map(p => p.t5)) / 5) * 5;
-  const yMin = Math.floor(Math.min(...pts.map(p => p.k), a) / 1000) * 1000, yMax = 10000;
+  if (!L || !L.line) return;
+  const a = L.line.a, b = L.line.b;
+  const players = L.players.filter(p => p.k != null && p.t5 != null && p.p !== 'PICK').map(p => ({...p, kind: p.r ? 'rk' : 'pl', lab: shortName(p.n)}));
+  const seen = {}; players.forEach(p => { seen[p.lab] = (seen[p.lab] || 0) + 1; });
+  players.forEach(p => { if (seen[p.lab] > 1) p.lab = p.n; });      // two J. Loves: full names
+  const picks = (L.ktc_picks || []).map(p => ({...p, p: 'PICK', kind: 'pk', lab: p.n}));
+  const all = [...players, ...picks];
+  const gapOf = p => p.gap != null ? p.gap : p.k - (a + b * p.t5);
+  const show = all.filter(p => S.pos === 'All' || p.p === S.pos);
+  const q = S.q.trim().toLowerCase(), team = S.team;
+  const lit = p => (team === 'all' || (p.kind !== 'pk' && p.o === +team)) && (!q || p.n.toLowerCase().includes(q) || (p.kind !== 'pk' && L.teams[p.o].toLowerCase().includes(q)));
+  const W = Math.max(300, Math.round(box.clientWidth || 600));
+  const phone = W < 600, H = phone ? Math.round(W * 1.55) : Math.round(Math.min(720, Math.max(480, W * 0.74)));
+  const fs = phone ? 10.5 : 12, m = {l: phone ? 36 : 52, r: 10, t: 32, b: 44};
+  const xMax = Math.ceil(Math.max(...all.map(p => p.t5)) / 5) * 5;
+  const yMin = Math.floor(Math.min(...all.map(p => p.k)) / 500) * 500, yMax = 10000;
   const X = v => m.l + v / xMax * (W - m.l - m.r), Y = v => m.t + (yMax - v) / (yMax - yMin) * (H - m.t - m.b);
-  let s = '';
-  for (let y = yMin; y <= yMax; y += 1000) s += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${Y(y)}" y2="${Y(y)}"/><text class="tk" x="${m.l - 6}" y="${Y(y) + 4}" text-anchor="end">${y / 1000}k</text>`;
-  for (let x = 0; x <= xMax; x += 5) s += `<text class="tk" x="${X(x)}" y="${H - m.b + 18}" text-anchor="middle">${x}</text>`;
-  s += `<text class="tk" x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">Title odds, 2027–31</text><text class="tk" x="2" y="12">KTC TE+</text>`;
+  const med = v => { const z = v.slice().sort((u, w) => u - w), k = z.length >> 1; return z.length % 2 ? z[k] : (z[k - 1] + z[k]) / 2; };
+  const mx = med(players.map(p => p.t5)), my = med(players.map(p => p.k));
+  let g = '';
+  for (let y = Math.ceil(yMin / 1000) * 1000; y <= yMax; y += 1000) g += `<line class="gr" x1="${m.l}" x2="${W - m.r}" y1="${Y(y)}" y2="${Y(y)}"/><text class="tk" x="${m.l - 6}" y="${Y(y) + 4}" text-anchor="end">${phone ? y / 1000 + 'k' : y.toLocaleString('en-US')}</text>`;
+  for (let x = 0; x <= xMax; x += 5) g += `<line class="gr" x1="${X(x)}" x2="${X(x)}" y1="${m.t}" y2="${H - m.b}"/><text class="tk" x="${X(x)}" y="${H - m.b + 16}" text-anchor="middle">${x}</text>`;
+  g += `<line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}"/><line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
+  g += `<text class="axt" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">TITLE ODDS 2027–31 (OURS)</text>`;
+  g += `<text class="axt" transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">KTC VALUE (TE+)</text>`;
+  g += `<line class="q" x1="${X(mx)}" x2="${X(mx)}" y1="${m.t}" y2="${H - m.b}"/><line class="q" x1="${m.l}" x2="${W - m.r}" y1="${Y(my)}" y2="${Y(my)}"/>`;
   const x0 = Math.max(0, (yMin - a) / b), x1 = Math.min(xMax, (yMax - a) / b);
-  s += `<line class="fit" x1="${X(x0)}" y1="${Y(a + b * x0)}" x2="${X(x1)}" y2="${Y(a + b * x1)}"/>`;
-  for (const p of [...pts.filter(q => !q.r), ...pts.filter(q => q.r)]) s += `<circle class="dot${p.r ? ' rk' : ''}" cx="${X(p.t5)}" cy="${Y(p.k)}" r="${p.r ? 5 : 4.5}"/>`;
-  // labels: the widest gaps either way, then the rookies, skipping any that would collide
-  const vets = pts.filter(p => !p.r).sort((u, v) => gapOf(v) - gapOf(u)), n = W < 520 ? 3 : 5;
-  const want = [...vets.slice(0, n), ...vets.slice(-n).reverse(), ...pts.filter(p => p.r)];
-  const taken = pts.map(p => ({x0: X(p.t5) - 5, x1: X(p.t5) + 5, y0: Y(p.k) - 5, y1: Y(p.k) + 5}));
-  const hit = r => taken.some(q => r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1);
-  for (const p of want) {
-    const t = p.n.split(' ').slice(1).join(' ') || p.n, w = t.length * 6.8 + 2, cx = X(p.t5), cy = Y(p.k);
-    for (const [dx, anchor] of [[8, 'start'], [-8, 'end']]) {
-      const r = anchor === 'start' ? {x0: cx + dx, x1: cx + dx + w, y0: cy - 9, y1: cy + 5} : {x0: cx + dx - w, x1: cx + dx, y0: cy - 9, y1: cy + 5};
-      if (r.x0 < m.l || r.x1 > W - 2 || hit(r)) continue;
-      taken.push(r); s += `<text class="lab" x="${cx + dx}" y="${cy + 4}" text-anchor="${anchor}">${esc(t)}</text>`;
-      break;
+  g += `<line class="fit" x1="${X(x0)}" y1="${Y(a + b * x0)}" x2="${X(x1)}" y2="${Y(a + b * x1)}"/>`;
+  // corner tags
+  const taken = [];
+  // the top tags sit in a strip above the plot, where the best players would cover them; the bottom ones in its corners
+  const tag = (txt, left, top) => {
+    const w = txt.length * 6.3 + 14, h = 18, x = left ? m.l + 6 : W - m.r - 6 - w, y = top ? 6 : H - m.b - 6 - h;
+    taken.push({x0: x, x1: x + w, y0: y, y1: y + h});
+    return `<g class="tag"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><text x="${x + w / 2}" y="${y + 12.5}" text-anchor="middle">${txt}</text></g>`;
+  };
+  g += tag('KTC HIGHER THAN US', true, true) + tag('BOTH HIGH', false, true) + tag('BOTH LOW', true, false) + tag('US HIGHER THAN KTC', false, false);
+  // marks: players, rookies, picks; faded when a team or search highlights others
+  const R = p => p.kind === 'pk' ? 5 : 4.5;
+  let marks = '', labs = '';
+  for (const p of show.filter(p => !lit(p)).concat(show.filter(lit))) {
+    const cx = X(p.t5), cy = Y(p.k), f = lit(p) ? '' : ' fade';
+    marks += p.kind === 'pk' ? `<rect class="pk${f}" x="${cx - 5}" y="${cy - 5}" width="10" height="10" rx="1.5"/>` : `<circle class="dot${p.kind === 'rk' ? ' rk' : ''}${f}" cx="${cx}" cy="${cy}" r="${R(p)}"/>`;
+    taken.push({x0: cx - R(p) - 1, x1: cx + R(p) + 1, y0: cy - R(p) - 1, y1: cy + R(p) + 1});
+  }
+  // labels: every highlighted point, the widest gaps placed first; eight spots tried around each, the first clear one used
+  const hit = r => taken.some(z => r.x0 < z.x1 && z.x0 < r.x1 && r.y0 < z.y1 && z.y0 < r.y1);
+  const rankGap = new Map(players.slice().sort((u, v) => Math.abs(gapOf(v)) - Math.abs(gapOf(u))).map((p, i) => [p, i]));
+  const cw = fs * 0.56;
+  for (const p of show.filter(lit).sort((u, v) => Math.abs(gapOf(v)) - Math.abs(gapOf(u)))) {
+    const cx = X(p.t5), cy = Y(p.k), w = p.lab.length * cw + 2, r = R(p) + 3, h = fs;
+    const cand = [[r, fs * 0.35, 'start'], [-r, fs * 0.35, 'end'], [r - 2, -h * 0.55, 'start'], [r - 2, h * 1.25, 'start'],
+      [-r + 2, -h * 0.55, 'end'], [-r + 2, h * 1.25, 'end'], [0, -r - 2, 'middle'], [0, r + h, 'middle']];
+    // the first clear spot; if none, picks and the six widest gaps take their first spot anyway, the rest go unlabelled
+    let pick = null, first = null;
+    for (const [dx, dy, an] of cand) {
+      const x = cx + dx, y = cy + dy, x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+      const box2 = {x0, x1: x0 + w, y0: y - h * 0.8, y1: y + h * 0.25};
+      if (box2.x0 < m.l + 1 || box2.x1 > W - 1 || box2.y0 < m.t - 2 || box2.y1 > H - m.b) continue;
+      if (!first) first = [x, y, an, box2];
+      if (!hit(box2)) { pick = [x, y, an, box2]; break; }
     }
+    if (!pick && first && (p.kind === 'pk' || rankGap.get(p) < 6)) pick = first;
+    if (!pick) continue;
+    taken.push(pick[3]);
+    labs += `<text class="lab${p.kind === 'pk' ? ' pkl' : ''}" style="font-size:${fs}px" x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}">${esc(p.lab)}</text>`;
   }
   const desc = p => {
-    const g = Math.round(gapOf(p)), line = p.r ? 'a rookie, not in the line' : (g >= 0 ? `${kf(g)} above the line` : `${kf(-g)} below the line`);
-    return `${p.n} (${p.p}), ${f1(p.t5)} title odds, KTC ${kf(p.k)}: ${line}`;
+    const gg = Math.round(gapOf(p)), line = p.kind === 'rk' ? 'a rookie, not in the line' : (gg >= 0 ? `${kf(gg)} above the line` : `${kf(-gg)} below the line`);
+    return `${p.n}${p.kind === 'pk' ? '' : ` (${p.p})`}, ${f1(p.t5)} title odds, KTC ${kf(p.k)}: ${line}`;
   };
-  pts.forEach((p, i) => { s += `<circle class="hit" data-i="${i}" tabindex="0" aria-label="${esc(desc(p))}" cx="${X(p.t5)}" cy="${Y(p.k)}" r="12"/>`; });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="KTC value against title odds over 2027–31, Super Dynasty">${s}</svg><div class="tip" id="tip" hidden></div>`;
+  let hits = '';
+  show.forEach((p, i) => { hits += `<circle class="hit" data-i="${i}" tabindex="0" aria-label="${esc(desc(p))}" cx="${X(p.t5)}" cy="${Y(p.k)}" r="12"/>`; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="KTC value against title odds over 2027–31, Super Dynasty">${g}${marks}${labs}${hits}</svg><div class="tip" id="tip" hidden></div>`;
   $('scA').textContent = a.toLocaleString('en-US'); $('scB').textContent = b;
   const off = L.players.filter(p => p.k != null && p.t5 == null);
   $('scOff').textContent = off.length ? `Not shown: ${off.map(p => `${p.n} (${p.g} games, too few to value)`).join(', ')}.` : '';
   const tip = $('tip');
-  const show = el => {
-    const p = pts[+el.dataset.i], g = Math.round(gapOf(p));
-    tip.innerHTML = `<b>${esc(p.n)}</b> ${esc(p.p)}${p.r ? ', rookie' : ''}<br>${f1(p.t5)} title odds · KTC ${kf(p.k)}<br>${p.r ? 'Not in the line' : (g >= 0 ? kf(g) + ' above the line' : kf(-g) + ' below the line')}`;
+  const open = el => {
+    const p = show[+el.dataset.i], gg = Math.round(gapOf(p));
+    tip.innerHTML = `<b>${esc(p.n)}</b> ${p.kind === 'pk' ? 'tier average' : esc(p.p) + (p.kind === 'rk' ? ', rookie' : '') + ', ' + esc(L.teams[p.o])}<br>${f1(p.t5)} title odds · KTC ${kf(p.k)}<br>${p.kind === 'rk' ? 'Not in the line' : (gg >= 0 ? kf(gg) + ' above the line' : kf(-gg) + ' below the line')}`;
     tip.hidden = false;
     const cx = +el.getAttribute('cx'), cy = +el.getAttribute('cy'), tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.min(Math.max(0, cx - tw / 2), W - tw) + 'px';
     tip.style.top = (cy - th - 12 < 0 ? cy + 14 : cy - th - 12) + 'px';
   };
-  box.onpointerover = e => { const el = e.target.closest('.hit'); if (el) show(el); };
-  box.onclick = e => { const el = e.target.closest('.hit'); if (el) show(el); else tip.hidden = true; };
-  box.onfocusin = e => { const el = e.target.closest('.hit'); if (el) show(el); };
+  box.onpointerover = e => { const el = e.target.closest('.hit'); if (el) open(el); };
+  box.onclick = e => { const el = e.target.closest('.hit'); if (el) open(el); else tip.hidden = true; };
+  box.onfocusin = e => { const el = e.target.closest('.hit'); if (el) open(el); };
   box.onpointerleave = () => { tip.hidden = true; };
   box.onfocusout = () => { tip.hidden = true; };
+}
+
+// the players section: the table, or (Super Dynasty, where KTC's superflex values apply) the KTC chart
+function renderList(L) {
+  const can = L.key === 'sf' && !!L.line;
+  $('view').hidden = !can;
+  const chart = can && S.view === 'chart';
+  for (const b of $('view').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === (chart ? 'chart' : 'table')));
+  $('tableView').hidden = chart; $('chartView').hidden = !chart;
+  renderTable(L);
+  if (chart) renderScatter();
 }
 
 function renderTable(L) {
@@ -451,7 +523,7 @@ function render() {
   const L = LG[S.lg];
   $('lgs').innerHTML = KEYS.map(k => `<button type="button" data-lg="${k}" aria-pressed="${k === S.lg}">${esc(LG[k].name)}</button>`).join('');
   $('as').innerHTML = L.teams.map((t, i) => `<option value="${i}"${i === S.as[S.lg] ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
-  renderTrade(L); renderTable(L); saveLocal();
+  renderTrade(L); renderList(L); saveLocal();
 }
 
 function upSticky() {
@@ -464,7 +536,7 @@ function toggle(id, refocus) {
   if (i >= 0) t.splice(i, 1); else t.push(id);
   S.example[S.lg] = false;
   const L = LG[S.lg];
-  renderTrade(L); renderTable(L); saveLocal();
+  renderTrade(L); renderList(L); saveLocal();
   if (refocus) { const b = $('lbd').querySelector(`tr[data-id="${CSS.escape(id)}"] button`); if (b) b.focus({preventScroll: true}); }
 }
 
@@ -474,9 +546,15 @@ function wire() {
   const rm = e => { const b = e.target.closest('button[data-id]'); if (b) toggle(b.dataset.id, false); };
   $('cGive').addEventListener('click', rm); $('cGet').addEventListener('click', rm);
   $('clear').addEventListener('click', () => { S.trade[S.lg] = []; S.example[S.lg] = false; render(); });
-  $('team').addEventListener('change', e => { S.team = e.target.value; renderTable(LG[S.lg]); saveLocal(); });
-  $('pos').addEventListener('click', e => { const b = e.target.closest('button[data-pos]'); if (!b) return; S.pos = b.dataset.pos; renderTable(LG[S.lg]); });
-  $('q').addEventListener('input', e => { S.q = e.target.value; renderTable(LG[S.lg]); });
+  $('team').addEventListener('change', e => { S.team = e.target.value; renderList(LG[S.lg]); saveLocal(); });
+  $('pos').addEventListener('click', e => { const b = e.target.closest('button[data-pos]'); if (!b) return; S.pos = b.dataset.pos; renderList(LG[S.lg]); });
+  $('q').addEventListener('input', e => { S.q = e.target.value; renderList(LG[S.lg]); });
+  $('view').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (!b) return; S.view = b.dataset.view; renderList(LG[S.lg]); saveLocal(); });
+  $('toChart').addEventListener('click', () => {
+    if (S.lg !== 'sf' && LG.sf) { S.lg = 'sf'; S.team = 'all'; }
+    S.view = 'chart'; render();
+    $('plh').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
   $('lhd').addEventListener('click', e => {
     const b = e.target.closest('button[data-sort]'); if (!b) return;
     const k = b.dataset.sort;
@@ -491,7 +569,7 @@ function wire() {
 
 function start(saved) {
   const s = saved && saved.trade ? saved : (loadLocal() || {});
-  S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}};
+  S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}, view: s.view === 'chart' ? 'chart' : 'table'};
   if (['t5', 't1', 'k', 'gap', 'n'].includes(s.sort)) { S.sort = s.sort; S.dir = s.dir === 1 ? 1 : -1; }
   for (const k of KEYS) {
     const L = LG[k];
@@ -502,9 +580,8 @@ function start(saved) {
   const sfL = LG.sf;
   if (sfL && sfL.line) { $('lineA').textContent = sfL.line.a.toLocaleString('en-US'); $('lineB').textContent = sfL.line.b; $('lineA2').textContent = (Math.round(sfL.line.a / 100) * 100).toLocaleString('en-US'); }
   wire(); render();
-  renderScatter();
   let w0 = 0;
-  new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && Math.abs(w - w0) > 4) { w0 = w; requestAnimationFrame(renderScatter); } }).observe($('sc'));
+  new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && Math.abs(w - w0) > 4) { w0 = w; if (!$('chartView').hidden) requestAnimationFrame(renderScatter); } }).observe($('sc'));
 }
 
 window.claude?.hot?.snapshot?.(() => S);

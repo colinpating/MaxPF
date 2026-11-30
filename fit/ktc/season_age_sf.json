@@ -1,0 +1,37 @@
+{
+ "about": "horizon_check.py: after recal, each season (1 = 2027) times this, by age band at the base season (September 2026); fitted on base seasons 2016-2020 against the replays' measured title odds",
+ "bands": [
+  0,
+  25,
+  28,
+  45
+ ],
+ "labels": [
+  "<25",
+  "25-28",
+  "28+"
+ ],
+ "factors": {
+  "<25": [
+   0.979,
+   1.036,
+   1.0,
+   1.082,
+   1.048
+  ],
+  "25-28": [
+   0.907,
+   0.974,
+   1.018,
+   0.976,
+   0.922
+  ],
+  "28+": [
+   0.919,
+   0.921,
+   0.83,
+   0.79,
+   0.621
+  ]
+ }
+}

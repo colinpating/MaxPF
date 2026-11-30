@@ -40,7 +40,7 @@ norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', s
 def league_values(suf):
     key = 'sf' if suf == '' else '1qb'
     O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
-                               f'/home/claude/maxpf/fit/ktc/replay_title_odds_{key}.csv')
+                               f'/home/claude/maxpf/fit/ktc/replay_title_odds_{key}.csv', f'/home/claude/maxpf/fit/ktc/season_age_{key}.json')
     return recal.discount(O)
 
 
@@ -131,6 +131,17 @@ def main():
                         row['gap'] = int(round(float(gg.gap.iloc[0])))
             rows.append(row)
         prow = pick_rows(L, 'sf' if sf else '1qb')
+        # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's title
+        # odds, discounted the same way (a 2028 pick's player starts in 2028)
+        kpicks = []
+        if sf and PICKS.get('sf'):
+            w = recal.weights(range(2027, 2032))
+            for (season, tier, rnd), kv in sorted(KTC_PICKS.items()):
+                spots = PICKS['sf'][f'spots_{season}']
+                lag = season - 2027
+                first = 12 * (rnd - 1) + {'Early': 0, 'Mid': 4, 'Late': 8}[tier]
+                vals = [sum(spots[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)]
+                kpicks.append({'n': f'{season} {tier} {ORD[rnd]}', 'k': kv, 't5': round(float(np.mean(vals)), 1)})
         for z in prow:
             if 'k' in z:
                 z['gap'] = int(round(z['k'] - np.polyval(b1, z['t5'])))
@@ -146,7 +157,7 @@ def main():
         cj = f"/home/claude/maxpf/fit/leagues/{'superflex' if sf else '1qb'}_contender.json"
         contend = json.load(open(cj))['multiplier'] if os.path.exists(cj) else None
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
-                               'contend': contend,
+                               'contend': contend, 'ktc_picks': kpicks,
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'disc': recal.DISCOUNT, 'players': rows,
                                'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']

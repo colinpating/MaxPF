@@ -37,7 +37,8 @@ def main():
     ap.add_argument('--tep', type=int, default=1)
     a = ap.parse_args()
     C = pd.read_csv('dynasty_title_check.csv')
-    O0, cal, cell = recal.apply(pd.read_csv('dynasty_title.csv'), C, '/home/claude/maxpf/fit/ktc/replay_title_odds_sf.csv')
+    O0, cal, cell = recal.apply(pd.read_csv('dynasty_title.csv'), C, '/home/claude/maxpf/fit/ktc/replay_title_odds_sf.csv',
+                                '/home/claude/maxpf/fit/ktc/season_age_sf.json')
     print('recalibration (actual / predicted, three seasons):', {p: round(v, 3) for p, v in cal.items()})
     print('by age, and by draft round for players in their first two seasons:', {f'{p} {b}': round(v, 2) for (p, b), v in cell.items()})
     O = recal.discount(O0)

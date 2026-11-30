@@ -18,6 +18,9 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   games of the latest season): six games at 14.9 a game count as 12.0. Held out, short runs at high levels had been
   over-projected by a fifth to a third against everyone else; ranking accuracy is unchanged (0.558 either way).
 - recal.py recalibrates players in their first two seasons by draft round (see there).
+- Quarterbacks mix the comparables with their recent seasons held flat, 70:30: held out, comparables alone ranked QBs
+  0.561 (Super Dynasty) and 0.411 (Die Nasty), recent form alone 0.543 and 0.435, the mix 0.574 and 0.440 (flat from
+  50:50 to 80:20). Backs, receivers and tight ends gain nothing from it.
 
 usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
 """
@@ -41,6 +44,7 @@ SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 WEEK_NOW, POSS_NOW = 12, 11    # 2026 through week 12: 11 games; every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
+QB_MIX = 0.7                   # quarterbacks: this much comparables, the rest recent seasons held flat
 H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
 
@@ -119,6 +123,12 @@ def predict(comps, h, x):
     return max(0.0, float(np.average(y, weights=w) + slope * (x.level - np.average(L, weights=w))))
 
 
+def flat(x):
+    """A season's title odds if he repeats his recent seasons: his level (unshrunk) over a full share of games."""
+    gn = POSS * min(1.0, x.avail)
+    return K * max(0.0, x.level_raw - LV[x.pos]) * gn if LINE else float(curve.title_odds(x.level_raw * gn, gn, x.pos, LG)[0])
+
+
 if __name__ == '__main__':
     print('typical levels the small samples are pulled toward:', {p: round(v, 2) for p, v in TYPICAL.items()})
     comps_all = {p: B[(B.pos == p) & (B.t <= 2024) & (B.t >= 2013)] for p in LV}
@@ -131,8 +141,9 @@ if __name__ == '__main__':
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]          # none of his own seasons
                 pr = [predict(cx, h, x) for h in (1, 2, 3)]
-                gn = POSS * min(1.0, x.avail)
-                naive = (K * max(0.0, x.level_raw - LV[p]) * gn if LINE else float(curve.title_odds(x.level_raw * gn, gn, p, LG)[0]))
+                naive = flat(x)
+                if p == 'QB':
+                    pr = [QB_MIX * v + (1 - QB_MIX) * naive for v in pr]
                 chk.append(dict(player_id=x.player_id, pos=p, t=t, name=x['name'], age=x.age, n=x.n, pick=x.pick, exp=x.exp,
                                 level=x.level_raw, pred3=sum(pr), naive3=3 * naive, act3=x.y1 + x.y2 + x.y3))
     C = pd.DataFrame(chk)
@@ -154,6 +165,8 @@ if __name__ == '__main__':
     out = []
     for _, x in now.iterrows():
         pr = [predict(comps_all[x.pos], h, x) for h in range(1, H + 1)]
+        if x.pos == 'QB':
+            pr = [QB_MIX * v + (1 - QB_MIX) * flat(x) for v in pr]
         out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), age=round(x.age + 0.25, 1),
                         level=round(x.level_raw, 2), level_used=round(x.level, 2), avail=round(x.avail, 2), pick=int(x.pick),
                         exp=int(x.exp) if pd.notna(x.exp) else None, **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))

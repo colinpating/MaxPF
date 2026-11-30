@@ -15,10 +15,14 @@ fit/title_value.py: each player-season moved to a random team, the title odds it
 model's title odds are fitted to, so veterans and prospects end up in the same unit. Against it the straight line runs
 about 10% low in Super Dynasty and about 10% high in Die Nasty.
 
+horizon_check.py then corrects each season by age band (season_age_<league>.json, applied in apply()): held out,
+five-season totals ran about a fifth too high past 28, mostly in seasons 3-5, and about right under 25.
+
 discount() then counts each season after 2027 at 8% less a year (2028 0.93, 2029 0.86, 2030 0.79, 2031 0.74): a title
 sooner is worth more than one later, and the league, the rosters and the projections are all less certain further out.
 Colin's choice (Nov 30, 2026); the data can't set it, and KTC doesn't either: its values follow the five-season
 totals about as well at any rate from 0% to 20% (R2 0.545 to 0.537, compare_ktc.py)."""
+import json
 import re
 
 import numpy as np
@@ -56,9 +60,10 @@ def measured(C, replay):
     return C.assign(act3=[sum(m.get((pid, t + h), 0.0) for h in (1, 2, 3)) for pid, t in zip(C.player_id, C.t)])
 
 
-def apply(O, C, replay=None):
+def apply(O, C, replay=None, season_age=None):
     """O: dynasty_title*.csv (age is now, a quarter past the base season's September). Returns a copy with each
-    season's title odds (t2027...) recalibrated, title3 and title5 recomputed, and the factor used."""
+    season's title odds (t2027...) recalibrated, title3 and title5 recomputed, and the factor used. season_age: a
+    season_age_<league>.json from horizon_check.py, each season's correction by age band (since Nov 30, 2026)."""
     if replay:
         C = measured(C, replay)
     cal, cell = factors(C)
@@ -68,8 +73,10 @@ def apply(O, C, replay=None):
     rd = pd.cut(O.pick, ROUNDS, labels=RLAB)
     yg = young(O.exp)
     f = np.array([cell.get((p, r if y else b), cal[p]) for p, b, r, y in zip(O.pos, band, rd, yg)])
-    for c in yrs:
-        O[c] = O[c] * f
+    sa = json.load(open(season_age)) if season_age else None
+    ab = pd.cut(O.age - 0.25, sa['bands'], labels=sa['labels']) if sa else None
+    for h, c in enumerate(yrs):
+        O[c] = O[c] * f * (np.array([sa['factors'][a][h] for a in ab]) if sa else 1.0)
     O['title3'] = O[yrs[:3]].sum(axis=1)
     O['title5'] = O[yrs].sum(axis=1)
     O['recal'] = f
