@@ -26,27 +26,42 @@ with nflverse weekly data in /tmp/nfl/raw; their inputs and outputs are kept her
 
 ## Draft picks
 
-A pick is worth what past rookies taken at that spot added over their first seasons inside 2027-31 (five for a 2027
-pick, four for a 2028 pick). Past rookie drafts are rebuilt from the NFL classes of 2013-2021 (five seasons of results
-each): each class's QBs, RBs, WRs and TEs in order of what their position and NFL draft slot were worth in that league
-(a kernel in log pick, by position, fitted on the other eight classes so a class's own results don't set its own
-order). Values by spot are averaged over the nine classes, smoothed over neighbouring spots (2 spots) and kept from
-rising down the board. A pick's spot follows the MaxPF page's odds of each team's draft slot (now.probs for 2027,
-next.probs for 2028; both leagues draft the same order every round).
+A pick is worth the title odds its player adds over his first seasons inside 2027-31 (five for a 2027 pick, four for a
+2028 pick). A pick's spot follows the MaxPF page's odds of each team's draft slot (now.probs for 2027, next.probs for
+2028; both leagues draft the same order every round).
 
-Five-season title odds by spot:
-- Super Dynasty, round 1: 17.1 15.6 13.7 11.8 10.0 8.6 7.5 6.7 6.3 6.0 5.9 5.8; round 2 5.8 to 3.1; round 3 3.1 to
-  1.1; round 4 1.0 to 0.2.
-- Die Nasty, round 1: 18.9 16.7 14.3 12.0 10.3 9.3 8.9 8.7 8.4 8.2 7.7 6.8; round 2 5.8 to 3.0; round 3 2.7 to 1.4;
-  round 4 1.4 to 0.2.
+- 2027 picks (Colin: use the prospect model): the prospect model's three-season projection for the 2027 class
+  (data/prospect_model_2027.csv, points above the league's measured level), in the consensus rookie order
+  (data/rookies_2027.csv), averaged over 4,000 simulated drafts in which a player's spot strays from his average rank
+  by 0.5 + 0.2 x that rank. Seasons 4 and 5 come from past rookies at the same position (top four rounds of the
+  rebuilt drafts below): against their first three seasons, seasons 4-5 added QB 0.59, RB 0.60, TE 0.94, WR 0.72 in
+  Super Dynasty. Players the model has no projection for take the past average at their position and projected NFL
+  slot. On past classes (2013-23) the model was about right on average and about 10% low on its 20 highest
+  projections at QB, RB and WR.
+- 2028 picks (no class to project yet): past rookie drafts rebuilt from the NFL classes of 2013-2021 (five seasons of
+  results each): each class's QBs, RBs, WRs and TEs in order of what their position and NFL draft slot were worth in
+  that league (a kernel in log pick, by position, fitted on the other eight classes so a class's own results don't set
+  its own order), averaged by spot over the nine classes, smoothed over neighbouring spots (locally linear, 2.5 spots,
+  so the first spots aren't pulled toward the middle; the first version pulled 1.01 from 21.0 to 17.1) and kept from
+  rising down the board.
 
-So a top-three 2027 pick sits with the best veterans (1.01 at 17.1 against Bijan Robinson's 16.9), a mid 1st near
-Malik Nabers (10.4), and the gap from 1.06 to 1.12 is smaller than from 1.01 to 1.06. KTC's two pick values in its top
-50 sit below what the TE+ line pays for their title odds: a 2027 mid 1st (8.2) at 5,495 against 6,149 on the line
-(-654), a 2028 early 1st (11.6 inside 2027-31) at 5,552 against 6,757 (-1,205). That line was fitted on veterans and
-runs only to KTC's top 47, so read it loosely. Limits: nine classes, so the top spots rest on
-a few stars (McCaffrey, Barkley, Allen, Mahomes); nothing about the 2027 class's strength; the 2028 order rests on a
-projected 2027 season.
+Five-season title odds by spot (`pick_examples_2026-11-29.txt` lists who goes at each 2027 spot and the past rookies
+behind each spot of the rebuilt drafts):
+- Super Dynasty, 2027 class by the prospect model, round 1: 17.2 10.2 8.0 7.5 7.1 6.6 6.1 5.8 5.6 5.6 5.5 5.5; round 2
+  5.4 to 2.9; round 3 2.7 to 2.1; round 4 2.0 to 1.4. Past classes, round 1: 21.0 17.8 14.9 12.5 10.5 9.0 7.9 7.1 6.6
+  6.4 6.2 6.1; round 2 6.0 to 3.3; round 3 3.3 to 1.3; round 4 1.2 to 0.
+- Die Nasty, 2027 class: 19.7 13.8 11.4 7.1 6.5 6.4 6.3 6.1 6.0 5.8 5.7 5.3; round 2 4.8 to 2.5; round 3 2.4 to 1.9;
+  round 4 1.8 to 1.2. Past classes: 24.2 19.7 15.9 13.1 11.1 9.9 9.2 8.8 8.4 8.0 7.5 6.8; round 2 6.0 to 3.1; round 3
+  2.9 to 1.5; round 4 1.5 to 0.
+
+So the prospect model sees the 2027 class as Jeremiah Smith (17.7 in Super Dynasty, about Ja'Marr Chase's 19.3) and
+then a thinner group than an average class: its 1.02 to 1.05 run 7 to 10 against 10.5 to 18 for past classes, partly
+because the mocks have no back in the NFL's first 25 picks (five of the nine past classes had one in the top 15). A 2028 1st is worth more than a 2027 1st at the same spot
+after 1.01. KTC's two pick values in its top 50 sit below what the TE+ line pays for their title odds: a 2027 mid 1st
+(6.4) at 5,495 against 5,827 (-332), a 2028 early 1st (13.3 inside 2027-31) at 5,552 against 7,064 (-1,512). That line
+was fitted on veterans and runs only to KTC's top 47, so read it loosely. Limits: the 2027 class's NFL draft slots
+will move its values in April; nine past classes, so the top spots rest on a few stars (Elliott, Gurley, McCaffrey,
+Bell, Allen); the 2028 order rests on a projected 2027 season.
 
 ## TE+ as the base (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
 

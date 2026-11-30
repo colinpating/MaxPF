@@ -178,14 +178,14 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
       <p>Each player is matched with players at his position since 2013 who were close to him in points a game over their last three seasons (the latest counted most), in age and in games played. What they scored over the next five seasons is valued above each league's replacement level, in points a game:</p>
       <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>14.8</td><td>9.0</td><td>9.8</td><td>9.1</td></tr><tr><td>Die Nasty</td><td>18.0</td><td>9.0</td><td>9.8</td><td>7.8</td></tr></tbody></table>
       <p>Replays of your leagues turn points into title odds: 100 points above replacement in a season is worth 7.1 points of title odds in Super Dynasty and 8.6 in Die Nasty. The projections are then recalibrated by position and age on seasons they didn't see. Tested on 2016–22, they ranked players' next three seasons at 0.66, against 0.58 for assuming each player repeats his recent seasons.</p>
-      <p>A draft pick is worth what past rookies taken at that spot added over their first seasons inside 2027–31: five for a 2027 pick, four for a 2028 pick. Past rookie drafts are rebuilt from the 2013–21 NFL classes, in order of what each position and NFL draft slot was worth in that league. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
+      <p>A 2027 pick is worth the prospect model's projection for the players likely to be there in the consensus rookie order, with seasons 4 and 5 added from what past rookies at each position went on to do. A 2028 pick, with no class to project yet, is worth what past rookies taken at that spot added, from rookie drafts rebuilt from the 2013–21 NFL classes. Only seasons inside 2027–31 count: five for a 2027 pick, four for a 2028 pick. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
     </div>
     <div>
       <h3>Read with care</h3>
       <ul>
         <li>Production, age and games only: no team changes, quarterbacks, contracts or draft capital.</li>
         <li>Rookies have only their first NFL games, so their numbers swing most. Players with fewer than 4 games over 2025–26 aren't valued.</li>
-        <li>Pick values are averages over nine past classes, so they don't know whether the 2027 class is strong or weak, and the 2028 order rests on a projected 2027 season.</li>
+        <li>2027 picks rest on the prospect model and the consensus order before the NFL draft, so April's draft slots will move them. On past classes the model was about right on average and about 10% low on its highest projections. 2028 picks are averages over nine past classes, and their order rests on a projected 2027 season.</li>
         <li>KTC TE+ is KTC's crowdsourced superflex value with one TE premium, for its top 47 only. KTC adds the premium in the browser, so the TE values here use the formula in KTC's own site code: the base value × 1.1, plus about 50 to 70.</li>
         <li>vs KTC line: KTC's value minus what a straight line through 43 veterans pays for their title odds (<span id="lineA">4,683</span> + <span id="lineB">179</span> a point). Below zero, KTC prices him under his title odds.</li>
       </ul>

@@ -1,14 +1,24 @@
 """Draft picks in title odds over 2027-31, for the trade-check page (roster_titles.py adds them to each league).
 
-A pick is worth the title odds its player adds over his first seasons inside 2027-31 (five for a 2027 pick, four for a
-2028 pick), averaged over the rookies taken at that spot in past rookie drafts. Those drafts are rebuilt from the NFL
-classes of 2013-2021 (five seasons of results each): each class's QBs, RBs, WRs and TEs in order of what their position
-and NFL draft slot were worth on average in that league's scoring (a smooth fit over all nine classes), which is roughly
-how rookie drafts run once the NFL draft is done. Values by spot are smoothed over neighbouring spots and kept from
-rising down the board. Each pick's spot follows the MaxPF page's odds of each team's draft slot (both leagues draft in
-the same order every round).
+A pick is worth the title odds its player adds over his first seasons inside 2027-31: five for a 2027 pick, four for a
+2028 pick.
 
-usage: python3 pick_values.py <latest.json> <out.json>     (prints the value of each spot in both leagues)
+2027 picks: the prospect model's projection for the 2027 class (data/prospect_model_2027.csv: points above the league's
+measured level over three NFL seasons), taken in the consensus rookie order (data/rookies_2027.csv, the order the MaxPF
+2027 projection uses). Each spot's value averages 4,000 simulated drafts in which the order moves around the consensus
+by a spread that grows down the board (0.5 + 0.2 x average rank). Seasons 4 and 5 come from past rookies at the same position:
+what rookies taken in the first four rounds of a rookie draft added in their fourth and fifth seasons, against their
+first three.
+
+2028 picks (no class to project yet): past rookie drafts, rebuilt from the NFL classes of 2013-2021 (five seasons of
+results each): each class's QBs, RBs, WRs and TEs in order of what their position and NFL draft slot were worth in that
+league's scoring (a kernel in log pick, by position, fitted on the other eight classes), averaged by spot over the nine
+classes and smoothed over neighbouring spots (locally linear, so the first spots aren't pulled toward the middle).
+
+Each pick's spot follows the MaxPF page's odds of each team's draft slot (both leagues draft in the same order every
+round).
+
+usage: python3 pick_values.py <latest.json> <out.json> [examples.txt]
 """
 import json
 import sys
@@ -19,11 +29,14 @@ import pandas as pd
 sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit')
 from history import weekly
 
-LEAGUES = {'sf': dict(LV=dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225), K=0.0712, TE_BONUS=0.75),
-           '1qb': dict(LV=dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475), K=0.0862, TE_BONUS=0.0)}
+DATA = '/home/claude/maxpf/data'
+LEAGUES = {'sf': dict(LV=dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225), K=0.0712, TE_BONUS=0.75, rank='sf'),
+           '1qb': dict(LV=dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475), K=0.0862, TE_BONUS=0.0, rank='1qb')}
 CLASSES = list(range(2013, 2022))
 H, TEAMS, ROUNDS = 5, 12, 4
+N = ROUNDS * TEAMS
 UDFA = 300.0                     # undrafted: valued like the latest picks, as MaxPF does
+YS = [f'y{h}' for h in range(1, H + 1)]
 
 
 def kern(x, y, x0, bw):
@@ -31,8 +44,20 @@ def kern(x, y, x0, bw):
     return (w * np.asarray(y)[None, :]).sum(1) / w.sum(1)
 
 
-def slot_values(d, P, lg):
-    """(ROUNDS * TEAMS, H) title odds a season, years 1-5 after the draft, for each overall spot in a rookie draft."""
+def loclin(x, y, x0, bw):
+    """Locally linear kernel smoother: no pull toward the middle at the ends."""
+    x, y, out = np.asarray(x, float), np.asarray(y, float), []
+    for a in np.asarray(x0, float):
+        w = np.exp(-0.5 * ((x - a) / bw) ** 2)
+        m, my = np.average(x, weights=w), np.average(y, weights=w)
+        b = np.sum(w * (x - m) * (y - my)) / np.sum(w * (x - m) ** 2)
+        out.append(my + b * (a - m))
+    return np.array(out)
+
+
+def rebuilt_drafts(d, P, lg):
+    """Every QB, RB, WR and TE of the 2013-21 classes with his title odds in each of his first five seasons and his
+    spot in his class's rebuilt rookie draft."""
     pts = d.pts + np.where(d.position == 'TE', lg['TE_BONUS'] * d.receptions.fillna(0), 0.0)
     S = d.assign(pl=pts).groupby(['player_id', 'season']).agg(g=('pts', 'size'), pts=('pl', 'sum'))
     R = P[P.rookie_season.isin(CLASSES) & P.position.isin(list(lg['LV']))].copy()
@@ -42,30 +67,66 @@ def slot_values(d, P, lg):
         g = np.array([S.g.get(k, 0) for k in key], float)
         p = np.array([S.pts.get(k, 0.0) for k in key])
         R[f'y{h}'] = lg['K'] * np.maximum(0.0, p - R.position.map(lg['LV']).values * g)
-    R['y'] = R[[f'y{h}' for h in range(1, H + 1)]].sum(axis=1)
-    # what a position and NFL slot are worth on average: smooth in log(pick), by position, fitted on the other classes
-    # so a class's own results don't move its own order
+    R['y'] = R[YS].sum(axis=1)
     R['exp'] = 0.0
     for pos, g in R.groupby('position'):
-        for c in CLASSES:
+        for c in CLASSES:          # fitted on the other classes, so a class's own results don't set its own order
             tr, te = g[g.rookie_season != c], g[g.rookie_season == c]
             if len(te):
                 R.loc[te.index, 'exp'] = kern(np.log(tr.pick), tr.y, np.log(te.pick), 0.35)
     R = R.sort_values(['rookie_season', 'exp'], ascending=[True, False])
     R['spot'] = R.groupby('rookie_season').cumcount() + 1
-    n = ROUNDS * TEAMS
-    top = R[R.spot <= n]
-    raw = top.groupby('spot')[[f'y{h}' for h in range(1, H + 1)]].mean().reindex(range(1, n + 1)).fillna(0.0).values
-    spots = np.arange(1, n + 1)
-    V = np.column_stack([np.minimum.accumulate(kern(spots, raw[:, h], spots, 2.0)) for h in range(H)])
-    mix = top.groupby('spot').position.agg(lambda s: ''.join(sorted(s.str[0]))).reindex(spots).fillna('')
-    return V, mix
+    return R
 
 
-def pick_rows(L, V):
+def history_spots(R):
+    raw = R[R.spot <= N].groupby('spot')[YS].mean().reindex(range(1, N + 1)).fillna(0.0)
+    spots = np.arange(1, N + 1)
+    V = np.column_stack([np.minimum.accumulate(np.maximum(0.0, loclin(spots, raw[c].values, spots, 2.5))) for c in YS])
+    return V, raw
+
+
+def model_spots(R, key, lg, sims=4000, seed=1):
+    """(N, H) title odds a season for each spot of the 2027 rookie draft, from the prospect model and the consensus order;
+    also who goes at each spot most often."""
+    rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
+    m = pd.read_csv(f'{DATA}/prospect_model_2027.csv')
+    x = rk.merge(m[['player', 'pos', 'value', 'value_sf', 'value_1qb', 'value_tep']], on=['player', 'pos'], how='left')
+    if key == 'sf':
+        x['v3'] = np.select([x.pos == 'QB', x.pos == 'TE'], [x.value_sf, x.value_tep], x.value)
+    else:
+        x['v3'] = np.where(x.pos == 'QB', x.value_1qb, x.value)
+    # no model projection: what past rookies at his position and projected NFL slot added over three seasons
+    R3 = R.assign(y3=R[YS[:3]].sum(axis=1) / lg['K'])
+    miss = x.v3.isna()
+    for i in x.index[miss]:
+        g = R3[R3.position == x.pos[i]]
+        x.loc[i, 'v3'] = float(kern(np.log(g.pick), g.y3, [np.log(min(UDFA, x.proj_pick[i] if pd.notna(x.proj_pick[i]) else UDFA))], 0.35)[0])
+    x['fallback'] = miss
+    # seasons 1-5 against the first three, by position, from rookies taken in the first four rounds of rebuilt drafts
+    top = R[R.spot <= N]
+    sh = top.groupby('position')[YS].sum()
+    share = sh.div(sh[YS[:3]].sum(axis=1), axis=0)
+    T = np.array([lg['K'] * x.v3.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H)
+    avg = x[f'avg_{lg["rank"]}'].values
+    sd = 0.5 + 0.2 * avg            # how far a player's draft spot strays from his average rank: more further down the board
+    rng = np.random.default_rng(seed)
+    V = np.zeros((N, H)); who = np.zeros((N, len(x)))
+    for _ in range(sims):
+        order = np.argsort(avg + rng.normal(0, 1, len(x)) * sd)[:N]
+        V += T[order]; who[np.arange(N), order] += 1
+    V /= sims; who /= sims
+    V = np.column_stack([np.minimum.accumulate(V[:, h]) for h in range(H)])
+    names = [[(x.player[j], x.pos[j], round(float(who[s, j]), 2), round(float(T[j].sum()), 1), bool(x.fallback[j]))
+              for j in np.argsort(-who[s])[:3] if who[s, j] > 0.04] for s in range(N)]
+    return V, names, share
+
+
+def pick_rows(L, V27, V28):
     """Every pick of the next two drafts with its owner, where it should land and its title odds by season."""
     yrs = list(range(L['season'] + 1, L['season'] + 1 + H))
     probs = {L['season'] + 1: np.array(L['now']['probs']), L['season'] + 2: np.array(L['next']['probs'])}
+    V = {L['season'] + 1: V27, L['season'] + 2: V28}
     out = []
     for po in L['pick_owners']:
         s, r, o = po['season'], po['round'], po['from']
@@ -74,7 +135,7 @@ def pick_rows(L, V):
         lag = s - yrs[0]                                   # a 2028 pick's player starts a season into 2027-31
         t = [0.0] * H
         for h in range(H - lag):
-            t[h + lag] = float(pr @ V[spot, h])
+            t[h + lag] = float(pr @ V[s][spot, h])
         cum = np.cumsum(pr)
         lo, hi = int(np.searchsorted(cum, 0.1)) + 1, int(np.searchsorted(cum, 0.9)) + 1
         out.append(dict(season=s, round=r, frm=o, owner=po['owner'], exp=round(float(pr @ np.arange(1, TEAMS + 1)), 2),
@@ -84,6 +145,7 @@ def pick_rows(L, V):
 
 def main():
     latest, out = sys.argv[1:3]
+    ex = open(sys.argv[3], 'w') if len(sys.argv) > 3 else None
     D = json.load(open(latest))
     d = weekly('/tmp/nfl/raw', 2012, 2026)
     d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])]
@@ -91,13 +153,29 @@ def main():
     res = {}
     for L in D['leagues']:
         key = 'sf' if 'superflex' in L['slots'] else '1qb'
-        V, mix = slot_values(d, P, LEAGUES[key])
-        tot = V.sum(axis=1)
-        print(f"{L['name']}: title odds over five seasons by overall spot (positions taken there, 2013-21)")
+        lg = LEAGUES[key]
+        R = rebuilt_drafts(d, P, lg)
+        Vh, raw = history_spots(R)
+        Vm, who, share = model_spots(R, key, lg)
+        print(f"{L['name']}: seasons 1-5 against the first three, past rookies by position:",
+              {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
+        print('  five-season title odds by spot      past classes | 2027 class by the prospect model')
         for r in range(ROUNDS):
-            print('  round', r + 1, ' '.join(f'{tot[r * TEAMS + j]:4.1f}' for j in range(TEAMS)),
-                  '|', ' '.join(mix.iloc[r * TEAMS + j] for j in range(0, TEAMS, 3)))
-        res[key] = dict(spots=[[round(float(x), 3) for x in row] for row in V], picks=pick_rows(L, V))
+            sl = slice(r * TEAMS, (r + 1) * TEAMS)
+            print(f'  round {r + 1}', ' '.join(f'{v:4.1f}' for v in Vh[sl].sum(axis=1)), '|', ' '.join(f'{v:4.1f}' for v in Vm[sl].sum(axis=1)))
+        if ex:
+            ex.write(f"== {L['name']}: who goes at each 2027 spot most often (share of simulated drafts, five-season title odds)\n")
+            for s in range(TEAMS * 2):
+                ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} {Vm[s].sum():5.1f}: " + '; '.join(
+                    f"{n} {p} {int(100 * w)}% {v}{' (no model value)' if fb else ''}" for n, p, w, v, fb in who[s]) + '\n')
+            ex.write(f"== {L['name']}: past rookies by spot of the rebuilt drafts (five-season title odds)\n")
+            for s in range(N):
+                t = R[R.spot == s + 1].sort_values('y', ascending=False)
+                ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} raw {raw.iloc[s].sum():5.1f} smoothed {Vh[s].sum():5.1f}: " + '; '.join(
+                    f"{n} {int(c)} {p} {y:.1f}" for n, c, p, y in zip(t.display_name, t.rookie_season, t.position, t.y)) + '\n')
+        res[key] = dict(spots_2027=[[round(float(v), 3) for v in row] for row in Vm],
+                        spots_2028=[[round(float(v), 3) for v in row] for row in Vh],
+                        picks=pick_rows(L, Vm, Vh))
     json.dump(res, open(out, 'w'), separators=(',', ':'))
     print('wrote', out)
 
