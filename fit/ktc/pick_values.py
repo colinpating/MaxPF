@@ -11,14 +11,16 @@ what rookies taken in the first four rounds of a rookie draft added in their fou
 first three.
 
 2028 picks (no class to project yet): past rookie drafts, rebuilt from the NFL classes of 2013-2021 (five seasons of
-results each): each class's QBs, RBs, WRs and TEs in order of what their position and NFL draft slot were worth in that
-league's scoring (a kernel in log pick, by position, fitted on the other eight classes), averaged by spot over the nine
-classes and smoothed over neighbouring spots (locally linear, so the first spots aren't pulled toward the middle).
+results each). Each class's QBs, RBs, WRs and TEs (at the position they were drafted at) go in the order real rookie
+drafts put players of their position and NFL draft slot: a kernel in log pick, by position, fitted to FantasyPros'
+post-draft consensus rookie rankings of 2021-2025 (rookie_ranks.py; 1QB rookie rankings for Die Nasty, rookies within
+the superflex dynasty rankings for Super Dynasty). Values by spot are averaged over the nine classes and smoothed over
+neighbouring spots (locally linear, so the first spots aren't pulled toward the middle).
 
 Each pick's spot follows the MaxPF page's odds of each team's draft slot (both leagues draft in the same order every
 round).
 
-usage: python3 pick_values.py <latest.json> <out.json> [examples.txt]
+usage: python3 pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt]
 """
 import json
 import sys
@@ -55,10 +57,11 @@ def loclin(x, y, x0, bw):
     return np.array(out)
 
 
-def rebuilt_drafts(d, P, lg):
+def rebuilt_drafts(d, P, lg, F):
     """Every QB, RB, WR and TE of the 2013-21 classes with his title odds in each of his first five seasons and his
-    spot in his class's rebuilt rookie draft."""
-    pts = d.pts + np.where(d.position == 'TE', lg['TE_BONUS'] * d.receptions.fillna(0), 0.0)
+    spot in his class's rebuilt rookie draft (F: rookie_ranks.csv rows for this league)."""
+    tep = np.where(P.set_index('gsis_id').position.reindex(d.player_id).values == 'TE', lg['TE_BONUS'], 0.0)
+    pts = d.pts + tep * d.receptions.fillna(0).values
     S = d.assign(pl=pts).groupby(['player_id', 'season']).agg(g=('pts', 'size'), pts=('pl', 'sum'))
     R = P[P.rookie_season.isin(CLASSES) & P.position.isin(list(lg['LV']))].copy()
     R['pick'] = R.draft_pick.fillna(UDFA).clip(upper=UDFA)
@@ -68,13 +71,13 @@ def rebuilt_drafts(d, P, lg):
         p = np.array([S.pts.get(k, 0.0) for k in key])
         R[f'y{h}'] = lg['K'] * np.maximum(0.0, p - R.position.map(lg['LV']).values * g)
     R['y'] = R[YS].sum(axis=1)
-    R['exp'] = 0.0
+    # the order real rookie drafts give a position and NFL slot: expected log rank among the class, from FantasyPros
+    F = F.assign(lr=np.log(F['rank'].where(F.ranked, F.n_ranked + 20)))
+    R['order'] = 0.0
     for pos, g in R.groupby('position'):
-        for c in CLASSES:          # fitted on the other classes, so a class's own results don't set its own order
-            tr, te = g[g.rookie_season != c], g[g.rookie_season == c]
-            if len(te):
-                R.loc[te.index, 'exp'] = kern(np.log(tr.pick), tr.y, np.log(te.pick), 0.35)
-    R = R.sort_values(['rookie_season', 'exp'], ascending=[True, False])
+        f = F[F.pos == pos]
+        R.loc[g.index, 'order'] = kern(np.log(f.pick), f.lr, np.log(g.pick), 0.35)
+    R = R.sort_values(['rookie_season', 'order', 'pick'])
     R['spot'] = R.groupby('rookie_season').cumcount() + 1
     return R
 
@@ -144,17 +147,22 @@ def pick_rows(L, V27, V28):
 
 
 def main():
-    latest, out = sys.argv[1:3]
-    ex = open(sys.argv[3], 'w') if len(sys.argv) > 3 else None
+    latest, ranks, out = sys.argv[1:4]
+    ex = open(sys.argv[4], 'w') if len(sys.argv) > 4 else None
+    FR = pd.read_csv(ranks)
     D = json.load(open(latest))
     d = weekly('/tmp/nfl/raw', 2012, 2026)
     d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])]
     P = pd.read_parquet('/tmp/nfl/raw/players.parquet').drop_duplicates('gsis_id')
+    # the position each player was drafted at (players lists today's: Cordarrelle Patterson is an RB there)
+    DP = pd.read_csv('/home/claude/nfl-prospect-model/data/nfl/draft_picks.csv', low_memory=False)
+    DP = DP.dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id').position
+    P['position'] = P.gsis_id.map(DP).fillna(P.position).replace({'FB': 'RB'})
     res = {}
     for L in D['leagues']:
         key = 'sf' if 'superflex' in L['slots'] else '1qb'
         lg = LEAGUES[key]
-        R = rebuilt_drafts(d, P, lg)
+        R = rebuilt_drafts(d, P, lg, FR[FR.league == key])
         Vh, raw = history_spots(R)
         Vm, who, share = model_spots(R, key, lg)
         print(f"{L['name']}: seasons 1-5 against the first three, past rookies by position:",

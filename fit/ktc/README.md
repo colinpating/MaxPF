@@ -20,7 +20,8 @@ with nflverse weekly data in /tmp/nfl/raw; their inputs and outputs are kept her
   latest.json, which tools/publish.py now writes), with KTC TE+ and the gap to the TE+ line in Super Dynasty. A player
   needs 4 games over 2025-26 to be valued. Output: `roster_titles_2026-11-29.json`, the data behind the trade-check
   page (`page/`: `python3 page/build.py roster_titles_2026-11-29.json index.html`), published as a claude.ai artifact.
-- `pick_values.py`: every 2027 and 2028 pick in both leagues, in the same title odds (below). Output:
+- `pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt]`: every 2027 and 2028 pick in both
+  leagues, in the same title odds (below). Output:
   `pick_values_2026-11-29.json` (each spot's value by season, and each pick's owner, odds of where it lands and value);
   roster_titles.py adds the picks to the page when the file is beside it.
 
@@ -39,29 +40,36 @@ A pick is worth the title odds its player adds over his first seasons inside 202
   slot. On past classes (2013-23) the model was about right on average and about 10% low on its 20 highest
   projections at QB, RB and WR.
 - 2028 picks (no class to project yet): past rookie drafts rebuilt from the NFL classes of 2013-2021 (five seasons of
-  results each): each class's QBs, RBs, WRs and TEs in order of what their position and NFL draft slot were worth in
-  that league (a kernel in log pick, by position, fitted on the other eight classes so a class's own results don't set
-  its own order), averaged by spot over the nine classes, smoothed over neighbouring spots (locally linear, 2.5 spots,
-  so the first spots aren't pulled toward the middle; the first version pulled 1.01 from 21.0 to 17.1) and kept from
-  rising down the board.
+  results each). Each class's QBs, RBs, WRs and TEs, at the position they were drafted at (nflverse draft_picks; the
+  players file lists today's, so Cordarrelle Patterson shows as an RB there), go in the order real rookie drafts give
+  their position and NFL draft slot: a kernel in log pick, by position, fitted to FantasyPros' post-draft consensus
+  rankings of the 2021-2025 classes (`rookie_ranks.py` -> `rookie_ranks_2021-2025.csv`, from DynastyProcess's archive of
+  FantasyPros rankings: 1QB rookie rankings for Die Nasty, rookies within the superflex dynasty rankings for Super
+  Dynasty). Values by spot are averaged over the nine classes, smoothed over neighbouring spots (locally linear, 2.5
+  spots, so the first spots aren't pulled toward the middle) and kept from rising down the board. The rebuilt 1.01s in
+  Super Dynasty: Tavon Austin, Sammy Watkins, Todd Gurley, Ezekiel Elliott, Leonard Fournette, Saquon Barkley, Kyler
+  Murray, Joe Burrow, Trevor Lawrence. (The first version ordered each class by what its position and NFL slot were
+  worth on average, which put Eric Ebron, Kyle Pitts, Daniel Jones and Patterson at 1.01; Colin caught it.)
 
 Five-season title odds by spot (`pick_examples_2026-11-29.txt` lists who goes at each 2027 spot and the past rookies
 behind each spot of the rebuilt drafts):
-- Super Dynasty, 2027 class by the prospect model, round 1: 17.2 10.2 8.0 7.5 7.1 6.6 6.1 5.8 5.6 5.6 5.5 5.5; round 2
-  5.4 to 2.9; round 3 2.7 to 2.1; round 4 2.0 to 1.4. Past classes, round 1: 21.0 17.8 14.9 12.5 10.5 9.0 7.9 7.1 6.6
-  6.4 6.2 6.1; round 2 6.0 to 3.3; round 3 3.3 to 1.3; round 4 1.2 to 0.
-- Die Nasty, 2027 class: 19.7 13.8 11.4 7.1 6.5 6.4 6.3 6.1 6.0 5.8 5.7 5.3; round 2 4.8 to 2.5; round 3 2.4 to 1.9;
-  round 4 1.8 to 1.2. Past classes: 24.2 19.7 15.9 13.1 11.1 9.9 9.2 8.8 8.4 8.0 7.5 6.8; round 2 6.0 to 3.1; round 3
-  2.9 to 1.5; round 4 1.5 to 0.
+- Super Dynasty, 2027 class by the prospect model, round 1: 17.1 10.2 8.0 7.6 7.1 6.6 6.1 5.8 5.7 5.6 5.6 5.5; round 2
+  5.5 to 3.0; round 3 2.7 to 2.1; round 4 2.0 to 1.4. Past classes, round 1: 21.3 17.6 14.8 12.7 11.2 10.2 9.6 9.2 8.8
+  8.5 8.0 7.5; round 2 6.8 to 2.7; round 3 2.7 to 1.5; round 4 1.5 to 0.2.
+- Die Nasty, 2027 class: 19.7 13.8 11.4 7.2 6.6 6.5 6.4 6.2 6.1 5.9 5.7 5.4; round 2 4.8 to 2.5; round 3 2.4 to 1.9;
+  round 4 1.8 to 1.2. Past classes: 23.4 19.5 16.5 14.0 12.2 10.8 9.7 8.8 7.9 7.2 6.6 6.1; round 2 5.8 to 2.6; round 3
+  2.4 to 1.6; round 4 1.6 to 0.4.
 
 So the prospect model sees the 2027 class as Jeremiah Smith (17.7 in Super Dynasty, about Ja'Marr Chase's 19.3) and
-then a thinner group than an average class: its 1.02 to 1.05 run 7 to 10 against 10.5 to 18 for past classes, partly
-because the mocks have no back in the NFL's first 25 picks (five of the nine past classes had one in the top 15). A 2028 1st is worth more than a 2027 1st at the same spot
-after 1.01. KTC's two pick values in its top 50 sit below what the TE+ line pays for their title odds: a 2027 mid 1st
-(6.4) at 5,495 against 5,827 (-332), a 2028 early 1st (13.3 inside 2027-31) at 5,552 against 7,064 (-1,512). That line
-was fitted on veterans and runs only to KTC's top 47, so read it loosely. Limits: the 2027 class's NFL draft slots
-will move its values in April; nine past classes, so the top spots rest on a few stars (Elliott, Gurley, McCaffrey,
-Bell, Allen); the 2028 order rests on a projected 2027 season.
+then a thinner group than an average class: its 1.02 to 1.05 run 7 to 10 against 11 to 18 for past classes, partly
+because the mocks have no back in the NFL's first 25 picks (five of the nine past classes had one in the top 15). After
+1.01, a 2028 1st is worth more than a 2027 1st at the same spot. KTC's two pick values in its top 50 sit below what the
+TE+ line pays for their title odds: a 2027 mid 1st (6.4) at 5,495 against 5,835 (-340), a 2028 early 1st (13.6 inside
+2027-31) at 5,552 against 7,110 (-1,558). That line was fitted on veterans and runs only to KTC's top 47, so read it
+loosely. Limits: the 2027 class's NFL draft slots will move its values in April; nine past classes, so the top spots
+rest on a few stars (Elliott, Gurley, Barkley, McCaffrey, Chase); FantasyPros' rankings start with the 2021 class, so
+the order of older classes is inferred from how 2021-25 drafts treated each position and slot; the 2028 order rests
+on a projected 2027 season.
 
 ## TE+ as the base (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
 
