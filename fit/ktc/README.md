@@ -77,6 +77,9 @@ KTC applies its TE premium in the browser (a cookie picks the tier), so a page f
 list length) + 50, capped at 9,998; other positions keep their values. Bowers 7,955 -> 8,804, McBride 7,025 -> 7,786,
 Loveland 5,612 -> 6,244. Not yet checked against the live TE+ numbers (that needs the page in a browser).
 
+The page plots it too (Nov 30, Colin): "KTC against title odds", a scatter of Super Dynasty's KTC top 47 at their
+title odds with the line through the veterans; a dot's height above or below the line is the table's "vs KTC line".
+
 Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix and the discount):
 - One line for all four positions: KTC = 4,687 + 188 x five-season title odds, R2 0.54. At the same title odds,
   against WRs: QBs -173 (se 346), RBs -434 (se 377), TEs -297 (se 594), all within noise. KTC per point of five-season
