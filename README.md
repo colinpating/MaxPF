@@ -11,11 +11,13 @@ Mike Clay's ESPN projections are no longer used.
 
 - **App:** `streamlit run app.py` (or `Launch MaxPF.bat`); deployed on Streamlit Cloud from `master`.
 - **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`; add `--next` for next season.
-- **Rookie board:** the draft order is a consensus of published dynasty rookie rankings and mocks. Add new lists to
-  `data/rookies_2027_consensus_sources.csv` (one row per player per list) and run `python -I tools/consensus_board.py 2027`.
-  NFL draft slots come from the prospect model: refresh `data/prospect_model_2027.csv` with
-  `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/prospect_model_2027.csv` (and after the NFL
-  draft, when real picks replace projected ones), then rerun the consensus tool.
+- **Rookie board:** the draft order is a consensus of published dynasty rookie rankings and mocks. The lists live in
+  the NFL prospect model's `boards/dynasty_mocks_2027.json`, shared with its 2027 class tab, whose consensus uses the
+  same rule, so the two orders match (since Nov 30, 2026). Add new lists there, then run
+  `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/prospect_model_2027.csv`, which copies the
+  model's board (NFL draft slots, values, title odds) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
+  per player per list), and `python -I tools/consensus_board.py 2027`. Rerun both after the NFL draft, when real picks
+  replace projected ones.
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
 - **Hub page:** a weekly GitHub Action in `colinpating/vibe-projects-hub` runs `tools/publish.py` for the leagues in its
   `maxpf/config.json` and commits the numbers the page at colinpating.github.io/vibe-projects-hub/maxpf/ shows.
@@ -31,7 +33,7 @@ Mike Clay's ESPN projections are no longer used.
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
 | `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
-| `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list |
+| `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
 | `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, values by format for your own picks, and title odds added over three seasons by league (`tools/export_rookies.py`) |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
 | `tests/` | Lineup math vs an exact solver; mock leagues built from real NFL data for end-to-end runs |

@@ -85,8 +85,9 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   it after rosters change (fit/ktc/README.md).
 
 ## Next
-1. Refresh the consensus rookie board as new rankings and mocks come out (add them to
-   `data/rookies_2027_consensus_sources.csv`, run `tools/consensus_board.py`). After the NFL draft (late April): real
+1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
+   `boards/dynasty_mocks_2027.json`, run `tools/export_rookies.py` and `tools/consensus_board.py` here and
+   `tools/export_mocks.py` there; since Nov 30, 2026 both projects read that one list with the same rule). After the NFL draft (late April): real
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
 2. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.

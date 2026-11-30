@@ -10,8 +10,12 @@ A rookie's year-one level comes from his NFL draft slot. Until the NFL draft, th
 prospect model's board (data/prospect_model_<year>.csv, its consensus big-board rank). For players the model doesn't
 have, it's estimated from his place among his position in the dynasty consensus, fitted on players on both lists.
 
+The NFL prospect model's tools/export_mocks.py applies the same rule, tie-breaks included, to the same lists for its 2027
+class tab (since Nov 30, 2026), so the two orders match; a change to the rule here belongs there too.
+
 usage: python3 -I tools/consensus_board.py <year>
-reads data/rookies_<year>_consensus_sources.csv and data/prospect_model_<year>.csv; writes data/rookies_<year>.csv
+reads data/rookies_<year>_consensus_sources.csv (copied from the prospect model's boards/dynasty_mocks_<year>.json by
+tools/export_rookies.py) and data/prospect_model_<year>.csv; writes data/rookies_<year>.csv
 """
 import os
 import sys

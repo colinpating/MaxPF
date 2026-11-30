@@ -9,6 +9,11 @@ and each league's value for QBs), falling back to the snapshot's value; and the 
 team over his first three seasons, by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_
 fields).
 
+Also writes rookies_<year>_consensus_sources.csv next to <out_csv>: the published rookie rankings and mocks behind
+everyone else's draft order, one row per player per list, from the prospect model's boards/dynasty_mocks_<year>.json
+(since Nov 30, 2026: one list for both projects, and the same rule, so the prospect model's 2027 class tab and
+tools/consensus_board.py give the same order). Names are written after the model's aliases.
+
 usage: python3 -I tools/export_rookies.py <prospect_model_dir> <year> <out_csv>
 """
 import glob, json, os, sys
@@ -46,3 +51,22 @@ out = pd.DataFrame(rows).sort_values('value_sf', ascending=False)
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 out.to_csv(OUT, index=False)
 print(f'{len(out)} prospects from', sorted(set(out.source)))
+
+# the rankings and mocks behind the consensus order, from the prospect model's list
+mf = os.path.join(SRC, 'boards', f'dynasty_mocks_{YEAR}.json')
+if os.path.exists(mf):
+    M = json.load(open(mf))
+    lists = []
+    for m in M['mocks']:
+        fmt = 'sf' if m['format'] == 'superflex' else '1qb'
+        name = f"{m['source']} {'superflex' if fmt == 'sf' else '1QB'} {m['kind']}" + (' (TE premium)' if m['tep'] else '')
+        for k, (player, pos, school) in enumerate(m['picks'], start=1):
+            lists.append({'source': name, 'format': fmt, 'classes': str(m['classes']), 'date': m['date'], 'url': m['url'],
+                          'rank': k, 'player': M['aliases'].get(player, player), 'pos': pos})
+    lists = pd.DataFrame(lists)
+    assert lists.groupby(['source', 'format']).ngroups == len(M['mocks']), 'two lists would share a name'
+    sp = os.path.join(os.path.dirname(os.path.abspath(OUT)), f'rookies_{YEAR}_consensus_sources.csv')
+    lists.to_csv(sp, index=False)
+    print(f'{lists.source.nunique()} rankings and mocks ({len(lists)} rows) from {os.path.basename(mf)} to {sp}')
+else:
+    print(f'no {mf}: the consensus sources were left as they are')
