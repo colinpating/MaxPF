@@ -185,4 +185,4 @@ if __name__ == '__main__':
                'top': {'about': 'then each player\'s five-season total r (undiscounted) becomes below x min(r, knee) + above x '
                                 'max(0, r - knee), every season scaled alike: the top ran high held out (horizon_check.py)',
                        'knee': KNEE, 'below': round(top[0], 3), 'above': round(top[1], 3)}},
-              open(os.path.join(HERE, f'season_age_{T.LG}.json'), 'w'), indent=1)
+              open(f'/tmp/nfl/ktc/season_age_{T.LG}_horizon_check.json', 'w'), indent=1)   # since Nov 30, evening, dynasty_title.py writes the page's

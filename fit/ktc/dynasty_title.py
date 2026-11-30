@@ -1,10 +1,21 @@
 """Dynasty title odds: each veteran's title odds over the next seasons.
 
-Since Nov 30, 2026 (Colin: "is Marcel style projection better than the comp style we use?" ... "Ok yes please"): QBs,
-WRs and TEs are projected Marcel-style (marcel_fit, marcel: least-squares fits by position and season ahead, level and
-age to points a game, availability, age and level to games); RBs stay on the comparable players below, which ranked
-them better. Held out 2016-2020, five seasons after recalibration: 0.590 against 0.573 (Super Dynasty), 0.526 against
-0.515 (Die Nasty), with smaller squared errors; see README "The projection". --comps runs the comparables for everyone.
+Since Nov 30, 2026, evening (Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same
+basis"): every position, RBs too, is half the Marcel-style projection (marcel_fit, marcel: least-squares fits by position
+and season ahead, level and age to points a game, availability, age and level to games) and half a boosted tree model
+(boosted.py: production, age, draft pick, usage, contract and team scoring). Held out (fair_test.py: base seasons
+2014-2020, players in ten groups, each method with its own recalibration), against the projection before it (Marcel,
+comparables for RBs): trade accuracy 85.8% to 86.6% in Super Dynasty and 85.9% to 86.7% in Die Nasty, squared error
+-3.8% and -4.2%; most of it in players' first two NFL seasons and at RB. Backs get their own age multiplier in the
+season-by-age correction (recal.fit_chain). Players hurt all of 2026 so far keep the Marcel-style projection alone (the
+boosted model never saw a base season without games).
+The held-out rows (same design) are written as the check recal.py fits on, and the season-by-age correction and the top
+pull-in are fitted on them here (season_age_<league>.json), so the calibration always matches the projection.
+--boost=w sets the boosted share (0 for Marcel alone); --comps runs the comparables for everyone, without it.
+
+Before (Nov 30, morning; Colin: "is Marcel style projection better than the comp style we use?" ... "Ok yes please"):
+QBs, WRs and TEs Marcel-style, RBs on the comparable players below. Held out 2016-2020, five seasons after
+recalibration: 0.590 against 0.573 (Super Dynasty), 0.526 against 0.515 (Die Nasty); see README "The projection".
 
 Comparable players: the same position, seasons 2013-2025, weighted by how close they were in production (points a game
 over the last three seasons, counted 3:2:1 from the latest), age and share of games played. What they went on to produce 1-5
@@ -45,7 +56,8 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   top players far too high (top 6 a season came in at 0.62 of their five-season projection, against 0.81 for the
   comparables whole), and the curve blend lifted the very best too (Jahmyr Gibbs). The comparables, whole, stay.
 
-usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
+usage: python3 dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--curve]
+       (writes /tmp/nfl/ktc/dynasty_title[_1qb][tag].csv and its check; with the page's settings also season_age_<league>.json here)
 """
 import sys
 
@@ -63,10 +75,13 @@ LINE = not CURVE
 # --tdreg=w mixes w x expected + (1 - w) x actual (default 1; 0 turns it off); --tdskip=RB,... leaves positions as they are.
 TDREG = float(next((a.split('=')[1] for a in sys.argv if a.startswith('--tdreg=')), 1))
 TDSKIP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--tdskip=')), ['RB'])
-COMPS = '--comps' in sys.argv  # the comparables (the projection until Nov 30) instead of the Marcel-style one
-MARCEL_POS = [] if COMPS else ['QB', 'WR', 'TE']   # RBs stay on the comparables (they ranked better there, both tests)
+COMPS = '--comps' in sys.argv  # the comparables (the projection until Nov 30) for everyone, without the boosted half
+MARCEL_POS = [] if COMPS else ['QB', 'RB', 'WR', 'TE']   # RBs too since Nov 30, evening (a tie alone; same basis for all)
+import boosted
+BOOST = 0.0 if COMPS else float(next((a.split('=')[1] for a in sys.argv if a.startswith('--boost=')), boosted.SHARE))
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
-       + ('_comps' if COMPS else ''))
+       + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST != boosted.SHARE else ''))
+PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
 LV = dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225) if LG == 'sf' else dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475)
@@ -277,57 +292,98 @@ def flat(x):
     return K * max(0.0, x.level_raw - LV[x.pos]) * gn if LINE else float(curve.title_odds(x.level_raw * gn, gn, x.pos, LG)[0])
 
 
-if __name__ == '__main__':
-    print('typical levels the small samples are pulled toward:', {p: round(v, 2) for p, v in TYPICAL.items()})
-    comps_all = {p: B[(B.pos == p) & (B.t <= 2024) & (B.t >= 2013)] for p in LV}
-    # held out by base season: players with any value in t-1..t, predicted from the other seasons' players
-    chk = []
-    for t in range(2016, 2023):
-        for p in LV:
-            c = comps_all[p][comps_all[p].t != t]
-            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_sel > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
-            M = marcel([marcel_fit(c, h, LV[p]) for h in (1, 2, 3)], tg, LV[p]) if p in MARCEL_POS else None
-            for i, (_, x) in enumerate(tg.iterrows()):
-                if p not in MARCEL_POS:
-                    cx = c[c.player_id != x.player_id]      # none of his own seasons
-                    pr = [predict(cx, h, x) for h in (1, 2, 3)]
+def heldout(P, now_cols):
+    """Base seasons 2014-2020 held out one at a time and players in ten groups (boosted.folds), a player's own seasons
+    never in his training data: seasons 1-5 projected the page's way (Marcel-style or comparables by MARCEL_POS, BOOST
+    of the boosted model, QBs 70:30 with recent seasons held flat). fair_test.py's design, so the calibration fitted on
+    these rows is the one that was tested."""
+    rows = []
+    for t in range(2014, 2021):
+        for k in range(boosted.NF):
+            tr = P[(P.t != t) & (P.fold != k)]
+            te = P[(P.t == t) & (P.fold == k) & P.test]
+            G = boosted.predict(boosted.fit(tr), te) if BOOST > 0 else np.zeros((len(te), H))
+            for p in LV:
+                q = (te.pos == p).values
+                if not q.any():
+                    continue
+                tp, cp = te[q], tr[tr.pos == p]
+                if p in MARCEL_POS:
+                    M = marcel([marcel_fit(cp, h, LV[p]) for h in range(1, H + 1)], tp, LV[p])
                 else:
-                    pr = list(M[i])
-                naive = flat(x)
+                    M = np.array([[predict(cp, h, x) for h in range(1, H + 1)] for _, x in tp.iterrows()])
+                pr = (1 - BOOST) * M + BOOST * G[q]
+                fl = np.array([flat(x) for _, x in tp.iterrows()])
                 if p == 'QB':
-                    pr = [QB_MIX * v + (1 - QB_MIX) * naive for v in pr]
-                chk.append(dict(player_id=x.player_id, pos=p, t=t, name=x['name'], age=x.age, n=x.n, pick=x.pick, exp=x.exp,
-                                level=x.level_raw, pred3=sum(pr), naive3=3 * naive, act3=x.y1 + x.y2 + x.y3))
-    C = pd.DataFrame(chk)
+                    pr = QB_MIX * pr + (1 - QB_MIX) * fl[:, None]
+                for i, (_, x) in enumerate(tp.iterrows()):
+                    rows.append(dict(**{c: x[c] for c in now_cols}, t=t, naive3=3 * fl[i],
+                                     **{f'p{h}': pr[i, h - 1] for h in range(1, H + 1)},
+                                     **{f'y{h}': x[f'y{h}'] for h in range(1, H + 1)}))
+        print(f'  held out base season {t}', flush=True)
+    return pd.DataFrame(rows)
+
+
+if __name__ == '__main__':
+    import json
+    import os
+    import recal
     from scipy.stats import spearmanr
-    print('held out by base season 2016-2022: rank correlation with what they produced over the next three seasons')
+    print('typical levels the small samples are pulled toward:', {p: round(v, 2) for p, v in TYPICAL.items()})
+    print(f'projection: {"comparables" if COMPS else "Marcel-style"} for {MARCEL_POS or "no one"}, comparables for the rest; '
+          f'boosted share {BOOST:g}')
+    F = boosted.add_features(B[((B.t >= 2013) & (B.t <= 2024)) | (B.t == 2026)], d, LV, TE_BONUS, WEEK_NOW)
+    P = F[F.t <= 2024].copy()
+    P['fold'] = P.player_id.map(boosted.folds(P.player_id))
+    P['test'] = P.t.between(2014, 2020) & (P.level_sel > P.pos.map(LV) - 4) & (P.g + P.g_prev >= 4)
+    keep = ['player_id', 'name', 'pos', 'age', 'n', 'pick', 'exp', 'level_raw']
+    C = heldout(P, keep).rename(columns={'level_raw': 'level'})
+    m = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'replay_title_odds_{LG}.csv')).set_index(['pid', 'season']).d_title * 100
+    for h in range(1, H + 1):
+        C[f'a{h}'] = [m.get((pid, t + h), 0.0) for pid, t in zip(C.player_id, C.t)]      # the replays' measured title odds
+    C['pred3'] = C.p1 + C.p2 + C.p3
+    C['act3'] = C.y1 + C.y2 + C.y3          # the line; recal.measured swaps in the replays' a1-a3
+    print('held out, base seasons 2014-2020: rank correlation with the replays\' measured title odds over five seasons')
+    C['pred5'], C['act5'] = C[[f'p{h}' for h in range(1, 6)]].sum(axis=1), C[[f'a{h}' for h in range(1, 6)]].sum(axis=1)
     for p in list(LV) + ['all']:
         cc = C if p == 'all' else C[C.pos == p]
-        r1 = np.mean([spearmanr(g.pred3, g.act3)[0] for _, g in cc.groupby('t')])
-        r0 = np.mean([spearmanr(g.naive3, g.act3)[0] for _, g in cc.groupby('t')])
-        top = cc.groupby('t', group_keys=False).apply(lambda g: g.nlargest(12, 'pred3'))
-        print(f'   {p:4s} n {len(cc):5d}  projection {r1:.3f}  last two seasons held flat {r0:.3f} | '
-              f'top 12 a season: predicted {top.pred3.mean():.1f}, actual {top.act3.mean():.1f}')
-    # by age: are the projections calibrated for young and old players at each position?
-    C['ageband'] = pd.cut(C.age, [0, 24, 27, 30, 45], labels=['<24', '24-27', '27-30', '30+'])
-    print((C.groupby(['pos', 'ageband'], observed=True)[['pred3', 'act3']].mean().round(1)).unstack('ageband').to_string())
+        r1 = np.mean([spearmanr(g.pred5, g.act5)[0] for _, g in cc.groupby('t')])
+        top = cc.groupby('t', group_keys=False).apply(lambda g: g.nlargest(12, 'pred5'))
+        print(f'   {p:4s} n {len(cc):5d}  rank {r1:.3f} | top 12 a season: projected {top.pred5.mean():.1f}, measured {top.act5.mean():.1f}')
     C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{TAG}.csv', index=False)
+    sa = recal.fit_chain(C)
+    for a_ in sa['factors']:
+        print(f'  season x age {a_}: seasons 1-5 x {sa["factors"][a_]}; RBs x {sa["factors_rb"][a_]}')
+    print(f'  top pulled in above {sa["top"]["knee"]}: x {sa["top"]["below"]} below, x {sa["top"]["above"]} above')
+    sa = {'about': 'dynasty_title.py: after recal, each season (1 = 2027) times this, by age band at the base season (September '
+                   '2026), RBs by their own (factors_rb); fitted on its held-out rows (base seasons 2014-2020, players in ten '
+                   'groups) against the replays\' measured title odds', **sa}
+    sa['top'] = {'about': 'then each player\'s five-season total r (undiscounted) becomes below x min(r, knee) + above x '
+                          'max(0, r - knee), every season scaled alike: the top ran high held out', **sa['top']}
+    sa_path = (os.path.join(os.path.dirname(os.path.abspath(__file__)), f'season_age_{LG}.json') if PAGE
+               else f'/tmp/nfl/ktc/season_age_{LG}{TAG}.json')
+    json.dump(sa, open(sa_path, 'w'), indent=1)
     # everyone now: 2027-2031
-    now = B[(B.t == 2026)].copy()
+    comps_all = {p: B[(B.pos == p) & (B.t <= 2024) & (B.t >= 2013)] for p in LV}
+    now = F[F.t == 2026].copy()
     fits = {p: [marcel_fit(comps_all[p], h, LV[p]) for h in range(1, H + 1)] for p in LV}
+    G = boosted.predict(boosted.fit(P), now) if BOOST > 0 else np.zeros((len(now), H))
     out = []
-    for _, x in now.iterrows():
-        pr = ([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)] if x.pos not in MARCEL_POS
-              else list(marcel(fits[x.pos], now.loc[[x.name]], LV[x.pos])[0]))
+    for i, (_, x) in enumerate(now.iterrows()):
+        mp = np.array([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)] if x.pos not in MARCEL_POS
+                      else marcel(fits[x.pos], now.loc[[x.name]], LV[x.pos])[0])
+        w = BOOST if x.g > 0 else 0.0           # hurt all of 2026 so far: the boosted model never saw such a season
+        pr = (1 - w) * mp + w * G[i]
         if x.pos == 'QB':
-            pr = [QB_MIX * v + (1 - QB_MIX) * flat(x) for v in pr]
+            pr = QB_MIX * pr + (1 - QB_MIX) * flat(x)
         out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), n=int(x.n), age=round(x.age + 0.25, 1),
                         level=round(x.level_raw, 2), level_used=round(x.level, 2), avail=round(x.avail, 2), pick=int(x.pick),
-                        exp=int(x.exp) if pd.notna(x.exp) else None, **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))
+                        exp=int(x.exp) if pd.notna(x.exp) else None, marcel5=round(float(mp.sum()), 2), boosted5=round(float(G[i].sum()), 2),
+                        boost=w, **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))
     O = pd.DataFrame(out)
     for h in range(1, H + 1):
         O[f't{2026 + h}'] = O[f'v{2026 + h}'].round(2)          # percentage points of title odds
     O['title3'] = O[['t2027', 't2028', 't2029']].sum(axis=1).round(1)
     O['title5'] = O[[f't{y}' for y in range(2027, 2032)]].sum(axis=1).round(1)
     O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}{TAG}.csv', index=False)
-    print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'level_used', 'avail', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))
+    print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'level_used', 'avail', 'marcel5', 'boosted5', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))

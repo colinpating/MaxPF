@@ -27,7 +27,30 @@ then went back: the same curve was tested as the prospect model's target that af
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
 
-## The projection (since Nov 30: Marcel-style for QBs, WRs and TEs)
+## The projection (since Nov 30, evening: half Marcel-style, half a boosted model, every position)
+
+Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
+is half the Marcel-style projection (below) and half a boosted tree model (`boosted.py`: LightGBM, tweedie loss, one
+model for every position and season ahead, fitted on base seasons 2013-2024 cut at week 12). The boosted model sees the
+levels, this season's and the two before's points a game, games, availability, age, NFL seasons, draft pick, usage
+(expected points, targets, carries, air yards, rushing and passing, his shares of his team's), the contract in force
+(cap share, years left, rookie deal, guaranteed share; nflverse's copy of OverTheCap's) and his team's scoring. QBs still
+mix in 30% recent seasons held flat; players hurt all of 2026 so far keep the Marcel-style projection alone (the
+boosted model never saw a base season without games). `dynasty_title.py` now writes its held-out check in the fair
+tests' design (base seasons 2014-2020 held out one at a time, players in ten groups) and fits the season-by-age
+correction and the top pull-in on it (`recal.fit_chain` -> `season_age_<league>.json`), so the calibration is always
+the projection's own and the one that was tested; backs get their own age multiplier (below, "Fair tests"). Held out
+against the page before (Marcel-style with comparable backs): trade accuracy 85.8% to 86.6% in Super Dynasty and 85.9%
+to 86.7% in Die Nasty, squared error -3.8% and -4.2%. Biggest moves from the change, Super Dynasty: Antonio Williams 4.6
+to 13.1, Omarion Hampton 10.4 to 14.7, Christian McCaffrey 8.5 to 12.4, Bijan Robinson 16.5 to 20.0, Patrick Mahomes
+12.2 to 15.6; De'Von Achane 15.1 to 9.9, Trey McBride 24.3 to 20.7, Jonathan Taylor 11.1 to 7.6, Bucky Irving 15.5 to
+12.1, Jaxon Smith-Njigba 21.7 to 19.4 (Die Nasty: Puka Nacua 20.4 to 25.9, Bijan 16.4 to 22.4; Achane 15.3 to 9.2). 23
+of 279 players valued from NFL play moved 2 or more, the median 0.3. The rebuild also took in week-12 games that the
+morning's data lacked for some teams (nflverse's 2026 file): a few 2026 rookies reached 4 games and went from the
+prospect model to their NFL play (Jordyn Tyson 12.0 to 2.1, Fernando Mendoza 7.4 to 3.1), Carnell Tate 7.2 to 9.7,
+Tyler Shough 8.6 to 8.2.
+
+## Before: Marcel-style for QBs, WRs and TEs, comparables for RBs (Nov 30, morning)
 
 Colin: "is Marcel style projection better than the comp style we use?", then "Ok yes please". QBs, WRs and TEs are
 projected Marcel-style (`dynasty_title.marcel_fit`, `marcel`): for each season ahead, least-squares fits on every
@@ -48,8 +71,12 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 ## Files
 
 - `curve.py`: the curve above.
-- `dynasty_title.py [sf|1qb] [--comps] [--tdreg=w] [--tdskip=RB,...] [--curve]`: since Nov 30 Marcel-style for QBs, WRs
-  and TEs (above); before, and still for RBs: each player's title odds 1-5 seasons ahead from comparable players at his
+- `boosted.py`: the boosted half of the projection (above): features, settings, player groups; shared by
+  `dynasty_title.py` and `fair_test.py`.
+- `dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--tdreg=w] [--tdskip=RB,...] [--curve]`: since Nov 30, evening,
+  half Marcel-style for every position and half `boosted.py` (above); writes its held-out check (2014-2020, players in
+  ten groups) and `season_age_<league>.json`. From Nov 30 morning to evening, Marcel-style for QBs, WRs and TEs; before,
+  and for RBs until the evening: each player's title odds 1-5 seasons ahead from comparable players at his
   position, seasons 2013-2025, weighted by closeness in points a game (last three seasons, 3:2:1), age and share of games
   played. Since Nov 30 (Colin: Jonah Coleman, a 4th-round rookie with six games at 14.9 a game, came out the No. 2 back
   at 20.5): every past base season is cut at week 12, where 2026 is, so comparables have as many games behind their
@@ -91,7 +118,10 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   day-3 and undrafted players about a quarter too high; by round both come out right and young players rank better
   (0.538 against 0.528 Super Dynasty, 0.467 against 0.459 Die Nasty). Super Dynasty factors: QB 1.08, RB 1.05, TE
   1.14, WR 1.16; in a player's first two seasons, that times 1.29 for a 1st-round pick, 1.27 for rounds 2-3 and 0.84
-  for later and undrafted. `discount()` applies the 8% a year.
+  for later and undrafted. `discount()` applies the 8% a year. On the mix's check (Nov 30, evening): QB 1.04, RB 1.16, TE 1.21,
+  WR 1.15 in Super Dynasty (Die Nasty 1.03, 1.04, 0.90, 1.00); first two seasons x 1.32, 1.30 and 1.04 by round (1.29,
+  1.28, 0.95). `fit_chain()` fits the season-by-age correction (RBs their own multiplier) and the top pull-in on the
+  same held-out rows; `apply()` reads them from `season_age_<league>.json`.
 - Age (Nov 30, Colin: "are we not building actual age curves?"): age works through the comparables, an age curve
   taken from real careers at each position and production level, not a fitted curve. Their slope adjustment, made in
   points a game since the start, is made in age too since Nov 30: an older player's comparables lean younger (there
@@ -117,6 +147,10 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   to 68.0 (58.0 to 57.0). Refitted for the Marcel-style projection: x 1.161 below, 0.330 above (1.146, 0.343); the
   top 6 from 0.61 to 0.86 (0.69 to 0.95), squared error 66.8 to 63.1 (57.2 to 54.2). recal.apply uses it (`season_age_<league>.json`,
   "top"). JSN 22.9 to 18.7, Nacua 21.8 to 18.3, Gibbs 21.4 to 18.0 in Super Dynasty; the middle about 10% up.
+  Since Nov 30, evening, `dynasty_title.py` fits the page's season-by-age correction and top pull-in on its own held-out
+  rows (`recal.fit_chain`, 2014-2020): x 1.101 below 15 and 0.411 above (Die Nasty 1.038, 0.611), the top six a season
+  from 0.71 to 0.95 of what they produced (0.83 to 1.00). This script now writes its fit to
+  /tmp/nfl/ktc/season_age_<league>_horizon_check.json.
 - `curve_blend_check.py [sf|1qb] [--strict]`: how much of the projection to take from the age curves, by weighted
   games behind a player's level; `pergame_check.py [sf|1qb]`: points a game and games played projected apart, curve
   against comparables, by seasons of playing time and attendance (both below, under explicit age curves; not used).
@@ -172,6 +206,9 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   neither gap holds up: the first swings from 0.25 to 1.11 season to season (Odell Beckham Jr., Tyler Eifert and Jordan
   Reed the big misses), the second is mostly Travis Kelce (projected 10-13 in 2016-17, produced 63-69 in Super
   Dynasty). Left out.
+- `fair_test.py [sf|1qb] build|gbm|eval|blend|chrono|now|unit`: the fair tests (below, "Fair tests"); caches in
+  /tmp/nfl/ktc, needs lightgbm and nflverse's contracts file beside the rest of /tmp/nfl/raw. Outputs:
+  `fair_now_sf_2026-11-30.csv`, `fair_now_1qb_2026-11-30.csv` (today's values under the page and the mix).
 - `replay_title_odds_sf.csv`, `replay_title_odds_1qb.csv`: the replays' player-seasons, 2015-2025 (from MaxPF's
   fit/title_value.py runs of Nov 29: pid, name, pos, season, points, games, d_title).
 - `compare_ktc.py [--tep 1|0]`: sets KTC against the recalibrated, discounted projections, and finds the discount
@@ -316,10 +353,72 @@ viewing team's projected 2027 rank (its lineup on this page's values), as a line
 is anyone's guess. The multipliers: `fit/leagues/<league>_contender.json`. With Colin's rosters on Nov 30 his 2027
 lineups project 9th in Super Dynasty and 8th in Die Nasty, where the edge is about zero.
 
+## Fair tests (Nov 30, evening; Colin: "we're being overly quick to reject potential improvements by comparing a half baked idea to an already optimized model")
+
+`fair_test.py` re-tests every projection idea the way the page's own projection was built, so a challenger isn't a
+first draft set against a tuned incumbent:
+- One held-out design for all: base seasons 2014-2020 held out one at a time and players split into ten groups, so a
+  player's own seasons never train his projection (the comparables already left him out; the fitted models didn't).
+- Each method gets its own chain, refitted a base season at a time: recal, the season-by-age correction and the top
+  pull-in. (Marcel got its own top pull-in on Nov 30; the points-a-game split, dropped for its top, didn't.)
+- Measures that match a trade, on the discounted five-season title odds the page shows: trade accuracy (every pair of
+  players in a base season, the share of the value at stake the projection puts on the right side; what a
+  one-for-one swap needs), squared error (what packages add up) and the old rank correlation; ranges from resampling
+  players (90%). The page's settings were tuned on these seasons and the challengers' mostly weren't, so a challenger's
+  win is conservative. On this footing the Marcel switch (comparables everywhere -> the page) is worth +0.70 points of
+  trade accuracy in Super Dynasty and +0.58 in Die Nasty: the yardstick for a worthwhile gain.
+
+Page: trade accuracy 0.858 Super Dynasty, 0.859 Die Nasty; squared error 48.2, 42.7.
+
+Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squared error in %):
+- Half the page, half a boosted-tree model (LightGBM, tweedie, one model for all positions and seasons ahead; inputs:
+  the levels, this season's and the two before's points a game, games, availability, age, NFL seasons, draft pick,
+  usage from nflverse and ffopportunity (expected points, targets, carries, air yards, team shares, QB rushing and
+  passing), the contract in force (nflverse's OverTheCap file: cap share, years left, rookie deal, guaranteed share) and
+  the team's scoring): +0.75 (+0.29 to +1.15) and +0.58 (+0.12 to +1.06); squared error -2.9% and -3.0%; better in
+  100% and 98% of resamples and in 6 of 7 base seasons each. The boosted model alone ties the page (+0.19, +0.39); the
+  two miss in different places. Its share chosen on the other seasons: 0.5 in 6 of 7 (Super Dynasty), 0.6-0.75 in Die
+  Nasty, which did no better than 0.5. Where it helps: players in their first two NFL seasons (squared error 91.6 to
+  86.3; 90.9 to 84.6) and backs (54.8 to 51.8; 67.4 to 63.5); veterans flat (34.7 to 34.5; 27.8 to 28.0); the top 24
+  by either projection or outcome 247 to 235 (234 to 230). When the two disagree most, outcomes land between them, near
+  the mix. Without contracts +0.56 and +0.50, without team scoring +0.64 and +0.52, production, age and games only
+  +0.35 and +0.44 (part of the gain is a second, different model; the rest the new inputs together). Chronological
+  replay (2017-2022, each base season projected only from outcome seasons finished before it, within position, seasons
+  1-3): page 0.864 and 0.871, mix 0.868 and 0.878. On the page since Nov 30, evening (Colin: "Yes put the mix in"), with
+  Marcel-style backs (next) and backs' own age multiplier (below): trade accuracy 0.866 and 0.867 against the page's
+  0.858 and 0.859, squared error -3.8% and -4.2%. `fair_now_<league>_2026-11-30.csv` holds today's values under the page
+  before (`page`) and after (`mix_marcel_rb`, the page's within rounding), dated, to grade later.
+- Marcel for backs too: alone +0.19 and +0.20 (not worse, as the Nov 30 rank test had it, a tie); inside the mix
+  +0.10 and +0.18, but behind in the chronological replay (0.867 against 0.868; 0.876 against 0.878). A tie, so
+  adopted with the mix to keep every position on the same basis (Colin).
+- Backs' own age multiplier (after the switch, Christian McCaffrey went from 8.7 to 15.1): held out, every method had
+  backs past 28 about a third too high (0.68 and 0.69 of projection), the shared season-by-age factors being mostly other
+  positions'. One multiplier per age band for RBs on the shared season pattern (actual over projected, pulled toward 1
+  with the same quarter weight): backs past 28 to 0.82 and 0.87 of projection, their squared error down 13% and 11%,
+  everyone else unchanged (trade accuracy within 0.01). Factors by season instead did the same with 15 noisy numbers
+  (0.54 in season 2, 0.82 in season 3). Adopted; McCaffrey 12.4, Derrick Henry 5.7 in Super Dynasty.
+- Explicit age curves: -0.15 (-0.74 to +0.40) and +0.06 (-0.54 to +0.60), worse at QB. Retired.
+- Points a game and games apart, with its own top pull-in (its top six a season now come in at 1.05 and 0.97 of
+  projection, not 0.62; the page's 0.93): -0.27 (-0.71 to +0.14) and +0.06 (-0.31 to +0.39). The top was fixable; it
+  still only ties the comparables. Retired.
+- The big-season curve: on actual seasons it fits the replays' measured title odds better than the line (R2 0.779
+  against 0.759; 0.771 against 0.746; seasons worth 15-25 on the line measured 1.40 and 1.19 times it, near-replacement
+  seasons 2.4 times), which a rank test can't see. Projected five seasons ahead and recalibrated, it ties the line
+  (Marcel on the curve against Marcel: -0.07 and +0.11; comparables -0.06 and -0.02): five seasons out, projections
+  regress too much for the shape to matter, and trades through the lineups already reward stars. Inconclusive, low
+  priority.
+- A ridge regression on the same inputs as the boosted model: -0.28 and -0.64. Usage, draft pick and contract pay
+  only together and in a model that can bend; retired in a straight line.
+- Stacks of every method with weights fitted by position (nested): no better than the plain half and half (best
+  +0.51 in Super Dynasty).
+- Not testable from here: a market blend (FantasyPros' dynasty rankings archive is blocked from this session) and the
+  prospect model in players' first two seasons (its past projections live in the prospect repo).
+
 ## Limits
 
-Production, age and games, and draft round in a player's first two seasons (no team, quarterback or contract, so
-Jefferson's down seasons count in full, and 2026 rookies rest on their first games, pulled toward a typical player);
+Production, age and games, draft pick, and since Nov 30 (evening) usage, contract and team scoring through the boosted
+half (nothing on team or coaching changes, so Jefferson's down seasons count in full, and 2026 rookies rest on their
+first games, pulled toward a typical player); the boosted model is a black box beyond what the fair tests show;
 five seasons undersell the very young, quarterbacks most; KTC's top 47 only. The top is pulled in by one fitted
 line (above), not by position or age; picks and prospect-model rookies keep that model's calibration. The Marcel-style
 fits are straight lines by position in level and age, so an unusual player (very young, very old, or far above the

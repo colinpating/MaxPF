@@ -54,6 +54,58 @@ def factors(C):
     return cal, cell
 
 
+SA_BANDS, SA_LABELS = [0, 25, 28, 45], ['<25', '25-28', '28+']    # the season-by-age correction's age bands
+SA_SHRINK = 0.25               # its factors pulled toward 1 with a quarter of the projection's weight
+KNEE = 15                      # five-season title odds above this are pulled in (10-18 about as good, horizon_check.py)
+
+
+def row_factor(cal, cell, X):
+    """factors()' factor for each row of X (age at the base season)."""
+    rd = pd.cut(X.pick, ROUNDS, labels=RLAB)
+    band = pd.cut(X.age, BANDS, labels=LAB)
+    return np.array([cell.get((p, r if y else b), cal[p]) for p, b, r, y in zip(X.pos, band, rd, young(X.exp))])
+
+
+def season_age_matrix(sa, age, pos):
+    """n x seasons: the season-by-age factor for each row (age at the base season), RBs' own where sa has them."""
+    ab = pd.cut(np.asarray(age, float), sa['bands'], labels=sa['labels'])
+    rb = sa.get('factors_rb')
+    return np.array([(rb if rb and p == 'RB' else sa['factors'])[a] for a, p in zip(ab, pos)])
+
+
+def fit_chain(H):
+    """The season-by-age correction and the top pull-in, fitted on held-out rows H (pos, age at the base season, pick,
+    exp, p1-p5 projected, a1-a5 the replays' measured title odds), after factors() fitted on H's first three seasons;
+    as horizon_check.py fitted them and fair_test.chain_fit tests them. dynasty_title.py writes the result to
+    season_age_<league>.json (since Nov 30, 2026, evening). Returns {'bands', 'labels', 'factors', 'factors_rb', 'top'}.
+    RBs get their own (Nov 30, evening): held out, every projection method had backs past 28 about a third too high (the
+    shared factors are mostly other positions), and RBs on the Marcel-style projection made it visible (Christian
+    McCaffrey 8.7 to 15.1). One multiplier per age band on the shared season pattern (actual over projected, pulled toward
+    1 with the same quarter weight) brings backs past 28 from 0.68 to 0.82 of projection (Die Nasty 0.69 to 0.87), their
+    squared error down 13% (11%), everyone else unchanged; factors by season instead did the same with 15 noisy numbers."""
+    cal, cell = factors(H.assign(pred3=H.p1 + H.p2 + H.p3, act3=H.a1 + H.a2 + H.a3))
+    f = row_factor(cal, cell, H)
+    ab = pd.cut(H.age, SA_BANDS, labels=SA_LABELS)
+    rb = H.pos.eq('RB').values
+    g, grb = {}, {}
+    for a in SA_LABELS:
+        m = (ab == a).values
+        g[a] = []
+        for h in range(1, 6):
+            num, den = H[f'a{h}'].values[m].sum(), (H[f'p{h}'].values[m] * f[m]).sum()
+            g[a].append(round(float((num + SA_SHRINK * den) / (den + SA_SHRINK * den)), 3))
+        mr = m & rb
+        num = sum(H[f'a{h}'].values[mr].sum() for h in range(1, 6))
+        den = sum((H[f'p{h}'].values[mr] * f[mr]).sum() * g[a][h - 1] for h in range(1, 6))
+        mult = (num + SA_SHRINK * den) / (den + SA_SHRINK * den) if den > 0 else 1.0
+        grb[a] = [round(float(x * mult), 3) for x in g[a]]
+    sa = {'bands': SA_BANDS, 'labels': SA_LABELS, 'factors': g, 'factors_rb': grb}
+    r5 = (np.column_stack([H[f'p{h}'].values for h in range(1, 6)]) * f[:, None] * season_age_matrix(sa, H.age, H.pos)).sum(axis=1)
+    a5 = sum(H[f'a{h}'].values for h in range(1, 6))
+    below, above = np.linalg.lstsq(np.c_[np.minimum(r5, KNEE), np.maximum(0, r5 - KNEE)], a5, rcond=None)[0]
+    return {**sa, 'top': {'knee': KNEE, 'below': round(float(below), 3), 'above': round(float(above), 3)}}
+
+
 def measured(C, replay):
     """The check's actual three seasons as the replays measured them (percentage points; a season not played adds 0)."""
     m = pd.read_csv(replay).set_index(['pid', 'season']).d_title * 100
@@ -75,9 +127,9 @@ def apply(O, C, replay=None, season_age=None):
     yg = young(O.exp)
     f = np.array([cell.get((p, r if y else b), cal[p]) for p, b, r, y in zip(O.pos, band, rd, yg)])
     sa = json.load(open(season_age)) if season_age else None
-    ab = pd.cut(O.age - 0.25, sa['bands'], labels=sa['labels']) if sa else None
+    G = season_age_matrix(sa, O.age - 0.25, O.pos) if sa else None      # RBs' own factors since Nov 30, evening
     for h, c in enumerate(yrs):
-        O[c] = O[c] * f * (np.array([sa['factors'][a][h] for a in ab]) if sa else 1.0)
+        O[c] = O[c] * f * (G[:, h] if sa else 1.0)
     tp = sa.get('top') if sa else None
     if tp:                                    # the top pulled in (horizon_check.py, Nov 30)
         r = O[yrs].sum(axis=1).values

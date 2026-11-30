@@ -1,0 +1,157 @@
+"""The boosted half of the trade check's projection (Nov 30, 2026, evening; Colin: "Yes put the mix in").
+
+Each player's title odds 1-5 seasons ahead from a gradient-boosted tree model (LightGBM, tweedie loss, one model for
+every position and season ahead), mixed half and half with the Marcel-style projection in dynasty_title.py. Held out
+(fair_test.py, base seasons 2014-2020, players in ten groups, every method with its own recalibration), the mix beat
+the Marcel-style projection with comparables for RBs (the page before): trade accuracy 85.8% to 86.6% in Super Dynasty
+and 85.9% to 86.7% in Die Nasty, squared error -3.8% and -4.2% (with backs' own age multiplier, recal.fit_chain); most
+of the gain in players' first two NFL seasons and at RB (README, "Fair tests"). The boosted model alone only ties; the
+two miss in different places.
+
+What it sees, for each player at week 12 of a base season (2013-2024 to fit, 2026 now):
+- production: his level (shrunk, as in dynasty_title.py) and raw level above the position's level, points a game this
+  season through week 12 and in each of the two seasons before, games in each, weighted games, availability;
+- age, NFL seasons, draft pick (undrafted as 300);
+- usage, 3:2:1 by games like the level (nflverse weekly stats and ffopportunity's expected points): expected points a
+  game, targets, carries, air yards, rushing and passing yards and attempts a game, his share of his teams' targets,
+  carries and air yards (and of targets this season alone);
+- the contract in force at the base season (nflverse's copy of OverTheCap's historical contracts: the latest signed in
+  or before it): cap share, years left, rookie deal, guaranteed share;
+- his team's points a game through week 12.
+Players hurt all of the base season (no games yet) aren't in what it was fitted or tested on, so they keep the
+Marcel-style projection alone (dynasty_title.py).
+
+Data: /tmp/nfl/raw from fit/download.py, plus contracts.parquet (nflverse-data release "contracts",
+historical_contracts.parquet).
+"""
+import numpy as np
+import pandas as pd
+
+RAW = '/tmp/nfl/raw'
+POSL = ['QB', 'RB', 'WR', 'TE']
+SHARE = 0.5                    # the boosted model's share of the projection (fair_test.py: 0.5 chosen in 6 of 7 seasons)
+SETTINGS = dict(objective='tweedie', tweedie_variance_power=1.3, learning_rate=0.03, n_estimators=500, num_leaves=15,
+                min_child_samples=40, subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0)
+FEATS = ['lvl', 'lvl_raw', 'xlevel', 'age', 'avail', 'g', 'g1', 'g2', 'n', 'exp', 'logpick', 'tgt_pg', 'car_pg', 'air_pg',
+         'rush_pg', 'att_pg', 'pyd_pg', 'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg',
+         'c_apy', 'c_left', 'c_rookie', 'c_gtd']
+GFEATS = FEATS + ['posc', 'h']
+NF, SEED = 10, 2026            # player groups for held-out checks
+
+
+def usage_rows(d, te_bonus, week_now):
+    """Per player-season: through week 12 (e) and full-season (f) sums of usage, expected points and team totals."""
+    cols = ['player_id', 'season', 'week', 'season_type', 'team', 'targets', 'receptions', 'receiving_air_yards', 'carries',
+            'rushing_yards', 'attempts', 'passing_yards']
+    W = []
+    for y in range(2012, 2027):
+        s = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=cols)
+        s = s[(s.season_type == 'REG') & (s.week <= 17)].drop(columns='season_type')
+        tm = s.groupby(['team', 'week'])[['targets', 'carries', 'receiving_air_yards']].sum().add_prefix('tm_').reset_index()
+        W.append(s.merge(tm, on=['team', 'week'], how='left'))
+    W = pd.concat(W, ignore_index=True)
+    W['player_id'] = W.player_id.astype(str)
+    d = d[['player_id', 'season', 'week', 'pts_lg', 'xpts', 'receptions', 'position']].copy()
+    d['xpts_lg'] = d.xpts + np.where(d.position == 'TE', te_bonus * d.receptions.fillna(0), 0.0)
+    W = d.drop(columns=['receptions']).merge(W, on=['player_id', 'season', 'week'], how='left')
+    num = ['pts_lg', 'xpts_lg', 'targets', 'receptions', 'receiving_air_yards', 'carries', 'rushing_yards', 'attempts',
+           'passing_yards', 'tm_targets', 'tm_carries', 'tm_receiving_air_yards']
+    W[num] = W[num].fillna(0.0)
+    W['g'] = 1
+    e = W[W.week <= week_now].groupby(['player_id', 'season'])[num + ['g']].sum()
+    f = W.groupby(['player_id', 'season'])[num + ['g']].sum()
+    return e, f, num
+
+
+def team_scoring(week_now):
+    """Each team's points a game through week 12 of each season."""
+    s = pd.read_parquet(f'{RAW}/sched.parquet')
+    s = s[(s.game_type == 'REG') & (s.week <= week_now) & s.home_score.notna()]
+    a = pd.concat([s[['season', 'home_team', 'home_score']].set_axis(['season', 'team', 'pf'], axis=1),
+                   s[['season', 'away_team', 'away_score']].set_axis(['season', 'team', 'pf'], axis=1)])
+    return a.groupby(['season', 'team']).pf.mean()
+
+
+def contracts():
+    c = pd.read_parquet(f'{RAW}/contracts.parquet', columns=['gsis_id', 'year_signed', 'years', 'value', 'apy_cap_pct', 'guaranteed', 'draft_year'])
+    c = c[c.gsis_id.notna() & (c.year_signed > 1990)].copy()
+    c['gsis_id'] = c.gsis_id.astype(str)
+    return c.sort_values(['gsis_id', 'year_signed', 'value'])
+
+
+def add_features(B, d, LV, te_bonus, week_now):
+    """B: dynasty_title.py's base rows (player_id, t, pos, level, level_raw, p1, g1, p2, g2, pick, ...); d: its weekly
+    points (pts_lg, xpts). Usage and expected points 3:2:1 like the level, recent seasons apart, draft, contract, team."""
+    e, f, num = usage_rows(d, te_bonus, week_now)
+    E = e.reindex(list(zip(B.player_id, B.t))).fillna(0.0).values
+    F1 = f.reindex(list(zip(B.player_id, B.t - 1))).fillna(0.0).values
+    F2 = f.reindex(list(zip(B.player_id, B.t - 2))).fillna(0.0).values
+    S = pd.DataFrame(3 * E + 2 * F1 + F2, columns=num + ['g'], index=B.index)
+    n = S.g.replace(0, np.nan)
+    lv = B.pos.map(LV)
+    B = B.copy()
+    B['xlevel'] = S.xpts_lg / n - lv
+    B['tgt_pg'] = S.targets / n
+    B['car_pg'] = S.carries / n
+    B['air_pg'] = S.receiving_air_yards / n
+    B['rush_pg'] = S.rushing_yards / n
+    B['att_pg'] = S.attempts / n
+    B['pyd_pg'] = S.passing_yards / n
+    B['tshare'] = S.targets / S.tm_targets.replace(0, np.nan)
+    B['rshare'] = S.carries / S.tm_carries.replace(0, np.nan)
+    B['ashare'] = S.receiving_air_yards / S.tm_receiving_air_yards.replace(0, np.nan)
+    Ed = pd.DataFrame(E, columns=num + ['g'], index=B.index)
+    B['ppg_t'] = (Ed.pts_lg / Ed.g.replace(0, np.nan)) - lv
+    B['ppg_1'] = (B.p1 / B.g1.replace(0, np.nan)) - lv
+    B['ppg_2'] = (B.p2 / B.g2.replace(0, np.nan)) - lv
+    B['tshare_t'] = Ed.targets / Ed.tm_targets.replace(0, np.nan)
+    B['lvl'] = B.level - lv
+    B['lvl_raw'] = B.level_raw - lv
+    B['logpick'] = np.log(B.pick.clip(1, 300))
+    tm = d[d.week <= week_now].sort_values('week').groupby(['player_id', 'season']).team.last()    # his last team in t
+    ts = team_scoring(week_now)
+    B['tm_ppg'] = [ts.get((t, tm.get((p, t))), np.nan) for p, t in zip(B.player_id, B.t)]
+    C = contracts()
+    cd = {k: g[['year_signed', 'years', 'value', 'apy_cap_pct', 'guaranteed', 'draft_year']].values for k, g in C.groupby('gsis_id')}
+    ca, cl, cr, cg = [], [], [], []
+    for p, t in zip(B.player_id, B.t):
+        v = cd.get(p)
+        if v is None or not (v[:, 0] <= t).any():
+            ca.append(np.nan); cl.append(np.nan); cr.append(np.nan); cg.append(np.nan)
+            continue
+        r = v[v[:, 0] <= t][-1]
+        ca.append(r[3]); cl.append(np.clip(r[0] + r[1] - 1 - t, -1, 6)); cr.append(float(r[0] == r[5]))
+        cg.append(r[4] / r[2] if r[2] and r[2] > 0 else np.nan)
+    B['c_apy'], B['c_left'], B['c_rookie'], B['c_gtd'] = ca, cl, cr, cg
+    B['posc'] = B.pos.map({p: i for i, p in enumerate(POSL)})
+    return B
+
+
+def folds(player_ids):
+    """Each player's group (0-9) for held-out checks: the same draw in fair_test.py and dynasty_title.py."""
+    ids = np.sort(pd.Series(player_ids).unique())
+    return dict(zip(ids, np.random.default_rng(SEED).integers(0, NF, len(ids))))
+
+
+def stacked(D, target='y'):
+    """One row per base row and season ahead (1-5) whose outcome season is complete (2025 the last)."""
+    rows = []
+    for h in range(1, 6):
+        q = D[D.t <= 2025 - h] if target == 'y' else D[(D.t <= 2025 - h) & D[f'ar{h}']]
+        rows.append(q.assign(h=h, yy=q[f'{target}{h}'].values))
+    return pd.concat(rows)
+
+
+def fit(D, n_jobs=2, settings=None, feats=None):
+    """Fit on base rows D (with add_features' columns and y1-y5, the line's title odds each season ahead)."""
+    import lightgbm as lgb
+    st = stacked(D)
+    feats = feats or GFEATS
+    return lgb.LGBMRegressor(verbose=-1, n_jobs=n_jobs, random_state=7, **(settings or SETTINGS)).fit(
+        st[feats], st.yy, categorical_feature=['posc'] if 'posc' in feats else 'auto')
+
+
+def predict(model, X, feats=None):
+    """n x 5: title odds 1-5 seasons ahead (the line's unit, before recalibration)."""
+    feats = feats or GFEATS
+    return np.column_stack([np.maximum(0, model.predict(X.assign(h=h)[feats])) for h in range(1, 6)])

@@ -87,6 +87,12 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   out the No. 2 back) and recalibrates players in their first two seasons by draft round; later seasons count 8% less a
   year (Colin); and `fit/contender.py` measured the contender edge (a top-four team gets 8-14% more title odds from the
   same points, the weakest two 11-36% less), shown under each trade for 2027.
+- Nov 30 2026 (evening; Colin: "we're being overly quick to reject potential improvements... be thoughtful about how
+  you're testing best possible version"): `fit/ktc/fair_test.py` re-tests every projection idea on one held-out design
+  with its own recalibration, on trade accuracy and squared error. Adopted: half Marcel-style (every position, RBs too)
+  and half a boosted tree model (`fit/ktc/boosted.py`: usage, draft pick, contract, team scoring), trade accuracy 85.8%
+  to 86.6% (Super Dynasty) and 85.9% to 86.7% (Die Nasty), squared error -3.8% and -4.2%; RBs past 28 get their own age
+  multiplier. Age curves, the points-a-game split and the big-season curve stay out (fit/ktc/README.md, "Fair tests").
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
