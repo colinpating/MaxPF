@@ -1,6 +1,6 @@
 """KTC (crowdsourced superflex, .5 PPR; top 47, Nov 29 2026) against projected title odds over the next seasons in
 Colin's superflex league, with each position's projections recalibrated on the held-out check to the title odds the
-replays measured (recal.py).
+replays measured (recal.py), and later seasons discounted 8% a year (recal.discount).
 
 The base comparison is KTC's TE+ (one TE premium), the setting closest to the league's +0.75 a catch for tight ends.
 A page fetch serves only KTC's no-premium values; the site raises TEs to TE+ in the browser, with the formula in its
@@ -37,9 +37,10 @@ def main():
     ap.add_argument('--tep', type=int, default=1)
     a = ap.parse_args()
     C = pd.read_csv('dynasty_title_check.csv')
-    O, cal, cell = recal.apply(pd.read_csv('dynasty_title.csv'), C, '/home/claude/maxpf/fit/ktc/replay_title_odds_sf.csv')
+    O0, cal, cell = recal.apply(pd.read_csv('dynasty_title.csv'), C, '/home/claude/maxpf/fit/ktc/replay_title_odds_sf.csv')
     print('recalibration (actual / predicted, three seasons):', {p: round(v, 3) for p, v in cal.items()})
-    print('by age:', {f'{p} {b}': round(v, 2) for (p, b), v in cell.items()})
+    print('by age, and by draft round for players in their first two seasons:', {f'{p} {b}': round(v, 2) for (p, b), v in cell.items()})
+    O = recal.discount(O0)
     yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]
     norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', re.sub(r"[^a-z ]", '', s.lower())).strip()
     K = pd.read_csv(KTC_FILE)
@@ -72,6 +73,16 @@ def main():
     print('KTC furthest below the line (cheapest):'); print(V.sort_values('gap').head(10)[cols].round(1).to_string(index=False))
     V.to_csv('ktc_vs_dynasty_title' + ('_tep' if a.tep else '') + '.csv', index=False)
     print(M[M.rookie][['name', 'pos', 'ktc', 'title5']].round(1).to_string(index=False))
+    # the discount rate KTC prices at: the rate whose five-season total its values follow best (veterans)
+    O0['key'] = O0.name.map(norm)
+    U = V[['key', 'ktc']].merge(O0[['key'] + yrs], on='key')
+    fit = []
+    for rate in (0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.4, 0.5):
+        x = U[yrs].values @ recal.weights([c[1:] for c in yrs], rate)
+        b = np.polyfit(x, U.ktc, 1); r = U.ktc - np.polyval(b, x)
+        fit.append((rate, 1 - (r @ r) / ((U.ktc - U.ktc.mean()) ** 2).sum(), pd.Series(x).corr(U.ktc, method='spearman')))
+    print('KTC against five-season title odds at each discount rate (veterans):',
+          '; '.join(f'{r:.0%}: R2 {a:.3f}, rank {c:.3f}' for r, a, c in fit))
 
 
 if __name__ == '__main__':

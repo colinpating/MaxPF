@@ -11,6 +11,14 @@ title odds at the replays' straight-line rate, the unit the prospect model and M
 the prospect model on Nov 29, the curve's lower levels ranked players' title odds over three seasons slightly worse
 than the line, whose higher bar already rewards big seasons (NFL-prospect-model NEXT_STEPS.md, "Big-season target").
 
+Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came out the No. 2 back):
+- Every past season is cut at week 12, where 2026 is, so a 2026 player's comparables had as many games behind their
+  numbers as he has (before, a full past season stood against 11 weeks of 2026).
+- The production level is pulled toward the position's typical level by 12 games' weight (3:2:1 weighted, so four
+  games of the latest season): six games at 14.9 a game count as 12.0. Held out, short runs at high levels had been
+  over-projected by a fifth to a third against everyone else; ranking accuracy is unchanged (0.558 either way).
+- recal.py recalibrates players in their first two seasons by draft round (see there).
+
 usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
 """
 import sys
@@ -31,7 +39,8 @@ K = 0.0712 if LG == 'sf' else 0.0862
 TE_BONUS = 0.75 if LG == 'sf' else 0.0      # extra points a catch for tight ends
 SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
-POSS_NOW = 11                  # 2026 through week 12
+WEEK_NOW, POSS_NOW = 12, 11    # 2026 through week 12: 11 games; every past base season is cut at the same week
+SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
 H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
 
@@ -39,35 +48,56 @@ d = weekly('/tmp/nfl/raw', 2012, 2026)
 d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])].copy()
 d['pts_lg'] = d.pts + np.where(d.position == 'TE', TE_BONUS * d.receptions.fillna(0), 0.0)
 pos = d.groupby('player_id').position.agg(lambda s: s.value_counts().index[0])
-S = d.groupby(['player_id', 'season']).agg(name=('player_display_name', 'last'), g=('pts', 'size'), pts=('pts_lg', 'sum'),
-                                             birth=('birth_date', 'first'), rookie=('rookie_season', 'first')).reset_index()
-S['pos'] = S.player_id.map(pos)
-# each season's title odds, percentage points: the straight line at the measured levels, or the replays' curve
-S['value'] = (K * np.maximum(0.0, S.pts - S.pos.map(LV) * S.g) if LINE
-              else curve.title_odds(S.pts.values, S.g.values, S.pos.values, LG))
-idx = S.set_index(['player_id', 'season'])
+info = d.groupby('player_id').agg(name=('player_display_name', 'last'), birth=('birth_date', 'first'),
+                                  rookie=('rookie_season', 'first'), pick=('draft_pick', 'first'))
+info['pos'] = pos
 
-# one row per player and base season t: production over t-1 and t, age, games played; outcomes t+1..t+5
-rows = []
-for (pid, t), r in idx.iterrows():
-    prev = idx.loc[(pid, t - 1)] if (pid, t - 1) in idx.index else None
-    prev2 = idx.loc[(pid, t - 2)] if (pid, t - 2) in idx.index else None
-    g0, p0 = (prev.g, prev.pts) if prev is not None else (0, 0.0)
-    g00, p00 = (prev2.g, prev2.pts) if prev2 is not None else (0, 0.0)
-    poss_t = POSS_NOW if t == 2026 else POSS
-    poss_prev = POSS if (prev is not None or (pd.notna(r.rookie) and t - 1 >= r.rookie)) else 0
-    den = 3 * r.g + 2 * g0 + g00          # three seasons, the latest counted three times, the one before twice
-    rows.append(dict(player_id=pid, name=r['name'], pos=r.pos, t=t, g=r.g, g_prev=g0, level=(3 * r.pts + 2 * p0 + p00) / den if den else np.nan,
-                     avail=(r.g + g0) / (poss_t + poss_prev), age=(pd.Timestamp(int(t), 9, 1) - pd.to_datetime(r.birth)).days / 365.25 if pd.notna(r.birth) else np.nan,
-                     **{f'y{h}': float(idx.loc[(pid, t + h)].value) if (pid, t + h) in idx.index else 0.0 for h in range(1, H + 1)}))
-B = pd.DataFrame(rows).dropna(subset=['level', 'age'])
-# the base for 2026 players: 2026 so far with 2025 (players hurt all of 2026 keep their 2025 line)
-hurt = S[(S.season == 2025) & ~S.player_id.isin(S[S.season == 2026].player_id)]
-for _, r in hurt.iterrows():
-    p24 = idx.loc[(r.player_id, 2024)] if (r.player_id, 2024) in idx.index else None
-    lv = (2 * r.pts + (p24.pts if p24 is not None else 0.0)) / (2 * r.g + (p24.g if p24 is not None else 0))
-    B = pd.concat([B, pd.DataFrame([dict(player_id=r.player_id, name=r['name'], pos=r.pos, t=2026, g=0, g_prev=r.g, level=lv,
-                                         avail=r.g / (POSS_NOW + POSS), age=(pd.Timestamp(2026, 9, 1) - pd.to_datetime(r.birth)).days / 365.25 if pd.notna(r.birth) else np.nan)])])
+
+def seasons(x):
+    return x.groupby(['player_id', 'season']).agg(g=('pts', 'size'), pts=('pts_lg', 'sum')).reset_index()
+
+
+FULL = seasons(d)
+FULL['pos'] = FULL.player_id.map(pos)
+# each season's title odds, percentage points: the straight line at the measured levels, or the replays' curve
+FULL['value'] = (K * np.maximum(0.0, FULL.pts - FULL.pos.map(LV) * FULL.g) if LINE
+                 else curve.title_odds(FULL.pts.values, FULL.g.values, FULL.pos.values, LG))
+
+
+def build():
+    """One row per player and base season t: production through week 12 of t with the full seasons t-1 and t-2,
+    age, share of games played, draft pick and NFL seasons before t; outcomes t+1..t+5 (full seasons)."""
+    base = seasons(d[d.week <= WEEK_NOW]).rename(columns={'season': 't'})
+    f = FULL[['player_id', 'season', 'g', 'pts']]
+    p1 = f.rename(columns={'season': 't', 'g': 'g1', 'pts': 'p1'}).assign(t=lambda z: z.t + 1)
+    p2 = f.rename(columns={'season': 't', 'g': 'g2', 'pts': 'p2'}).assign(t=lambda z: z.t + 2)
+    B = base.merge(p1, on=['player_id', 't'], how='left').merge(p2, on=['player_id', 't'], how='left')
+    # players hurt all of 2026 so far keep their 2025 and 2024 lines
+    hurt = FULL[(FULL.season == 2025) & ~FULL.player_id.isin(FULL[FULL.season == 2026].player_id)][['player_id']]
+    hurt = hurt.assign(t=2026, g=0, pts=0.0).merge(p1, on=['player_id', 't'], how='left').merge(p2, on=['player_id', 't'], how='left')
+    B = pd.concat([B, hurt], ignore_index=True)
+    B[['g1', 'g2', 'p1', 'p2']] = B[['g1', 'g2', 'p1', 'p2']].fillna(0)
+    B['n'] = 3 * B.g + 2 * B.g1 + B.g2                       # three seasons, the latest counted three times
+    B['level_raw'] = (3 * B.pts + 2 * B.p1 + B.p2) / B.n.replace(0, np.nan)
+    I = info.reindex(B.player_id)
+    B['name'], B['pos'] = I.name.values, I.pos.values
+    ok = (B.g + B.g1 >= 4) & B.level_raw.notna()
+    typical = (B.level_raw * B.n)[ok].groupby(B.pos[ok]).sum() / B.n[ok].groupby(B.pos[ok]).sum()
+    B['level'] = (B.n * B.level_raw + SHRINK * B.pos.map(typical)) / (B.n + SHRINK)
+    B['age'] = (pd.to_datetime(B.t.astype(str) + '-09-01') - pd.to_datetime(I.birth.values)).dt.days.values / 365.25
+    B['pick'] = I.pick.fillna(300).values                    # undrafted: 300
+    B['exp'] = B.t - I.rookie.values                         # NFL seasons before t (0: a rookie in t)
+    poss_prev = np.where((B.g1 > 0) | (B.t - 1 >= I.rookie.values), POSS, 0)
+    B['avail'] = (B.g + B.g1) / (POSS_NOW + poss_prev)
+    B['g_prev'] = B.g1
+    for h in range(1, H + 1):
+        y = FULL[['player_id', 'season', 'value']].rename(columns={'season': 't', 'value': f'y{h}'}).assign(t=lambda z: z.t - h)
+        B = B.merge(y, on=['player_id', 't'], how='left')
+        B[f'y{h}'] = B[f'y{h}'].fillna(0.0)
+    return B.dropna(subset=['level', 'age']).reset_index(drop=True), typical
+
+
+B, TYPICAL = build()
 
 
 def predict(comps, h, x):
@@ -90,20 +120,21 @@ def predict(comps, h, x):
 
 
 if __name__ == '__main__':
+    print('typical levels the small samples are pulled toward:', {p: round(v, 2) for p, v in TYPICAL.items()})
     comps_all = {p: B[(B.pos == p) & (B.t <= 2024) & (B.t >= 2013)] for p in LV}
     # held out by base season: players with any value in t-1..t, predicted from the other seasons' players
     chk = []
     for t in range(2016, 2023):
         for p in LV:
             c = comps_all[p][comps_all[p].t != t]
-            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
+            tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]          # none of his own seasons
                 pr = [predict(cx, h, x) for h in (1, 2, 3)]
                 gn = POSS * min(1.0, x.avail)
-                naive = (K * max(0.0, x.level - LV[p]) * gn if LINE else float(curve.title_odds(x.level * gn, gn, p, LG)[0]))
-                chk.append(dict(player_id=x.player_id, pos=p, t=t, name=x['name'], age=x.age, pred3=sum(pr), naive3=3 * naive,
-                                act3=x.y1 + x.y2 + x.y3))
+                naive = (K * max(0.0, x.level_raw - LV[p]) * gn if LINE else float(curve.title_odds(x.level_raw * gn, gn, p, LG)[0]))
+                chk.append(dict(player_id=x.player_id, pos=p, t=t, name=x['name'], age=x.age, n=x.n, pick=x.pick, exp=x.exp,
+                                level=x.level_raw, pred3=sum(pr), naive3=3 * naive, act3=x.y1 + x.y2 + x.y3))
     C = pd.DataFrame(chk)
     from scipy.stats import spearmanr
     print('held out by base season 2016-2022: rank correlation with what they produced over the next three seasons')
@@ -123,12 +154,13 @@ if __name__ == '__main__':
     out = []
     for _, x in now.iterrows():
         pr = [predict(comps_all[x.pos], h, x) for h in range(1, H + 1)]
-        out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), age=round(x.age + 0.25, 1), level=round(x.level, 2), avail=round(x.avail, 2),
-                        **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))
+        out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), age=round(x.age + 0.25, 1),
+                        level=round(x.level_raw, 2), level_used=round(x.level, 2), avail=round(x.avail, 2), pick=int(x.pick),
+                        exp=int(x.exp) if pd.notna(x.exp) else None, **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))
     O = pd.DataFrame(out)
     for h in range(1, H + 1):
         O[f't{2026 + h}'] = O[f'v{2026 + h}'].round(2)          # percentage points of title odds
     O['title3'] = O[['t2027', 't2028', 't2029']].sum(axis=1).round(1)
     O['title5'] = O[[f't{y}' for y in range(2027, 2032)]].sum(axis=1).round(1)
     O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}{"_curve" if CURVE else ""}.csv', index=False)
-    print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'avail', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))
+    print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'level_used', 'avail', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))

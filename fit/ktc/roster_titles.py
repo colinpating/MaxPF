@@ -6,6 +6,8 @@ values (ktc_sf_top47_*.csv, TE+ by compare_ktc.tep_value) and each veteran's gap
 (ktc_vs_dynasty_title_tep.csv), Super Dynasty only. Rosters come from the MaxPF page's latest.json (tools/publish.py); draft picks, with their title odds,
 from pick_values.py (pick_values.json beside the projections, if it is there).
 
+Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
+
 A player needs 4 games over 2025-26 to be valued (the held-out check had the same floor); fewer and he shows as
 unvalued rather than taking a projection from one or two games.
 
@@ -30,7 +32,7 @@ def league_values(suf):
     key = 'sf' if suf == '' else '1qb'
     O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
                                f'/home/claude/maxpf/fit/ktc/replay_title_odds_{key}.csv')
-    return O
+    return recal.discount(O)
 
 
 ORD = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}
@@ -46,9 +48,11 @@ def pick_rows(L, key):
         except FileNotFoundError:
             PICKS = {}
     out = []
+    w = recal.weights(range(2027, 2032))
     for p in PICKS.get(key, {}).get('picks', []):
         r = p['round']
-        out.append({'n': f"{p['season']} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': p['t'], 't5': p['t5'],
+        t = [round(v * x, 2) for v, x in zip(p['t'], w)]          # the same discount as the players'
+        out.append({'n': f"{p['season']} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t), 1),
                     'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"})
     return out
 
@@ -109,7 +113,7 @@ def main():
             if key in lineup:
                 lineup[key] += int(n)
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
-                               'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'players': rows,
+                               'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'disc': recal.DISCOUNT, 'players': rows,
                                'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']
         print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('f') == 'few' for z in rows)} with few games, "

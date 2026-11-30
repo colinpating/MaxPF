@@ -1,4 +1,4 @@
-# Title odds over the next five seasons: KTC, rosters, picks and trades (Nov 29, 2026)
+# Title odds over the next five seasons: KTC, rosters, picks and trades (Nov 29-30, 2026)
 
 Colin asked whether KeepTradeCut reflects positional differences, then for every rostered player and pick valued in
 the same unit on a page for checking trades. The scripts ran from a scratch folder (/tmp/nfl/ktc) with nflverse weekly
@@ -15,7 +15,11 @@ Nasty QB 18.02, RB 9.02, WR 9.78, TE 7.77, 0.0862). The projections are then rec
 replays measured (`replay_title_odds_<league>.csv`: each player-season's d_title), the yardstick the prospect model's
 title odds are fitted to, so veterans, past rookies and 2027 prospects are all in the same unit. Against it the straight
 line runs about 10% low in Super Dynasty and about 10% high in Die Nasty (backs and receivers). Five-season title odds
-add up 2027-31.
+add up 2027-31, each season after 2027 counted 8% less a year (2028 0.93, 2029 0.86, 2030 0.79, 2031 0.74; Colin, Nov
+30: a title sooner is worth more, and everything is less certain further out). The rate is a choice, not a fit: KTC's
+values follow the five-season totals about as well at any rate from 0% to 20% (R2 0.545 at 0%, 0.542 at 8%, 0.537 at
+20%), so the market doesn't pin it down either. Totals fall about 12% for players under 23 and 9% past 30: the
+projections already fade older players, so the discount moves young against old only a little.
 
 `curve.py` holds the replays' big-season curve (100 x k x (v / 100) ^ g above lower levels, g 1.72 and 1.77), which
 rises faster than points for big seasons. On Nov 29 night the page briefly used it (Colin asked for the stud premium),
@@ -28,18 +32,31 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 - `curve.py`: the curve above.
 - `dynasty_title.py [sf|1qb] [--curve]`: each player's title odds 1-5 seasons ahead from comparable players at his
   position, seasons 2013-2025, weighted by closeness in points a game (last three seasons, 3:2:1), age and share of games
-  played. Held out by base season 2016-2022, its three-season projection ranks players at 0.66 against 0.58 for holding
-  the last seasons flat in Super Dynasty (QB 0.62 and 0.63, RB 0.64 and 0.55, WR 0.72 and 0.62, TE 0.60 and 0.53) and
-  0.64 against 0.55 in Die Nasty. QBs are the one place recent seasons held flat do as well. Outputs:
-  `dynasty_title_2026-11-29.csv`, `dynasty_title_1qb_2026-11-29.csv`.
+  played. Since Nov 30 (Colin: Jonah Coleman, a 4th-round rookie with six games at 14.9 a game, came out the No. 2 back
+  at 20.5): every past base season is cut at week 12, where 2026 is, so comparables have as many games behind their
+  numbers; and each player's points a game are pulled toward the position's typical level by 12 weighted games (four
+  games of the latest season), so Coleman's 14.9 counts as 12.0. Tested held out (2016-22, the same players, against
+  the replays' measured title odds): ranking accuracy unchanged (0.558 Super Dynasty with or without the pull, 0.485
+  against 0.487 Die Nasty), while players with short runs and high levels (few of them), over-projected by a fifth to a
+  third against everyone else before, come out within about a tenth in Super Dynasty and a fifth in Die Nasty; a heavier
+  pull ranked no better. Tried and dropped: expected points from usage in the level, and draft pick or games played as
+  comparable dimensions (none ranked better). Held out by base season 2016-2022, the three-season projection ranks players at 0.66 against 0.57 for holding
+  the last seasons flat in Super Dynasty (QB 0.60 and 0.59, RB 0.65 and 0.55, WR 0.71 and 0.61, TE 0.61 and 0.54) and
+  0.63 against 0.55 in Die Nasty. QBs are the one place recent seasons held flat do as well. Outputs:
+  `dynasty_title_2026-11-30.csv`, `dynasty_title_1qb_2026-11-30.csv`.
 - `recal.py`: recalibrates each position, and each age band within it, on that held-out check, to the title odds the
   replays measured for those seasons (it under-projected players under 24 and over-projected backs and receivers past
-  30). Super Dynasty factors: QB 1.09, RB 1.01, TE 1.16, WR 1.18.
+  30). Since Nov 30, players in their first two NFL seasons go by draft round instead of age band, all positions
+  together: tested a season at a time, the age bands left young players from rounds 1-3 about a sixth too low and young
+  day-3 and undrafted players about a quarter too high; by round both come out right and young players rank better
+  (0.538 against 0.528 Super Dynasty, 0.467 against 0.459 Die Nasty). Super Dynasty factors: QB 1.08, RB 1.05, TE
+  1.14, WR 1.16; in a player's first two seasons, that times 1.29 for a 1st-round pick, 1.27 for rounds 2-3 and 0.84
+  for later and undrafted. `discount()` applies the 8% a year.
 - `replay_title_odds_sf.csv`, `replay_title_odds_1qb.csv`: the replays' player-seasons, 2015-2025 (from MaxPF's
   fit/title_value.py runs of Nov 29: pid, name, pos, season, points, games, d_title).
-- `compare_ktc.py [--tep 1|0]`: sets KTC against the recalibrated projections. Output:
-  `ktc_vs_dynasty_title_tep_2026-11-29.csv` (TE+, the base); `ktc_vs_dynasty_title_2026-11-29.csv` is the first,
-  no-premium run.
+- `compare_ktc.py [--tep 1|0]`: sets KTC against the recalibrated, discounted projections, and finds the discount
+  rate KTC's values follow best. Output: `ktc_vs_dynasty_title_tep_2026-11-30.csv` (TE+, the base);
+  `ktc_vs_dynasty_title_2026-11-30.csv` without the premium.
 - `rookie_ranks.py`: FantasyPros' post-draft consensus rookie rankings of the 2021-2025 classes (from DynastyProcess's
   archive, files/db_fpecr.parquet) matched to NFL draft slots: `rookie_ranks_2021-2025.csv`.
 - `pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt] [--curve]`: every 2027 and 2028 pick in
@@ -47,8 +64,9 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   spot, and the past rookies behind each spot of the rebuilt drafts).
 - `roster_titles.py <latest.json> <out.json>`: every rostered player and pick in both leagues (rosters from the MaxPF
   page's latest.json, which tools/publish.py writes), with KTC TE+ and the gap to the TE+ line in Super Dynasty, and
-  each league's lineup. A player needs 4 games over 2025-26 to be valued. Output: `roster_titles_2026-11-29.json`, the
-  page's data (`python3 page/build.py roster_titles_2026-11-29.json index.html`).
+  each league's lineup, players and picks discounted alike. A player needs 4 games over 2025-26 to be valued. Output:
+  `roster_titles_2026-11-30.json`, the page's data (`python3 page/build.py roster_titles_2026-11-30.json index.html`).
+  `pick_values_2026-11-29.json` holds the picks undiscounted.
 - `ktc_sf_top47_2026-11-29.csv`: KTC's dynasty rankings as a page fetch serves them: crowdsourced superflex, .5 PPR, no
   TE premium, its top 47 players.
 
@@ -59,14 +77,16 @@ KTC applies its TE premium in the browser (a cookie picks the tier), so a page f
 list length) + 50, capped at 9,998; other positions keep their values. Bowers 7,955 -> 8,804, McBride 7,025 -> 7,786,
 Loveland 5,612 -> 6,244. Not yet checked against the live TE+ numbers (that needs the page in a browser).
 
-Results, 43 veterans (rookies left out):
-- One line for all four positions: KTC = 4,700 + 162 x five-season title odds, R2 0.55. At the same title odds,
-  against WRs: QBs -230 (se 345), RBs -331 (se 371), TEs -442 (se 596), all within noise. KTC per point of five-season
-  title odds: WR 590, RB 488, QB 473, TE 393.
-- Furthest below the line (cheapest): Puka Nacua (-1,661), De'Von Achane, Ashton Jeanty, Christian McCaffrey, George
-  Pickens, Trey McBride (-1,171), Bucky Irving. Furthest above (dearest): Bijan Robinson (+1,645), Jahmyr Gibbs, Justin
-  Jefferson, Jaxon Smith-Njigba, Josh Allen, Ja'Marr Chase, Caleb Williams (+1,214), Malik Nabers, Matthew Golden, Brock
-  Bowers (+568). The top of KTC's scale runs steeper than title odds; some star premium is fair (see two-for-ones).
+Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix and the discount):
+- One line for all four positions: KTC = 4,687 + 188 x five-season title odds, R2 0.54. At the same title odds,
+  against WRs: QBs -173 (se 346), RBs -434 (se 377), TEs -297 (se 594), all within noise. KTC per point of five-season
+  title odds: WR 680, QB 559, RB 540, TE 475.
+- Furthest below the line (cheapest): Ashton Jeanty (-1,884), Puka Nacua, De'Von Achane, Bucky Irving, George Pickens,
+  Tetairoa McMillan, Christian McCaffrey, Trey McBride (-917). Furthest above (dearest): Bijan Robinson (+1,523), Justin
+  Jefferson, Josh Allen, Jaxon Smith-Njigba, Ja'Marr Chase, Jahmyr Gibbs, Caleb Williams, Malik Nabers, Brock Bowers
+  (+1,071). The top of KTC's scale runs steeper than title odds; some star premium is fair (see two-for-ones).
+- Rookies (not in the line): Jonah Coleman 9.8 at KTC 5,576 (20.5 before the fix), Carnell Tate 6.3 at 5,663, Jeremiyah
+  Love 4.4 at 6,108, Fernando Mendoza 3.1 at 5,934.
 - TE+ against no premium (straight-line run, before the measured recalibration): TEs against WRs went from -867 to
   -126; McBride's gap from -1,481 to -860, Bowers' from 0 to +737.
 - The one-season version (current form only) priced backs about 1,100 below receivers; five seasons with aging close
@@ -127,14 +147,13 @@ So the page scores a trade through each team's lineup (`page/template.html`, tea
 2027-31, the best lineup the league's slots allow (Super Dynasty QB, 2 RB, 2 WR, TE, 3 flex, superflex; Die Nasty QB, 2
 RB, 2 WR, TE, 2 flex; picks fill flex spots), before and after the trade; the four best backups count a quarter of
 their value for the weeks they fill in, deeper backups nothing. The headline is your lineup's change; the plain sum and
-the partner's lineup change (one partner only) sit beside it. Super Dynasty examples (sum, your lineup, theirs):
-Jeanty + Olave for Nacua -1.3, +1.2, -3.9; Olave + Rice for Nacua +9.1, +13.1, -14.0; Jeanty for Pickens + Higgins
-+7.4, -0.5, +2.6. Rosters stay as they are for all five seasons; the bench shares are a judgment, not a fit. A
+the partner's lineup change (one partner only) sit beside it. Super Dynasty example (sum, your lineup, theirs; Nov
+30): Jeanty + Olave for Nacua -3.6, -0.4, -0.9. Rosters stay as they are for all five seasons; the bench shares are a judgment, not a fit. A
 contender's extra edge from the same points (title odds rising faster with team strength) isn't in it: the replays
 gave each player to a random team, so they can't separate it; a replay that records team strength would.
 
 ## Limits
 
-Production, age and games only (no team, quarterback, contract or draft capital, so Jefferson's down seasons count in
-full and 2026 rookies rest on their first games); five seasons undersell the very young, quarterbacks most; KTC's top
-47 only.
+Production, age and games, and draft round in a player's first two seasons (no team, quarterback or contract, so
+Jefferson's down seasons count in full, and 2026 rookies rest on their first games, pulled toward a typical player);
+five seasons undersell the very young, quarterbacks most; KTC's top 47 only.
