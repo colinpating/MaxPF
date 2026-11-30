@@ -1,12 +1,14 @@
 """Dynasty title odds: each veteran's title odds over the next seasons, from comparable players carried forward.
 
 Comparable players: the same position, seasons 2013-2025, weighted by how close they were in production (points a game
-over the last two seasons, the latest counted twice), age and share of games played. What they went on to produce 1-5
+over the last three seasons, counted 3:2:1 from the latest), age and share of games played. What they went on to produce 1-5
 seasons later (nothing for a player out of the league) is averaged with those weights (locally linear in production, so
-the very best aren't pulled toward the middle). Each season is valued at Colin's superflex measured levels (QB 14.80, RB
-9.02, WR 9.78, TE 9.09 with the TE premium) and turned into title odds at the replays' rate, 0.0712 per 100 points.
+the very best aren't pulled toward the middle). Each season is valued at the league's measured levels and turned into
+title odds at the replays' rate:
+  sf  (Super Dynasty): QB 14.80, RB 9.02, WR 9.78, TE 9.09 with the TE premium (+0.75 a catch); 0.0712 per 100 points
+  1qb (Die Nasty):     QB 18.02, RB 9.02, WR 9.78, TE 7.77, half PPR for everyone;              0.0862 per 100 points
 
-usage: python3 dynasty_title.py            (writes /tmp/nfl/ktc/dynasty_title.csv and prints the held-out check)
+usage: python3 dynasty_title.py [sf|1qb]   (writes /tmp/nfl/ktc/dynasty_title[_1qb].csv and the held-out check beside it)
 """
 import sys
 
@@ -16,8 +18,12 @@ import pandas as pd
 sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit')
 from history import weekly
 
-LV = dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225)
-K = 0.0712
+LG = sys.argv[1] if len(sys.argv) > 1 else 'sf'
+assert LG in ('sf', '1qb'), LG
+LV = dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225) if LG == 'sf' else dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475)
+K = 0.0712 if LG == 'sf' else 0.0862
+TE_BONUS = 0.75 if LG == 'sf' else 0.0      # extra points a catch for tight ends
+SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 POSS_NOW = 11                  # 2026 through week 12
 H = 5
@@ -25,7 +31,7 @@ BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2
 
 d = weekly('/tmp/nfl/raw', 2012, 2026)
 d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])].copy()
-d['pts_lg'] = d.pts + np.where(d.position == 'TE', 0.75 * d.receptions.fillna(0), 0.0)
+d['pts_lg'] = d.pts + np.where(d.position == 'TE', TE_BONUS * d.receptions.fillna(0), 0.0)
 pos = d.groupby('player_id').position.agg(lambda s: s.value_counts().index[0])
 S = d.groupby(['player_id', 'season']).agg(name=('player_display_name', 'last'), g=('pts', 'size'), pts=('pts_lg', 'sum'),
                                              birth=('birth_date', 'first'), rookie=('rookie_season', 'first')).reset_index()
@@ -101,18 +107,18 @@ if __name__ == '__main__':
     # by age: are the projections calibrated for young and old players at each position?
     C['ageband'] = pd.cut(C.age, [0, 24, 27, 30, 45], labels=['<24', '24-27', '27-30', '30+'])
     print((C.groupby(['pos', 'ageband'], observed=True)[['pred3', 'act3']].mean().round(0)).unstack('ageband').to_string())
-    C.to_csv('/tmp/nfl/ktc/dynasty_title_check.csv', index=False)
+    C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}.csv', index=False)
     # everyone now: 2027-2031
     now = B[(B.t == 2026)].copy()
     out = []
     for _, x in now.iterrows():
         pr = [predict(comps_all[x.pos], h, x) for h in range(1, H + 1)]
-        out.append(dict(name=x['name'], pos=x.pos, age=round(x.age + 0.25, 1), level=round(x.level, 2), avail=round(x.avail, 2),
+        out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), age=round(x.age + 0.25, 1), level=round(x.level, 2), avail=round(x.avail, 2),
                         **{f'v{2026 + h}': round(v, 1) for h, v in zip(range(1, H + 1), pr)}))
     O = pd.DataFrame(out)
     for h in range(1, H + 1):
         O[f't{2026 + h}'] = (K * O[f'v{2026 + h}'] / 100 * 100).round(2)          # percentage points of title odds
     O['title3'] = O[['t2027', 't2028', 't2029']].sum(axis=1).round(1)
     O['title5'] = O[[f't{y}' for y in range(2027, 2032)]].sum(axis=1).round(1)
-    O.sort_values('title5', ascending=False).to_csv('/tmp/nfl/ktc/dynasty_title.csv', index=False)
+    O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}.csv', index=False)
     print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'avail', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynasty trade check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a trade tool for a dynasty manager, held to a sports desk's graphics standard
+   IDEA a trade laid out on a football field and scored like a box score, season by season
+   PICTURE each side's five-season title odds as a bar down a yard-lined strip of turf, split into seasons, the net figure large beside it
+   COLOUR turf green field with chalk lines, near-black ink on white, pylon orange for what you get; at night the same field under lights
+   TYPE Barlow Condensed 700 for titles and figures, Barlow for text and tables
+   LAYOUT laptop: title row with the league switch, the trade across the full width, then filters and the player table; phone: the same order stacked, with a slim net bar while the table scrolls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1711);--ink:light-dark(#121816,#eaf1ec);--mute:light-dark(#56625a,#a0b3a7);--rule:light-dark(#dbe3dd,#233a2c);--panel:light-dark(#f0f5f1,#12261b);--turf:light-dark(#1b6a39,#14512c);--turf2:light-dark(#20743f,#185a31);--pylon:#ff6a14;--chalk:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big,.tot,.yn{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(36px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+h3{font-size:17px;margin:0 0 6px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.lede{margin:6px 0 0;color:var(--mute);max-width:64ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--turf);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pylon);outline-offset:2px}
+.trade{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px 28px}
+.sides{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px;font-weight:600}
+.sh .from{color:var(--mute);font-weight:500}
+.sh select{min-height:36px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:42px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 12px;border-radius:20px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.chip.get{border-color:var(--pylon)}
+.chip span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.chip i{font-style:normal;color:var(--mute);font-size:19px;line-height:1}
+.empty{color:var(--mute);font-size:15px;align-self:center}
+.clear{margin-left:auto;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.field{background:var(--turf);border-radius:6px;padding:12px 16px 10px;color:var(--chalk)}
+.track{position:relative;padding-bottom:22px;background:repeating-linear-gradient(90deg,var(--turf2) 0 var(--u,10%),transparent var(--u,10%) calc(var(--u,10%) * 2)) 0 0/100% calc(100% - 22px) no-repeat}
+#lines{position:absolute;inset:0;pointer-events:none}
+.yl{position:absolute;top:0;bottom:22px;width:2px;margin-left:-1px;background:rgb(255 255 255/.45)}
+.yl.g{width:4px;margin-left:0;background:#fff}
+.yn{position:absolute;bottom:0;transform:translateX(-50%);font-size:14px;font-weight:600;line-height:20px}
+.yn.g{transform:none}
+.lane{position:relative;z-index:1}
+.lane-l{display:inline-block;margin:6px 0 4px 8px;padding:0 6px;border-radius:4px;background:rgb(8 45 22/.55);font-weight:600;font-size:15px}
+.barrow{position:relative;height:34px}
+.bar{position:absolute;inset:0 auto 0 0;display:flex;border-radius:0 4px 4px 0;overflow:hidden;transition:width .4s ease}
+.bar i{flex:none;height:100%}
+.bar i+i{border-left:2px solid var(--turf)}
+.tot{position:absolute;top:50%;transform:translateY(-50%);font-size:21px;font-weight:700;white-space:nowrap;padding:0 6px;border-radius:4px;background:rgb(8 45 22/.55);transition:left .4s ease}
+.tot.in{background:none}
+.cap{margin:4px 0 0;font-size:13px;color:rgb(255 255 255/.9)}
+.net{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--rule);padding-left:28px}
+.big{font-size:clamp(56px,7vw,80px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.net p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.net .ex{color:var(--ink);font-size:14px}
+.boxw{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+.box tr.n td{font-weight:700;border-bottom:0}
+.warn{grid-column:1/-1;margin:0;font-size:15px;color:var(--mute)}
+.warn:empty{display:none}
+.lhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.lhead h2{margin-right:auto}
+select,input[type=search]{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{width:220px}
+.list td{padding:5px 8px}
+.list td.pl,.list th.pl{text-align:left;white-space:normal}
+.list .pl b{font-weight:600}
+.list small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.list .add{width:46px;padding:4px 4px 4px 0}
+.add button{width:38px;height:38px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:600 20px/1 Barlow,sans-serif;cursor:pointer}
+.list tbody tr{cursor:pointer}
+.list tbody tr:hover td{background:var(--panel)}
+tr.on td{background:var(--panel)}
+tr.on.give .add button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--pylon)}
+.list th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.list th[aria-sort]{color:var(--ink)}
+.rk{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;font-size:12px;font-weight:600;background:var(--panel);color:var(--mute);vertical-align:1px}
+.pos{font-weight:600}
+.dim{color:var(--mute);font-weight:500}
+.own,.pp,.short{display:none}
+.cnt{margin:10px 0 0;color:var(--mute);font-size:14px}
+.notes{border-top:1px solid var(--rule);padding-bottom:88px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.cols p,.cols li{font-size:15px}
+.cols p{margin:0 0 10px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:6px}
+.lv{width:auto;margin:4px 0 12px}
+.lv td,.lv th{padding:4px 10px 4px 0;font-size:14px}
+.foot{margin:18px 0 0;color:var(--mute);font-size:13px}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;background:var(--turf);color:#fff;font:600 16px Barlow,sans-serif}
+.sticky[hidden]{display:none}
+.sticky b{font:700 22px "Barlow Condensed",sans-serif}
+.sticky button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgb(255 255 255/.7);background:transparent;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
+@media(max-width:860px){.trade{grid-template-columns:minmax(0,1fr)}.net{border-left:0;padding-left:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.net p{margin:0}.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:600px){.sides{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}th{font-size:13px}.box th,.box td{padding:6px 3px}.list .tm,.list .pos,.full{display:none}.list .add{width:38px}.add button{width:34px;height:34px;font-size:18px}.own,.pp,.short{display:inline}.big{font-size:56px}input[type=search]{width:100%}.lhead h2{width:100%}.net{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.bar,.tot{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Trade check</h1>
+      <p class="lede">Title odds each player adds over 2027–31, for every rostered player in your two leagues. Tap players in the table to build a trade.</p>
+    </div>
+    <div class="seg" id="lgs" role="group" aria-label="League"></div>
+  </div>
+  <section class="trade" id="trade" aria-label="The trade">
+    <div class="sides">
+      <div>
+        <div class="sh"><span>You give, as</span><label class="sr" for="as">Trading as</label><select id="as"></select></div>
+        <div class="chips" id="cGive"></div>
+      </div>
+      <div>
+        <div class="sh"><span>You get</span><span class="from" id="from"></span><button type="button" class="clear" id="clear">Clear trade</button></div>
+        <div class="chips" id="cGet"></div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="track" id="track">
+        <div id="lines"></div>
+        <div class="lane"><span class="lane-l">You give</span><div class="barrow"><div class="bar" id="bGive"></div><span class="tot" id="tGive"></span></div></div>
+        <div class="lane"><span class="lane-l">You get</span><div class="barrow"><div class="bar" id="bGet"></div><span class="tot" id="tGet"></span></div></div>
+      </div>
+      <p class="cap">Each bar runs from 2027 at the left to 2031 at the right, a line every <span id="step">5</span> points of title odds.</p>
+    </div>
+    <div class="net">
+      <div class="big" id="net">0.0</div>
+      <p id="netw">Even over 2027–31</p>
+      <p class="ex" id="ex">An example trade to start: tap players to change it.</p>
+    </div>
+    <div class="boxw scroll"><table class="box" id="box"></table></div>
+    <p class="warn" id="warn"></p>
+  </section>
+</div>
+</header>
+<main class="band">
+<div class="wrap">
+  <div class="lhead">
+    <h2>Players</h2>
+    <label class="sr" for="team">Team</label><select id="team"></select>
+    <div class="seg" id="pos" role="group" aria-label="Position"><button type="button" data-pos="All" aria-pressed="true">All</button><button type="button" data-pos="QB" aria-pressed="false">QB</button><button type="button" data-pos="RB" aria-pressed="false">RB</button><button type="button" data-pos="WR" aria-pressed="false">WR</button><button type="button" data-pos="TE" aria-pressed="false">TE</button></div>
+    <label class="sr" for="q">Search players</label><input type="search" id="q" placeholder="Search players or teams" autocomplete="off">
+  </div>
+  <div class="scroll"><table class="list" id="list"><thead id="lhd"></thead><tbody id="lbd"></tbody></table></div>
+  <p class="cnt" id="cnt"></p>
+</div>
+</main>
+<section class="band notes" aria-label="How to read it">
+<div class="wrap">
+  <div class="cols">
+    <div>
+      <h3>What the number is</h3>
+      <p>The percentage points a player adds to a team's chance of winning the title, against a waiver-wire player at his position, in that league's lineup and scoring. The table adds up 2027 to 2031, so 20 is about a fifth of a title.</p>
+      <p>A waiver-level player counts zero, so a two-for-one compares fairly when the spare roster spot goes to a waiver pickup. A player who would sit on your bench is worth less to you than his number.</p>
+    </div>
+    <div>
+      <h3>How it's built</h3>
+      <p>Each player is matched with players at his position since 2013 who were close to him in points a game over their last three seasons (the latest counted most), in age and in games played. What they scored over the next five seasons is valued above each league's replacement level, in points a game:</p>
+      <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>14.8</td><td>9.0</td><td>9.8</td><td>9.1</td></tr><tr><td>Die Nasty</td><td>18.0</td><td>9.0</td><td>9.8</td><td>7.8</td></tr></tbody></table>
+      <p>Replays of your leagues turn points into title odds: 100 points above replacement in a season is worth 7.1 points of title odds in Super Dynasty and 8.6 in Die Nasty. The projections are then recalibrated by position and age on seasons they didn't see. Tested on 2016–22, they ranked players' next three seasons at 0.66, against 0.58 for assuming each player repeats his recent seasons.</p>
+    </div>
+    <div>
+      <h3>Read with care</h3>
+      <ul>
+        <li>Production, age and games only: no team changes, quarterbacks, contracts or draft capital.</li>
+        <li>Rookies have only their first NFL games, so their numbers swing most. Players with fewer than 4 games over 2025–26 aren't valued.</li>
+        <li>Draft picks aren't in it yet.</li>
+        <li>KTC TE+ is KTC's crowdsourced superflex value with one TE premium, for its top 47 only. KTC adds the premium in the browser, so the TE values here use the formula in KTC's own site code: the base value × 1.1, plus about 50 to 70.</li>
+        <li>vs KTC line: KTC's value minus what a straight line through 43 veterans pays for their title odds (<span id="lineA">4,683</span> + <span id="lineB">179</span> a point). Below zero, KTC prices him under his title odds.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot" id="foot">Rosters from Sleeper as of Nov 29, 2026; stats from nflverse through Nov 26. Scripts in MaxPF, fit/ktc.</p>
+</div>
+</section>
+<div class="sticky" id="sticky" hidden><span>Net <b id="sNet">0.0</b> title odds</span><button type="button" id="sGo">Back to the trade</button></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const f1 = x => x == null ? '—' : (Math.abs(x) < 0.05 ? '0.0' : x.toFixed(1));
+const sg = x => Math.abs(x) < 0.05 ? '0.0' : (x > 0 ? '+' : '−') + Math.abs(x).toFixed(1);
+const kf = x => x == null ? '—' : x.toLocaleString('en-US');
+const ks = x => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString('en-US');
+const LG = {}, KEYS = [];
+for (const L of D.leagues) {
+  L.ix = {};
+  for (const p of L.players) { p.id = p.n + '|' + p.p; L.ix[p.id] = p; }
+  LG[L.key] = L; KEYS.push(L.key);
+}
+const EX = {sf: ['Ashton Jeanty|RB', 'Chris Olave|WR', 'Puka Nacua|WR'], '1qb': ['Tetairoa McMillan|WR', 'Cam Skattebo|RB', "Ja'Marr Chase|WR"]};
+const STORE = 'tradecheck.v1';
+let S = null, panelSeen = true;
+const saveLocal = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
+const loadLocal = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } };
+
+function sides(L) {
+  const me = S.as[L.key], out = {give: [], get: []};
+  for (const id of S.trade[L.key]) { const p = L.ix[id]; if (p) out[p.o === me ? 'give' : 'get'].push(p); }
+  const sum = a => {
+    const t = L.years.map(() => 0); let k = 0, kAll = true;
+    for (const p of a) { (p.t || []).forEach((v, i) => { t[i] += v; }); if (p.k == null) kAll = false; else k += p.k; }
+    return {t, t5: t.reduce((x, y) => x + y, 0), k: kAll ? k : null};
+  };
+  return {give: out.give, get: out.get, G: sum(out.give), R: sum(out.get)};
+}
+
+function bar(el, lab, T, mx, side) {
+  const w = T.t5 / mx * 100;
+  el.style.width = w + '%';
+  el.innerHTML = T.t5 > 0 ? T.t.map((v, i) => {
+    const c = side === 'give' ? `color-mix(in srgb, #ffffff ${100 - i * 15}%, var(--turf))` : `color-mix(in srgb, var(--pylon) ${100 - i * 17}%, #ffffff)`;
+    return `<i style="width:${v / T.t5 * 100}%;background:${c}"></i>`;
+  }).join('') : '';
+  lab.textContent = f1(T.t5);
+  const inside = w > 80;
+  lab.classList.toggle('in', inside);
+  lab.style.left = inside ? 'auto' : `calc(${w}% + 6px)`;
+  lab.style.right = inside ? (100 - w) + '%' : 'auto';
+  lab.style.color = inside ? (side === 'give' ? '#14512c' : '#141414') : '#fff';
+}
+
+function renderTrade(L) {
+  const X = sides(L), me = S.as[L.key], sf = L.key === 'sf', yrs = L.years;
+  const chip = (p, cls) => `<button type="button" class="chip ${cls}" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.n)}">${esc(p.n)} <span>${f1(p.t5)}</span><i aria-hidden="true">×</i></button>`;
+  $('cGive').innerHTML = X.give.length ? X.give.map(p => chip(p, 'give')).join('') : `<span class="empty">Tap a ${esc(L.teams[me])} player below</span>`;
+  $('cGet').innerHTML = X.get.length ? X.get.map(p => chip(p, 'get')).join('') : '<span class="empty">Tap another team\'s player below</span>';
+  const froms = [...new Set(X.get.map(p => L.teams[p.o]))];
+  $('from').textContent = froms.length ? 'from ' + froms.join(', ') : '';
+  const top = Math.max(X.G.t5, X.R.t5, 10), step = top > 40 ? 10 : 5, mx = Math.ceil(top / step) * step;
+  $('track').style.setProperty('--u', (step / mx * 100) + '%');
+  let lines = '';
+  for (let v = 0; v <= mx + 1e-9; v += step) {
+    const x = v / mx * 100;
+    lines += `<div class="yl${v === 0 ? ' g' : ''}" style="left:${x}%"></div><div class="yn${v === 0 ? ' g' : ''}" style="left:${v === mx ? 'auto' : x + '%'};${v === mx ? 'right:0;transform:none' : ''}">${v}</div>`;
+  }
+  $('lines').innerHTML = lines;
+  $('step').textContent = step;
+  bar($('bGive'), $('tGive'), X.G, mx, 'give');
+  bar($('bGet'), $('tGet'), X.R, mx, 'get');
+  const net = X.R.t5 - X.G.t5;
+  $('net').textContent = sg(net);
+  $('sNet').textContent = sg(net);
+  $('netw').textContent = Math.abs(net) < 0.05 ? 'Even in title odds over 2027–31' : `points of title odds ${net > 0 ? 'in your favour' : 'against you'} over 2027–31`;
+  $('ex').hidden = !S.example[L.key];
+  const N = {t: yrs.map((_, i) => X.R.t[i] - X.G.t[i]), t5: net, k: X.R.k != null && X.G.k != null ? X.R.k - X.G.k : null};
+  const row = (lab, T) => `<tr><td>${lab}</td>${T.t.map(v => `<td>${f1(v)}</td>`).join('')}<td><b>${f1(T.t5)}</b></td>${sf ? `<td>${kf(T.k)}</td>` : ''}</tr>`;
+  $('box').innerHTML = `<thead><tr><th>Title odds</th>${yrs.map(y => `<th><span class="full">${y}</span><span class="short">’${String(y).slice(2)}</span></th>`).join('')}<th><span class="full">2027–31</span><span class="short">Total</span></th>${sf ? '<th><span class="full">KTC TE+</span><span class="short">KTC</span></th>' : ''}</tr></thead><tbody>${row('You give', X.G)}${row('You get', X.R)}<tr class="n"><td>Net</td>${N.t.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(N.t5)}</td>${sf ? `<td>${ks(N.k)}</td>` : ''}</tr></tbody>`;
+  const all = [...X.give, ...X.get], w = [];
+  const un = all.filter(p => p.t5 == null);
+  if (un.length) w.push('Not valued, so counted as zero: ' + un.map(p => `${p.n} (${p.f === 'few' ? p.g + ' games over 2025–26' : 'no NFL games over 2025–26'})`).join(', ') + '.');
+  const noK = sf ? all.filter(p => p.k == null) : [];
+  if (noK.length) w.push('The KTC total needs every player in KTC\'s top 47; not there: ' + noK.map(p => p.n).join(', ') + '.');
+  $('warn').textContent = w.join(' ');
+  upSticky();
+}
+
+function renderTable(L) {
+  const sf = L.key === 'sf', me = S.as[L.key];
+  if (!sf && (S.sort === 'k' || S.sort === 'gap')) { S.sort = 't5'; S.dir = -1; }
+  $('team').innerHTML = '<option value="all">All teams</option>' + L.teams.map((t, i) => `<option value="${i}"${String(i) === String(S.team) ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
+  for (const b of $('pos').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.pos === S.pos));
+  const q = S.q.trim().toLowerCase();
+  const rows = L.players.filter(p => (S.team === 'all' || p.o === +S.team) && (S.pos === 'All' || p.p === S.pos)
+    && (!q || p.n.toLowerCase().includes(q) || L.teams[p.o].toLowerCase().includes(q) || String(p.nfl).toLowerCase() === q));
+  const miss = S.dir < 0 ? -1e9 : 1e9;          // players without a value go last either way
+  const val = {t5: p => p.t5 ?? miss, t1: p => p.t ? p.t[0] : miss, k: p => p.k ?? miss, gap: p => p.gap ?? miss, n: p => p.n}[S.sort];
+  rows.sort((a, b) => { const x = val(a), y = val(b); return ((typeof x === 'string' ? x.localeCompare(y) : x - y) * S.dir) || ((b.t5 ?? -1) - (a.t5 ?? -1)); });
+  const th = (k, lab, cls) => `<th class="${cls || ''}"${S.sort === k ? ` aria-sort="${S.dir < 0 ? 'descending' : 'ascending'}"` : ''}><button type="button" data-sort="${k}">${lab}${S.sort === k ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`;
+  $('lhd').innerHTML = `<tr><th class="add"><span class="sr">In the trade</span></th>${th('n', 'Player', 'pl')}<th class="pos">Pos</th><th class="tm pl">Team</th>${th('t1', '<span class="full">2027</span><span class="short">’27</span>')}${th('t5', '<span class="full">2027–31</span><span class="short">5 yrs</span>')}${sf ? th('k', '<span class="full">KTC TE+</span><span class="short">KTC</span>') + th('gap', '<span class="full">vs KTC line</span><span class="short">vs line</span>') : ''}</tr>`;
+  const inT = new Set(S.trade[L.key]);
+  $('lbd').innerHTML = rows.length ? rows.map(p => {
+    const on = inT.has(p.id), side = p.o === me ? 'give' : 'get';
+    const sub = [p.nfl, p.age != null ? p.age.toFixed(1) : null, p.g ? p.g + ' games' : null, p.t5 == null ? (p.f === 'few' ? 'too few to value' : 'no NFL games yet') : null].filter(Boolean).join(', ');
+    const v5 = f1(p.t5);
+    const team = esc(L.teams[p.o]) + (p.o === L.me ? ' (you)' : '');
+    return `<tr class="${on ? 'on ' + side : ''}" data-id="${esc(p.id)}"><td class="add"><button type="button" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(p.n)}">${on ? '✓' : '+'}</button></td>`
+      + `<td class="pl"><b>${esc(p.n)}</b>${p.r ? '<span class="rk">rookie</span>' : ''}<small><span class="pp">${esc(p.p)}, </span>${esc(sub)}<span class="own">, ${team}</span></small></td>`
+      + `<td class="pos">${esc(p.p)}</td><td class="tm pl">${team}</td><td>${p.t ? f1(p.t[0]) : '—'}</td><td><b>${v5}</b></td>`
+      + (sf ? `<td>${kf(p.k)}</td><td>${ks(p.gap)}</td>` : '') + '</tr>';
+  }).join('') : '<tr><td></td><td class="pl dim" colspan="7">No players match.</td></tr>';
+  $('cnt').textContent = `${rows.length} of ${L.players.length} rostered QBs, RBs, WRs and TEs in ${L.name}, sorted by ${{t5: '2027–31 title odds', t1: '2027 title odds', k: 'KTC TE+', gap: 'gap to the KTC line', n: 'name'}[S.sort]}.`;
+}
+
+function render() {
+  const L = LG[S.lg];
+  $('lgs').innerHTML = KEYS.map(k => `<button type="button" data-lg="${k}" aria-pressed="${k === S.lg}">${esc(LG[k].name)}</button>`).join('');
+  $('as').innerHTML = L.teams.map((t, i) => `<option value="${i}"${i === S.as[S.lg] ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
+  renderTrade(L); renderTable(L); saveLocal();
+}
+
+function upSticky() {
+  if (!S) return;
+  $('sticky').hidden = panelSeen || !S.trade[S.lg].length;
+}
+
+function toggle(id, refocus) {
+  const t = S.trade[S.lg], i = t.indexOf(id);
+  if (i >= 0) t.splice(i, 1); else t.push(id);
+  S.example[S.lg] = false;
+  const L = LG[S.lg];
+  renderTrade(L); renderTable(L); saveLocal();
+  if (refocus) { const b = $('lbd').querySelector(`tr[data-id="${CSS.escape(id)}"] button`); if (b) b.focus({preventScroll: true}); }
+}
+
+function wire() {
+  $('lgs').addEventListener('click', e => { const b = e.target.closest('button[data-lg]'); if (!b) return; S.lg = b.dataset.lg; S.team = 'all'; render(); });
+  $('as').addEventListener('change', e => { S.as[S.lg] = +e.target.value; S.example[S.lg] = false; render(); });
+  const rm = e => { const b = e.target.closest('button[data-id]'); if (b) toggle(b.dataset.id, false); };
+  $('cGive').addEventListener('click', rm); $('cGet').addEventListener('click', rm);
+  $('clear').addEventListener('click', () => { S.trade[S.lg] = []; S.example[S.lg] = false; render(); });
+  $('team').addEventListener('change', e => { S.team = e.target.value; renderTable(LG[S.lg]); saveLocal(); });
+  $('pos').addEventListener('click', e => { const b = e.target.closest('button[data-pos]'); if (!b) return; S.pos = b.dataset.pos; renderTable(LG[S.lg]); });
+  $('q').addEventListener('input', e => { S.q = e.target.value; renderTable(LG[S.lg]); });
+  $('lhd').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sort]'); if (!b) return;
+    const k = b.dataset.sort;
+    if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = k === 'n' ? 1 : (k === 'gap' ? 1 : -1); }
+    renderTable(LG[S.lg]); saveLocal();
+  });
+  $('lbd').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) toggle(tr.dataset.id, !!e.target.closest('button')); });
+  $('sGo').addEventListener('click', () => $('trade').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+  const seen = new IntersectionObserver(es => { panelSeen = es[0].isIntersecting; upSticky(); });
+  seen.observe($('trade'));
+}
+
+function start(saved) {
+  const s = saved && saved.trade ? saved : (loadLocal() || {});
+  S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}};
+  if (['t5', 't1', 'k', 'gap', 'n'].includes(s.sort)) { S.sort = s.sort; S.dir = s.dir === 1 ? 1 : -1; }
+  for (const k of KEYS) {
+    const L = LG[k];
+    S.as[k] = Number.isInteger(s.as?.[k]) && s.as[k] >= 0 && s.as[k] < L.teams.length ? s.as[k] : L.me;
+    if (Array.isArray(s.trade?.[k])) { S.trade[k] = s.trade[k].filter(id => L.ix[id]); S.example[k] = !!s.example?.[k]; }
+    else { S.trade[k] = EX[k].filter(id => L.ix[id]); S.example[k] = true; }
+  }
+  const sfL = LG.sf;
+  if (sfL && sfL.line) { $('lineA').textContent = sfL.line.a.toLocaleString('en-US'); $('lineB').textContent = sfL.line.b; }
+  wire(); render();
+}
+
+window.claude?.hot?.snapshot?.(() => S);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>

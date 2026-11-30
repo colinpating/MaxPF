@@ -1,0 +1,96 @@
+"""Five-season title odds for every rostered player in Colin's two leagues, for the trade-check page.
+
+Inputs, from the folder it runs in: the projections from dynasty_title.py for each league (dynasty_title.csv in Super
+Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) with their held-out checks, recalibrated by recal.py; KTC's
+values (ktc_sf_top47_*.csv, TE+ by compare_ktc.tep_value) and each veteran's gap to the TE+ line
+(ktc_vs_dynasty_title_tep.csv), Super Dynasty only. Rosters come from the MaxPF page's latest.json (tools/publish.py).
+
+A player needs 4 games over 2025-26 to be valued (the held-out check had the same floor); fewer and he shows as
+unvalued rather than taking a projection from one or two games.
+
+usage: python3 roster_titles.py <latest.json> <out.json>
+"""
+import json
+import re
+import sys
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+import recal
+from compare_ktc import KTC_FILE, tep_value
+
+MIN_GAMES = 4
+norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(s).lower())).strip()
+
+
+def league_values(suf):
+    O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'))
+    return O
+
+
+def main():
+    latest, out = sys.argv[1:3]
+    D = json.load(open(latest))
+    K = pd.read_csv(KTC_FILE)
+    K['tep'] = tep_value(K, 1)
+    K['key'] = K.name.map(norm)
+    G = pd.read_csv('ktc_vs_dynasty_title_tep.csv')
+    G['key'] = G.name.map(norm)
+    b1 = np.polyfit(G.title5, G.ktc, 1)
+    res = {'asof': D['generated'][:10], 'leagues': []}
+    for L in D['leagues']:
+        sf = 'superflex' in L['slots']
+        O = league_values('' if sf else '_1qb')
+        yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]
+        by_id = O.set_index('player_id')
+        O['key'] = O.name.map(norm)
+        by_name = O.drop_duplicates(['key', 'pos'], keep=False).set_index(['key', 'pos'])
+        rows, unmatched = [], []
+        for r in L['rosters']:
+            if r['pos'] not in ('QB', 'RB', 'WR', 'TE'):
+                continue
+            x = None
+            if r.get('gsis') and r['gsis'] in by_id.index:
+                x = by_id.loc[r['gsis']]
+            elif (norm(r['name']), r['pos']) in by_name.index:
+                x = by_name.loc[(norm(r['name']), r['pos'])]
+            row = {'n': r['name'], 'p': r['pos'], 'nfl': r['nfl'], 'o': r['owner'], 'age': r.get('age'),
+                   'r': 1 if (r.get('yexp') or 0) == 0 else 0, 's': r.get('status') or ''}
+            if x is None:
+                row.update(f='none', g=0)
+                unmatched.append(r['name'])
+            else:
+                g = int(x.g + x.g_prev)
+                row.update(age=float(x.age), g=g)
+                if g < MIN_GAMES:
+                    row['f'] = 'few'
+                else:
+                    row['t'] = [round(float(x[c]), 2) for c in yrs]
+                    row['t5'] = round(float(x.title5), 1)
+            if sf:
+                k = K[K.key == norm(r['name'])]
+                if len(k):
+                    row['k'] = int(k.tep.iloc[0])
+                    gg = G[G.key == norm(r['name'])]
+                    if len(gg):
+                        row['gap'] = int(round(float(gg.gap.iloc[0])))
+            rows.append(row)
+        rows.sort(key=lambda z: -(z.get('t5') or -1))
+        res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'me': L['me'],
+                               'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'players': rows,
+                               'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
+        v = [z for z in rows if 't5' in z]
+        print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('f') == 'few' for z in rows)} with few games, "
+              f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
+        tot = pd.DataFrame(v).groupby('o').t5.sum().sort_values(ascending=False)
+        print('   five-season title odds by team:', ', '.join(f"{L['teams'][i]} {s:.0f}" for i, s in tot.items()))
+        mine = sorted([z for z in v if z['o'] == L['me']], key=lambda z: -z['t5'])
+        print('   yours:', ', '.join(f"{z['n']} {z['t5']}" for z in mine[:14]))
+    json.dump(res, open(out, 'w'), separators=(',', ':'))
+    print('wrote', out)
+
+
+if __name__ == '__main__':
+    main()
