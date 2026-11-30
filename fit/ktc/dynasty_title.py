@@ -106,21 +106,27 @@ B, TYPICAL = build()
 
 def predict(comps, h, x):
     """Kernel-weighted average of the comparable players' value h seasons later, adjusted for where he sits within
-    them by a slope in production taken over a neighbourhood twice as wide (steadier than a purely local slope)."""
+    them by slopes in production and in age taken over a neighbourhood twice as wide (steadier than purely local
+    slopes). The age slope (since Nov 30, 2026; Colin: "are we not building actual age curves?") keeps an older
+    player's projection from leaning toward his younger comparables, who outnumber his older ones: held out, players
+    28 and up were projected 0.79 of the way right over five seasons without it, 0.82 with it (Die Nasty 0.77, 0.81),
+    ranking unchanged; horizon_check.py's season-by-age correction takes the rest."""
     c = comps[comps.t <= 2025 - h]
-    y, L = c[f'y{h}'].values, c.level.values
+    y, L, A = c[f'y{h}'].values, c.level.values, c.age.values
 
     def kern(widen):
-        return np.exp(-0.5 * (((L - x.level) / (BW['level'][x.pos] * widen)) ** 2 + ((c.age.values - x.age) / (BW['age'] * widen)) ** 2
+        return np.exp(-0.5 * (((L - x.level) / (BW['level'][x.pos] * widen)) ** 2 + ((A - x.age) / (BW['age'] * widen)) ** 2
                               + ((c.avail.values - x.avail) / (BW['avail'] * widen)) ** 2))
     for widen in (1.0, 1.5, 2.25):
         w = kern(widen)
         if w.sum() ** 2 / (w ** 2).sum() >= 12:
             break
     w2 = kern(widen * 2)
-    m2, y2 = np.average(L, weights=w2), np.average(y, weights=w2)
-    slope = np.sum(w2 * (L - m2) * (y - y2)) / np.sum(w2 * (L - m2) ** 2)
-    return max(0.0, float(np.average(y, weights=w) + slope * (x.level - np.average(L, weights=w))))
+    mL, mA, my = np.average(L, weights=w2), np.average(A, weights=w2), np.average(y, weights=w2)
+    X = np.c_[L - mL, A - mA]
+    WX = X * w2[:, None]
+    bL, bA = np.linalg.solve(X.T @ WX + 1e-9 * np.eye(2), WX.T @ (y - my))
+    return max(0.0, float(np.average(y, weights=w) + bL * (x.level - np.average(L, weights=w)) + bA * (x.age - np.average(A, weights=w))))
 
 
 def flat(x):

@@ -54,11 +54,29 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   (0.538 against 0.528 Super Dynasty, 0.467 against 0.459 Die Nasty). Super Dynasty factors: QB 1.08, RB 1.05, TE
   1.14, WR 1.16; in a player's first two seasons, that times 1.29 for a 1st-round pick, 1.27 for rounds 2-3 and 0.84
   for later and undrafted. `discount()` applies the 8% a year.
+- Age (Nov 30, Colin: "are we not building actual age curves?"): age works through the comparables, an age curve
+  taken from real careers at each position and production level, not a fitted curve. Their slope adjustment, made in
+  points a game since the start, is made in age too since Nov 30: an older player's comparables lean younger (there
+  are more of them), and their later seasons fade less. Held out, players 28 and up went from 0.79 to 0.82 of their
+  five-season projection in Super Dynasty (0.77 to 0.81 Die Nasty), rankings unchanged. Most of the gap is something
+  else: players past 28 fade faster than their comparables did, mostly in seasons 3-5, which the season-by-age
+  correction below takes (refitted on top of the age slope: past 28, seasons 3-5 at 0.86, 0.82 and 0.64).
 - `horizon_check.py [sf|1qb]`: are seasons 4 and 5 right? Base seasons 2016-2020 held out, five seasons each: the
   five-season totals ran about right under 25 and about a quarter too high past 28, mostly in seasons 3-5. A correction
   by season and age band fixes it held out (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93
   Die Nasty) while players rank the same; recal.apply uses it (`season_age_sf.json`, `season_age_1qb.json`). Past 28 it
   cuts seasons 3-5 to 0.83, 0.79 and 0.62 of the projection in Super Dynasty.
+- Rookies (Nov 30, Colin: "fix Mendoza and rookie problems... blend in prospect profile, draft capital, rookie draft
+  slot and then blend in actual perf so far over time"): 2025 and 2026 draftees with fewer than 4 NFL games take the
+  prospect model's projection (`prospect_recent.py` -> `prospect_recent_2026-11-30.csv`: college production, age and
+  NFL draft slot, title odds over the first three seasons), spread over 2027-31 by how players drafted 2010-2018 at
+  the position spread their value over their first seven seasons (`rookie_shares.py` -> `rookie_shares_<league>.json`).
+  25 players in Super Dynasty and 18 in Die Nasty (Mendoza 7.4, Jordyn Tyson 12.0). From 4 games on, NFL play: a
+  blend fading from the prospect model as games pile up (its weight k / (k + weighted games)) was tested held out on
+  players' first two seasons: no better ranking in Super Dynasty (0.529 at k 0, 6 and 12, worse beyond), worse in Die
+  Nasty (0.447 to 0.437 at k 12), lower squared error at small k; it raised early picks and dropped later ones that had
+  already produced. Draft capital still counts through the draft-round recalibration. Rookie-draft slots can't be
+  tested yet: FantasyPros' rookie rankings in hand start with the 2021 class.
 - Tested on Nov 30 and dropped (held out, against the replays' title odds): the prospect model's projection blended
   into players' first two seasons (0.541 against 0.538 for young players in Super Dynasty, 0.457 against 0.467 in Die
   Nasty; on top of the draft-round factors, worse in both: the round already carries what the model adds once NFL games
