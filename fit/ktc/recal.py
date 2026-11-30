@@ -63,7 +63,8 @@ def measured(C, replay):
 def apply(O, C, replay=None, season_age=None):
     """O: dynasty_title*.csv (age is now, a quarter past the base season's September). Returns a copy with each
     season's title odds (t2027...) recalibrated, title3 and title5 recomputed, and the factor used. season_age: a
-    season_age_<league>.json from horizon_check.py, each season's correction by age band (since Nov 30, 2026)."""
+    season_age_<league>.json from horizon_check.py, each season's correction by age band (since Nov 30, 2026), then the
+    top pulled in (five-season totals above the knee count at a lower rate, the rest a little more)."""
     if replay:
         C = measured(C, replay)
     cal, cell = factors(C)
@@ -77,6 +78,14 @@ def apply(O, C, replay=None, season_age=None):
     ab = pd.cut(O.age - 0.25, sa['bands'], labels=sa['labels']) if sa else None
     for h, c in enumerate(yrs):
         O[c] = O[c] * f * (np.array([sa['factors'][a][h] for a in ab]) if sa else 1.0)
+    tp = sa.get('top') if sa else None
+    if tp:                                    # the top pulled in (horizon_check.py, Nov 30)
+        r = O[yrs].sum(axis=1).values
+        pulled = tp['below'] * np.minimum(r, tp['knee']) + tp['above'] * np.maximum(0, r - tp['knee'])
+        k = np.where(r > 0, pulled / np.where(r > 0, r, 1), tp['below'])
+        for c in yrs:
+            O[c] = O[c] * k
+        O['top'] = k
     O['title3'] = O[yrs[:3]].sum(axis=1)
     O['title5'] = O[yrs].sum(axis=1)
     O['recal'] = f

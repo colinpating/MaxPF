@@ -13,6 +13,12 @@ players rank the same (0.568 and 0.567; 0.505 and 0.502). Refitted once dynasty_
 Super Dynasty. Refitted Nov 30 after the age curves were tried and taken out again: 0.82 to 0.95 and 0.81 to 0.94;
 past 28, seasons 3-5 at 0.86, 0.82 and 0.64. recal.apply uses it (season_age_<league>.json).
 
+The top pulled in (Nov 30, Colin: "ok to fix the top projections"): after recal and the season-by-age correction, the
+held-out five-season projections above about 15 ran high (top 6 a base season at 0.81 of projection, Die Nasty 0.77)
+and those below a little low; top_fit sets one line with a knee at 15 (Super Dynasty: x 1.095 below, x 0.428 above;
+Die Nasty 1.097, 0.487), tested a base season at a time (top 6 to 1.07 and 0.95, squared error 69.8 to 68.3 and 57.9
+to 57.0, order unchanged), written to season_age_<league>.json as "top" for recal.apply.
+
 Also tested (Nov 30), the last scheme printed, not used: a correction for veterans by weighted games behind their level.
 Veterans with 40-60 (a lot of missed time) came out at 0.62 of their projection, those with 81+ at 1.18; correcting for
 it ranked players about the same (0.570 against 0.567), but the first gap swings from 0.25 to 1.11 season to season and
@@ -35,6 +41,8 @@ import recal
 
 AB, AL = [0, 25, 28, 45], ['<25', '25-28', '28+']
 EB, EL = [0, 40, 60, 81, 999], ['<40', '40-60', '60-81', '81+']   # weighted games behind the level (3:2:1, week 12)
+KNEE = 15                      # five-season title odds above this are pulled in (fitted below; 10-18 about as good)
+TIERS = [(0, 6), (6, 12), (12, 24), (24, 48), (48, 96), (96, 999)]
 SHRINK_W = 0.25
 
 
@@ -104,6 +112,23 @@ def evidence(tr):
     return out
 
 
+def top_fit(r, a, k=KNEE):
+    """Least squares, no intercept: actual five-season title odds = below x min(r, k) + above x max(0, r - k)."""
+    X = np.c_[np.minimum(r, k), np.maximum(0, r - k)]
+    below, above = np.linalg.lstsq(X, a, rcond=None)[0]
+    return float(below), float(above)
+
+
+def top_apply(r, below, above, k=KNEE):
+    return below * np.minimum(r, k) + above * np.maximum(0, r - k)
+
+
+def by_tier(O, col):
+    tier = O.groupby('t')[col].rank(ascending=False, method='first')
+    return ' '.join(f'{lo + 1}-{hi}: {O.act5[(tier > lo) & (tier <= hi)].sum() / O[col][(tier > lo) & (tier <= hi)].sum():.2f}'
+                    for lo, hi in TIERS)
+
+
 if __name__ == '__main__':
     H = rows()
     H.to_csv(f'/tmp/nfl/ktc/horizon_{T.LG}.csv', index=False)
@@ -123,7 +148,9 @@ if __name__ == '__main__':
             te['r5'] = r5
             te['act5'] = sum(te[f'a{h}'] for h in range(1, 6))
             parts.append(te)
-        O = pd.concat(parts)
+        O = pd.concat(parts).reset_index(drop=True)
+        if scheme == 'recal + season x age':
+            OH = O
         r = np.mean([spearmanr(q.r5, q.act5)[0] for _, q in O.groupby('t')])
         calb = ' '.join(f'{a} {q.act5.sum() / q.r5.sum():.2f}' for a, q in O.groupby(pd.cut(O.age, AB, labels=AL), observed=True))
         cale = ' '.join(f'{a} {q.act5.sum() / q.r5.sum():.2f}' for a, q in O.groupby(pd.cut(O.n, EB, labels=EL, right=False), observed=True))
@@ -131,6 +158,16 @@ if __name__ == '__main__':
         calv = ' '.join(f'{a} {q.act5.sum() / q.r5.sum():.2f}' for a, q in V.groupby(pd.cut(V.n, EB, labels=EL, right=False), observed=True))
         print(f'  {scheme:22s} held out: five-season rank {r:.3f}, actual/projected by age: {calb}; by weighted games: {cale}; '
               f'veterans by weighted games: {calv}')
+    # the top runs high: pull projections above KNEE in, fitted on the held-out rows above, tested a base season at a time
+    OH['r5top'] = 0.0
+    for t in sorted(OH.t.unique()):
+        tr, te = (OH.t != t).values, (OH.t == t).values
+        OH.loc[te, 'r5top'] = top_apply(OH.r5.values[te], *top_fit(OH.r5.values[tr], OH.act5.values[tr]))
+    top = top_fit(OH.r5.values, OH.act5.values)
+    print(f'  top pulled in above {KNEE}: x {top[0]:.3f} below, x {top[1]:.3f} above; held out, squared error '
+          f'{np.mean((OH.act5 - OH.r5) ** 2):.1f} -> {np.mean((OH.act5 - OH.r5top) ** 2):.1f}')
+    print('    actual/projected by rank a season, before:', by_tier(OH, 'r5'))
+    print('    after:                                  ', by_tier(OH, 'r5top'))
     g = season_age(H)
     ev = evidence(H)
     print('  veterans by weighted games x (not used)', ev)
@@ -138,4 +175,8 @@ if __name__ == '__main__':
         print(f'  {a}: seasons 1-5 x', g[a])
     json.dump({'about': 'horizon_check.py: after recal, each season (1 = 2027) times this, by age band at the base season '
                         '(September 2026); fitted on base seasons 2016-2020 against the replays\' measured title odds',
-               'bands': AB, 'labels': AL, 'factors': g}, open(os.path.join(HERE, f'season_age_{T.LG}.json'), 'w'), indent=1)
+               'bands': AB, 'labels': AL, 'factors': g,
+               'top': {'about': 'then each player\'s five-season total r (undiscounted) becomes below x min(r, knee) + above x '
+                                'max(0, r - knee), every season scaled alike: the top ran high held out (horizon_check.py)',
+                       'knee': KNEE, 'below': round(top[0], 3), 'above': round(top[1], 3)}},
+              open(os.path.join(HERE, f'season_age_{T.LG}.json'), 'w'), indent=1)

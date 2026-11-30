@@ -33,5 +33,11 @@
    0.782,
    0.59
   ]
+ },
+ "top": {
+  "about": "then each player's five-season total r (undiscounted) becomes below x min(r, knee) + above x max(0, r - knee), every season scaled alike: the top ran high held out (horizon_check.py)",
+  "knee": 15,
+  "below": 1.097,
+  "above": 0.487
  }
 }
