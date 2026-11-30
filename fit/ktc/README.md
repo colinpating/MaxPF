@@ -65,10 +65,11 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   five-season totals ran about right under 25 and about a quarter too high past 28, mostly in seasons 3-5. A correction
   by season and age band fixes it held out (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93
   Die Nasty) while players rank the same; recal.apply uses it (`season_age_sf.json`, `season_age_1qb.json`). Refitted
-  with the age curves (Nov 30; 28 and up 0.80 to 0.94 and 0.76 to 0.91): past 28 it cuts seasons 3-5 to 0.85, 0.79
-  and 0.61 of the projection in Super Dynasty.
+  Nov 30 (28 and up 0.82 to 0.95 and 0.81 to 0.94): past 28 it cuts seasons 3-5 to 0.86, 0.82 and 0.64 of the
+  projection in Super Dynasty.
 - `curve_blend_check.py [sf|1qb] [--strict]`: how much of the projection to take from the age curves, by weighted
-  games behind a player's level (below, under explicit age curves).
+  games behind a player's level; `pergame_check.py [sf|1qb]`: points a game and games played projected apart, curve
+  against comparables, by seasons of playing time and attendance (both below, under explicit age curves; not used).
 - Rookies (Nov 30, Colin: "fix Mendoza and rookie problems... blend in prospect profile, draft capital, rookie draft
   slot and then blend in actual perf so far over time"): 2025 and 2026 draftees with fewer than 4 NFL games take the
   prospect model's projection (`prospect_recent.py` -> `prospect_recent_2026-11-30.csv`: college production, age and
@@ -94,19 +95,22 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   By how much is known about a player (Colin: "use age curve or blend in age curve when we have more data on who a
   player is"), `curve_blend_check.py --strict`: 2016-2020 held out, five seasons, the curves fitted without the
   projected players' own later seasons. For players with about three full seasons behind their level (81 weighted games
-  as of week 12, near-perfect attendance; 105 player-seasons, about 21 a season), the curves ranked better: Super
-  Dynasty 0.627 on the comparables, 0.648 half and half, 0.645 on the curves alone; Die Nasty 0.427, 0.477 and 0.529.
-  Everyone together the same (0.567; 0.504 to 0.506). Starting lower (60 or 70 games) gained a little inside the group
-  and lost overall (0.562 and 0.565 in Super Dynasty at half). A lean, not a verdict: the half-weight gain is above zero
-  in 80% of resamples (Die Nasty 94%) and stays positive with any one player left out, but half of Super Dynasty's is
-  Travis Kelce and Tom Brady (0.011 without them; Die Nasty 0.023). So since Nov 30 those players take half their
-  projection from the curves (`dynasty_title.fit_curve`, `curve_projection`, `with_curve`). Twelve qualify now; for
-  nine the curves are lower than the comparables (Amon-Ra St. Brown 12.1 against 14.7 before recalibration, Jared Goff
-  8.3 against 11.1), for Derrick Henry, Josh Allen and Jahmyr Gibbs higher. The curves carry a player's level forward
-  with little pull back toward the pack (only the 12-game shrinkage), so they lift the very best most: Gibbs 41.0 on
-  the curves against 25.7 on his comparables (before recalibration), 21.5 to 27.7 on the page (Super Dynasty), the
-  least certain number there.
-  KTC follows the five-season totals a little better with them (R2 0.56 against 0.54).
+  as of week 12, near-perfect attendance; 105 player-seasons), half from the curves ranked them better (Super Dynasty
+  0.627 to 0.648, Die Nasty 0.427 to 0.477) and everyone the same (0.567; 0.504 to 0.506); starting at 60 or 70 games
+  lost overall. It went on the page on Nov 30 and came off the same day: half of Super Dynasty's gain was Travis Kelce
+  and Tom Brady, and the curves carry a player's level forward with little pull back toward the pack, so they lifted
+  the very best (Jahmyr Gibbs 21.5 to 27.7; his comparables 25.7 against the curve's 41.0 before recalibration).
+  Points a game and games apart (Colin: "per game projection with an age curve should stabilize after like 2
+  seasons... are durable players projecting better because they were durable?"), `pergame_check.py`, about 1,000
+  player-seasons a league with two or three seasons of real playing time: the curve's points a game were no better
+  than the comparables' (durable players: error 3.68 against 3.56 points a game, rank 0.733 against 0.739; players who
+  had missed games: 3.93 against 3.55, 0.608 against 0.645, the curve too high by 0.45). Its games, the position's
+  average for everyone, undercounted durable players (8.8 a season against 10.2 played). Durable players rank better
+  under every method (0.61 against 0.49 in Super Dynasty). With games and spread shared, the comparables' points a game
+  beat the curve's in every group. The comparables split into points a game times games ranked everyone slightly
+  better (0.571 against 0.567; 0.513 against 0.504; three seasons over 2016-2022, a tie) but put the top players far
+  too high: held out, the six projected highest each season came in at 0.62 of their five-season projection, against
+  0.81 for the comparables whole (Die Nasty 0.61 against 0.77). The comparables, whole, stay.
 - Tested on Nov 30 and dropped (held out, against the replays' title odds): the prospect model's projection blended
   into players' first two seasons (0.541 against 0.538 for young players in Super Dynasty, 0.457 against 0.467 in Die
   Nasty; on top of the draft-round factors, worse in both: the round already carries what the model adds once NFL games
@@ -149,18 +153,17 @@ the veterans, the middle of each axis dashed with a tag in each corner, every po
 position buttons filter it and a team or search highlights. A dot's height off the line is the table's "vs KTC
 line".
 
-Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix, the QB mix, the season-by-age correction, the
-discount and the age curves for players with three full seasons):
-- One line for all four positions: KTC = 4,847 + 174 x five-season title odds, R2 0.56 (4,748 + 187 and 0.54 before
-  the age curves). At the same title odds, against WRs: QBs +2 (se 330), RBs -449 (se 366), TEs -256 (se 573), all
-  within noise. KTC per point of five-season title odds: WR 668, QB 583, RB 519, TE 460.
-- Furthest below the line (cheapest): Ashton Jeanty (-1,889), Puka Nacua, De'Von Achane, Bucky Irving, George Pickens,
-  Tetairoa McMillan, Drake Maye, Trey McBride (-694). Furthest above (dearest): Josh Allen (+1,795), Bijan Robinson,
-  Ja'Marr Chase, Justin Jefferson, Caleb Williams, Jaxon Smith-Njigba, Brock Bowers, Malik Nabers, Joe Burrow (+941);
-  Jahmyr Gibbs left that list with the age curves (+342). The top of KTC's scale runs steeper than title odds; some
-  star premium is fair (see two-for-ones).
-- Rookies (not in the line): Jonah Coleman 9.8 at KTC 5,576 (20.5 before the fix), Carnell Tate 7.5 at 5,663,
-  Jeremiyah Love 5.5 at 6,108, Fernando Mendoza 2.2 at 5,934 (three games, so the page values him from the prospect
+Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix, the QB mix, the season-by-age correction and
+the discount):
+- One line for all four positions: KTC = 4,772 + 182 x five-season title odds, R2 0.54. At the same title odds,
+  against WRs: QBs -56 (se 343), RBs -356 (se 375), TEs -288 (se 595), all within noise. KTC per point of five-season
+  title odds: WR 674, QB 577, RB 548, TE 465.
+- Furthest below the line (cheapest): Ashton Jeanty (-1,971), Puka Nacua, De'Von Achane, Bucky Irving, Tetairoa
+  McMillan, George Pickens, Drake Maye, Trey McBride (-774). Furthest above (dearest): Josh Allen (+1,617), Bijan
+  Robinson, Justin Jefferson, Ja'Marr Chase, Jahmyr Gibbs, Caleb Williams, Jaxon Smith-Njigba, Malik Nabers, Brock
+  Bowers (+934). The top of KTC's scale runs steeper than title odds; some star premium is fair (see two-for-ones).
+- Rookies (not in the line): Jonah Coleman 9.9 at KTC 5,576 (20.5 before the fix), Carnell Tate 7.4 at 5,663,
+  Jeremiyah Love 5.5 at 6,108, Fernando Mendoza 2.3 at 5,934 (three games, so the page values him from the prospect
   model).
 - KTC's three picks in its top 50, at their tier's average here: 2027 Early 1st 11.3 (KTC 6,584), 2027 Mid 1st 6.3
   (5,495), 2028 Early 1st 12.2 (5,552).
@@ -267,4 +270,6 @@ lineups project 9th in Super Dynasty and 8th in Die Nasty, where the edge is abo
 
 Production, age and games, and draft round in a player's first two seasons (no team, quarterback or contract, so
 Jefferson's down seasons count in full, and 2026 rookies rest on their first games, pulled toward a typical player);
-five seasons undersell the very young, quarterbacks most; KTC's top 47 only.
+five seasons undersell the very young, quarterbacks most; KTC's top 47 only. The very top runs high: held out on
+2016-2020, the six players projected highest each season produced 0.81 of their five-season projection (Die Nasty
+0.77), the top 24 0.91 (0.96) (`pergame_check.py`'s rows; found Nov 30, not yet corrected).

@@ -6,12 +6,13 @@ fitted without the base season's transitions and, with --strict, without the pro
 and ranks each base season's players by five-season title odds against what the replays measured.
 
 Prints, for each weight on the curves (0 = comparables only), the rank for everyone and for players with at least
-CURVE_FROM weighted games behind their level (3:2:1 over three seasons as of week 12; 81 is near-perfect attendance).
+a number of weighted games behind their level (3:2:1 over three seasons as of week 12; 81 is near-perfect attendance).
 
 Found (--strict): for 81+, Super Dynasty 0.627 / 0.628 / 0.648 / 0.645 / 0.645 at weights 0 to 1, Die Nasty 0.427 /
 0.456 / 0.477 / 0.494 / 0.529, everyone within 0.003 of 0.567 and 0.504; at 60+ and 70+ everyone lost (0.562, 0.565 at
 half in Super Dynasty). Half-weight gain above zero in 80% (Die Nasty 94%) of resamples; with Travis Kelce and Tom Brady
-left out, 0.011 (0.023). dynasty_title.py uses half weight from 81.
+left out, 0.011 (0.023). dynasty_title.py used half weight from 81 on Nov 30 and dropped it the same day: the curves
+lift the very best too far, and their points a game are no better than the comparables' (pergame_check.py).
 
 usage: python3 curve_blend_check.py [sf|1qb] [--strict]
 """

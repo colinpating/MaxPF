@@ -10,8 +10,8 @@ in seasons 3-5 (players past 28 fade faster than their comparables did on averag
 out a season at a time (28 and up, actual over projected: 0.79 to 0.94 Super Dynasty, 0.77 to 0.93 Die Nasty) while
 players rank the same (0.568 and 0.567; 0.505 and 0.502). Refitted once dynasty_title.predict adjusted for age too
 (Nov 30): 0.82 to 0.95 and 0.81 to 0.94; past 28 it now cuts seasons 3-5 to 0.86, 0.82 and 0.64 of the projection in
-Super Dynasty. Refitted with the age curves for players with three full seasons (Nov 30): 0.80 to 0.94 and 0.76 to
-0.91; past 28, seasons 3-5 at 0.85, 0.79 and 0.61. recal.apply uses it (season_age_<league>.json).
+Super Dynasty. Refitted Nov 30 after the age curves were tried and taken out again: 0.82 to 0.95 and 0.81 to 0.94;
+past 28, seasons 3-5 at 0.86, 0.82 and 0.64. recal.apply uses it (season_age_<league>.json).
 
 Also tested (Nov 30), the last scheme printed, not used: a correction for veterans by weighted games behind their level.
 Veterans with 40-60 (a lot of missed time) came out at 0.62 of their projection, those with 81+ at 1.18; correcting for
@@ -46,10 +46,9 @@ def rows():
         for p in T.LV:
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > T.LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
-            cm = T.fit_curve(p, t, drop=set(tg.player_id))
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]
-                pr = T.with_curve([T.predict(cx, h, x) for h in range(1, 6)], x, cm)
+                pr = [T.predict(cx, h, x) for h in range(1, 6)]
                 if p == 'QB':
                     pr = [T.QB_MIX * v + (1 - T.QB_MIX) * T.flat(x) for v in pr]
                 out.append(dict(player_id=x.player_id, pos=p, t=t, age=x.age, pick=x.pick, exp=x.exp, n=x.n,

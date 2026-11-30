@@ -22,16 +22,15 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   0.561 (Super Dynasty) and 0.411 (Die Nasty), recent form alone 0.543 and 0.435, the mix 0.574 and 0.440 (flat from
   50:50 to 80:20). Backs, receivers and tight ends gain nothing from it.
 
-- Players with about three full seasons behind their level (81 weighted games as of week 12, near-perfect attendance)
-  take half their projection from smooth age curves (Colin: "use age curve... when we have more data on who a player
-  is"): his level moved along his position's curve of year-to-year change, the chance of a 6-game season from age and
-  level, a normal spread around it, title odds above the level. Held out (curve_blend_check.py --strict: base seasons
-  2016-2020, five seasons, curves fitted without the projected players' own later seasons), the curves ranked these
-  players better than the comparables (Super Dynasty 0.648 against 0.627 at half weight, Die Nasty 0.477 against
-  0.427) while everyone together ranked the same (0.567 and 0.567; 0.506 and 0.504); starting at 60 or 70 games cost
-  more overall than it gained. About 21 such players a season then, 12 now, and half of Super Dynasty's gain is
-  Travis Kelce and Tom Brady, so a lean, not a verdict. The curves have little pull back toward the pack, so they lift
-  the very best most (Jahmyr Gibbs).
+- Age curves, tested and not used (Colin, Nov 30: "use age curve... when we have more data on who a player is";
+  "per game projection with an age curve should stabilize after like 2 seasons"). Half from smooth age curves for
+  players with three full seasons behind them ranked them a little better held out (curve_blend_check.py) but everyone
+  the same, and half of that was Travis Kelce and Tom Brady. Split apart (pergame_check.py), the curve's points a game
+  were no better than the comparables' after two or three seasons (about even for durable players, worse for those who
+  missed games), and its games (the position's average for everyone) undercounted durable players. Comparables split
+  into points a game and games ranked everyone slightly better (0.571 against 0.567; 0.513 against 0.504) but put the
+  top players far too high (top 6 a season came in at 0.62 of their five-season projection, against 0.81 for the
+  comparables whole), and the curve blend lifted the very best too (Jahmyr Gibbs). The comparables, whole, stay.
 
 usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
 """
@@ -56,7 +55,6 @@ POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 WEEK_NOW, POSS_NOW = 12, 11    # 2026 through week 12: 11 games; every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
 QB_MIX = 0.7                   # quarterbacks: this much comparables, the rest recent seasons held flat
-CURVE_FROM, CURVE_W = 81, 0.5  # players with about three full seasons behind their level: half from the age curves
 H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
 
@@ -115,7 +113,7 @@ def build():
 
 B, TYPICAL = build()
 
-# ---- smooth age curves, for players with about three full seasons behind them ----
+# ---- smooth age curves by position: tested on Nov 30 (curve_blend_check.py, pergame_check.py), not used ----
 _F = FULL.copy()
 _F['age'] = [(pd.Timestamp(f'{s}-09-01') - pd.to_datetime(info.birth.get(p))).days / 365.25 if pd.notna(info.birth.get(p)) else np.nan
              for p, s in zip(_F.player_id, _F.season)]
@@ -174,14 +172,6 @@ def curve_projection(m, x, H=5):
     return out
 
 
-def with_curve(pr, x, m):
-    """Half the projection from the age curve once about three full seasons stand behind his level."""
-    if x.n < CURVE_FROM or not LINE:
-        return pr
-    cv = curve_projection(m, x, len(pr))
-    return [(1 - CURVE_W) * a + CURVE_W * b for a, b in zip(pr, cv)]
-
-
 def predict(comps, h, x):
     """Kernel-weighted average of the comparable players' value h seasons later, adjusted for where he sits within
     them by slopes in production and in age taken over a neighbourhood twice as wide (steadier than purely local
@@ -222,10 +212,9 @@ if __name__ == '__main__':
         for p in LV:
             c = comps_all[p][comps_all[p].t != t]
             tg = comps_all[p][(comps_all[p].t == t) & (comps_all[p].level_raw > LV[p] - 4) & (comps_all[p].g + comps_all[p].g_prev >= 4)]
-            cm = fit_curve(p, t, drop=set(tg.player_id))     # none of their own seasons from t on
             for _, x in tg.iterrows():
                 cx = c[c.player_id != x.player_id]          # none of his own seasons
-                pr = with_curve([predict(cx, h, x) for h in (1, 2, 3)], x, cm)
+                pr = [predict(cx, h, x) for h in (1, 2, 3)]
                 naive = flat(x)
                 if p == 'QB':
                     pr = [QB_MIX * v + (1 - QB_MIX) * naive for v in pr]
@@ -247,10 +236,9 @@ if __name__ == '__main__':
     C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{"_curve" if CURVE else ""}.csv', index=False)
     # everyone now: 2027-2031
     now = B[(B.t == 2026)].copy()
-    curves = {p: fit_curve(p) for p in LV}
     out = []
     for _, x in now.iterrows():
-        pr = with_curve([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)], x, curves[x.pos])
+        pr = [predict(comps_all[x.pos], h, x) for h in range(1, H + 1)]
         if x.pos == 'QB':
             pr = [QB_MIX * v + (1 - QB_MIX) * flat(x) for v in pr]
         out.append(dict(player_id=x.player_id, name=x['name'], pos=x.pos, g=int(x.g), g_prev=int(x.g_prev), n=int(x.n), age=round(x.age + 0.25, 1),
