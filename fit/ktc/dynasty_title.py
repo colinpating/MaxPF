@@ -3,12 +3,15 @@
 Comparable players: the same position, seasons 2013-2025, weighted by how close they were in production (points a game
 over the last three seasons, counted 3:2:1 from the latest), age and share of games played. What they went on to produce 1-5
 seasons later (nothing for a player out of the league) is averaged with those weights (locally linear in production, so
-the very best aren't pulled toward the middle). Each of those seasons is turned into title odds on the replays' curve
-for that league (curve.py: it rises faster than points for big seasons), before averaging, so a player's chance of a
-monster season counts at what such a season is worth. Super Dynasty scores TEs +0.75 a catch, Die Nasty half PPR.
-(Before Nov 29 night: points above the measured levels at a straight 0.0712 / 0.0862 per 100 points; --line keeps that.)
+the very best aren't pulled toward the middle). Each season is valued at the league's measured levels and turned into
+title odds at the replays' straight-line rate, the unit the prospect model and MaxPF use:
+  sf  (Super Dynasty): QB 14.80, RB 9.02, WR 9.78, TE 9.09 with the TE premium (+0.75 a catch); 0.0712 per 100 points
+  1qb (Die Nasty):     QB 18.02, RB 9.02, WR 9.78, TE 7.77, half PPR for everyone;              0.0862 per 100 points
+--curve puts each season on the replays' big-season curve instead (curve.py), before averaging. Not adopted: tested in
+the prospect model on Nov 29, the curve's lower levels ranked players' title odds over three seasons slightly worse
+than the line, whose higher bar already rewards big seasons (NFL-prospect-model NEXT_STEPS.md, "Big-season target").
 
-usage: python3 dynasty_title.py [sf|1qb] [--line]   (writes /tmp/nfl/ktc/dynasty_title[_1qb].csv and the held-out check)
+usage: python3 dynasty_title.py [sf|1qb] [--curve]   (writes /tmp/nfl/ktc/dynasty_title[_1qb][_curve].csv and the check)
 """
 import sys
 
@@ -19,7 +22,8 @@ sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf
 from history import weekly
 import curve
 
-LINE = '--line' in sys.argv
+CURVE = '--curve' in sys.argv
+LINE = not CURVE
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
 LV = dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225) if LG == 'sf' else dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475)
@@ -38,7 +42,7 @@ pos = d.groupby('player_id').position.agg(lambda s: s.value_counts().index[0])
 S = d.groupby(['player_id', 'season']).agg(name=('player_display_name', 'last'), g=('pts', 'size'), pts=('pts_lg', 'sum'),
                                              birth=('birth_date', 'first'), rookie=('rookie_season', 'first')).reset_index()
 S['pos'] = S.player_id.map(pos)
-# each season's title odds, percentage points: on the replays' curve, or the straight line at the measured levels
+# each season's title odds, percentage points: the straight line at the measured levels, or the replays' curve
 S['value'] = (K * np.maximum(0.0, S.pts - S.pos.map(LV) * S.g) if LINE
               else curve.title_odds(S.pts.values, S.g.values, S.pos.values, LG))
 idx = S.set_index(['player_id', 'season'])
@@ -112,7 +116,7 @@ if __name__ == '__main__':
     # by age: are the projections calibrated for young and old players at each position?
     C['ageband'] = pd.cut(C.age, [0, 24, 27, 30, 45], labels=['<24', '24-27', '27-30', '30+'])
     print((C.groupby(['pos', 'ageband'], observed=True)[['pred3', 'act3']].mean().round(1)).unstack('ageband').to_string())
-    C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{"_line" if LINE else ""}.csv', index=False)
+    C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{"_curve" if CURVE else ""}.csv', index=False)
     # everyone now: 2027-2031
     now = B[(B.t == 2026)].copy()
     out = []
@@ -125,5 +129,5 @@ if __name__ == '__main__':
         O[f't{2026 + h}'] = O[f'v{2026 + h}'].round(2)          # percentage points of title odds
     O['title3'] = O[['t2027', 't2028', 't2029']].sum(axis=1).round(1)
     O['title5'] = O[[f't{y}' for y in range(2027, 2032)]].sum(axis=1).round(1)
-    O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}{"_line" if LINE else ""}.csv', index=False)
+    O.sort_values('title5', ascending=False).to_csv(f'/tmp/nfl/ktc/dynasty_title{SUF}{"_curve" if CURVE else ""}.csv', index=False)
     print(O.sort_values('title5', ascending=False).head(25)[['name', 'pos', 'age', 'level', 'avail', 't2027', 't2028', 't2029', 'title3', 'title5']].to_string(index=False))

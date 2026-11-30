@@ -3,7 +3,8 @@
 A pick is worth the title odds its player adds over his first seasons inside 2027-31: five for a 2027 pick, four for a
 2028 pick.
 
-Every season is in title odds on the replays' curve for the league (curve.py), like the players on the page.
+Every season is in title odds at the league's measured levels and straight-line rate, like the players on the page
+(--curve: the replays' big-season curve instead, curve.py; tested and not adopted, see dynasty_title.py).
 
 2027 picks: the prospect model's title odds for the 2027 class over three NFL seasons (data/prospect_model_2027.csv,
 from its own curve fitted to the same replays), taken in the consensus rookie order (data/rookies_2027.csv, the order the MaxPF
@@ -41,6 +42,7 @@ CLASSES = list(range(2013, 2022))
 H, TEAMS, ROUNDS = 5, 12, 4
 N = ROUNDS * TEAMS
 UDFA = 300.0                     # undrafted: valued like the latest picks, as MaxPF does
+CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
 
 
@@ -72,7 +74,8 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
         kk = list(zip(R.gsis_id, R.rookie_season.astype(int) + h - 1))
         g = np.array([S.g.get(k, 0) for k in kk], float)
         p = np.array([S.pts.get(k, 0.0) for k in kk])
-        R[f'y{h}'] = curve.title_odds(p, g, R.position.values, lgkey)
+        R[f'y{h}'] = (curve.title_odds(p, g, R.position.values, lgkey) if CURVE
+                      else lg['K'] * np.maximum(0.0, p - R.position.map(lg['LV']).values * g))
     R['y'] = R[YS].sum(axis=1)
     # the order real rookie drafts give a position and NFL slot: expected log rank among the class, from FantasyPros
     F = F.assign(lr=np.log(F['rank'].where(F.ranked, F.n_ranked + 20)))
@@ -148,8 +151,9 @@ def pick_rows(L, V27, V28):
 
 
 def main():
-    latest, ranks, out = sys.argv[1:4]
-    ex = open(sys.argv[4], 'w') if len(sys.argv) > 4 else None
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    latest, ranks, out = args[:3]
+    ex = open(args[3], 'w') if len(args) > 3 else None
     FR = pd.read_csv(ranks)
     D = json.load(open(latest))
     d = weekly('/tmp/nfl/raw', 2012, 2026)
