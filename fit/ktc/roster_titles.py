@@ -2,15 +2,17 @@
 
 Inputs, from the folder it runs in: the projections from dynasty_title.py for each league (dynasty_title.csv in Super
 Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) with their held-out checks, recalibrated by recal.py; KTC's
-values (ktc_sf_top47_*.csv, TE+ by compare_ktc.tep_value) and each veteran's gap to the TE+ line
-(ktc_vs_dynasty_title_tep.csv), Super Dynasty only. Rosters come from the MaxPF page's latest.json (tools/publish.py); draft picks, with their title odds,
-from pick_values.py (pick_values.json beside the projections, if it is there).
+values in each league's format (ktc_2026-11-30.csv by compare_ktc.load_ktc: superflex with one TE premium in Super
+Dynasty, 1QB in Die Nasty) and the veterans what KTC pays is fit on (compare_ktc.py's ktc_vs_dynasty_title_tep.csv and
+ktc_vs_dynasty_title_1qb.csv). Each player's and pick's gap is his KTC value minus that curve at his title odds,
+rookies included (they are left out of the fit only). Rosters come from the MaxPF page's latest.json
+(tools/publish.py); draft picks, with their title odds, from pick_values.py (pick_values.json beside the projections,
+if it is there).
 
 Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
 
 Picks are named the way KTC names them, by the expected spot in the round: Early (1-4), Mid (5-8), Late (9-12), e.g.
-"2027 Mid 1st (Rb Factory)" for a pick expected at 1.06; KTC's value and the gap to its line are shown for the three
-picks in KTC's top 50 (ktc_sf_picks_2026-11-30.csv), the only ones a page fetch shows.
+"2027 Mid 1st (Rb Factory)" for a pick expected at 1.06, and take KTC's value for that tier.
 
 Each league also carries its trades this season (from MaxPF's latest.json, tools/publish.py), mapped to the page's
 players and picks, for loading as examples as they happened.
@@ -40,7 +42,7 @@ import pandas as pd
 
 sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 import recal
-from compare_ktc import KTC_FILE, tep_value
+from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
 
 MIN_GAMES = 4
 norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(s).lower())).strip()
@@ -74,10 +76,9 @@ def pick_rows(L, key):
         row = {'n': f"{p['season']} {tier} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t), 1),
                'season': p['season'], 'rd': r, 'frm': p['frm'],
                     'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"}
-        if key == 'sf':                                           # KTC is superflex: its pick value, where it has one
-            kp = KTC_PICKS.get((p['season'], tier, r))
-            if kp is not None:
-                row['k'] = kp
+        kp = KTC_PICKS[key].get((p['season'], tier, r))            # KTC's value for the tier, in the league's format
+        if kp is not None:
+            row['k'] = kp
         out.append(row)
     return out
 
@@ -137,24 +138,30 @@ def tier_of(spot):
     return 'Early' if s <= 4 else ('Mid' if s <= 8 else 'Late')
 
 
-# KTC's superflex values for the picks it has in its top 50 (a page fetch shows no more); others show no KTC value
-_kp = pd.read_csv('/home/claude/maxpf/fit/ktc/ktc_sf_picks_2026-11-30.csv')
-KTC_PICKS = {(int(a), b, int(c)): int(v) for a, b, c, v in zip(_kp.season, _kp.tier, _kp['round'], _kp.ktc)}
+# KTC's pick values, superflex and 1QB: every tier of rounds 1-4, 2027-29 (ktc_2026-11-30.csv)
+KTC_PICKS = {}
+for _lg in ('sf', '1qb'):
+    _kp = load_ktc(_lg, 0)
+    _kp = _kp[_kp.pos == 'PICK']
+    KTC_PICKS[_lg] = {(int(a), b, int(c)): int(v) for a, b, c, v in zip(_kp.season, _kp.tier, _kp['round'], _kp.ktc)}
 
 
 def main():
     latest, out = sys.argv[1:3]
     D = json.load(open(latest))
-    K = pd.read_csv(KTC_FILE)
-    K['tep'] = tep_value(K, 1)
-    K['key'] = K.name.map(norm)
-    G = pd.read_csv('ktc_vs_dynasty_title_tep.csv')
-    G['key'] = G.name.map(norm)
-    b1 = np.polyfit(G.title5, G.ktc, 1)
-    res = {'asof': D['generated'][:10], 'leagues': []}
+    res = {'asof': D['generated'][:10], 'ktc_asof': re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
     for L in D['leagues']:
         sf = 'superflex' in L['slots']
+        key = 'sf' if sf else '1qb'
         O = league_values('' if sf else '_1qb')
+        # KTC in the league's format, and what it pays for title odds (the curve through its veterans, compare_ktc.py)
+        K = load_ktc(key, 1 if sf else 0)
+        K = K[K.pos != 'PICK'].drop_duplicates(['key', 'pos'], keep=False)
+        kv = {(k, p): int(v) for k, p, v in zip(K.key, K.pos, K.ktc)}
+        G = pd.read_csv('ktc_vs_dynasty_title_tep.csv' if sf else 'ktc_vs_dynasty_title_1qb.csv')
+        curve = pays(G.title5, G.ktc)
+        gap = lambda k, t5: int(round(k - float(at(curve, t5))))
+        noktc = []
         yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]
         by_id = O.set_index('player_id')
         O['key'] = O.name.map(norm)
@@ -187,29 +194,32 @@ def main():
                     row.pop('f'); row.update(pv)
                     if r['name'] in unmatched:
                         unmatched.remove(r['name'])
-            if sf:
-                k = K[K.key == norm(r['name'])]
-                if len(k):
-                    row['k'] = int(k.tep.iloc[0])
-                    gg = G[G.key == norm(r['name'])]
-                    if len(gg):
-                        row['gap'] = int(round(float(gg.gap.iloc[0])))
+            k = kv.get((canon(r['name']), r['pos']))
+            if k is None:
+                noktc.append(r['name'])
+            else:
+                row['k'] = k
+                if row.get('t5') is not None:
+                    row['gap'] = gap(k, row['t5'])
             rows.append(row)
-        prow = pick_rows(L, 'sf' if sf else '1qb')
+        prow = pick_rows(L, key)
         # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's title
-        # odds, discounted the same way (a 2028 pick's player starts in 2028)
+        # odds, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no title odds yet
         kpicks = []
-        if sf and PICKS.get('sf'):
+        if PICKS.get(key):
             w = recal.weights(range(2027, 2032))
-            for (season, tier, rnd), kv in sorted(KTC_PICKS.items()):
-                spots = PICKS['sf'][f'spots_{season}']
+            for (season, tier, rnd), kp in sorted(KTC_PICKS[key].items()):
+                spots = PICKS[key].get(f'spots_{season}')
+                if not spots:
+                    continue
                 lag = season - 2027
                 first = 12 * (rnd - 1) + {'Early': 0, 'Mid': 4, 'Late': 8}[tier]
                 vals = [sum(spots[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)]
-                kpicks.append({'n': f'{season} {tier} {ORD[rnd]}', 'k': kv, 't5': round(float(np.mean(vals)), 1)})
+                t5 = round(float(np.mean(vals)), 1)
+                kpicks.append({'n': f'{season} {tier} {ORD[rnd]}', 'k': kp, 't5': t5, 'gap': gap(kp, t5)})
         for z in prow:
             if 'k' in z:
-                z['gap'] = int(round(z['k'] - np.polyval(b1, z['t5'])))
+                z['gap'] = gap(z['k'], z['t5'])
         rows += prow
         rows.sort(key=lambda z: -(z.get('t5') or -1))
         trades = league_trades(L, rows)
@@ -225,10 +235,14 @@ def main():
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
                                'contend': contend, 'ktc_picks': kpicks, 'trades': trades,
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'disc': recal.DISCOUNT, 'players': rows,
-                               'line': {'a': round(float(b1[1])), 'b': round(float(b1[0]))} if sf else None})
+                               'ktc': 'KTC TE+' if sf else 'KTC 1QB',
+                               'curve': {'x': [round(float(v), 3) for v in curve[0]], 'y': [int(round(v)) for v in curve[1]], 'n': len(G)}})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']
         print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('src') == 'prospect' for z in rows)} from the prospect model, {sum(z.get('f') == 'few' for z in rows)} with few games, "
               f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
+        print(f"   KTC ({'superflex TE+' if sf else '1QB'}): {sum('k' in z for z in rows if z['p'] != 'PICK')} players and {sum('k' in z for z in prow)} of {len(prow)} picks; "
+              f"not in KTC's list: {', '.join(noktc)}; the curve through {len(G)} veterans, at 0/1/5/10/20 title odds "
+              f"{', '.join(str(int(round(float(at(curve, x))))) for x in (0, 1, 5, 10, 20))}")
         tot = pd.DataFrame(v).groupby('o').t5.sum().sort_values(ascending=False)
         print('   five-season title odds by team:', ', '.join(f"{L['teams'][i]} {s:.0f}" for i, s in tot.items()))
         mine = sorted([z for z in v if z['o'] == L['me']], key=lambda z: -z['t5'])

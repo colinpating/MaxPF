@@ -1,0 +1,51 @@
+"""KTC's full dynasty lists, superflex and 1QB, in one file for the trade check.
+
+A page fetch of keeptradecut.com serves only the first page of its rankings (the top 47 players and three picks, in
+superflex), and the shell can't reach the site. A public GitHub repo scrapes all ten pages of both formats twice a day
+(flamjammy/dynastykit-ktc-scraper, docs/ktc_sf.csv and docs/ktc_1qb.csv; its scrape of Nov 30, 2026, 6:46 PM UTC is
+the one used here). Its values are KTC's own, crowdsourced, .5 PPR, no TE premium (compare_ktc.tep_value adds the
+premium for Super Dynasty), nudged by a hundredth where two tie (rounded back here). Its list is KTC's 1QB top 500,
+with each player's superflex value beside it: every player KTC ranks in 1QB, down to a value of about 200, and all 36
+picks KTC lists (2027-29, rounds 1-4, early, mid and late). A quarterback only in KTC's superflex top 500 and not in its
+1QB one would be missing. On Nov 30 six rostered players had no KTC value, all deep backups (Haynes King, a quarterback
+with no NFL games, among them); roster_titles.py lists them.
+
+usage: python3 ktc_lists.py <ktc_sf.csv> <ktc_1qb.csv> <out.csv>
+"""
+import re
+import sys
+
+import numpy as np
+import pandas as pd
+
+
+def read(path):
+    K = pd.read_csv(path, skiprows=1)                    # first line: the scrape's timestamp
+    K.columns = ['name'] + list(K.columns[1:])
+    K['v'] = K.Value.round().astype(int)
+    return K
+
+
+def main():
+    sf_path, q_path, out = sys.argv[1:4]
+    S, Q = read(sf_path), read(q_path)
+    assert set(S.name) == set(Q.name), 'the two files should list the same players and picks'
+    K = S[['name', 'Position', 'Team', 'Age', 'Rookie', 'v']].rename(columns={'v': 'sf'}).merge(Q[['name', 'v']].rename(columns={'v': 'oneqb'}), on='name')
+    K['pos'] = K.Position.replace({'PI': 'PICK'})
+    for c in ('sf', 'oneqb'):                            # rank in each list, picks included, as KTC orders it
+        K[c + '_rank'] = K[c].rank(ascending=False, method='first').astype(int)
+    pk = K.name.str.extract(r'^(20\d\d) (Early|Mid|Late) (\d)(?:st|nd|rd|th)$')
+    K['season'] = pd.to_numeric(pk[0], errors='coerce').astype('Int64')
+    K['tier'] = pk[1]
+    K['round'] = pd.to_numeric(pk[2], errors='coerce').astype('Int64')
+    assert K[K.pos == 'PICK'].season.notna().all()
+    K['team'] = K.Team.where(K.pos != 'PICK')
+    K['age'] = K.Age.where(K.pos != 'PICK')
+    K['rookie'] = (K.Rookie == 'Yes') & (K.pos != 'PICK')
+    K = K.sort_values('sf', ascending=False)[['name', 'pos', 'team', 'age', 'rookie', 'sf', 'oneqb', 'sf_rank', 'oneqb_rank', 'season', 'tier', 'round']]
+    K.to_csv(out, index=False)
+    print(f'{out}: {len(K)} rows,', K.pos.value_counts().to_dict(), '| lowest superflex', K.sf.min(), ', lowest 1QB', K.oneqb.min())
+
+
+if __name__ == '__main__':
+    main()

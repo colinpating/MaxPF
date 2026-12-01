@@ -96,6 +96,13 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   every position's fade, dropping recal's age bands, one aging curve per position and bending the projection's own age
   fits all tied or lost; backs' multiplier by finer bands past 28 (29.5-31 had produced a quarter of their projection)
   was adopted: Christian McCaffrey 12.4 to 6.2 in Super Dynasty.
+- Nov 30 2026 (night): a level-by-age term (stars' level carrying forward less as they age) and a multiplier for old
+  stars in the calibration tied held out; kept out. KTC's full lists replace its top 47 (Colin: "A lot of players don't
+  show a ktc value... Also no scatter for die nasty?"): `fit/ktc/ktc_lists.py` reads a public daily scrape of all of
+  KTC's pages, superflex and 1QB, so every rostered player but six deep backups and every pick has a KTC value in both
+  leagues (TE+ in Super Dynasty, 1QB in Die Nasty), against a curve of what KTC pays (lowess on the square root of title
+  odds; a straight line no longer fits the whole list), and the page's KTC chart, trade-box totals and table columns
+  cover Die Nasty too. Rerun `ktc_lists.py` on a fresh scrape to update.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's

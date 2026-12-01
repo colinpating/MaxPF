@@ -211,21 +211,27 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   `fair_now_sf_2026-11-30.csv`, `fair_now_1qb_2026-11-30.csv` (today's values under the page and the mix).
 - `replay_title_odds_sf.csv`, `replay_title_odds_1qb.csv`: the replays' player-seasons, 2015-2025 (from MaxPF's
   fit/title_value.py runs of Nov 29: pid, name, pos, season, points, games, d_title).
-- `compare_ktc.py [--tep 1|0]`: sets KTC against the recalibrated, discounted projections, and finds the discount
-  rate KTC's values follow best. Output: `ktc_vs_dynasty_title_tep_2026-11-30.csv` (TE+, the base);
-  `ktc_vs_dynasty_title_2026-11-30.csv` without the premium.
+- `compare_ktc.py [--league sf|1qb] [--tep 1|0]`: sets KTC against the recalibrated, discounted projections, fits
+  what KTC pays at each level of title odds (below, "KTC's full lists"), and finds the discount rate KTC's values
+  follow best. Outputs, every veteran in the fit with his gap: `ktc_vs_dynasty_title_tep_2026-11-30.csv` (Super
+  Dynasty, TE+, the base); `ktc_vs_dynasty_title_2026-11-30.csv` without the premium;
+  `ktc_vs_dynasty_title_1qb_2026-11-30.csv` (Die Nasty, KTC 1QB).
 - `rookie_ranks.py`: FantasyPros' post-draft consensus rookie rankings of the 2021-2025 classes (from DynastyProcess's
   archive, files/db_fpecr.parquet) matched to NFL draft slots: `rookie_ranks_2021-2025.csv`.
 - `pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt] [--curve]`: every 2027 and 2028 pick in
   both leagues (below). Outputs: `pick_values_2026-11-29.json`, `pick_examples_2026-11-29.txt` (who goes at each 2027
   spot, and the past rookies behind each spot of the rebuilt drafts).
 - `roster_titles.py <latest.json> <out.json>`: every rostered player and pick in both leagues (rosters from the MaxPF
-  page's latest.json, which tools/publish.py writes), with KTC TE+ and the gap to the TE+ line in Super Dynasty, and
-  each league's lineup, players and picks discounted alike. A player needs 4 games over 2025-26 to be valued. Output:
-  `roster_titles_2026-11-30.json`, the page's data (`python3 page/build.py roster_titles_2026-11-30.json index.html`).
-  `pick_values_2026-11-29.json` holds the picks undiscounted.
-- `ktc_sf_top47_2026-11-29.csv`: KTC's dynasty rankings as a page fetch serves them: crowdsourced superflex, .5 PPR, no
-  TE premium, its top 47 players.
+  page's latest.json, which tools/publish.py writes), with each one's KTC value in the league's format (TE+ in Super
+  Dynasty, 1QB in Die Nasty) and his gap to what KTC pays, and each league's lineup, players and picks discounted
+  alike. A player needs 4 games over 2025-26 to be valued. Output: `roster_titles_2026-11-30.json`, the page's data
+  (`python3 page/build.py roster_titles_2026-11-30.json index.html`). `pick_values_2026-11-29.json` holds the picks
+  undiscounted.
+- `ktc_lists.py <ktc_sf.csv> <ktc_1qb.csv> <out.csv>`: KTC's full lists in one file, `ktc_2026-11-30.csv`: 464 players
+  and 36 picks with their superflex and 1QB values (no TE premium) and ranks, from a public scrape of all ten pages of
+  both of KTC's lists (flamjammy/dynastykit-ktc-scraper, docs/ktc_sf.csv and docs/ktc_1qb.csv, Nov 30, 2026, 6:46 PM
+  UTC). Until then the page had only the top 47 superflex players and three picks a page fetch of KTC shows
+  (ktc_sf_top47_2026-11-29.csv, ktc_sf_picks_2026-11-30.csv, now retired).
 
 ## KTC on TE+ (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
 
@@ -235,13 +241,68 @@ list length) + 50, capped at 9,998; other positions keep their values. Bowers 7,
 Loveland 5,612 -> 6,244. Not yet checked against the live TE+ numbers (that needs the page in a browser).
 
 The page plots it too (Nov 30, Colin, after a Fantasy Points scatter): a "KTC chart" switch beside the players table
-(and a link under the title) shows KTC's top 50 at their title odds, picks at their tier's average, the line through
-the veterans, the middle of each axis dashed with a tag in each corner, every point named where there's room; the
-position buttons filter it and a team or search highlights. A dot's height off the line is the table's "vs KTC
-line".
+(and a link under the title) shows KTC's values at their title odds, picks at their tier's average, what KTC pays, the
+middle of each axis dashed; the position buttons filter it and a team or search highlights. A dot's height off the
+curve is the table's "vs KTC". Until the full lists (next section) it showed KTC's top 50 in Super Dynasty only, with a
+straight line through 43 veterans.
 
-Results, 43 veterans (rookies left out), Nov 30 (after the Coleman fix, the QB mix, the season-by-age correction, the
-discount, the top pulled in, touchdowns at usage and the Marcel-style projection):
+## KTC's full lists, both leagues (Nov 30, night)
+
+Colin: "A lot of players don't show a ktc value and not showing up on the scatter. Also no scatter for die nasty?" The
+page had only what a page fetch of keeptradecut.com serves, its first page of superflex rankings (47 players, three
+picks), and the shell can't reach the site; its 1QB values weren't there at all. A public GitHub repo scrapes all ten
+pages of both lists twice a day (flamjammy/dynastykit-ktc-scraper; `ktc_lists.py` turns its Nov 30, 6:46 PM UTC files
+into `ktc_2026-11-30.csv`): KTC's 1QB top 500 with each player's superflex value beside it, 464 players down to about
+200 in 1QB and 450 in superflex, and all 36 picks (2027-29, rounds 1-4, early, mid, late). Its values match a page
+fetch of KTC's first page the same day to within 41 points (median 0; they move during the day).
+
+- Coverage: Super Dynasty 309 of 315 rostered players and all 96 picks; Die Nasty 292 of 293 and all 96. Not on KTC's
+  list: Haynes King, Max Bredeson, Andrew Beck, Dean Connors, Camden Brown and Jaydn Ott (Camden Brown in Die Nasty),
+  all with no value or under 0.5 here. KTC, nflverse and Sleeper spell a few players differently (Chig/Chigoziem
+  Okonkwo, Kenny/Kenneth Gainwell, Josh/Joshua Palmer, Gabe/Gabriel Davis, Matt/Matthew Hibner, Zonovan/Bam Knight):
+  `compare_ktc.ALIAS`.
+- What KTC pays isn't a straight line across the whole list: a line through the 364 veterans with 4+ games fits R2 0.78
+  in Super Dynasty and 0.66 in Die Nasty, low at both ends and high in the middle. Against the square root of title
+  odds it is close to straight. `compare_ktc.pays` fits it there: at each point a straight-line fit through the quarter
+  of the veterans nearest in title odds (lowess, tricube weights), then made to only rise. R2 0.860 and 0.874, rank
+  correlation 0.90 and 0.91; mean misses by range of title odds within about 100 (the top six sit 372 and 291 above
+  it). A power curve (R2 0.858, 0.862) and a quadratic in the square root (0.857, 0.861) miss more at the top (top six
+  +574 and +545 in Super Dynasty) and the power curve in Die Nasty's 1-4 range (+246); a cubic in the square root does
+  about as well as the lowess (0.860, 0.870; +176 over Super Dynasty's top six) and would serve equally. Rookies are
+  measured against the curve, not used to fit it.
+- The curve at 0, 1, 5, 10 and 20 points of five-season title odds: Super Dynasty (TE+) 836, 2,647, 4,474, 5,725,
+  7,957; Die Nasty (1QB) 994, 3,590, 5,417, 6,308, 7,975. So three 1-point players add up to about one 20-point player
+  in KTC, which is the two-for-one problem below.
+- By position (mean gap to the curve): Super Dynasty WR +316, QB -201 (median -469), RB -167, TE -325; Die Nasty WR
+  +315, QB -240, RB -242, TE -122. By age: under 24 -259 and -198, 24-27 +42 and +24, 27-30 +109 and +100, past 30 -140
+  and -65. KTC pays most for receivers in their prime, and least for the young, against these projections.
+- Furthest above (dearest for their title odds), Super Dynasty: Justin Jefferson +2,748, Josh Allen +2,331, Joe Burrow
+  +2,250, Jaxon Smith-Njigba +2,164, Ja'Marr Chase +1,980, Jahmyr Gibbs +1,921, Tee Higgins +1,682, Caleb Williams
+  +1,480. Furthest below: Jacoby Brissett -2,610, Dak Prescott -2,046, Omarion Hampton -2,031, Quinshon Judkins -1,940,
+  Mason Taylor -1,917, Tyler Warren -1,814, Ashton Jeanty -1,760, Devin Neal -1,755, Matthew Stafford -1,713, Harold
+  Fannin Jr. -1,696. Die Nasty above: Jefferson +2,151, Chase +2,033, Smith-Njigba +1,960, Lamar Jackson +1,903, Gibbs
+  +1,659, Mike Evans +1,581; below: Prescott -2,481, Neal -2,367, Judkins -1,777, Jawhar Jordan -1,651, Brissett
+  -1,525, Mason Taylor -1,504, Trey Benson -1,504, RJ Harvey -1,488, Puka Nacua -1,455.
+- TE+ against no premium in Super Dynasty: R2 0.860 against 0.840, rank correlation 0.901 against 0.883; TEs' mean gap
+  -325 against -656. TE+ still fits better.
+- The discount rate KTC follows: its values track faster discounting very slightly better (Super Dynasty R2 0.857 at 0%
+  to 0.866 at 50%, rank correlation 0.899 to 0.904; Die Nasty 0.872 to 0.878), too little to matter; the page keeps 8%,
+  Colin's choice.
+- Picks, at their tier's average: the 2027 firsts sit above the curve (Super Dynasty early +521, mid +664, late +259;
+  Die Nasty +354, +580, +203), the 2028 firsts below (-717, -208, -232; -649, -228, -127), and every second below
+  (-127 to -910; -284 to -896).
+- The page: the KTC column, vs KTC, the trade box's KTC totals and the chart for both leagues (KTC TE+ in Super
+  Dynasty, KTC 1QB in Die Nasty). The chart's title odds axis is a square-root scale, since most players sit near zero;
+  with nothing highlighted it names the 40 widest gaps (18 on a phone), with a team or search every highlighted point
+  there's room for.
+- To refresh KTC: clone the scrape repo (`git clone --depth 1 https://github.com/flamjammy/dynastykit-ktc-scraper`),
+  `python3 ktc_lists.py <repo>/docs/ktc_sf.csv <repo>/docs/ktc_1qb.csv ktc_<date>.csv`, point `compare_ktc.KTC_FILE`
+  at it, then in /tmp/nfl/ktc `compare_ktc.py --league sf`, `compare_ktc.py --league 1qb`, `roster_titles.py` and
+  `page/build.py`.
+
+Results on KTC's top 47 only, before the full lists: 43 veterans (rookies left out), Nov 30 (after the Coleman fix,
+the QB mix, the season-by-age correction, the discount, the top pulled in, touchdowns at usage and the Marcel-style
+projection):
 - One line for all four positions: KTC = 4,911 + 159 x five-season title odds, R2 0.42 (0.54 before the top was
   pulled in, 0.48 before touchdowns at usage). At the same title odds, against WRs: QBs +224 (se 377), RBs -263 (se
   419), TEs -411 (se 683), all within noise. KTC per point of five-season title odds: WR 604, QB 588, RB 512, TE 401.
@@ -297,16 +358,19 @@ Five-season title odds by spot:
 So the prospect model sees the 2027 class as Jeremiah Smith (22.9 in Super Dynasty, about Jahmyr Gibbs's 22.7)
 and then a thinner group than an average class, partly because the mocks have no back in the NFL's first 25 picks (five
 of the nine past classes had one in the top 15). After 1.01, a 2028 1st is worth more than a 2027 1st at the same spot.
-KTC's two pick values in its top 50 sit below the TE+ line: a 2027 mid 1st (7.4) at 5,495 against 5,903 (-408), a 2028
-early 1st (14.7 inside 2027-31) at 5,552 against 7,089 (-1,537); that line was fitted on veterans, so read it loosely.
+Against what KTC pays for veterans (its full lists, above), its 2027 firsts sit above the curve and its 2028 firsts and
+every second below it; the curve was fitted on veterans, so read it loosely. (Through its top 50 alone, the first
+version: a 2027 mid 1st (7.4) at 5,495 against the TE+ line's 5,903, a 2028 early 1st (14.7) at 5,552 against 7,089.)
 Limits: April's NFL draft will move the 2027 values; nine past classes, so the top spots rest on a few stars;
 FantasyPros' rankings start with the 2021 class; the 2028 order rests on a projected 2027 season.
 
 ## Two-for-ones: trades scored through both lineups
 
 Colin asked whether KTC-style two-for-one adjustments make sense here. Mostly they patch KTC's own scale: its values
-don't fall to zero at a waiver-level player (the TE+ line crosses zero title odds at 4,700), so adding up KTC
-values overrates quantity by about that much per extra player. Title odds already discount depth. What adding up
+don't fall to zero at a waiver-level player and climb steeply from there (through its full lists: about 840 at zero
+title odds, 2,650 at 1 point and 7,950 at 20 in superflex; 990, 3,600 and 8,000 in 1QB; at first, through its top 47
+alone, the TE+ line crossed zero title odds at 4,700), so adding up KTC values overrates quantity. Title odds already
+discount depth. What adding up
 misses is the lineup: whether each incoming player would start for the team getting him, and who fills the spot a
 departing starter leaves.
 
@@ -427,6 +491,20 @@ Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squa
     to 0.42), trade accuracy +0.03 and +0.05 points, rank better in 96% and 98% of resamples. Adopted: McCaffrey 12.4
     to 6.2 (Die Nasty 9.8 to 4.2), Saquon Barkley 1.5 to 0.8; Henry unchanged (5.7). Against the page before the mix,
     the page now: trade accuracy 0.867 and 0.867 against 0.858 and 0.859, squared error -3.9% and -4.3%.
+  - Level and age together (night; Colin, on why older players ran high: "Yes" to building it;
+    age_checks/age_level_persistence.py). In the fits, the Marcel half had star backs (3+ points a game above
+    replacement) 28-30 at 1.6 times what they produced and star backs and receivers past 30 at 2.3 times, older
+    non-stars at 0.65. Held out, three ways for a star's level to carry forward less as he ages: a level-by-age term in
+    both Marcel fits, the same term from 27 on only, and the boosted model given level above replacement x age. All ties:
+    Super Dynasty trade accuracy -0.02 to -0.12 points, squared error +0.2% to +0.7%; Die Nasty +0.00 to +0.05 points,
+    +0.1% to +0.3%. Kept.
+  - Old stars in the calibration (age_checks/age_old_stars.py): after the chain, held out, stars past 28 still produced
+    0.88 of their projection in Super Dynasty (backs 0.48, receivers 0.68, QBs 0.92, TEs 1.09; 103 star-seasons) and
+    0.93 in Die Nasty (QBs 0.42, backs 0.67, receivers 0.86, TEs 1.56; 48). A multiplier for them, fitted like the
+    others on the other base seasons: by position -0.04 points of trade accuracy in Super Dynasty (squared error +0.2%)
+    and a tie in Die Nasty, where its QB multiplier (0.52, from a handful of old star QBs) would take Josh Allen from
+    15.1 to 8.3; one for everyone (0.97) ties in both. The cells are small and swing both ways from one set of seasons
+    to another, so a fitted multiplier doesn't carry. Kept as it is.
 - Explicit age curves: -0.15 (-0.74 to +0.40) and +0.06 (-0.54 to +0.60), worse at QB. Retired.
 - Points a game and games apart, with its own top pull-in (its top six a season now come in at 1.05 and 0.97 of
   projection, not 0.62; the page's 0.93): -0.27 (-0.71 to +0.14) and +0.06 (-0.31 to +0.39). The top was fixable; it
@@ -449,7 +527,8 @@ Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squa
 Production, age and games, draft pick, and since Nov 30 (evening) usage, contract and team scoring through the boosted
 half (nothing on team or coaching changes, so Jefferson's down seasons count in full, and 2026 rookies rest on their
 first games, pulled toward a typical player); the boosted model is a black box beyond what the fair tests show;
-five seasons undersell the very young, quarterbacks most; KTC's top 47 only. The top is pulled in by one fitted
+five seasons undersell the very young, quarterbacks most; KTC from one day's scrape of its lists (rerun ktc_lists.py
+on a fresh scrape to update). The top is pulled in by one fitted
 line (above), not by position or age; picks and prospect-model rookies keep that model's calibration. The Marcel-style
 fits are straight lines by position in level and age, so an unusual player (very young, very old, or far above the
 rest) leans on the line's ends.
