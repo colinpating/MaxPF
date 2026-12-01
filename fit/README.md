@@ -394,3 +394,26 @@ at each cut, `next_fair_avail.py`, then `fit_next.py`.
 Not tested yet: the pool average early in the season (this season's top players so far, once ten a position have 4+
 games) is noisy, and the form's R2 dips after week 6 below week 3's, which uses last season's average. A blend of the
 two by games played might help weeks 4-9.
+
+## Past seasons' weights: MaxPF against the trade check (Dec 1, 2026; `weights_check.py`, `weights_check.txt`)
+Colin: "Wait so is the maxpf model diff than trade value weighting of past season production and is that justified?"
+They differ. MaxPF weights each season by its games and by a fitted decay per season back (after the season: the season
+before counts 0.53 of the latest for QBs and WRs, 0.38 for RBs, 0.33 for TEs, two back the square of that). The trade
+check (`fit/ktc/dynasty_title.py`) weights 3:2:1 by games, fixed: two thirds and a third. Held out as `next_fair.py`,
+everything but the weights fitted on the training folds:
+
+| Target | MaxPF's fitted decay | 3:2:1 | Free weights | The trade check's whole recipe |
+| --- | --- | --- | --- | --- |
+| Next season, base season whole (MaxPF) | R2 0.473 | +1.2%, worse in 8/11 | +0.3% | +2.8%, worse in 8/11 |
+| Next season, base season to week 12 | 0.447 | +1.4%, worse in 10/11 | +0.2% | +2.7%, worse in 9/11 |
+| 1 season ahead, 6+ games (trade check) | 0.441 | +1.2% | +0.1% | +1.6% |
+| 2 seasons ahead | 0.345 | +0.2% | +0.1% | -0.3% |
+| 3 seasons ahead | 0.279 | -0.5% | +0.2% | -1.3% |
+| 4 seasons ahead | 0.212 | +0.9% | +0.4% | -1.3% |
+| 5 seasons ahead | 0.170 | +1.0% | -0.2% | -0.5% |
+
+(Squared error against MaxPF's decay, roster rows.) For next season MaxPF's recency is right: 3:2:1 is worse in nearly
+every season, and weights fitted freely for the season before and the one before that tie the decay, so its shape costs
+nothing. Further out no weighting wins: the fitted weights stay steep for QBs and WRs and wander for RBs and TEs (few
+rows), and the trade check's recipe gains 1% at three and four seasons from its line in level and age, not from 3:2:1.
+Over the trade check's five seasons it's a wash, and its boosted half fits its own weights. Neither changes.
