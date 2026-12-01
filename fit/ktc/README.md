@@ -40,9 +40,9 @@ boosted model never saw a base season without games). `dynasty_title.py` now wri
 tests' design (base seasons 2014-2020 held out one at a time, players in ten groups) and fits the season-by-age
 correction and the top pull-in on it (`recal.fit_chain` -> `season_age_<league>.json`), so the calibration is always
 the projection's own and the one that was tested; backs get their own age multiplier (below, "Fair tests"). Held out
-against the page before (Marcel-style with comparable backs): trade accuracy 85.8% to 86.6% in Super Dynasty and 85.9%
-to 86.7% in Die Nasty, squared error -3.8% and -4.2%. Biggest moves from the change, Super Dynasty: Antonio Williams 4.6
-to 13.1, Omarion Hampton 10.4 to 14.7, Christian McCaffrey 8.5 to 12.4, Bijan Robinson 16.5 to 20.0, Patrick Mahomes
+against the page before (Marcel-style with comparable backs): trade accuracy 85.8% to 86.7% in Super Dynasty and 85.9%
+to 86.7% in Die Nasty, squared error -3.9% and -4.3%. Biggest moves from the change, Super Dynasty: Antonio Williams 4.6
+to 13.1, Omarion Hampton 10.4 to 14.7, Christian McCaffrey 8.5 to 6.2 (backs near 30, below), Bijan Robinson 16.5 to 20.0, Patrick Mahomes
 12.2 to 15.6; De'Von Achane 15.1 to 9.9, Trey McBride 24.3 to 20.7, Jonathan Taylor 11.1 to 7.6, Bucky Irving 15.5 to
 12.1, Jaxon Smith-Njigba 21.7 to 19.4 (Die Nasty: Puka Nacua 20.4 to 25.9, Bijan 16.4 to 22.4; Achane 15.3 to 9.2). 23
 of 279 players valued from NFL play moved 2 or more, the median 0.3. The rebuild also took in week-12 games that the
@@ -386,7 +386,7 @@ Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squa
   replay (2017-2022, each base season projected only from outcome seasons finished before it, within position, seasons
   1-3): page 0.864 and 0.871, mix 0.868 and 0.878. On the page since Nov 30, evening (Colin: "Yes put the mix in"), with
   Marcel-style backs (next) and backs' own age multiplier (below): trade accuracy 0.866 and 0.867 against the page's
-  0.858 and 0.859, squared error -3.8% and -4.2%. `fair_now_<league>_2026-11-30.csv` holds today's values under the page
+  0.858 and 0.859, squared error -3.9% and -4.3%. `fair_now_<league>_2026-11-30.csv` holds today's values under the page
   before (`page`) and after (`mix_marcel_rb`, the page's within rounding), dated, to grade later.
 - Marcel for backs too: alone +0.19 and +0.20 (not worse, as the Nov 30 rank test had it, a tie); inside the mix
   +0.10 and +0.18, but behind in the chronological replay (0.867 against 0.868; 0.876 against 0.878). A tie, so
@@ -397,6 +397,36 @@ Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squa
   with the same quarter weight): backs past 28 to 0.82 and 0.87 of projection, their squared error down 13% and 11%,
   everyone else unchanged (trade accuracy within 0.01). Factors by season instead did the same with 15 noisy numbers
   (0.54 in season 2, 0.82 in season 3). Adopted; McCaffrey 12.4, Derrick Henry 5.7 in Super Dynasty.
+- Age, tested further the same evening (Colin: "Shouldn't every position have their own age adjustment?", "I do
+  question the legitimacy of assuming QBs get better past 30", "Is that better than just one aging curve for each
+  position?"). The layers: the projection ages each position by its own fits (Marcel's age terms, the boosted model's
+  age); recal gives each position its own factor by age band over the first three seasons; a shared fade by age band
+  and season ahead follows, backs with their own multiplier. Held out, each version with its chain refitted:
+  - QBs, WRs and TEs their own fade too: every age band slightly worse in Super Dynasty (squared error +0.8%, trade
+    accuracy lower in 94% of resamples), a tie in Die Nasty; only past 28, a tie, but backs 25-28 then 14-22% high
+    (they fade from about 26); pulled harder toward the shared fade, by season, from 25 on, backs against everyone
+    else: ties or slightly worse. Only backs' gap holds up. Kept.
+  - The QB factor past 30 (x1.06 Super Dynasty, x1.30 Die Nasty) isn't growth: older QBs fall every season (Josh Allen
+    5.4, 4.7, 4.1, 3.6, 2.4); it gives back part of a fade that ran too steep for them. In Super Dynasty it's Tom Brady
+    (without him QBs past 30 came in at 1.00 of projection; without Brady, Brees and Rodgers 0.88); in Die Nasty it
+    holds without him (1.44). Taking the age bands out of recal for everyone ties overall but leaves backs 27-30 a
+    third to half too high, Die Nasty receivers past 30 75% too high and its QBs past 30 a third too low; shrinking
+    each band by its noise (empirical Bayes) takes them all out, the same misses. Kept. In Die Nasty it matters: Allen
+    15.1 with it, 12.2 without; Dak Prescott 13.0 and 9.9.
+  - One aging curve per position in place of the recal age bands and the shared fade: a table by age band and season
+    for each position tied (-0.02 and +0.04 points of trade accuracy); a smooth curve for each (the yearly change after
+    the projection's aging linear in age) was worse in Die Nasty (-0.20 points, rank lower in 99% of resamples). Kept.
+  - Backs near 30: held out, backs 29.5-31 at the base season produced about a quarter of their projection (Matt
+    Forte, LeSean McCoy, DeMarco Murray, Arian Foster, Mark Ingram), backs past 31 two to three times theirs (Frank
+    Gore, DeAngelo Williams, Adrian Peterson: survivors with near-zero projections); one band past 28 averaged them.
+    Bending the projection's own age fits didn't help: Marcel's age as a broken line (slopes changing at 25, 28 and 31,
+    every position) or the boosted model told each season's age left backs 29.5-31 where they were and did slightly
+    worse (squared error +0.3% to +0.8%); the backs who fall apart at 30 look like other good backs in the data. Backs'
+    multiplier by finer bands did: 28-29.5 and 29.5-31 their own, past 31 the multiplier of all backs past 28 (their
+    own would have doubled Derrick Henry on survivors' numbers). Backs 29.5-31 from 0.27 to 0.53 of projection (0.19
+    to 0.42), trade accuracy +0.03 and +0.05 points, rank better in 96% and 98% of resamples. Adopted: McCaffrey 12.4
+    to 6.2 (Die Nasty 9.8 to 4.2), Saquon Barkley 1.5 to 0.8; Henry unchanged (5.7). Against the page before the mix,
+    the page now: trade accuracy 0.867 and 0.867 against 0.858 and 0.859, squared error -3.9% and -4.3%.
 - Explicit age curves: -0.15 (-0.74 to +0.40) and +0.06 (-0.54 to +0.60), worse at QB. Retired.
 - Points a game and games apart, with its own top pull-in (its top six a season now come in at 1.05 and 0.97 of
   projection, not 0.62; the page's 0.93): -0.27 (-0.71 to +0.14) and +0.06 (-0.31 to +0.39). The top was fixable; it

@@ -5,8 +5,8 @@ basis"): every position, RBs too, is half the Marcel-style projection (marcel_fi
 and season ahead, level and age to points a game, availability, age and level to games) and half a boosted tree model
 (boosted.py: production, age, draft pick, usage, contract and team scoring). Held out (fair_test.py: base seasons
 2014-2020, players in ten groups, each method with its own recalibration), against the projection before it (Marcel,
-comparables for RBs): trade accuracy 85.8% to 86.6% in Super Dynasty and 85.9% to 86.7% in Die Nasty, squared error
--3.8% and -4.2%; most of it in players' first two NFL seasons and at RB. Backs get their own age multiplier in the
+comparables for RBs): trade accuracy 85.8% to 86.7% in Super Dynasty and 85.9% to 86.7% in Die Nasty, squared error
+-3.9% and -4.3%; most of it in players' first two NFL seasons and at RB. Backs get their own age multiplier in the
 season-by-age correction (recal.fit_chain). Players hurt all of 2026 so far keep the Marcel-style projection alone (the
 boosted model never saw a base season without games).
 The held-out rows (same design) are written as the check recal.py fits on, and the season-by-age correction and the top
@@ -353,10 +353,11 @@ if __name__ == '__main__':
     C.to_csv(f'/tmp/nfl/ktc/dynasty_title_check{SUF}{TAG}.csv', index=False)
     sa = recal.fit_chain(C)
     for a_ in sa['factors']:
-        print(f'  season x age {a_}: seasons 1-5 x {sa["factors"][a_]}; RBs x {sa["factors_rb"][a_]}')
+        print(f'  season x age {a_}: seasons 1-5 x {sa["factors"][a_]}')
+    print(f'  backs, times: {sa["rb"]["mult"]} ({recal.RB_POOLED} as all backs past 28)')
     print(f'  top pulled in above {sa["top"]["knee"]}: x {sa["top"]["below"]} below, x {sa["top"]["above"]} above')
     sa = {'about': 'dynasty_title.py: after recal, each season (1 = 2027) times this, by age band at the base season (September '
-                   '2026), RBs by their own (factors_rb); fitted on its held-out rows (base seasons 2014-2020, players in ten '
+                   '2026), backs times their own multiplier by their own age bands (rb); fitted on its held-out rows (base seasons 2014-2020, players in ten '
                    'groups) against the replays\' measured title odds', **sa}
     sa['top'] = {'about': 'then each player\'s five-season total r (undiscounted) becomes below x min(r, knee) + above x '
                           'max(0, r - knee), every season scaled alike: the top ran high held out', **sa['top']}

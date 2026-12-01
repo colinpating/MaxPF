@@ -1,5 +1,5 @@
 {
- "about": "dynasty_title.py: after recal, each season (1 = 2027) times this, by age band at the base season (September 2026), RBs by their own (factors_rb); fitted on its held-out rows (base seasons 2014-2020, players in ten groups) against the replays' measured title odds",
+ "about": "dynasty_title.py: after recal, each season (1 = 2027) times this, by age band at the base season (September 2026), backs times their own multiplier by their own age bands (rb); fitted on its held-out rows (base seasons 2014-2020, players in ten groups) against the replays' measured title odds",
  "bands": [
   0,
   25,
@@ -34,33 +34,34 @@
    0.691
   ]
  },
- "factors_rb": {
-  "<25": [
-   1.002,
-   1.073,
-   1.061,
-   1.206,
-   1.171
+ "rb": {
+  "bands": [
+   0,
+   25,
+   28,
+   29.5,
+   31,
+   45
   ],
-  "25-28": [
-   0.836,
-   0.888,
-   0.972,
-   0.964,
-   0.97
+  "labels": [
+   "<25",
+   "25-28",
+   "28-29.5",
+   "29.5-31",
+   "31+"
   ],
-  "28+": [
-   0.793,
-   0.767,
-   0.751,
-   0.746,
-   0.565
-  ]
+  "mult": {
+   "<25": 1.025,
+   "25-28": 0.894,
+   "28-29.5": 0.804,
+   "29.5-31": 0.408,
+   "31+": 0.818
+  }
  },
  "top": {
   "about": "then each player's five-season total r (undiscounted) becomes below x min(r, knee) + above x max(0, r - knee), every season scaled alike: the top ran high held out",
   "knee": 15,
-  "below": 1.101,
-  "above": 0.411
+  "below": 1.103,
+  "above": 0.41
  }
 }

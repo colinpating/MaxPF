@@ -3,8 +3,8 @@
 Each player's title odds 1-5 seasons ahead from a gradient-boosted tree model (LightGBM, tweedie loss, one model for
 every position and season ahead), mixed half and half with the Marcel-style projection in dynasty_title.py. Held out
 (fair_test.py, base seasons 2014-2020, players in ten groups, every method with its own recalibration), the mix beat
-the Marcel-style projection with comparables for RBs (the page before): trade accuracy 85.8% to 86.6% in Super Dynasty
-and 85.9% to 86.7% in Die Nasty, squared error -3.8% and -4.2% (with backs' own age multiplier, recal.fit_chain); most
+the Marcel-style projection with comparables for RBs (the page before): trade accuracy 85.8% to 86.7% in Super Dynasty
+and 85.9% to 86.7% in Die Nasty, squared error -3.9% and -4.3% (with backs' own age multiplier, recal.fit_chain); most
 of the gain in players' first two NFL seasons and at RB (README, "Fair tests"). The boosted model alone only ties; the
 two miss in different places.
 

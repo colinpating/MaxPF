@@ -91,8 +91,11 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   you're testing best possible version"): `fit/ktc/fair_test.py` re-tests every projection idea on one held-out design
   with its own recalibration, on trade accuracy and squared error. Adopted: half Marcel-style (every position, RBs too)
   and half a boosted tree model (`fit/ktc/boosted.py`: usage, draft pick, contract, team scoring), trade accuracy 85.8%
-  to 86.6% (Super Dynasty) and 85.9% to 86.7% (Die Nasty), squared error -3.8% and -4.2%; RBs past 28 get their own age
-  multiplier. Age curves, the points-a-game split and the big-season curve stay out (fit/ktc/README.md, "Fair tests").
+  to 86.7% (Super Dynasty) and 85.9% to 86.7% (Die Nasty), squared error -3.9% and -4.3%; RBs past 28 get their own age
+  multiplier. Age curves, the points-a-game split and the big-season curve stay out (fit/ktc/README.md, "Fair tests"). Then (same evening) age, tested several ways: one rule for
+  every position's fade, dropping recal's age bands, one aging curve per position and bending the projection's own age
+  fits all tied or lost; backs' multiplier by finer bands past 28 (29.5-31 had produced a quarter of their projection)
+  was adopted: Christian McCaffrey 12.4 to 6.2 in Super Dynasty.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
