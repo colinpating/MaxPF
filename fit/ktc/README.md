@@ -1,7 +1,9 @@
 # Title odds over the next five seasons: KTC, rosters, picks and trades (Nov 29-30, 2026)
 
 Colin asked whether KeepTradeCut reflects positional differences, then for every rostered player and pick valued in
-the same unit on a page for checking trades. The scripts ran from a scratch folder (/tmp/nfl/ktc) with nflverse weekly
+the same unit on a page for checking trades. Since Dec 1 the page is called KTC Redux (Colin: "Can we also add trade check to the
+vibe code hub. Can we name it something like ktc redux"), as the claude.ai artifact and on the projects hub
+(https://colinpating.github.io/vibe-projects-hub/ktc-redux/, a copy of `current/index.html`). The scripts ran from a scratch folder (/tmp/nfl/ktc) with nflverse weekly
 data in /tmp/nfl/raw; their inputs and outputs are kept here, dated. The page is a claude.ai artifact ("Dynasty trade
 check"), built from `page/` with the latest `roster_titles_*.json`.
 
@@ -258,7 +260,8 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the trade check artifact, commits current/ to master and sends Colin the summary. Like the
+current/index.html to the KTC Redux artifact, commits current/ to master, copies the page to the projects hub
+(colinpating/vibe-projects-hub, `ktc-redux/index.html`) and sends Colin the summary. Like the
 prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
 rookie class drafted, a new horizon), which is a rebuild, not a refresh.
 
