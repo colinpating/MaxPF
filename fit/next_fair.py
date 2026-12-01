@@ -17,10 +17,14 @@ model's level, as fit_params.py's availability fits use) and for MaxPF's own des
 Two timings: inputs at the end of the base season (`full`, as fit_params.py and backtest_next.py) and the base season cut at
 week 12 (`w12`, as the next-season tab runs now, in November; the trade check cuts every base season there).
 
+Since Dec 1, 2026 also cut before week 1 and after weeks 3, 6, 9 and 15, for the app's version (fit_next.py), which is
+fitted at each of them (before week 1 and week 3: the pool average is last season's, as the app does until ten players
+a position have 4+ games).
+
 usage:
-  python3 -I fit/next_fair.py build <nflverse_dir> <out_dir>          # the rows, both timings
-  python3 -I fit/next_fair.py run <out_dir> [full|w12]                 # every method, held out; writes preds_<t>.parquet
-  python3 -I fit/next_fair.py report <out_dir> [full|w12]
+  python3 -I fit/next_fair.py build <nflverse_dir> <out_dir>          # the rows, every cut
+  python3 -I fit/next_fair.py run <out_dir> [full|w12|w0|w3|w6|w9|w15] # every method, held out; writes preds_<t>.parquet
+  python3 -I fit/next_fair.py report <out_dir> [<cut>]
 """
 import os, sys, json
 import numpy as np
@@ -32,7 +36,7 @@ from history import weekly, seasons, pool_means, team_games, POS, POOL_N, MIN_G
 import levels as L
 
 FIRST_T, LAST_T = 2015, 2025
-CUT = {'full': 99, 'w12': 12}
+CUT = {'full': 99, 'w12': 12, 'w0': 0, 'w3': 3, 'w6': 6, 'w9': 9, 'w15': 15}
 ROSTERABLE = {'QB': 48, 'RB': 108, 'WR': 120, 'TE': 48}
 NF, SEED = 10, 2026
 
@@ -92,11 +96,20 @@ def build(raw, out):
     extra = d.groupby(['player_id', 'season']).agg(xpts=('xpts', 'sum'), tdl=('tdl', 'sum'), **{c: (c, 'sum') for c in num},
                                                   team=('team', lambda x: x.mode().iat[0])).reset_index()
     full = full.merge(extra, on=['player_id', 'season'])
+    pmf, nf = pool_means(full), full[full.pool].groupby(['season', 'position']).size()
     for name, W in CUT.items():
         dc = d[d.week <= W]
-        cut = seasons(dc).merge(dc.groupby(['player_id', 'season']).agg(xpts=('xpts', 'sum'), tdl=('tdl', 'sum'), **{c: (c, 'sum') for c in num},
-                                team=('team', lambda x: x.mode().iat[0])).reset_index(), on=['player_id', 'season'])
+        if len(dc):
+            cut = seasons(dc).merge(dc.groupby(['player_id', 'season']).agg(xpts=('xpts', 'sum'), tdl=('tdl', 'sum'), **{c: (c, 'sum') for c in num},
+                                    team=('team', lambda x: x.mode().iat[0])).reset_index(), on=['player_id', 'season'])
+        else:                   # before week 1: no base season yet
+            cut = full.iloc[:0].copy()
+        # the base season's pool average so far; before ten players a position have 4+ games, the season before's (as the
+        # app's M_now does)
         pm1 = pool_means(cut)
+        npool = cut[cut.pool].groupby(['season', 'position']).size() if len(cut) else pd.Series(dtype=float)
+        pm1 = {(s, p): (pm1[(s, p)] if npool.get((s, p), 0) >= 10 else pmf.get((s - 1, p), np.nan))
+               for s in range(FIRST_T - 1, LAST_T) for p in POS}
         tpf = pf[pf.week <= W].groupby(['season', 'team']).pf.mean()
         rows = []
         for S in range(FIRST_T, LAST_T + 1):

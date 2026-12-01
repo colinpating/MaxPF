@@ -318,6 +318,79 @@ healthy: the chain's long-run share runs 5-10 points low for that).
 So: what carries over from the trade check is what it added as information, each player's own availability (its
 Marcel-style games fit) and the boosted model's usage, contract and team scoring. Its corrections (young players by draft
 round, old backs, the top pulled in, recalibration by age) fixed its own five-season projection's biases; MaxPF's level is
-fitted for one season ahead with its own age curve, and they add noise. Not yet in the app: availability from a player's
-own history needs his games and his team's games over the last three seasons, which the app has; the boosted model needs
-usage, contracts and team scoring at run time and a stored model.
+fitted for one season ahead with its own age curve, and they add noise. In the app since Dec 1 (next section).
+
+## In the app (Dec 1, 2026; `fit_next.py`, `maxpf/nextmodel.py`, `next_fair_avail.py`, `next_fair_cuts.py`)
+Colin: "Yes to both. I also like the idea of adding touchdowns based on usage for consistency." Next season's player
+inputs are now:
+
+- **Level:** half MaxPF's form with touchdowns at usage (each season's points a game less a fitted share of its
+  touchdowns over expectation; TE about all of it, WR 0.3-0.6, QB 0.1-0.5, RB 0-0.4 depending on the week), half the
+  boosted model. The touchdown form is computed in league scoring from Sleeper's history and ffopportunity's expected
+  touchdowns at the league's touchdown values; the boosted level (fitted in nflverse half-PPR) comes over to league
+  scoring through the player's plain form, league over half-PPR. Blend weight 0.45-0.6 by week.
+- **Fitted for the week it runs at.** The base season cut before week 1, after weeks 3, 6, 9, 12 and 15, and whole;
+  every model fitted at each cut, and the app interpolates between the two nearest by week. (Today's params were fitted
+  on whole base seasons, so in season they were off: the gap is the first column below.)
+- **Availability:** a chance of no games next season and expected games otherwise, from his own record (games over his
+  teams' games, three seasons at 1 : 0.5 : 0.25), his draft slot and NFL years, each mixed with a boosted model (a
+  classifier for no games, weight 0.65-0.75; a model of his share of team games, 0.65-0.75). In the simulation his weekly
+  miss rate is set so his expected games match. Players nflverse doesn't have keep the form and the old chance of no
+  games by position, tier and age. The waiver floor uses the same levels.
+
+Held out at every cut (`next_fair.py` and `next_fair_stage2.py` run at each; `next_fair_cuts.txt`), squared error, new
+against what the app did (90% range over resampled players; seasons better of 11):
+
+| Base season cut | Points a game vs the app | vs the form refitted for the cut | R2 app, refitted, new | Games | Season points (R2) |
+| --- | --- | --- | --- | --- | --- |
+| Before week 1 | -14.4% (-18.0 to -10.2), 11/11 | -4.7%, 10/11 | 0.473, 0.526, 0.549 | -15.9%, 11/11 | -15.0%, 11/11 (0.378 to 0.471) |
+| After week 3 | -11.7%, 11/11 | -5.4%, 11/11 | 0.520, 0.552, 0.576 | -21.5%, 11/11 | -13.2%, 11/11 (0.422 to 0.498) |
+| After week 6 | -10.2%, 11/11 | -3.4%, 11/11 | 0.504, 0.538, 0.554 | -21.0%, 11/11 | -13.1%, 11/11 (0.420 to 0.496) |
+| After week 9 | -6.7%, 11/11 | -3.5%, 10/11 | 0.541, 0.556, 0.572 | -22.1%, 11/11 | -11.4%, 11/11 (0.449 to 0.512) |
+| After week 12 | -4.8%, 9/11 | -3.2%, 10/11 | 0.565, 0.572, 0.586 | -23.4%, 11/11 | -10.5%, 11/11 (0.467 to 0.523) |
+| After week 15 | -3.4%, 11/11 | -3.0%, 11/11 | 0.574, 0.576, 0.589 | -23.6%, 11/11 | -10.8%, 11/11 (0.474 to 0.531) |
+| After the season | -3.2% (-4.5 to -1.7), 11/11 | the same | 0.590, 0.603 | -24.6%, 11/11 | -10.8%, 11/11 (0.483 to 0.539) |
+
+(Games and season points here are the first availability version's; the one in the app is a little better again.)
+
+**Availability, fixed for young players** (`next_fair_avail.py`, `next_fair_avail.txt`). On a mock league the first
+version gave a first-round rookie WR with 3 games of 10 a 61% chance of no games next season. Held out, the logistic on
+own availability alone gave young picks fringe players' odds: on the roster rows, players in NFL years 1-2 taken in
+rounds 1-2 got 6.0% against 3.8% who had no games; later picks 14.0% against 7.5% (end of season; worse in season: 9.4%
+against 4.6% and 18.9% against 11.0% after week 6). Adding draft slot and NFL years (log pick, years 1-2, their product)
+and mixing with a boosted classifier on the boosted model's inputs (weight chosen on the other seasons):
+
+| Cut | No games, log loss: own record, + draft, boosted, mix | Brier, own record to mix | Young rounds 1-2 / later, mix vs actual | Games MSE, first to final mix |
+| --- | --- | --- | --- | --- |
+| Before week 1 | 0.491, 0.485, 0.455, 0.445 | 0.162 to 0.143 | 7.3% vs 6.8% / 14.6% vs 15.2% | 29.68 to 29.60 |
+| After week 6 | 0.417, 0.406, 0.367, 0.359 | 0.132 to 0.109 | 4.6% vs 4.6% / 10.3% vs 11.0% | 25.66 to 25.57 |
+| After week 12 | 0.376, 0.365, 0.350, 0.337 | 0.117 to 0.102 | 3.8% vs 3.9% / 7.4% vs 7.5% | 24.05 to 23.94 |
+| After the season | 0.351, 0.343, 0.330, 0.318 | 0.108 to 0.096 | 3.6% vs 3.8% / 7.3% vs 7.5% | 23.19 to 23.07 |
+
+Separate blend weights for young players and veterans tie (log loss within 0.001). That rookie WR now gets about 20%.
+
+**The whole engine, final version** (`backtest_next_fair.py`, version `final`, `backtest_next_fair_final_log.txt`; same 90
+leagues and seeds as above, held-out inputs, end of season):
+
+| Version | Bias | MaxPF miss | Inside 80% range | Rank corr in league | Draft slot log score | Top-3 Brier |
+| --- | --- | --- | --- | --- | --- | --- |
+| Current | -48.0 | 202.3 | 81.0% | 0.409 | -2.429 | 0.1715 |
+| First version (mix, own availability) | -32.9 | 196.7 | 81.2% | 0.438 | -2.411 | 0.1673 |
+| Final (touchdowns at usage, availability with draft slot and boosted models) | -28.8 | 195.8 | 81.6% | 0.432 | -2.408 | 0.1674 |
+
+Per league, final against current (mean +- 2 se): squared MaxPF miss -2,624 +- 1,379, rank correlation +0.024 +- 0.036,
+slot log score +0.021 +- 0.018, top-3 Brier -0.0040 +- 0.0044.
+
+**Run time** (`maxpf/nextmodel.py`): the same nflverse files (weekly stats, ffopportunity expected points, the schedule,
+the players file; CSV) for this season so far and the two before, and OverTheCap contracts (parquet only, so pyarrow).
+`fit_next.py` writes `maxpf/next_params.json` (the forms, the availability models, the weights, by cut) and
+`maxpf/next_trees.json.gz` (21 LightGBM models as arrays; numpy evaluates them, matching LightGBM within 1e-9 on every
+training row). `check_next_runtime.py`: the app's rows reproduce `next_fair.build`'s exactly (every column, every player;
+target seasons 2025 and 2021, before week 1 and after weeks 6 and 12 and the season). `tests/run_mock_next.py` runs a
+mock league end to end. If the contracts can't be read, the touchdown form and own availability run alone; if nflverse
+can't be reached, the old preseason form. Refit after each season: `next_fair.py build`, `run` and `next_fair_stage2.py`
+at each cut, `next_fair_avail.py`, then `fit_next.py`.
+
+Not tested yet: the pool average early in the season (this season's top players so far, once ten a position have 4+
+games) is noisy, and the form's R2 dips after week 6 below week 3's, which uses last season's average. A blend of the
+two by games played might help weeks 4-9.

@@ -6,6 +6,10 @@ player's own seasons), so the comparison is paired and fair.
            the weekly chain by position and tier
   new      the level half MaxPF's, half a boosted model (next_fair.py's `mix`), the chance of no games from the player's own
            availability, and the weekly chain's miss rate scaled so his expected games match the games model (`g_mix`)
+  final    what the app now uses (fit/fit_next.py): the level with touchdowns at usage, half and half with the boosted model
+           (`mix_td`); the chance of no games from his own availability, draft slot and NFL years mixed with a boosted
+           classifier (next_fair_avail.py's `p0_mix`), and games to match (`g_mix2`). Needs <stage2_full.parquet> with
+           avail_full.parquet's columns merged in.
 
 Each season Y (2016-2024) gets several leagues drafted as compare_models.py does (managers disagree a little), Y played
 with real points, the Y+1 rookies added in draft order (three rounds), rosters frozen, then Y+1 projected from the end of Y
@@ -162,11 +166,11 @@ for Y in YEARS:
                 if key in PRED.index:
                     q = PRED.loc[key]
                     cover['level'] += ver == VERS[-1]
-                    lv = float(q.mix) if ver in ('new', 'level', 'new_dur') else float(q.inc)
+                    lv = float(q.mix_td) if ver == 'final' else float(q.mix) if ver in ('new', 'level', 'new_dur') else float(q.inc)
                     tier = model.tier_of(r.pos, lv, M)
-                    if ver in ('new', 'avail', 'dur', 'new_dur'):
-                        g = q.g_dur if ver in ('dur', 'new_dur') else q.g_mix          # dur: the player's own availability alone
-                        lost = float(np.clip(q.p0_dur, 0.0, 0.98))
+                    if ver in ('new', 'avail', 'dur', 'new_dur', 'final'):
+                        g = q.g_mix2 if ver == 'final' else q.g_dur if ver in ('dur', 'new_dur') else q.g_mix   # dur: own availability alone
+                        lost = float(np.clip(q.p0_mix if ver == 'final' else q.p0_dur, 0.0, 0.98))
                         share = float(np.clip(g / max((1 - lost) * q.tg_y, 1e-6), 0.2, 0.995))
                         h = float(h_for(r.pos, tier, share))
                     else:

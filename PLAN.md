@@ -38,8 +38,10 @@ For each simulated season:
 In season, banked weeks come straight from Sleeper (Max PF, wins, points for); only the remaining weeks are simulated.
 
 ## Next season (stage 2)
-- Age curve and the pull toward average from the preseason model.
-- Retirement and attrition: chance a player is gone next season by position and age; announced retirements override.
+- Level (since Dec 1 2026, `maxpf/nextmodel.py`): half the preseason form with touchdowns at usage, half a boosted model
+  (usage, team scoring, draft slot, contract), fitted for the week the app runs at.
+- Retirement and attrition: chance a player is gone next season and his games otherwise, from his own availability,
+  draft slot and NFL years mixed with boosted models (by position, tier and age for players nflverse doesn't have).
 - Rookies: each team's picks, in the draft order the simulation produces, become rookies in the order of a consensus
   of published dynasty rookie rankings and mocks for the league's format (`tools/consensus_board.py`), with rookie-year
   levels by position and projected NFL draft capital (`colinpating/NFL-prospect-model`).
@@ -115,7 +117,15 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   boosted games model) and the boosted model mixed half and half with the level (points a game -3%, 11 of 11 seasons);
   in the whole engine, 90 paired leagues, next-season MaxPF miss 202 to 197 and the draft slot odds a little better. Not
   worth it: touchdowns at usage, the young players' draft-round factor, backs' age bands near 30, recalibration by age, the
-  top pulled in, QBs' recent form. Not in the app yet.
+  top pulled in, QBs' recent form.
+- Dec 1 2026 (Colin: "Yes to both. I also like the idea of adding touchdowns based on usage for consistency."): in the
+  app (`fit/fit_next.py`, `maxpf/nextmodel.py`; fit/README.md, "In the app"). The level with touchdowns at usage, half
+  and half with the boosted model; every model fitted at seven points of the base season (before week 1 to after the
+  season) and interpolated by week: held out, points a game -14% before week 1 to -3% after the season against what the
+  app did, games -16% to -25%, season points -11% to -15%, 11 of 11 seasons each. Availability fixed for young players
+  (draft slot and NFL years, and a boosted no-games classifier): the first version gave young picks fringe players'
+  odds of no games. Whole engine, 90 paired leagues: MaxPF miss 202 to 196, bias -48 to -29, slot log score +0.021 +-
+  0.018. The app needs pyarrow now (contracts).
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
@@ -131,5 +141,7 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 4. Rookie first-season levels come from position and projected NFL draft range, so "Rookies for your roster" ties
    players in the same range (Jeremiah Smith and Charlie Becker, say). Challenger: the prospect model's own
    first-season projection for each player; test it on past rookies' first seasons before switching.
-5. Late in the season the MaxPF range is a little wide (88% inside an 80% range after week 11) while the pick odds are
+5. Next season's pool average early in the season is this season's top players so far, which is noisy (the form's R2
+   dips after week 6 below week 3's, which uses last season's). Challenger: a blend of the two by games played.
+6. Late in the season the MaxPF range is a little wide (88% inside an 80% range after week 11) while the pick odds are
    close to calibrated; likely the weekly-scatter tables absorbing some within-season level drift.

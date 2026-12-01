@@ -73,7 +73,15 @@ def _cached(url, name, max_age, fetch):
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < max_age:
         with open(path, 'rb') as f:
             return f.read()
-    r = requests.get(url, timeout=90)
+    for attempt in range(3):            # a dropped connection or a server error gets two more tries; a 404 doesn't
+        try:
+            r = requests.get(url, timeout=90)
+            if r.status_code < 500 or attempt == 2:
+                break
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == 2:
+                raise
+        time.sleep(5)
     r.raise_for_status()
     os.makedirs(CACHE_DIR, exist_ok=True)
     with open(path, 'wb') as f:

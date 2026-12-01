@@ -41,6 +41,9 @@ class LeagueInputs:
     draft_type: str = 'linear'                  # the league's last rookie draft: 'linear' or 'snake'
     scoring: dict = field(default_factory=dict)
     format: dict = field(default_factory=dict)  # superflex, TE premium
+    fa_raw: list = field(default_factory=list)  # the unrostered players behind waiver_next, shaped like raw
+    fetch: object = None                        # fetch(url) -> bytes and fetch_csv() -> NFL games CSV, as load got them
+    fetch_csv: object = None
 
 
 def _f(x, default=0.0):
@@ -345,8 +348,9 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     for pos in SOLO:
         M_now[pos] = M[pos]
     fa = {pos: [] for pos in CORE}
+    fa_raw = []
     for pid in set(now) | set(past[1] or {}):
-        pos, team, _, p = player_info(pid, db)
+        pos, team, name, p = player_info(pid, db)
         if pos not in CORE or pid in rostered:
             continue
         t, g = now.get(pid, (0.0, 0))
@@ -358,6 +362,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         age = age_at(p, S + 1)
         lv, _ = model.preseason_level(pos, hist_next, age, M_now[pos], (p.get('years_exp') or 0) + 1)
         fa[pos].append(lv)
+        fa_raw.append({'pid': pid, 'name': name, 'pos': pos, 'team': team, 'age': age_at(p, S), 'yexp': p.get('years_exp'),
+                       'hist': hist_next[1:], 'n': g, 'c': t / g if g else 0.0, 'gsis': match(pid, p)})
     waiver_next = {pos: float(np.mean(sorted(v, reverse=True)[:12])) if len(v) >= 12 else 0.5 * M_now[pos] for pos, v in fa.items()}
 
     progress('Schedule')
@@ -405,7 +411,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
            'tep': float(scoring.get('bonus_rec_te') or 0) > 0}
     return LeagueInputs(league_id, league.get('name') or 'League', S, players, teams, slots, season, last, reg_end, P,
                         pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
-                        draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt)
+                        draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt,
+                        fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv)
 
 
 def rebuild_check(rosters, names, mups, db, slots, reg_end, rid_index):

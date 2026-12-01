@@ -165,6 +165,41 @@ def first_game(status, pos='WR', tier=1):
     return (h[tier] if isinstance(h, list) else h), 0
 
 
+def season_share(pos, tier, h, games=17):
+    """Expected share of a season's games he plays under the weekly chain (availability: his miss rate h after a game
+    played, the tier's chance of staying out after a miss), starting healthy as a projection a season ahead does. Exact,
+    over the run of games missed (0, 1, ... 5+)."""
+    st = np.asarray(availability(pos, tier)['stay_out'], float)
+    pf = first_game(None, pos, tier)[0]
+    dist = np.zeros(6)
+    dist[0] = 1.0
+    played = 0.0
+    for w in range(games):
+        p_play = np.r_[pf, np.zeros(5)] if w == 0 else np.r_[1 - h, 1 - st]
+        now = float((dist * p_play).sum())
+        played += now
+        miss = dist * (1 - p_play)
+        dist = np.zeros(6)
+        dist[0] = now
+        dist[1] += miss[0]
+        for r in range(1, 6):
+            dist[min(r + 1, 5)] += miss[r]
+    return played / games
+
+
+@lru_cache(maxsize=None)
+def _share_table(pos, tier):
+    h = np.geomspace(0.0005, 0.9, 400)
+    return h, np.array([season_share(pos, tier, x) for x in h])
+
+
+def miss_rate_for(pos, tier, share):
+    """The miss rate after a game played whose season share of games (season_share) is `share`: how a projected share
+    of games (nextmodel) becomes the weekly chain. Clipped to what the chain can reach."""
+    h, s = _share_table(pos, tier)
+    return float(np.interp(share, s[::-1], h[::-1]))
+
+
 def next_season_out(pos, tier, age):
     """Chance a player plays no games next season, retirement included (projections made a season ahead)."""
     if pos in SOLO:

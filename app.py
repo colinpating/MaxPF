@@ -197,7 +197,8 @@ with tab_next:
             st.dataframe(tb2.sort_values('Level next', ascending=False), hide_index=True, width='stretch',
                          column_config={'Gone next season': st.column_config.NumberColumn(format='percent')})
             st.caption('Level next: expected points per game next season when he plays. Gone next season: chance he plays no '
-                       'games (retired, released or hurt all year), by position, age and level, from 2015–2025.')
+                       'games (retired, released or hurt all year). Games next: expected games next season, that chance '
+                       'included. From his last three seasons, his usage, draft slot and contract, fitted on 2015–2025.')
         if nxt.get('board_source'):
             st.caption(f"Rookie board: {nxt['board_source']}.")
 

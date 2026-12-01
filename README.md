@@ -32,6 +32,7 @@ Mike Clay's ESPN projections are no longer used.
 | `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
 | `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
+| `maxpf/nextmodel.py` | Next season's levels and availability (`maxpf/next_params.json`, `next_trees.json.gz`, fitted by `fit/fit_next.py`): MaxPF's form with touchdowns at usage mixed with boosted models, from nflverse data |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
 | `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, values by format for your own picks, and title odds added over three seasons by league (`tools/export_rookies.py`) |
@@ -45,4 +46,5 @@ python -I fit/backtest_next.py /path/to/nfl 2000           # one-season-ahead ch
 python -I fit/download.py /path/to/nfl                 # nflverse files (needs pyarrow)
 python -I tests/make_mock_league.py /path/to/nfl /path/to/mock
 python -I tests/run_mock.py /path/to/mock mock_sf /path/to/nfl/games.csv
+python -I tests/run_mock_next.py /path/to/mock mock_sf /path/to/downloads   # next season, end to end
 ```

@@ -1,0 +1,110 @@
+done 2016 0
+done 2016 1
+done 2016 2
+done 2016 3
+done 2016 4
+done 2016 5
+done 2016 6
+done 2016 7
+done 2016 8
+done 2016 9
+done 2017 0
+done 2017 1
+done 2017 2
+done 2017 3
+done 2017 4
+done 2017 5
+done 2017 6
+done 2017 7
+done 2017 8
+done 2017 9
+done 2018 0
+done 2018 1
+done 2018 2
+done 2018 3
+done 2018 4
+done 2018 5
+done 2018 6
+done 2018 7
+done 2018 8
+done 2018 9
+done 2019 0
+done 2019 1
+done 2019 2
+done 2019 3
+done 2019 4
+done 2019 5
+done 2019 6
+done 2019 7
+done 2019 8
+done 2019 9
+done 2020 0
+done 2020 1
+done 2020 2
+done 2020 3
+done 2020 4
+done 2020 5
+done 2020 6
+done 2020 7
+done 2020 8
+done 2020 9
+done 2021 0
+done 2021 1
+done 2021 2
+done 2021 3
+done 2021 4
+done 2021 5
+done 2021 6
+done 2021 7
+done 2021 8
+done 2021 9
+done 2022 0
+done 2022 1
+done 2022 2
+done 2022 3
+done 2022 4
+done 2022 5
+done 2022 6
+done 2022 7
+done 2022 8
+done 2022 9
+done 2023 0
+done 2023 1
+done 2023 2
+done 2023 3
+done 2023 4
+done 2023 5
+done 2023 6
+done 2023 7
+done 2023 8
+done 2023 9
+done 2024 0
+done 2024 1
+done 2024 2
+done 2024 3
+done 2024 4
+done 2024 5
+done 2024 6
+done 2024 7
+done 2024 8
+done 2024 9
+players with held-out inputs: 27926 of 28080 veteran roster spots
+                      current       new     final
+bias                 -48.0053  -32.9254  -28.7614
+typical miss         202.3457  196.7154  195.7535
+inside 80% range       0.8102    0.8120    0.8157
+rank corr in league    0.4085    0.4382    0.4323
+slot log score        -2.4292   -2.4110   -2.4078
+top-3 Brier            0.1715    0.1673    0.1674
+
+paired, new minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -2246.8026 +- 1276.1412
+  rank corr       +0.0296 +- 0.0357
+  slot log score  +0.0181 +- 0.0174
+  top-3 Brier     -0.0042 +- 0.0043
+
+paired, final minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -2624.3266 +- 1379.4079
+  rank corr       +0.0238 +- 0.0355
+  slot log score  +0.0214 +- 0.0180
+  top-3 Brier     -0.0040 +- 0.0044

@@ -1,8 +1,12 @@
 """Next season: rosters as they stand now (no trades), a year older, minus whoever doesn't play, plus the rookies
 each team's picks become; then the whole season, playoffs included, for the draft after it.
 
-- Veterans: next-season level from this season and the two before (games-weighted, pulled toward average, age).
-- Gone next season (retired, cut or hurt all year): chance by position, tier and age, fitted on 2015-2025.
+- Veterans (nextmodel): next-season level half MaxPF's form (this season and the two before, games-weighted, pulled
+  toward average, age, with touchdowns at usage), half a boosted model that also sees usage, team scoring, draft slot and
+  contract; both fitted for the point of the season it runs at. Gone next season (retired, cut or hurt all year) and his
+  games otherwise from his own availability over three seasons, draft slot and NFL years, each mixed with a boosted
+  model; the weekly chain's miss rate is set so his expected games match. Players nflverse doesn't have: the form alone,
+  and the chance of no games by position, tier and age (fitted on 2015-2025).
 - Rookies: in each simulated season this year's finish sets next year's rookie-draft order; picks go down a consensus
   of published dynasty rookie rankings and mocks for this league's format (superflex or 1QB; see
   tools/consensus_board.py), with some shuffle, since managers rank differently: roughly as much as those sources
@@ -17,9 +21,31 @@ import numpy as np
 import pandas as pd
 
 from . import model
+from . import nextmodel
 from .sim import Player, Team, Season, Result, simulate
 
 CORE = ('QB', 'RB', 'WR', 'TE')
+
+
+def next_inputs(L):
+    """nextmodel's next season for the rostered players and the waiver pool: ({Sleeper id: {...}}, notes). Empty if its
+    data can't be had (then the preseason form alone, as before)."""
+    try:
+        D = nextmodel.load(L.season, L.last_scored, fetch=getattr(L, 'fetch', None), fetch_csv=getattr(L, 'fetch_csv', None))
+        st = D['stats']
+        cur = st[(st.season == L.season) & (st.season_type == 'REG')]
+        have = int(cur.week.max()) if len(cur) else 0
+        week = min(L.last_scored, 18, have)
+        notes = []
+        if 0 < have < min(L.last_scored, 18):
+            notes.append(f"nflverse's stats run through week {have}; next season's levels use those.")
+        entries = list(L.raw) + list(getattr(L, 'fa_raw', []) or [])
+        pos_of = {x['gsis']: x['pos'] for x in entries if x.get('gsis')}
+        M = {p: L.M_now.get(p, L.M[p]) for p in CORE}
+        out, n2 = nextmodel.project(entries, L.season, week, L.scoring, M, D, pos_of=pos_of)
+        return out, notes + n2
+    except Exception as e:
+        return {}, [f"Next season's model unavailable ({type(e).__name__}); levels use MaxPF's preseason form alone."]
 
 
 def rookie_level(pos, pick, M):
@@ -96,21 +122,31 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
     n, T = slot_now.shape
     S1 = L.season + 1
     players, info = [], []
+    proj, proj_notes = next_inputs(L)
     for r in L.raw:
         pos = r['pos']
         age = r['age'] + 1 if r['age'] is not None and np.isfinite(r['age']) else np.nan
         M = L.M_now.get(pos, L.M[pos])
         hist = [(r['c'], r['n'])] + list(r['hist'][:2])
         lvl, sd = model.preseason_level(pos, hist, age, M, (r['yexp'] or 0) + 1)
+        q = proj.get(r['pid'])
+        if q and q['level'] is not None and np.isfinite(q['level']):
+            lvl = q['level']
         tier = model.tier_of(pos, lvl, M)
-        lost = model.next_season_out(pos, tier, age)
+        lost, miss, share = model.next_season_out(pos, tier, age), None, None
+        if q and q['matched']:
+            lost, share = q['p_lost'], q['share']
+            miss = model.miss_rate_for(pos, tier, share)
         if not r['team']:
             lost = max(lost, 0.5)                       # no NFL team now: more likely gone (assumption)
+        if share is None and pos in CORE:
+            share = model.season_share(pos, tier, model.availability(pos, tier)['miss_after_play'])
         players.append(Player(r['pid'], r['name'], pos, r['team'] or 'FA', r['owner'], float(lvl), float(sd), tier,
-                              model.first_game(None, pos, tier)[0], 0, float(lost)))
+                              model.first_game(None, pos, tier)[0], 0, float(lost), miss=miss))
         info.append({'Team': L.teams[r['owner']].name, 'Player': r['name'], 'Pos': pos, 'Age next': round(age, 1) if np.isfinite(age) else None,
                      'Level now': round(next((p.level for p in L.players if p.pid == r['pid']), lvl), 1),
-                     'Level next': round(lvl, 1), 'Gone next season': round(lost, 2)})
+                     'Level next': round(lvl, 1), 'Gone next season': round(lost, 2),
+                     'Games next': round((1 - lost) * share * 17, 1) if share is not None else None})
     # rookies
     picks_note = None
     if board is not None and len(board):
@@ -162,13 +198,22 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
         if mine:
             picks_note = picks_note[:-1] + f'; {L.teams[me].name} drafts by the prospect model\'s board for this league, the others by the consensus.'
         L._rookie_board = b                                           # for rookie_adds
-    # waiver floor
+    # waiver floor: the best twelve unrostered players a position, on the same next-season levels as the rostered ones
+    waiver = dict(L.waiver_next)
+    fa = getattr(L, 'fa_raw', None) or []
+    for pos in CORE:
+        v = sorted((proj[x['pid']]['level'] for x in fa if x['pos'] == pos and x['pid'] in proj
+                    and proj[x['pid']]['level'] is not None and np.isfinite(proj[x['pid']]['level'])), reverse=True)
+        if len(v) >= 12:
+            waiver[pos] = float(np.mean(v[:12]))
     for t in range(T):
         for pos in CORE:
-            lv = L.waiver_next.get(pos, 0.0)
+            lv = waiver.get(pos, 0.0)
             tier = model.tier_of(pos, lv, L.M_now.get(pos, L.M[pos]))
             players.append(Player(f'waiver.{t}.{pos}', f'Waiver {pos}', pos, 'WAIVER', t, float(lv), 0.3, tier,
                                   model.first_game(None, pos, tier)[0], 0, 0.0))
+    if proj_notes:
+        picks_note = ' '.join([picks_note or f'No {S1} rookie board, so rookies are left out.'] + proj_notes)
     return players, pd.DataFrame(info), picks_note
 
 

@@ -27,6 +27,8 @@ class Player:
     p_lost: float = 0.0      # chance he plays no games at all from here (used for preseason projections)
     draws: object = None     # optional per-simulation level (n_sims,), e.g. which rookie a draft pick becomes
     week_mult: dict = None   # optional {week: multiplier on the level}, e.g. from Sleeper's projection for the next game
+    miss: float = None       # optional chance of missing a game after playing one (else the tier's), e.g. next season's
+                             # from his own availability (nextmodel)
 
 
 @dataclass
@@ -99,7 +101,7 @@ def _availability(players, season, rng, n):
     act = np.zeros((n, nw, npl), bool)
     run = np.tile(np.array([p.run0 for p in players]), (n, 1))
     first = np.ones((n, npl), bool)
-    h = np.array([model.availability(p.pos, p.tier)['miss_after_play'] for p in players])
+    h = np.array([p.miss if p.miss is not None else model.availability(p.pos, p.tier)['miss_after_play'] for p in players])
     stay = np.array([model.availability(p.pos, p.tier)['stay_out'] for p in players])        # (npl, 5)
     pf = np.array([p.p_first for p in players])
     lost = rng.random((n, npl)) < np.array([p.p_lost for p in players])[None, :]

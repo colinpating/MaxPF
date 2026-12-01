@@ -48,13 +48,18 @@ and the draft order.
 - Sleeper's projection for the next game raised that accuracy further for 2020–2025: for the rest of the season, QB
   47% → 49%, RB 54% → 57%, WR 54% → 56%, TE 38% → 40% (all players, held-out seasons). Over a whole team the gain is
   small, because most of what's left in a team's MaxPF is week-to-week scatter.
-- Tested and left out: usage data for next season's level (last season's points already carry it), and matchups
-  (opponent strength, betting lines) on top of Sleeper's projection.
+- Tested and left out: matchups (opponent strength, betting lines) on top of Sleeper's projection.
 
 **Next season (second tab).** Rosters as they stand now, no trades or pickups, each player a year older.
-- Each veteran's next-season level comes from this season and the two before, the same way as the preseason level.
-- Each player also gets a chance of playing no games next season (retired, released or hurt all year), by position,
-  age and level. Deep-bench players 33 and older are gone about half the time; starters rarely are.
+- Each veteran's next-season level is half MaxPF's own form and half a boosted model. The form is this season and the
+  two before, weighted by games (older seasons count less), pulled toward the position average and adjusted for age,
+  with part of any touchdowns above what his usage usually produces taken off. The boosted model also sees his usage
+  (targets, carries, air yards, throws), his team's scoring, his draft slot and his contract. Both are fitted for the
+  point of the season the app runs at, from before week 1 to after the season.
+- Each player also gets a chance of playing no games next season (retired, released or hurt all year) and his
+  expected games otherwise, from his own record (his games over his teams' games, last three seasons), his draft slot
+  and NFL years, each mixed with a boosted model. Players nflverse doesn't have get the form alone and a chance of
+  no games by position, age and level.
 - In each simulation, this season's finish sets the rookie-draft order (and traded picks follow their owners).
   Picks go down a consensus of published dynasty rookie rankings and mock drafts for this league's format: Draft
   Sharks, Dynasty Nerds, RotoBaller and KeepTradeCut, superflex and 1QB lists (superflex leagues use the superflex
@@ -78,4 +83,8 @@ and the draft order.
 How well it works: on simulated leagues projected from the end of each of 2016–2023, the next season's real MaxPF fell
 inside the 80% range 81% of the time. The typical miss was 215 points, against 244 for "same as this season" and 296
 for ignoring aging and retirements, and the ranking matched better (0.34 against 0.25). A year out, the pick order is
-very uncertain: the chance of a top-3 pick scored 0.17, against 0.19 for a blind guess.
+very uncertain: the chance of a top-3 pick scored 0.17, against 0.19 for a blind guess. The December 2026 version
+(levels and availability above), on 90 leagues projected from the end of each of 2016–2024 with inputs fitted without
+that season or those players: typical miss 196 against 202 for the version before, ranking 0.43 against 0.41, and
+better pick odds. Player by player, its error in points a game is 3% lower after the season and 5–14% lower during it
+(the old one used settings fitted on whole seasons), and in games played 16–25% lower.

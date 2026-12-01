@@ -1,7 +1,7 @@
 """Stage 2 of fit/next_fair.py: the ideas fitted on the other seasons' held-out predictions (a season's settings never see it),
 then everything scored against the current model (squared error, 90% ranges over resampled players, seasons better).
 
-usage: python3 -I fit/next_fair_stage2.py <out_dir> [full|w12]      (after next_fair.py run)
+usage: python3 -I fit/next_fair_stage2.py <out_dir> [full|w12|w0|w3|w6|w9|w15]      (after next_fair.py run)
 """
 import numpy as np, pandas as pd, sys
 OUT = sys.argv[1]
