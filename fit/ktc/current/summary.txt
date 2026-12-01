@@ -1,7 +1,7 @@
-Trade check rebuilt Nov 30: NFL through week 12, rosters as of Nov 30, KTC as of Nov 30.
+Trade check rebuilt Dec 1: NFL through week 12, rosters as of Dec 1, KTC as of Nov 30.
 Super Dynasty:
-  your players, 1+ point of 2027-31 title odds: none moved that much
-  biggest moves in the league: no player moved half a point
+  your players, 1+ point of 2027-31 title odds: Chris Olave 10.3 -> 8.5; Jonah Coleman 12.5 -> 11.0; Justin Herbert 4.4 -> 3.3
+  biggest moves in the league: Bryce Young 5.2 -> 7.9 (Jojigly); Kenneth Walker III 11.4 -> 13.9 (kmunes); Omarion Hampton 14.8 -> 12.6 (kittkaneko); Drake Maye 14.6 -> 12.5 (ianakamine); TreVeyon Henderson 6.3 -> 4.2 (The Strib Club)
 Die Nasty 🤮:
-  your players, 1+ point of 2027-31 title odds: none moved that much
-  biggest moves in the league: no player moved half a point
+  your players, 1+ point of 2027-31 title odds: Luther Burden III 7.1 -> 8.9; Patrick Mahomes 8.3 -> 6.7; Matthew Golden 10.4 -> 12.0; Tetairoa McMillan 14.9 -> 16.3; Parker Washington 5.8 -> 7.0
+  biggest moves in the league: Chuba Hubbard 3.9 -> 6.1 (kmunes); Luther Burden III 7.1 -> 8.9 (cpdodger); Isaiah Likely 2.8 -> 4.6 (tmunetake); Patrick Mahomes 8.3 -> 6.7 (cpdodger); Matthew Golden 10.4 -> 12.0 (cpdodger)

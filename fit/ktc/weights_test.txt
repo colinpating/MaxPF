@@ -1,0 +1,16 @@
+sf: 1718 player-seasons held out
+  3:2:1 (the page)   trade acc 0.8667  sq err 46.33  rank 0.559
+  MaxPF's weights    trade acc 0.8684  sq err 46.09  rank 0.562
+  MaxPF minus 3:2:1: trade acc +0.17pp [-0.05, +0.40], better in 90%; sq err -0.5% [-1.6, +0.8]; rank +0.003 [-0.001, +0.007]
+    QB: trade acc 0.8364 -> 0.8312, sq err 53.53 -> 54.15, rank 0.637 -> 0.634
+    RB: trade acc 0.8668 -> 0.8721, sq err 50.77 -> 50.45, rank 0.427 -> 0.438
+    WR: trade acc 0.8766 -> 0.8761, sq err 30.86 -> 30.89, rank 0.562 -> 0.559
+    TE: trade acc 0.8763 -> 0.8786, sq err 61.84 -> 60.54, rank 0.518 -> 0.518
+1qb: 1646 player-seasons held out
+  3:2:1 (the page)   trade acc 0.8673  sq err 40.81  rank 0.492
+  MaxPF's weights    trade acc 0.8696  sq err 40.53  rank 0.498
+  MaxPF minus 3:2:1: trade acc +0.24pp [-0.01, +0.50], better in 94%; sq err -0.6% [-1.9, +0.8]; rank +0.005 [+0.001, +0.010]
+    QB: trade acc 0.8170 -> 0.8141, sq err 21.15 -> 21.43, rank 0.512 -> 0.515
+    RB: trade acc 0.8686 -> 0.8756, sq err 61.96 -> 61.04, rank 0.409 -> 0.419
+    WR: trade acc 0.8801 -> 0.8818, sq err 36.99 -> 36.97, rank 0.547 -> 0.553
+    TE: trade acc 0.8573 -> 0.8580, sq err 26.14 -> 26.04, rank 0.467 -> 0.483

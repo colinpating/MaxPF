@@ -29,6 +29,26 @@ then went back: the same curve was tested as the prospect model's target that af
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
 
+## MaxPF's season weights (Dec 1; `weights_test.py`, `dynasty_title.py --weights=321` for the old)
+
+Colin asked whether MaxPF weights past seasons differently from the trade check and whether that's justified (MaxPF's
+fit/README.md, "Past seasons' weights": for next season MaxPF's fitted decay beats 3:2:1 held out; further out no
+weighting wins), then: "I think we should use the maxpf weights everywhere for consistency if it doesn't make things
+worse." The Marcel-style level, the level the boosted model sees and the QBs' recent seasons held flat now weight the
+base season and the two before 1 : d : d^2 by games, d by position from MaxPF's next-season model for the week the base
+seasons are cut at (at week 12: QB 0.40, RB 0.34, WR 0.46, TE 0.39; 3:2:1 is 0.67 and 0.33). The pull toward the
+typical level stays four games of the latest season. Held out (base seasons 2014-2020, players in ten groups, the
+page's whole chain refitted a base season at a time), against 3:2:1:
+
+| League | Trade accuracy | Squared error | Rank |
+| --- | --- | --- | --- |
+| Super Dynasty | 86.67% to 86.84% (+0.17pp, -0.05 to +0.40; better in 90% of resamples) | -0.5% (-1.6 to +0.8) | 0.559 to 0.562 |
+| Die Nasty | 86.73% to 86.96% (+0.24pp, -0.01 to +0.50; 94%) | -0.6% (-1.9 to +0.8) | 0.492 to 0.498 |
+
+By position, backs gain most (trade accuracy +0.5pp and +0.7pp), tight ends a little, receivers even, quarterbacks lose
+a little (-0.5pp and -0.3pp). The boosted model's other inputs (usage, games, contract) still see each season
+separately; MaxPF's own boosted models sum usage 3:2:1 as inputs, which they learn to weigh themselves.
+
 ## The projection (since Nov 30, evening: half Marcel-style, half a boosted model, every position)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
@@ -260,8 +280,9 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master and sends Colin the summary. The hub's
-copy (`ktc-redux/index.html` in colinpating/vibe-projects-hub) isn't part of it yet: it was copied by hand on Dec 1. Like the
+current/index.html to the KTC Redux artifact, commits current/ to master, copies the page to the projects hub
+(`ktc-redux/index.html` in colinpating/vibe-projects-hub; Colin approved adding it on Dec 1) and sends Colin the
+summary. Like the
 prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
 rookie class drafted, a new horizon), which is a rebuild, not a refresh.
 

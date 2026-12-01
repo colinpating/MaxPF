@@ -33,7 +33,14 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   numbers as he has (before, a full past season stood against 11 weeks of 2026). Since the weekly refresh (Nov 30,
   night) the week is the latest the data has (nflweek.py).
 - The production level is pulled toward the position's typical level by 12 games' weight (3:2:1 weighted, so four
-  games of the latest season): six games at 14.9 a game count as 12.0. Held out, short runs at high levels had been
+  games of the latest season): six games at 14.9 a game count as 12.0.
+- Since Dec 1, 2026 (Colin: "I think we should use the maxpf weights everywhere for consistency if it doesn't make
+  things worse"): the base season and the two before are weighted as MaxPF's next-season level weights them, 1 : d : d^2
+  by games with d by position for the week the base seasons are cut at (maxpf/next_params.json; at week 12 QB 0.40,
+  RB 0.34, WR 0.46, TE 0.39), not 3:2:1 (0.67 and 0.33), in the Marcel-style level, the level the boosted model sees and
+  the QBs' recent seasons held flat; the pull stays four games of the latest season. Held out through the whole chain
+  (weights_test.py), Super Dynasty trade accuracy 86.67% to 86.84%, squared error -0.5%, rank 0.559 to 0.562; Die Nasty
+  86.73% to 86.96%, -0.6%, 0.492 to 0.498. Backs gain most; quarterbacks lose a little. Held out, short runs at high levels had been
   over-projected by a fifth to a third against everyone else; ranking accuracy is unchanged (0.558 either way).
 - recal.py recalibrates players in their first two seasons by draft round (see there).
 - Quarterbacks mix the comparables with their recent seasons held flat, 70:30: held out, comparables alone ranked QBs
@@ -81,8 +88,15 @@ COMPS = '--comps' in sys.argv  # the comparables (the projection until Nov 30) f
 MARCEL_POS = [] if COMPS else ['QB', 'RB', 'WR', 'TE']   # RBs too since Nov 30, evening (a tie alone; same basis for all)
 import boosted
 BOOST = 0.0 if COMPS else float(next((a.split('=')[1] for a in sys.argv if a.startswith('--boost=')), boosted.SHARE))
+# --weights=maxpf: past seasons weighted as MaxPF's next-season level does (1 : d : d^2 by games, d by position fitted
+# for the week the base seasons are cut at; maxpf/next_params.json) instead of 3:2:1 (Dec 1, 2026; Colin: "I think we
+# should use the maxpf weights everywhere for consistency if it doesn't make things worse")
+# Since Dec 1 the page's (weights_test.py: as good or better in both leagues); --weights=321 is the old 3:2:1.
+WEIGHTS = next((a.split('=')[1] for a in sys.argv if a.startswith('--weights=')), 'maxpf')
+assert WEIGHTS in ('321', 'maxpf'), WEIGHTS
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
-       + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST != boosted.SHARE else ''))
+       + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST != boosted.SHARE else '')
+       + ('_w321' if WEIGHTS == '321' else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
@@ -93,6 +107,7 @@ SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 WEEK_NOW, POSS_NOW = nflweek.week_now()   # 2026 through its latest week (12 and 11 games on Nov 30); every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
+                               # (with MaxPF's weights, 12 / 3 = 4: the same four games of the latest season)
 QB_MIX = 0.7                   # quarterbacks: this much projection, the rest recent seasons held flat
 H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
@@ -130,6 +145,15 @@ FULL['value'] = (K * np.maximum(0.0, FULL.pts - FULL.pos.map(LV) * FULL.g) if LI
                  else curve.title_odds(FULL.pts.values, FULL.g.values, FULL.pos.values, LG))
 
 
+def maxpf_decay(week):
+    """MaxPF's next-season decay per season back, by position, for base seasons cut after `week` (its plain form, fitted
+    at seven points of the season; interpolated as the app does)."""
+    from maxpf import nextmodel
+    a, b, t = nextmodel.bracket(week)
+    P = nextmodel.params()['by_cut']
+    return {p: (1 - t) * P[a]['level'][p]['plain']['d'] + t * P[b]['level'][p]['plain']['d'] for p in ('QB', 'RB', 'WR', 'TE')}
+
+
 def build():
     """One row per player and base season t: production through week 12 of t with the full seasons t-1 and t-2,
     age, share of games played, draft pick and NFL seasons before t; outcomes t+1..t+5 (full seasons)."""
@@ -150,9 +174,15 @@ def build():
     B['level_sel'] = (3 * B.pa + 2 * B.p1a + B.p2a) / B.n.replace(0, np.nan)   # actual points: who is tested, whatever --tdreg
     I = info.reindex(B.player_id)
     B['name'], B['pos'] = I.name.values, I.pos.values
+    shrink = SHRINK
+    if WEIGHTS == 'maxpf':
+        dd = B.pos.map(maxpf_decay(WEEK_NOW)).fillna(0.5)
+        B['n'] = B.g + dd * B.g1 + dd ** 2 * B.g2           # the latest season's games count one each
+        B['level_raw'] = (B.pts + dd * B.p1 + dd ** 2 * B.p2) / B.n.replace(0, np.nan)
+        shrink = SHRINK / 3                                 # the same pull: four games of the latest season
     ok = (B.g + B.g1 >= 4) & B.level_raw.notna()
     typical = (B.level_raw * B.n)[ok].groupby(B.pos[ok]).sum() / B.n[ok].groupby(B.pos[ok]).sum()
-    B['level'] = (B.n * B.level_raw + SHRINK * B.pos.map(typical)) / (B.n + SHRINK)
+    B['level'] = (B.n * B.level_raw + shrink * B.pos.map(typical)) / (B.n + shrink)
     B['age'] = (pd.to_datetime(B.t.astype(str) + '-09-01') - pd.to_datetime(I.birth.values)).dt.days.values / 365.25
     B['pick'] = I.pick.fillna(300).values                    # undrafted: 300
     B['exp'] = B.t - I.rookie.values                         # NFL seasons before t (0: a rookie in t)
