@@ -14,6 +14,9 @@ import numpy as np
 import pandas as pd
 
 norm = lambda s: re.sub(r'\s+', ' ', re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(s).lower().replace('-', ' ')))).strip()
+# FantasyPros' names that differ from nflverse's beyond punctuation and suffixes (Dec 1, 2026: both were left unranked before)
+FP_ALIAS = {'ken walker': 'kenneth walker', 'dwayne eskridge': 'dee eskridge'}
+fp_key = lambda s: FP_ALIAS.get(norm(s), norm(s))
 
 fp, pl, dpk, out = sys.argv[1:5]
 d = pd.read_parquet(fp, columns=['ecr_type', 'player', 'pos', 'ecr', 'scrape_date'])
@@ -32,7 +35,7 @@ for y in range(2021, 2026):
         if w.empty:
             continue
         t = w[w.date == w.date.max()].copy()
-        t['key'] = t.player.map(norm)
+        t['key'] = t.player.map(fp_key)
         t = t[t.key.isin(set(R.key))].sort_values('ecr')           # the class's rookies, in the experts' order
         t['rank'] = np.arange(1, len(t) + 1)
         m = R.merge(t[['key', 'rank']], on='key', how='left')

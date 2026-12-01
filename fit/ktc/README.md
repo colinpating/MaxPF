@@ -217,7 +217,7 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   Dynasty, TE+, the base); `ktc_vs_dynasty_title_2026-11-30.csv` without the premium;
   `ktc_vs_dynasty_title_1qb_2026-11-30.csv` (Die Nasty, KTC 1QB).
 - `rookie_ranks.py`: FantasyPros' post-draft consensus rookie rankings of the 2021-2025 classes (from DynastyProcess's
-  archive, files/db_fpecr.parquet) matched to NFL draft slots: `rookie_ranks_2021-2025.csv`.
+  archive, files/db_fpecr.parquet) matched to NFL draft slots: `rookie_ranks_2021-2025.csv`. Dec 1, 2026: two names FantasyPros spells differently had gone unmatched and so unranked (Ken Walker III, its 3rd rookie in 2022, and D'Wayne Eskridge); `FP_ALIAS` matches them, and the rebuild with the current nflverse players file also matched a few more late-round rookies. The 2028 1.01 moves from 21.4 to 23.1 in Die Nasty and 23.1 to 23.5 in Super Dynasty, every other spot by under 1; the weekly refresh picks it up. The NFL prospect model's class switch reads the same file (its `boards/rookie_rankings_2021_2025.csv`).
 - `pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt] [--curve]`: every 2027 and 2028 pick in
   both leagues (below). Outputs: `pick_values_2026-11-29.json`, `pick_examples_2026-11-29.txt` (who goes at each 2027
   spot, and the past rookies behind each spot of the rebuilt drafts).
