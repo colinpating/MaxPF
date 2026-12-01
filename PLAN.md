@@ -102,7 +102,12 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   KTC's pages, superflex and 1QB, so every rostered player but six deep backups and every pick has a KTC value in both
   leagues (TE+ in Super Dynasty, 1QB in Die Nasty), against a curve of what KTC pays (lowess on the square root of title
   odds; a straight line no longer fits the whole list), and the page's KTC chart, trade-box totals and table columns
-  cover Die Nasty too. Rerun `ktc_lists.py` on a fresh scrape to update.
+  cover Die Nasty too.
+- Nov 30 2026 (late night): the trade check refreshes every week (Colin: "add a regular refresh with the rest"):
+  `fit/ktc/refresh.sh` rebuilds it from nothing in about four minutes (latest games, rosters, prospect values, pick
+  odds, KTC), the NFL week now read from the data (`nflweek.py`); a scheduled task runs it Wednesday mornings through
+  January 20, 2027, publishes the page, commits `fit/ktc/current/` and sends Colin what moved. Before 2027: rebase the
+  projections on the 2027 season (the class drafted, a new five-season horizon).
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's

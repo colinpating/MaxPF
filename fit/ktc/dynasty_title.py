@@ -30,7 +30,8 @@ than the line, whose higher bar already rewards big seasons (NFL-prospect-model 
 
 Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came out the No. 2 back):
 - Every past season is cut at week 12, where 2026 is, so a 2026 player's comparables had as many games behind their
-  numbers as he has (before, a full past season stood against 11 weeks of 2026).
+  numbers as he has (before, a full past season stood against 11 weeks of 2026). Since the weekly refresh (Nov 30,
+  night) the week is the latest the data has (nflweek.py).
 - The production level is pulled toward the position's typical level by 12 games' weight (3:2:1 weighted, so four
   games of the latest season): six games at 14.9 a game count as 12.0. Held out, short runs at high levels had been
   over-projected by a fifth to a third against everyone else; ranking accuracy is unchanged (0.558 either way).
@@ -67,6 +68,7 @@ import pandas as pd
 sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 from history import weekly
 import curve
+import nflweek
 
 CURVE = '--curve' in sys.argv
 LINE = not CURVE
@@ -89,7 +91,7 @@ K = 0.0712 if LG == 'sf' else 0.0862
 TE_BONUS = 0.75 if LG == 'sf' else 0.0      # extra points a catch for tight ends
 SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
-WEEK_NOW, POSS_NOW = 12, 11    # 2026 through week 12: 11 games; every past base season is cut at the same week
+WEEK_NOW, POSS_NOW = nflweek.week_now()   # 2026 through its latest week (12 and 11 games on Nov 30); every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
 QB_MIX = 0.7                   # quarterbacks: this much projection, the rest recent seasons held flat
 H = 5

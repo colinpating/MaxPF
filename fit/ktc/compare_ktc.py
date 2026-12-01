@@ -33,7 +33,9 @@ import pandas as pd
 sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 import recal
 
-KTC_FILE = '/home/claude/maxpf/fit/ktc/ktc_2026-11-30.csv'
+import os
+# KTC's lists as of the latest refresh (refresh.sh writes current/ktc.csv; ktc_2026-11-30.csv was the first)
+KTC_FILE = os.environ.get('KTC_FILE') or '/home/claude/maxpf/fit/ktc/current/ktc.csv'
 LIST_LEN = 500          # players and picks in KTC's list (the rank term moves a top TE by a few points at most)
 MIN_GAMES = 4
 FRAC = 0.25             # share of the veterans in each local fit

@@ -231,7 +231,36 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   and 36 picks with their superflex and 1QB values (no TE premium) and ranks, from a public scrape of all ten pages of
   both of KTC's lists (flamjammy/dynastykit-ktc-scraper, docs/ktc_sf.csv and docs/ktc_1qb.csv, Nov 30, 2026, 6:46 PM
   UTC). Until then the page had only the top 47 superflex players and three picks a page fetch of KTC shows
-  (ktc_sf_top47_2026-11-29.csv, ktc_sf_picks_2026-11-30.csv, now retired).
+  (ktc_sf_top47_2026-11-29.csv, ktc_sf_picks_2026-11-30.csv, now retired). Since the weekly refresh, compare_ktc.py
+  reads the latest list, `current/ktc.csv`.
+- `refresh.sh`, `nflweek.py`, `refresh_summary.py`, `current/`: the weekly refresh (below).
+
+## Weekly refresh (Nov 30, night; Colin: "add a regular refresh with the rest")
+
+`bash fit/ktc/refresh.sh` rebuilds the whole page from an empty workspace in about four minutes: nflverse's data
+(`fit/download.py --fresh`, which now also gets OverTheCap's contracts the boosted model reads), the rosters and
+draft-slot odds in the MaxPF page's latest.json (colinpating/vibe-projects-hub, refreshed Tuesday mornings), KTC's
+lists (the public scrape above; a scrape more than four days old or broken keeps the last good list), the prospect
+model's values for the 2025 and 2026 classes (a clone of colinpating/nfl-prospect-model at
+/home/claude/nfl-prospect-model, refreshed Wednesday mornings); then both leagues' projections refitted, the picks,
+the KTC curves, the page data and the page. The season goes as far as the data does: `nflweek.py` takes the latest
+regular-season week with at least half its games final and the games a team had played by then (12 and 11 on Nov 30,
+as they were fixed before), and dynasty_title.py cuts every base season there. `refresh_summary.py` checks the result
+(players valued, KTC coverage, the curves, title odds in range; a failed check stops the refresh before anything is
+published) and writes a note for Colin: the data's dates, his players whose 2027-31 title odds moved a point or more,
+each league's five biggest moves, and players on or off his rosters.
+
+The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
+dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,
+with `season_age_<league>.json` refitted in place; earlier weeks are in git history. The dated files from Nov 29-30
+are the first builds, which the notes above describe. The page's footer gives the rosters' date, the NFL week, KTC's
+date and the build date.
+
+A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
+refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
+current/index.html to the trade check artifact, commits current/ to master and sends Colin the summary. Like the
+prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
+rookie class drafted, a new horizon), which is a rebuild, not a refresh.
 
 ## KTC on TE+ (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
 
@@ -262,7 +291,9 @@ fetch of KTC's first page the same day to within 41 points (median 0; they move 
   Okonkwo, Kenny/Kenneth Gainwell, Josh/Joshua Palmer, Gabe/Gabriel Davis, Matt/Matthew Hibner, Zonovan/Bam Knight):
   `compare_ktc.ALIAS`.
 - What KTC pays isn't a straight line across the whole list: a line through the 364 veterans with 4+ games fits R2 0.78
-  in Super Dynasty and 0.66 in Die Nasty, low at both ends and high in the middle. Against the square root of title
+  in Super Dynasty and 0.66 in Die Nasty: KTC runs 550-700 below it for players with no title odds, 600-1,200 above it
+  for 1-10 points and 750-1,100 below it for the stars, so the gap would flag the line's misfit, not real
+  disagreements. Against the square root of title
   odds it is close to straight. `compare_ktc.pays` fits it there: at each point a straight-line fit through the quarter
   of the veterans nearest in title odds (lowess, tricube weights), then made to only rise. R2 0.860 and 0.874, rank
   correlation 0.90 and 0.91; mean misses by range of title odds within about 100 (the top six sit 372 and 291 above
@@ -295,10 +326,8 @@ fetch of KTC's first page the same day to within 41 points (median 0; they move 
   Dynasty, KTC 1QB in Die Nasty). The chart's title odds axis is a square-root scale, since most players sit near zero;
   with nothing highlighted it names the 40 widest gaps (18 on a phone), with a team or search every highlighted point
   there's room for.
-- To refresh KTC: clone the scrape repo (`git clone --depth 1 https://github.com/flamjammy/dynastykit-ktc-scraper`),
-  `python3 ktc_lists.py <repo>/docs/ktc_sf.csv <repo>/docs/ktc_1qb.csv ktc_<date>.csv`, point `compare_ktc.KTC_FILE`
-  at it, then in /tmp/nfl/ktc `compare_ktc.py --league sf`, `compare_ktc.py --league 1qb`, `roster_titles.py` and
-  `page/build.py`.
+- KTC refreshes with everything else every week (refresh.sh, "Weekly refresh" above); `ktc_lists.py` alone redoes the
+  list from a scrape.
 
 Results on KTC's top 47 only, before the full lists: 43 veterans (rookies left out), Nov 30 (after the Coleman fix,
 the QB mix, the season-by-age correction, the discount, the top pulled in, touchdowns at usage and the Marcel-style
@@ -527,8 +556,8 @@ Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squa
 Production, age and games, draft pick, and since Nov 30 (evening) usage, contract and team scoring through the boosted
 half (nothing on team or coaching changes, so Jefferson's down seasons count in full, and 2026 rookies rest on their
 first games, pulled toward a typical player); the boosted model is a black box beyond what the fair tests show;
-five seasons undersell the very young, quarterbacks most; KTC from one day's scrape of its lists (rerun ktc_lists.py
-on a fresh scrape to update). The top is pulled in by one fitted
+five seasons undersell the very young, quarterbacks most; KTC from the latest
+weekly scrape of its lists. The top is pulled in by one fitted
 line (above), not by position or age; picks and prospect-model rookies keep that model's calibration. The Marcel-style
 fits are straight lines by position in level and age, so an unusual player (very young, very old, or far above the
 rest) leans on the line's ends.

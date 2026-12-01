@@ -36,11 +36,14 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+import nflweek
 import recal
 from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
 
@@ -113,7 +116,7 @@ def league_trades(L, rows):
 
 # rookies with fewer than 4 NFL games: the prospect model's title odds over their first three seasons, spread over
 # 2027-31 by how past draftees' careers went at their position (rookie_shares.py), discounted like everyone
-PROSPECTS = pd.read_csv('/home/claude/maxpf/fit/ktc/prospect_recent_2026-11-30.csv')
+PROSPECTS = pd.read_csv(os.environ.get('PROSPECTS_FILE') or '/home/claude/maxpf/fit/ktc/current/prospect_recent.csv')   # refresh.sh's (the first: prospect_recent_2026-11-30.csv)
 PROSPECTS['key'] = PROSPECTS.player.map(lambda v: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(v).lower())).strip())
 SHARES = {k: json.load(open(f'/home/claude/maxpf/fit/ktc/rookie_shares_{k}.json'))['shares'] for k in ('sf', '1qb')}
 
@@ -149,7 +152,10 @@ for _lg in ('sf', '1qb'):
 def main():
     latest, out = sys.argv[1:3]
     D = json.load(open(latest))
-    res = {'asof': D['generated'][:10], 'ktc_asof': re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
+    kf = pd.read_csv(KTC_FILE, usecols=lambda c: c == 'scraped', nrows=1)
+    week, _ = nflweek.week_now()
+    res = {'asof': D['generated'][:10], 'week': week, 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
+           'ktc_asof': kf.scraped.iloc[0][:10] if 'scraped' in kf else re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
     for L in D['leagues']:
         sf = 'superflex' in L['slots']
         key = 'sf' if sf else '1qb'

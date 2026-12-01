@@ -245,7 +245,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
     </div>
     <div>
       <h3>How it's built</h3>
-      <p>Each player starts from his points a game over his last three seasons (the latest counted most), each past season cut at week 12, where 2026 is. A short run counts for less: his points a game are pulled toward the position's typical level by four games' weight, so Jonah Coleman's 14.9 over six games counts as about 12. For quarterbacks, receivers and tight ends, touchdowns count at what their usage would normally produce rather than what they actually scored, since touchdowns are the noisiest part of scoring (tested on 2016–20, that ranked players better in both leagues; running backs keep their actual touchdowns, which did better for them).</p>
+      <p>Each player starts from his points a game over his last three seasons (the latest counted most), each past season cut at week <span class="wk">12</span>, where 2026 is. A short run counts for less: his points a game are pulled toward the position's typical level by four games' weight, so Jonah Coleman's 14.9 over six games counts as about 12. For quarterbacks, receivers and tight ends, touchdowns count at what their usage would normally produce rather than what they actually scored, since touchdowns are the noisiest part of scoring (tested on 2016–20, that ranked players better in both leagues; running backs keep their actual touchdowns, which did better for them).</p>
       <p>Every player is projected two ways, and the two are averaged. One is Marcel-style, after the simple baseball system that's famously hard to beat: for each season ahead, a straight-line fit on every player at the position since 2013 turns his level and age into points a game (pulling the very best and worst back toward the middle and taking off for age), and his share of games played, age and level into games. The other is a boosted tree model (hundreds of small decision trees, each correcting the ones before) that also sees his usage (targets, carries, air yards, expected points and his share of his team's), his draft pick, his contract (cap share, years left, rookie deal) and his team's scoring. Alone, each does about as well as the other; averaged, they miss less, because they miss in different places. Tested on 2014–20 against what players went on to produce, each version recalibrated its own way, the average put 86.7% of the value at stake between pairs of players on the right side in both leagues, against 85.8% and 85.9% for the page before (Marcel-style, with comparable backs for running backs), with errors about 4% smaller; most of the gain is in players' first two NFL seasons and at running back. Players hurt all of 2026 so far keep the Marcel-style projection alone. Points over the next five seasons are valued above each league's measured replacement level, in points a game, the same levels the prospect model and MaxPF use:</p>
       <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>14.8</td><td>9.0</td><td>9.8</td><td>9.1</td></tr><tr><td>Die Nasty</td><td>18.0</td><td>9.0</td><td>9.8</td><td>7.8</td></tr></tbody></table>
       <p>Replays of your leagues, 2015–25, turn points into title odds: 100 points above the level in a season is worth 7.1 points of title odds in Super Dynasty and 8.6 in Die Nasty. A curve that rises faster for big seasons fits single seasons' measured title odds a little better, but projected five seasons out and recalibrated it did no better than the straight line. The projections are then recalibrated to the title odds the replays measured for seasons they didn't see, the yardstick the prospect model's title odds use too: by position and age, and in a player's first two seasons by draft round instead, since early picks had been projected low and day-3 picks high.</p>
@@ -262,7 +262,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
       </ul>
     </div>
   </div>
-  <p class="foot" id="foot">Rosters from Sleeper as of Nov 30, 2026; stats from nflverse through week 12. Scripts in MaxPF, fit/ktc.</p>
+  <p class="foot" id="foot">Rosters from Sleeper as of <span id="fRos">Nov 30, 2026</span>; stats from nflverse through week <span class="wk">12</span>; KTC as of <span id="fKtc">Nov 30, 2026</span>. Rebuilt <span id="fBuilt">Nov 30, 2026</span>, every Wednesday morning during the season. Scripts in MaxPF, fit/ktc.</p>
 </div>
 </section>
 <div class="sticky" id="sticky" hidden><span>Net <b id="sNet">0.0</b> title odds</span><button type="button" id="sGo">Back to the trade</button></div>
@@ -649,7 +649,11 @@ function start(saved) {
   const r50 = v => (Math.round(v / 50) * 50).toLocaleString('en-US');
   if (LG.sf && LG.sf.curve) { $('kAt1').textContent = r50(curveAt(LG.sf, 1)); $('kAt20').textContent = r50(curveAt(LG.sf, 20)); }
   if (LG['1qb'] && LG['1qb'].curve) { $('kAt1q').textContent = r50(curveAt(LG['1qb'], 1)); $('kAt20q').textContent = r50(curveAt(LG['1qb'], 20)); }
-  if (D.ktc_asof) $('kAsof').textContent = new Date(D.ktc_asof + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
+  const day = v => new Date(v + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
+  if (D.ktc_asof) { $('kAsof').textContent = day(D.ktc_asof); $('fKtc').textContent = day(D.ktc_asof); }
+  if (D.asof) $('fRos').textContent = day(D.asof);
+  if (D.built) $('fBuilt').textContent = day(D.built);
+  if (D.week) document.querySelectorAll('.wk').forEach(e => { e.textContent = D.week; });
   wire(); render();
   let w0 = 0;
   new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && Math.abs(w - w0) > 4) { w0 = w; if (!$('chartView').hidden) requestAnimationFrame(renderScatter); } }).observe($('sc'));

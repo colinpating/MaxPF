@@ -10,6 +10,9 @@ picks KTC lists (2027-29, rounds 1-4, early, mid and late). A quarterback only i
 1QB one would be missing. On Nov 30 six rostered players had no KTC value, all deep backups (Haynes King, a quarterback
 with no NFL games, among them); roster_titles.py lists them.
 
+The weekly refresh (refresh.sh) reruns it on the repo's latest scrape into current/ktc.csv, which compare_ktc.py reads;
+ktc_2026-11-30.csv is the first, Nov 30 list.
+
 usage: python3 ktc_lists.py <ktc_sf.csv> <ktc_1qb.csv> <out.csv>
 """
 import re
@@ -17,6 +20,13 @@ import sys
 
 import numpy as np
 import pandas as pd
+
+
+def scraped(path):
+    """The scrape's time, from its first line ("Last updated: November 30, 2026 06:46 PM UTC"), as 2026-11-30T18:46Z."""
+    from datetime import datetime
+    line = open(path, encoding='utf-8').readline().strip().strip('"')
+    return datetime.strptime(line.replace('Last updated:', '').replace('UTC', '').strip(), '%B %d, %Y %I:%M %p').strftime('%Y-%m-%dT%H:%MZ')
 
 
 def read(path):
@@ -30,6 +40,7 @@ def main():
     sf_path, q_path, out = sys.argv[1:4]
     S, Q = read(sf_path), read(q_path)
     assert set(S.name) == set(Q.name), 'the two files should list the same players and picks'
+    assert len(S) >= 400 and (S.v > 0).all() and (Q.v > 0).all(), f'a short or broken scrape: {len(S)} rows'
     K = S[['name', 'Position', 'Team', 'Age', 'Rookie', 'v']].rename(columns={'v': 'sf'}).merge(Q[['name', 'v']].rename(columns={'v': 'oneqb'}), on='name')
     K['pos'] = K.Position.replace({'PI': 'PICK'})
     for c in ('sf', 'oneqb'):                            # rank in each list, picks included, as KTC orders it
@@ -42,9 +53,10 @@ def main():
     K['team'] = K.Team.where(K.pos != 'PICK')
     K['age'] = K.Age.where(K.pos != 'PICK')
     K['rookie'] = (K.Rookie == 'Yes') & (K.pos != 'PICK')
-    K = K.sort_values('sf', ascending=False)[['name', 'pos', 'team', 'age', 'rookie', 'sf', 'oneqb', 'sf_rank', 'oneqb_rank', 'season', 'tier', 'round']]
+    K['scraped'] = scraped(sf_path)
+    K = K.sort_values('sf', ascending=False)[['name', 'pos', 'team', 'age', 'rookie', 'sf', 'oneqb', 'sf_rank', 'oneqb_rank', 'season', 'tier', 'round', 'scraped']]
     K.to_csv(out, index=False)
-    print(f'{out}: {len(K)} rows,', K.pos.value_counts().to_dict(), '| lowest superflex', K.sf.min(), ', lowest 1QB', K.oneqb.min())
+    print(f'{out}: {len(K)} rows, scraped {K.scraped.iloc[0]},', K.pos.value_counts().to_dict(), '| lowest superflex', K.sf.min(), ', lowest 1QB', K.oneqb.min())
 
 
 if __name__ == '__main__':
