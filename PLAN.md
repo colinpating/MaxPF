@@ -109,6 +109,14 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   January 20, 2027, publishes the page, commits `fit/ktc/current/` and sends Colin what moved. Before 2027: rebase the
   projections on the 2027 season (the class drafted, a new five-season horizon).
 
+- Dec 1 2026 (Colin: "Can we learn anything from our trade model that's worth incorporating into our max pf model?"):
+  every trade-check idea tested at its best on one held-out design (`fit/next_fair.py`, fit/README.md, "What the trade
+  check teaches"). Worth it: each player's own availability for next season's games (games error -17%, -25% with a
+  boosted games model) and the boosted model mixed half and half with the level (points a game -3%, 11 of 11 seasons);
+  in the whole engine, 90 paired leagues, next-season MaxPF miss 202 to 197 and the draft slot odds a little better. Not
+  worth it: touchdowns at usage, the young players' draft-round factor, backs' age bands near 30, recalibration by age, the
+  top pulled in, QBs' recent form. Not in the app yet.
+
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
    `boards/dynasty_mocks_2027.json`, run `tools/export_rookies.py` and `tools/consensus_board.py` here and

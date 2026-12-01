@@ -260,3 +260,64 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
   reason as in the prospect model.
 - The shortcut itself holds: points above the started level explain 0.94-0.98 of the points players add (QBs in 1QB
   0.79, where a QB value point adds less the bigger the season: free slope 0.59).
+
+## What the trade check teaches the next-season projection (Dec 1, 2026; `next_fair.py`, `next_fair_stage2.py`, `backtest_next_fair.py`)
+Colin: "Can we learn anything from our trade model that's worth incorporating into our max pf model? Again make sure don't
+make the mistake of comparing old model optimized to non optimized new idea." Every idea from `fit/ktc` was tested at its
+best on one held-out design, the trade check's: target seasons 2015-2025 held out one at a time and players in ten groups,
+so neither the season scored nor the player's own seasons train anything. The current model is refitted on every fold too
+(params.json saw all those seasons). Settings (blend weights, factors, knees) are chosen on the other seasons. Rows: the
+players a 12-team dynasty league rosters (top 48 QB, 108 RB, 120 WR, 48 TE by recent points a game); points a game for
+those with 4+ games, games for all of them (0 if they didn't play). Two timings: inputs at the end of the base season, and
+the base season cut at week 12 (the next-season tab in November). Results in `next_fair_full.txt`, `next_fair_w12.txt`.
+
+Points a game next season, squared error against the current model (90% range over resampled players; seasons better of 11):
+
+| Idea (from the trade check) | End of season | Week 12 |
+| --- | --- | --- |
+| Half the current level, half a boosted model (LightGBM: the level, the last three seasons' points a game and games, usage from nflverse and ffopportunity, draft pick, contract from OverTheCap, team scoring; weight chosen on the other seasons, 0.5 nearly every time) | -3.1% (-4.3 to -1.7), 11/11; R2 0.590 to 0.603 | -3.2% (-4.6 to -1.9), 10/11 |
+| The boosted model alone | -0.2%, a tie | -0.3% |
+| Touchdowns at usage (fitted weight) | -0.5% (-1.0 to 0.0) | -0.4% |
+| The mix with touchdowns at usage | -3.2% | -3.2% |
+| Draft-round factor for players entering NFL year 2 or 3 | +0.4% (by position +0.7%), worse | +0.4% |
+| Backs' own age factors near 30 (28-29.5, 29.5-31, 31+) | +0.6%, worse in 11/11 | +0.6% |
+| Recalibration by position and age band | +1.1%, worse | +1.2% |
+| The top pulled in (a knee, by position) | +0.3% | -0.1% |
+| QBs' recent seasons held flat (weight chosen on the other seasons) | weight 0: no change | no change |
+| The level fitted on base seasons cut at week 12, against today's params on cut inputs | | -1.6% (-2.5 to -0.8) |
+
+By position (end of season, R2 current to mix): QB 0.403 to 0.427, RB 0.465 to 0.478, WR 0.518 to 0.531, TE 0.400 to 0.428.
+The current model fitted on every roster row instead of the design rows gains 0.6%; the mix on top of that still gains 2.7%,
+so the gain is the boosted model's, not more data.
+
+Games next season (all roster rows, squared error): the current structure (no games by position, tier and age; a share of
+the team's games by position and tier) 30.8; with each player's own availability over the last three seasons (games over
+his team's, 1 : 0.5 : 0.25, a logistic for no games and a line for the share, by position) 25.4, -17% (-20 to -15), better
+in 11/11; a boosted games model 23.5, -24%; their mix 23.2, -25% (week 12: -14%, -22%, -23%). Backs' age bands on games
+don't help (-0.1%). Season points (points a game times games, what a roster gets): the mix level with the mixed games -10.8%
+(R2 0.483 to 0.539), 11/11 seasons; week 12 -9.3%.
+
+The whole engine (`backtest_next_fair.py`): 90 leagues, ten a season 2016-2024 drafted as compare_models.py does, Y+1
+projected from the end of Y by both versions with held-out inputs (the current one refitted without the season and the
+player, so this table's "current" is fairer than backtest_next.py's), paired:
+
+| Version | MaxPF miss | Rank corr in league | Draft slot log score | Top-3 Brier |
+| --- | --- | --- | --- | --- |
+| Current | 202.3 | 0.409 | -2.429 | 0.1715 |
+| Own availability only (logistic and line) | 197.4 | 0.440 | -2.421 | 0.1704 |
+| Boosted mix level only | 199.5 | 0.425 | -2.426 | 0.1683 |
+| Mix level, availability from own history and the boosted games model | 196.7 | 0.437 | -2.411 | 0.1673 |
+
+Per league (mean +- 2 se), the full version against the current: squared MaxPF miss -2,247 +- 1,276, rank correlation
++0.029 +- 0.036, slot log score +0.018 +- 0.018, top-3 Brier -0.0042 +- 0.0043; own availability alone: -1,993 +- 969,
++0.032 +- 0.030, +0.009 +- 0.015, -0.0010 +- 0.0029; the level alone: -1,155 +- 691, +0.016 +- 0.020, +0.003 +- 0.012,
+-0.0032 +- 0.0022. In the engine a player's availability comes from his chance of no games and the weekly chain's miss
+rate, set per player so his season share of games matches the games model (worked out exactly over a season that starts
+healthy: the chain's long-run share runs 5-10 points low for that).
+
+So: what carries over from the trade check is what it added as information, each player's own availability (its
+Marcel-style games fit) and the boosted model's usage, contract and team scoring. Its corrections (young players by draft
+round, old backs, the top pulled in, recalibration by age) fixed its own five-season projection's biases; MaxPF's level is
+fitted for one season ahead with its own age curve, and they add noise. Not yet in the app: availability from a player's
+own history needs his games and his team's games over the last three seasons, which the app has; the boosted model needs
+usage, contracts and team scoring at run time and a stored model.

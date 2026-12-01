@@ -1,0 +1,26 @@
+players with held-out inputs: 27926 of 28080 veteran roster spots
+                      current       new     level     avail
+bias                 -48.0053  -32.9394  -38.4909  -41.4469
+typical miss         202.3457  196.7160  199.4720  197.7960
+inside 80% range       0.8102    0.8120    0.8148    0.8157
+rank corr in league    0.4085    0.4373    0.4247    0.4410
+slot log score        -2.4292   -2.4109   -2.4263   -2.4125
+top-3 Brier            0.1715    0.1673    0.1683    0.1677
+
+paired, new minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -2246.5699 +- 1276.1803
+  rank corr       +0.0287 +- 0.0356
+  slot log score  +0.0183 +- 0.0175
+  top-3 Brier     -0.0042 +- 0.0043
+
+paired, level minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -1154.6824 +- 690.9014
+  rank corr       +0.0162 +- 0.0199
+  slot log score  +0.0028 +- 0.0118
+  top-3 Brier     -0.0032 +- 0.0022
+
+paired, avail minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -1820.4947 +- 1145.4674
+  rank corr       +0.0325 +- 0.0337
+  slot log score  +0.0167 +- 0.0163
+  top-3 Brier     -0.0038 +- 0.0037

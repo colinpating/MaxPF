@@ -1,0 +1,20 @@
+players with held-out inputs: 0 of 0 veteran roster spots
+                      current       dur   new_dur
+bias                 -48.0053  -41.5373  -35.0083
+typical miss         202.3457  197.3605  196.4719
+inside 80% range       0.8102    0.8139    0.8194
+rank corr in league    0.4085    0.4402    0.4367
+slot log score        -2.4292   -2.4206   -2.4263
+top-3 Brier            0.1715    0.1704    0.1699
+
+paired, dur minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -1992.6037 +- 969.4221
+  rank corr       +0.0316 +- 0.0299
+  slot log score  +0.0086 +- 0.0147
+  top-3 Brier     -0.0010 +- 0.0029
+
+paired, new_dur minus current, per league: mean +- 2 se (90 leagues)
+  squared miss    -2342.5659 +- 1093.9651
+  rank corr       +0.0281 +- 0.0295
+  slot log score  +0.0029 +- 0.0148
+  top-3 Brier     -0.0016 +- 0.0035
