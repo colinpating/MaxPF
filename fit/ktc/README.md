@@ -260,8 +260,8 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master, copies the page to the projects hub
-(colinpating/vibe-projects-hub, `ktc-redux/index.html`) and sends Colin the summary. Like the
+current/index.html to the KTC Redux artifact, commits current/ to master and sends Colin the summary. The hub's
+copy (`ktc-redux/index.html` in colinpating/vibe-projects-hub) isn't part of it yet: it was copied by hand on Dec 1. Like the
 prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
 rookie class drafted, a new horizon), which is a rebuild, not a refresh.
 
