@@ -436,6 +436,15 @@ the partner's lineup change (one partner only) sit beside it. Super Dynasty exam
 contender's edge from the same points is measured since Nov 30 (MaxPF's fit/contender.py, below) and shown as a
 line under the trade, not in the headline.
 
+## Title odds by team (Dec 1; Colin: "Want a team level agg view comparison of each on total title odds in the ktc redux")
+A "Teams" switch beside the players table and the KTC chart: each team's title odds the way the trade box scores a trade
+(every season, the best lineup the league's slots allow from its players and picks, its four best backups a quarter),
+2027-31 added up or one season at a time, as bars split by position (QB, RB, WR, TE, picks) and a table. Beside ours,
+KTC's view: the same lineups with each player and pick at what its KTC value means in title odds (the KTC chart's curve
+read backwards, spread over the seasons like ours; players KTC doesn't list at ours), with its rank and the difference.
+The totals match the trade box's lineup rule exactly (checked in Python for Super Dynasty). Adding up every player and
+pick instead would count deep benches in full.
+
 ## Recent trades (Nov 30; Colin: "bring in recent trades in both leagues as clickable trade examples")
 
 MaxPF's `tools/publish.py` now writes each league's completed trades this season into latest.json (Sleeper's
