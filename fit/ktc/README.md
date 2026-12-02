@@ -213,6 +213,16 @@ boosted half (five seasons, Super Dynasty) for some veterans: Brock Purdy 14.7 -
 George Pickens 15.6 -> 20.5, Trey McBride 12.9 -> 16.9, Joe Burrow 8.0 -> 12.0, Puka Nacua 21.3 -> 25.0; Antonio
 Williams 14.2 -> 13.4.
 
+Colin: "Why would they not have a contract at all? Every player has a contract". Right: "none on file" is a gap in the
+data. OverTheCap's history (nflverse) misses 24-29% of 2013-2014 player-seasons' contracts, 17% of 2015's, 9% of
+2016's, 1-2% after and none since 2022, mostly undrafted and minimum deals (Jonas Gray, Branden Oliver, Larry Donnell,
+Matt Asiata: their first deal on file is a later one); and 7% of its rows lack the NFL id it is joined on though they
+carry OverTheCap's own (Kerryon Johnson, Dwayne Haskins, Tarik Cohen, Preston Williams). In the early seasons a missing
+contract mostly marks a fringe player, which is all that flag was doing; no player on the page today is without one.
+Scored only on player-seasons with a contract on file (`contract_test.py --on-file`), against the page: without the
+contract inputs +0.10, -0.05; +0.04, -0.02 (squared error -0.6% to +0.3%); the type only -0.04, -0.00; +0.10, -0.02. A
+tie either way: the contract inputs add nothing for players like today's.
+
 ## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,

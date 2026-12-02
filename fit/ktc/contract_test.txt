@@ -77,3 +77,9 @@ Kenneth Walker III  RB 25.864       0.0  0.048  0.667 13.481     12.160
 Jaxon Smith-Njigba  WR 24.545       0.0  0.140  0.410 12.804     15.690
      Isaiah Likely  TE 26.371       0.0  0.044  0.512  6.621      9.046
         James Cook  RB 26.935       0.0  0.041  0.332  9.389     11.497
+
+--on-file: scored only on player-seasons with a contract on file (version against the page)
+Super wk12 (1678 of 1718 rows)  without contracts: +0.10pp (-0.05 to +0.27, better in 86%), sq err -0.6%  contract type only: -0.04pp (-0.19 to +0.11, better in 33%), sq err -0.1%
+Super wk17 (1714 of 1776 rows)  without contracts: -0.05pp (-0.16 to +0.06, better in 22%), sq err +0.2%  contract type only: -0.00pp (-0.09 to +0.09, better in 49%), sq err +0.3%
+Die N wk12 (1605 of 1646 rows)  without contracts: +0.04pp (-0.16 to +0.23, better in 66%), sq err +0.2%  contract type only: +0.10pp (-0.07 to +0.27, better in 82%), sq err +0.0%
+Die N wk17 (1643 of 1698 rows)  without contracts: -0.02pp (-0.12 to +0.09, better in 40%), sq err +0.3%  contract type only: -0.02pp (-0.12 to +0.08, better in 34%), sq err +0.1%

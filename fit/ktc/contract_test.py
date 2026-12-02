@@ -8,8 +8,13 @@ chain refitted a base season at a time; weights_test.py's measures), each at the
 Scored overall and within players on rookie deals, on veteran deals and with none on file at the base season (trade
 accuracy within a group compares its players only with each other). Positive: the version beats the page.
 --now: this year's rookie WRs and the top veterans, the boosted half with and without contracts (ten seeds).
+--on-file: scored only on the player-seasons with a contract on file. "None on file" is a gap in the data, not a player
+without a contract (Colin: "Why would they not have a contract at all? Every player has a contract"): OverTheCap's history
+(nflverse) misses 24-29% of 2013-2014 player-seasons' contracts, 17% of 2015's, 9% of 2016's, 1-2% after and none since
+2022, mostly undrafted and minimum deals; and 7% of its rows lack the NFL id it is joined on (they carry OverTheCap's own:
+Kerryon Johnson, Dwayne Haskins, Tarik Cohen). No player on the page today is without one.
 
-usage: python3 contract_test.py [weeks] [--now]    default 12,17
+usage: python3 contract_test.py [weeks] [--now] [--on-file]    default 12,17
 """
 import os
 import sys
@@ -80,9 +85,32 @@ def now(lg='sf'):
           .round(3).to_string(index=False))
 
 
+def on_file(K):
+    """The same, scored only on player-seasons with a contract on file: every player has a contract, and the ones
+    missing are gaps in the data (OverTheCap's history thin before 2017, some rows without the NFL id), which no player
+    on the page has today."""
+    for lg, suf in (('Super Dynasty', ''), ('Die Nasty', '_1qb')):
+        for wk in WEEKS:
+            w = boosted.share_at(wk)
+            page = WT.evaluate(CT.version(CT.load(suf, wk), w=w)).reset_index(drop=True)
+            k = K.reindex(pd.MultiIndex.from_arrays([page.player_id, page.t])).fillna('none on file').values
+            m = k != 'none on file'
+            out = [f'{lg[:5]} wk{wk} ({m.sum()} of {len(m)} rows)']
+            for vname, tag in VERSIONS.items():
+                O = WT.evaluate(CT.version(CT.load(suf, wk, tag), w=w)).reset_index(drop=True)
+                d = WT.boot(O[m].reset_index(drop=True), page[m].reset_index(drop=True), n=400)
+                lo, hi = np.percentile(d[:, 0], [5, 95])
+                out.append(f'{vname}: {d[:, 0].mean() * 100:+.2f}pp ({lo * 100:+.2f} to {hi * 100:+.2f}, better in {(d[:, 0] > 0).mean():.0%}), '
+                           f'sq err {d[:, 1].mean() * 100:+.1f}%')
+            print('  '.join(out), flush=True)
+
+
 if __name__ == '__main__':
     if '--now' in sys.argv:
         now()
+        sys.exit()
+    if '--on-file' in sys.argv:
+        on_file(kinds())
         sys.exit()
     K = kinds()       # the same player-seasons and contracts in both leagues
     for lg, suf in (('Super Dynasty', ''), ('Die Nasty', '_1qb')):
