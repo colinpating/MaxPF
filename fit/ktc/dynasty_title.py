@@ -116,6 +116,11 @@ if GBM:
 SNAPS = '--snaps' in sys.argv
 if SNAPS:
     boosted.use_snaps()
+# --drop=contract,team,<input>: leave inputs out of the boosted model (Dec 2; Colin: "I don't get why contracts helps if
+# they're all basically on rookie contracts when this model is being used")
+DROP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--drop=')), [])
+if DROP:
+    boosted.drop_feats(DROP)
 assert WEIGHTS in ('321', 'maxpf'), WEIGHTS
 WEEK_NOW, POSS_NOW = nflweek.week_now()   # 2026 through its latest week (12 and 11 games on Nov 30); every past base season is cut at the same week
 if WEEK_ARG is not None:
@@ -124,7 +129,7 @@ BOOST = 0.0 if COMPS else (BOOST_ARG if BOOST_ARG is not None else boosted.share
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
        + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST_ARG is not None and BOOST_ARG != boosted.share_at(WEEK_NOW) else '')
        + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else '')
-       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else ''))
+       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG

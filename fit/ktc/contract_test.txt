@@ -1,0 +1,79 @@
+Super Dynasty, week 12 (boosted share 0.5); page: trade acc 86.80%, sq err 46.3
+  without contracts:
+    everyone       1718 rows  trade acc -0.02pp (-0.22 to +0.17, better in 42%)  sq err -0.0% (-1.0 to +1.1)
+    rookie deal     693 rows  trade acc +0.26pp (-0.15 to +0.63, better in 85%)  sq err -0.6% (-1.9 to +0.5)
+    veteran deal    985 rows  trade acc +0.04pp (-0.16 to +0.24, better in 62%)  sq err -0.5% (-1.7 to +0.8)
+    none on file     40 rows  trade acc +1.25pp (-2.26 to +5.60, better in 68%)  sq err +174.0% (+76.8 to +256.4)
+  contract type only:
+    everyone       1718 rows  trade acc -0.04pp (-0.18 to +0.10, better in 32%)  sq err -0.0% (-0.9 to +0.7)
+    rookie deal     693 rows  trade acc +0.06pp (-0.35 to +0.47, better in 60%)  sq err -0.2% (-1.3 to +1.0)
+    veteran deal    985 rows  trade acc -0.06pp (-0.26 to +0.16, better in 32%)  sq err +0.2% (-1.5 to +1.7)
+    none on file     40 rows  trade acc -0.26pp (-1.12 to +0.00, better in 0%)  sq err +5.3% (-1.3 to +9.6)
+
+Super Dynasty, week 17 (boosted share 0.25); page: trade acc 87.47%, sq err 43.4
+  without contracts:
+    everyone       1776 rows  trade acc -0.08pp (-0.18 to +0.03, better in 10%)  sq err +0.4% (-0.1 to +0.8)
+    rookie deal     725 rows  trade acc -0.03pp (-0.26 to +0.19, better in 40%)  sq err +0.2% (-0.3 to +0.7)
+    veteran deal    989 rows  trade acc -0.01pp (-0.16 to +0.14, better in 45%)  sq err +0.1% (-0.9 to +0.8)
+    none on file     62 rows  trade acc -2.30pp (-8.86 to +1.17, better in 16%)  sq err +40.1% (+10.7 to +59.1)
+  contract type only:
+    everyone       1776 rows  trade acc -0.01pp (-0.09 to +0.07, better in 42%)  sq err +0.2% (-0.1 to +0.5)
+    rookie deal     725 rows  trade acc +0.04pp (-0.20 to +0.26, better in 64%)  sq err +0.5% (-0.0 to +1.0)
+    veteran deal    989 rows  trade acc +0.02pp (-0.11 to +0.14, better in 65%)  sq err -0.2% (-1.0 to +0.5)
+    none on file     62 rows  trade acc -1.01pp (-4.07 to +0.00, better in 0%)  sq err +1.1% (-2.3 to +4.7)
+
+Die Nasty, week 12 (boosted share 0.5); page: trade acc 87.02%, sq err 40.5
+  without contracts:
+    everyone       1646 rows  trade acc -0.08pp (-0.28 to +0.12, better in 26%)  sq err +0.8% (-0.8 to +2.2)
+    rookie deal     665 rows  trade acc -0.02pp (-0.46 to +0.47, better in 46%)  sq err +0.5% (-1.4 to +2.0)
+    veteran deal    940 rows  trade acc +0.14pp (-0.14 to +0.39, better in 80%)  sq err -0.5% (-2.7 to +1.6)
+    none on file     41 rows  trade acc +0.39pp (-6.95 to +8.37, better in 50%)  sq err +175.0% (+93.6 to +215.4)
+  contract type only:
+    everyone       1646 rows  trade acc +0.09pp (-0.07 to +0.27, better in 80%)  sq err -0.0% (-1.2 to +1.2)
+    rookie deal     665 rows  trade acc +0.08pp (-0.30 to +0.53, better in 61%)  sq err +0.3% (-1.0 to +1.6)
+    veteran deal    940 rows  trade acc +0.15pp (-0.12 to +0.40, better in 83%)  sq err -1.0% (-3.1 to +1.3)
+    none on file     41 rows  trade acc -1.29pp (-6.65 to +0.90, better in 26%)  sq err +7.4% (+2.1 to +8.8)
+
+Die Nasty, week 17 (boosted share 0.25); page: trade acc 87.50%, sq err 38.8
+  without contracts:
+    everyone       1698 rows  trade acc -0.06pp (-0.17 to +0.05, better in 18%)  sq err +0.6% (+0.1 to +1.1)
+    rookie deal     697 rows  trade acc +0.16pp (-0.11 to +0.46, better in 84%)  sq err +0.7% (+0.1 to +1.2)
+    veteran deal    946 rows  trade acc -0.01pp (-0.16 to +0.14, better in 49%)  sq err -0.5% (-1.4 to +0.4)
+    none on file     55 rows  trade acc -0.85pp (-3.42 to +0.72, better in 21%)  sq err +42.1% (+6.8 to +66.7)
+  contract type only:
+    everyone       1698 rows  trade acc -0.02pp (-0.13 to +0.07, better in 37%)  sq err +0.2% (-0.2 to +0.5)
+    rookie deal     697 rows  trade acc +0.13pp (-0.11 to +0.38, better in 81%)  sq err +0.3% (-0.2 to +0.7)
+    veteran deal    946 rows  trade acc +0.06pp (-0.08 to +0.20, better in 76%)  sq err -0.3% (-1.2 to +0.6)
+    none on file     55 rows  trade acc -0.40pp (-1.89 to +0.00, better in 0%)  sq err +4.1% (-0.7 to +8.2)
+
+sf: this year's rookie WRs, boosted half over five seasons: with contracts, without, and with the type only
+            name  pick  c_gtd  with  without  type_only
+Antonio Williams  71.0   0.24 14.17    13.19      13.37
+  Germie Bernard  47.0   1.00  6.84     8.39       8.38
+   KC Concepcion  24.0   1.00  6.41     5.92       6.47
+    Carnell Tate   4.0   1.00  6.30     6.01       5.71
+   Denzel Boston  39.0   1.00  6.10     6.59       7.10
+  Malachi Fields  74.0   0.24  3.70     3.67       3.28
+     Makai Lemon  20.0   1.00  3.46     3.68       3.49
+   Caleb Douglas  75.0   0.23  2.33     2.34       2.55
+   Ted Hurst III  84.0   0.22  1.62     1.70       1.59
+      Chris Bell  94.0   0.20  1.40     1.52       1.30
+
+sf: the biggest moves with the contract type only (boosted half, five seasons)
+              name pos    age  c_rookie  c_apy  c_gtd   with  type_only
+       Brock Purdy  QB 26.680       0.0  0.190  0.377 14.701     10.355
+     Ashton Jeanty  RB 22.749       1.0  0.032  1.000 17.046     14.069
+   Omarion Hampton  RB 23.463       1.0  0.016  1.000 10.057      7.549
+ Amon-Ra St. Brown  WR 26.856       0.0  0.117  0.289 13.082     11.281
+     De'Von Achane  RB 24.884       0.0  0.053  0.272 10.046      8.604
+       Jordan Love  QB 27.830       0.0  0.215  0.458  8.112      6.737
+Kenneth Walker III  RB 25.864       0.0  0.048  0.667 13.481     12.160
+     Jonah Coleman  RB 23.034       1.0  0.005  0.220  9.156      7.959
+    George Pickens  WR 25.495       0.0  0.091  1.000 15.642     20.477
+      Trey McBride  TE 26.776       0.0  0.068  0.428 12.857     16.885
+        Joe Burrow  QB 29.725       0.0  0.245  0.533  7.974     11.989
+        Puka Nacua  WR 25.259       1.0  0.005  0.060 21.336     24.964
+ Parker Washington  WR 24.449       1.0  0.004  0.048  5.010      8.010
+Jaxon Smith-Njigba  WR 24.545       0.0  0.140  0.410 12.804     15.690
+     Isaiah Likely  TE 26.371       0.0  0.044  0.512  6.621      9.046
+        James Cook  RB 26.935       0.0  0.041  0.332  9.389     11.497

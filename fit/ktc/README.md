@@ -197,6 +197,22 @@ squared error +0.3% to +0.4% (Die Nasty week 17 -0.1%); with its own share no be
 already carry it. This year's rookie WRs barely move: Williams 14.2 -> 13.7 in the boosted half at 67% of Washington's
 snaps, Fields 3.7 -> 3.4 at 79% of the Giants'. The page stays.
 
+## Contracts in the boosted half (Dec 2; `contract_test.py`, `dynasty_title.py --drop=contract`)
+
+Colin: "I don't get why contracts helps if they're all basically on rookie contracts when this model is being used". The
+page values everyone: of the 733 players it projects now, 485 are on veteran deals (57% of the page's value, 79 of its
+top 150). Held out again on today's page (`contract_test.txt`; trade accuracy against the page, Super Dynasty weeks 12
+and 17, then Die Nasty):
+- without the contract inputs: -0.02, -0.08; -0.08, -0.06 (squared error 0.0% to +0.8%);
+- the contract's type only (rookie deal, veteran deal or none on file; no cap share, years left or guaranteed share):
+  -0.04, -0.01; +0.09, -0.02 (squared error 0.0% to +0.2%). A tie.
+The terms add nothing now (on Nov 30, against the page then, the group was worth +0.19 and +0.08). What matters is
+whether a player has an NFL contract on file at all: without that, the few who don't (40-62 held-out player-seasons a
+league, fringe players) come out far too high (their squared error +40% to +175%). Dropping the terms would move the
+boosted half (five seasons, Super Dynasty) for some veterans: Brock Purdy 14.7 -> 10.4, Ashton Jeanty 17.0 -> 14.1,
+George Pickens 15.6 -> 20.5, Trey McBride 12.9 -> 16.9, Joe Burrow 8.0 -> 12.0, Puka Nacua 21.3 -> 25.0; Antonio
+Williams 14.2 -> 13.4.
+
 ## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
@@ -250,6 +266,8 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   held out (above, "A monotone boosted half"); results in `mono_test.txt`.
 - `snap_test.py [weeks] [--now]`: snap shares in the boosted half, held out (above, "Snap shares"); results in
   `snap_test.txt`.
+- `contract_test.py [weeks] [--now]`: the boosted half without its contract inputs and with the contract type only, held
+  out, overall and by contract type (above, "Contracts in the boosted half"); results in `contract_test.txt`.
 - `cut_test.py [weeks]`: the boosted share, the QBs' mix and the tree settings with every base season cut at weeks 3-17
   (above, "The boosted share through the season"), from `dynasty_title.py --week=N --boost=0|1 --seeds=1` runs (and
   `--gbm=small|big`); results in `cut_test.txt`.

@@ -74,6 +74,18 @@ GFEATS = FEATS + ['posc', 'h']
 SNAP_FEATS = ['snap', 'snap_t', 'gsnap_t']
 
 
+GROUPS = dict(contract=['c_apy', 'c_left', 'c_rookie', 'c_gtd'], team=['tm_ppg'])
+
+
+def drop_feats(names):
+    """Leave inputs (or groups: contract, team) out of the boosted model (dynasty_title.py --drop=...)."""
+    for n in names:
+        for f in GROUPS.get(n, [n]):
+            if f in FEATS:
+                FEATS.remove(f)
+    GFEATS[:] = FEATS + ['posc', 'h']
+
+
 def use_snaps():
     """Add the snap inputs to the boosted model (dynasty_title.py --snaps)."""
     if 'snap' not in FEATS:
