@@ -124,6 +124,37 @@ week 17 (0.45, 0.4, 0.35, 0.3 for weeks 13-16) and a quarter through the offseas
 changes through week 12, so today's values stand. Every week now says its share on the page. Week 17 also takes MaxPF's
 whole-season decay for the season weights (before, two thirds of it and a third of week 15's; `maxpf_decay`).
 
+## Young players' calibration eased at the top, and smaller trees (Dec 2; `calib_test.py`): no change
+
+Colin, on Antonio Williams (a 3rd-round rookie WR at 7.3 points a game; 12.8 in Super Dynasty, 13.3 in Die Nasty): "I'm
+still thinking something about Antonio Williams boost seems wrong." His inputs check out against nflverse (11 of 11
+games, pick 71, 16% of Washington's targets, 49 air yards a game, a rookie deal 24% guaranteed). Marcel gives him 2.5
+over five seasons, the boosted half 14.2, mostly for playing every game (at a typical rookie's 9 of 11: 5.6), his
+scoring for a rookie (a typical rookie's 4 points a game: 2.8) and his usage (typical: 7.8), with some noise (22%
+guaranteed instead of 24%: 11.5; the ten seeds 11.0-18.8). Playing every game is a real signal: held out, rookie WRs at
+6-9 points a game who had played every game by week 12 averaged 5.5 over the next five seasons, those who hadn't 0.6.
+But held out at week 12 the young players (first two NFL seasons, picks 33-140) the 50/50 rated highest came in under
+their calibrated values (top quarter: Super Dynasty 17.0, actual 13.3; Die Nasty 16.8, 15.2) and the lowest over:
+`recal.factors` scales every young player in a draft round by one ratio of sums. Then Colin: "Yes" to testing "an
+adjustment that eases off for young players already projected high, plus the steadier trees".
+
+Held out (base seasons 2014-2020, players in ten groups, each version's whole chain refitted a base season at a time,
+its setting chosen on the other seasons; `calib_test.txt`), trade accuracy against the page in points, Super Dynasty at
+weeks 12 and 17, then Die Nasty:
+- the round factor fading as a young player's projection grows, refitted so each round's total still matches: -0.05,
+  -0.07; -0.10, -0.09
+- the same without the refit (the round factor only faded at the top): -0.01, -0.03; -0.01, -0.04
+- young players' own top pull-in (a knee of 4 chosen nearly every time): +0.02, -0.02; +0.05, +0.15, squared error +0.6%
+  in Super Dynasty
+- both: -0.05, -0.02; -0.12, +0.09
+- smaller trees (`boosted.ALT['small']`, the page's chain): -0.05, -0.02; -0.06, +0.08; with the taper -0.13, -0.07;
+  -0.21, 0.00
+
+None is better in both leagues. Pulling the top young players down also moves players who were right (the young top
+pull-in lifts the second quarter past what it produced), and the top quarter is about 50 player-seasons a league, a few
+big careers either way. Williams under them: Super Dynasty 10.6-11.9 (page 12.8), Die Nasty 11.5-12.3 (13.3). The page
+stays.
+
 ## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
@@ -171,6 +202,8 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 - `curve.py`: the curve above.
 - `boosted.py`: the boosted half of the projection (above): features, settings, player groups, its share by week
   (`share_at`); shared by `dynasty_title.py` and `fair_test.py`.
+- `calib_test.py [weeks]`: young players' calibration eased at the top and smaller trees, held out (above, "Young
+  players' calibration eased at the top"); results in `calib_test.txt`.
 - `cut_test.py [weeks]`: the boosted share, the QBs' mix and the tree settings with every base season cut at weeks 3-17
   (above, "The boosted share through the season"), from `dynasty_title.py --week=N --boost=0|1 --seeds=1` runs (and
   `--gbm=small|big`); results in `cut_test.txt`.

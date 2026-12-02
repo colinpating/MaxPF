@@ -1,0 +1,101 @@
+Super Dynasty, week 12 (boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.80%  sq err  46.33  rank 0.562
+  taper K, trade acc: 0.5:86.82 1:86.80 2:86.80 4:86.83 8:86.82 16:86.83 none:86.80
+  taper, K chosen                trade acc  86.74%  sq err  46.43  rank 0.562 | vs 50/50 -0.05pp [-0.16, +0.04] better in 18%, sq err +0.2% [-0.2, +0.6]
+    picks: 16 x1, 8 x1, 0.5 x1, 1 x1, None x1, 4 x1, 2 x1
+  fade K (no refit), trade acc: 0.5:86.83 1:86.81 2:86.83 4:86.84 8:86.83 16:86.83 none:86.80
+  fade, K chosen                 trade acc  86.79%  sq err  46.41  rank 0.562 | vs 50/50 -0.01pp [-0.14, +0.13] better in 45%, sq err +0.2% [-0.6, +0.9]
+    picks: 2 x3, 0.5 x1, 4 x1, 1 x1, 8 x1
+  young top, knee, trade acc: none:86.80 4:86.89 6:86.86 8:86.83 10:86.85 12:86.82 15:86.77
+  young top, knee chosen         trade acc  86.82%  sq err  46.59  rank 0.562 | vs 50/50 +0.02pp [-0.13, +0.17] better in 60%, sq err +0.6% [-0.4, +1.7]
+    picks: 4 x5, 8 x1, 6 x1
+  taper and young top, chosen    trade acc  86.75%  sq err  46.56  rank 0.561 | vs 50/50 -0.05pp [-0.19, +0.09] better in 28%, sq err +0.5% [-0.3, +1.2]
+    picks: (16, 4) x2, (4, 15) x1, (1, 12) x1, (16, 6) x2, (8, 4) x1
+    young, page:                 low: 1.1 -> 1.7 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 4.0)  3rd: 4.7 -> 7.9 (actual 8.7)  top: 11.9 -> 17.0 (actual 13.3)
+    young, taper chosen:         low: 1.1 -> 1.9 (actual 2.3)  2nd: 2.6 -> 4.8 (actual 4.0)  3rd: 4.7 -> 8.2 (actual 8.7)  top: 11.9 -> 16.6 (actual 13.3)
+    young, fade chosen:          low: 1.1 -> 1.8 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 4.0)  3rd: 4.7 -> 7.6 (actual 8.7)  top: 11.9 -> 16.4 (actual 13.3)
+    young, young top chosen:     low: 1.1 -> 2.3 (actual 2.3)  2nd: 2.6 -> 5.5 (actual 4.0)  3rd: 4.7 -> 8.4 (actual 8.7)  top: 11.9 -> 15.9 (actual 13.3)
+  small trees (page chain)       trade acc  86.75%  sq err  46.29  rank 0.562 | vs 50/50 -0.05pp [-0.20, +0.09] better in 30%, sq err -0.1% [-0.6, +0.5]
+  small trees and taper, chosen  trade acc  86.67%  sq err  46.39  rank 0.561 | vs 50/50 -0.13pp [-0.31, +0.03] better in 8%, sq err +0.1% [-0.6, +0.8]
+    picks: 0.5 x1, None x2, 2 x2, 1 x2
+    young, small trees:          low: 1.2 -> 1.8 (actual 2.2)  2nd: 3.0 -> 4.6 (actual 4.6)  3rd: 5.0 -> 8.1 (actual 7.0)  top: 12.5 -> 16.9 (actual 14.6)
+
+Super Dynasty, week 17 (boosted share 0.25): 1776 player-seasons held out
+  page                           trade acc  87.47%  sq err  43.38  rank 0.566
+  taper K, trade acc: 0.5:87.47 1:87.48 2:87.48 4:87.48 8:87.47 16:87.45 none:87.47
+  taper, K chosen                trade acc  87.39%  sq err  43.45  rank 0.564 | vs 50/50 -0.07pp [-0.18, +0.04] better in 14%, sq err +0.1% [-0.2, +0.6]
+    picks: None x3, 8 x1, 1 x2, 16 x1
+  fade K (no refit), trade acc: 0.5:87.44 1:87.43 2:87.46 4:87.47 8:87.49 16:87.47 none:87.47
+  fade, K chosen                 trade acc  87.44%  sq err  43.48  rank 0.566 | vs 50/50 -0.03pp [-0.13, +0.07] better in 32%, sq err +0.2% [-0.5, +0.9]
+    picks: None x1, 16 x3, 4 x1, 1 x1, 8 x1
+  young top, knee, trade acc: none:87.47 4:87.50 6:87.53 8:87.54 10:87.50 12:87.50 15:87.43
+  young top, knee chosen         trade acc  87.44%  sq err  43.68  rank 0.565 | vs 50/50 -0.02pp [-0.18, +0.13] better in 39%, sq err +0.6% [-0.6, +1.9]
+    picks: 4 x3, 8 x2, 6 x2
+  taper and young top, chosen    trade acc  87.44%  sq err  43.57  rank 0.564 | vs 50/50 -0.02pp [-0.17, +0.12] better in 39%, sq err +0.4% [-0.7, +1.4]
+    picks: (16, 4) x4, (16, 8) x1, (2, 6) x1, (4, 4) x1
+    young, page:                 low: 1.0 -> 1.7 (actual 2.1)  2nd: 2.2 -> 3.6 (actual 3.9)  3rd: 4.0 -> 6.8 (actual 7.5)  top: 11.9 -> 16.8 (actual 13.3)
+    young, taper chosen:         low: 1.0 -> 1.9 (actual 2.1)  2nd: 2.2 -> 3.8 (actual 3.9)  3rd: 4.0 -> 7.0 (actual 7.5)  top: 11.9 -> 16.6 (actual 13.3)
+    young, fade chosen:          low: 1.0 -> 1.8 (actual 2.1)  2nd: 2.2 -> 3.7 (actual 3.9)  3rd: 4.0 -> 6.8 (actual 7.5)  top: 11.9 -> 16.4 (actual 13.3)
+    young, young top chosen:     low: 1.0 -> 2.2 (actual 2.1)  2nd: 2.2 -> 4.6 (actual 3.9)  3rd: 4.0 -> 7.8 (actual 7.5)  top: 11.9 -> 15.5 (actual 13.3)
+  small trees (page chain)       trade acc  87.44%  sq err  43.40  rank 0.566 | vs 50/50 -0.02pp [-0.10, +0.06] better in 31%, sq err +0.0% [-0.3, +0.4]
+  small trees and taper, chosen  trade acc  87.39%  sq err  43.44  rank 0.565 | vs 50/50 -0.07pp [-0.20, +0.08] better in 22%, sq err +0.1% [-0.5, +0.7]
+    picks: None x2, 4 x1, 0.5 x1, 2 x2, 16 x1
+    young, small trees:          low: 1.1 -> 1.8 (actual 2.1)  2nd: 2.3 -> 3.6 (actual 4.0)  3rd: 4.2 -> 6.9 (actual 7.0)  top: 12.2 -> 16.8 (actual 13.8)
+
+Die Nasty, week 12 (boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  87.02%  sq err  40.53  rank 0.497
+  taper K, trade acc: 0.5:86.91 1:86.93 2:86.96 4:86.98 8:86.99 16:87.00 none:87.02
+  taper, K chosen                trade acc  86.93%  sq err  40.62  rank 0.496 | vs 50/50 -0.10pp [-0.19, -0.02] better in 1%, sq err +0.2% [-0.1, +0.5]
+    picks: None x3, 16 x3, 2 x1
+  fade K (no refit), trade acc: 0.5:87.06 1:87.09 2:87.08 4:87.05 8:87.07 16:87.06 none:87.02
+  fade, K chosen                 trade acc  87.02%  sq err  40.54  rank 0.495 | vs 50/50 -0.01pp [-0.18, +0.16] better in 45%, sq err +0.0% [-1.1, +1.2]
+    picks: 0.5 x5, 1 x1, 4 x1
+  young top, knee, trade acc: none:87.02 4:87.07 6:87.03 8:87.04 10:87.02 12:87.02 15:87.01
+  young top, knee chosen         trade acc  87.07%  sq err  40.44  rank 0.498 | vs 50/50 +0.05pp [-0.07, +0.17] better in 74%, sq err -0.2% [-1.0, +0.7]
+    picks: 4 x7
+  taper and young top, chosen    trade acc  86.91%  sq err  40.52  rank 0.496 | vs 50/50 -0.12pp [-0.25, -0.01] better in 5%, sq err -0.0% [-0.7, +0.8]
+    picks: (16, 4) x5, (8, 4) x1, (1, 4) x1
+    young, page:                 low: 1.0 -> 1.2 (actual 2.1)  2nd: 2.6 -> 3.3 (actual 3.7)  3rd: 5.1 -> 6.9 (actual 5.4)  top: 13.5 -> 16.8 (actual 15.2)
+    young, taper chosen:         low: 1.0 -> 1.3 (actual 2.1)  2nd: 2.6 -> 3.4 (actual 3.7)  3rd: 5.1 -> 7.0 (actual 5.4)  top: 13.5 -> 16.6 (actual 15.2)
+    young, fade chosen:          low: 1.0 -> 1.2 (actual 2.1)  2nd: 2.6 -> 3.3 (actual 3.7)  3rd: 5.1 -> 6.5 (actual 5.4)  top: 13.5 -> 15.8 (actual 15.2)
+    young, young top chosen:     low: 1.0 -> 1.5 (actual 2.1)  2nd: 2.6 -> 4.1 (actual 3.7)  3rd: 5.1 -> 7.2 (actual 5.4)  top: 13.5 -> 15.8 (actual 15.2)
+  small trees (page chain)       trade acc  86.97%  sq err  40.61  rank 0.495 | vs 50/50 -0.06pp [-0.20, +0.09] better in 25%, sq err +0.2% [-0.6, +1.0]
+  small trees and taper, chosen  trade acc  86.82%  sq err  40.73  rank 0.494 | vs 50/50 -0.21pp [-0.39, -0.04] better in 2%, sq err +0.5% [-0.3, +1.3]
+    picks: None x5, 1 x1, 16 x1
+    young, small trees:          low: 1.1 -> 1.3 (actual 2.1)  2nd: 2.9 -> 3.5 (actual 4.5)  3rd: 5.4 -> 7.1 (actual 4.6)  top: 14.1 -> 16.7 (actual 15.2)
+
+Die Nasty, week 17 (boosted share 0.25): 1698 player-seasons held out
+  page                           trade acc  87.50%  sq err  38.80  rank 0.505
+  taper K, trade acc: 0.5:87.40 1:87.40 2:87.45 4:87.52 8:87.52 16:87.50 none:87.50
+  taper, K chosen                trade acc  87.41%  sq err  38.84  rank 0.504 | vs 50/50 -0.09pp [-0.21, +0.01] better in 6%, sq err +0.1% [-0.3, +0.5]
+    picks: None x4, 8 x1, 16 x1, 1 x1
+  fade K (no refit), trade acc: 0.5:87.53 1:87.53 2:87.54 4:87.54 8:87.54 16:87.54 none:87.50
+  fade, K chosen                 trade acc  87.46%  sq err  38.94  rank 0.503 | vs 50/50 -0.04pp [-0.19, +0.10] better in 33%, sq err +0.4% [-0.8, +1.7]
+    picks: 0.5 x1, 4 x1, 1 x3, 8 x1, 2 x1
+  young top, knee, trade acc: none:87.50 4:87.65 6:87.59 8:87.58 10:87.54 12:87.50 15:87.46
+  young top, knee chosen         trade acc  87.65%  sq err  38.79  rank 0.506 | vs 50/50 +0.15pp [-0.02, +0.34] better in 94%, sq err +0.0% [-1.5, +1.6]
+    picks: 4 x7
+  taper and young top, chosen    trade acc  87.59%  sq err  38.72  rank 0.506 | vs 50/50 +0.09pp [-0.06, +0.26] better in 87%, sq err -0.2% [-1.4, +1.0]
+    picks: (16, 4) x6, (8, 4) x1
+    young, page:                 low: 0.9 -> 1.2 (actual 1.1)  2nd: 2.3 -> 3.0 (actual 4.7)  3rd: 4.4 -> 6.0 (actual 5.6)  top: 13.9 -> 16.7 (actual 14.1)
+    young, taper chosen:         low: 0.9 -> 1.2 (actual 1.1)  2nd: 2.3 -> 3.2 (actual 4.7)  3rd: 4.4 -> 6.2 (actual 5.6)  top: 13.9 -> 16.6 (actual 14.1)
+    young, fade chosen:          low: 0.9 -> 1.2 (actual 1.1)  2nd: 2.3 -> 3.1 (actual 4.7)  3rd: 4.4 -> 5.8 (actual 5.6)  top: 13.9 -> 15.8 (actual 14.1)
+    young, young top chosen:     low: 0.9 -> 1.6 (actual 1.1)  2nd: 2.3 -> 4.0 (actual 4.7)  3rd: 4.4 -> 6.8 (actual 5.6)  top: 13.9 -> 15.2 (actual 14.1)
+  small trees (page chain)       trade acc  87.58%  sq err  38.76  rank 0.506 | vs 50/50 +0.08pp [-0.02, +0.19] better in 92%, sq err -0.1% [-0.5, +0.4]
+  small trees and taper, chosen  trade acc  87.49%  sq err  38.77  rank 0.505 | vs 50/50 -0.00pp [-0.14, +0.13] better in 46%, sq err -0.1% [-0.7, +0.6]
+    picks: 8 x2, 4 x1, 2 x1, None x3
+    young, small trees:          low: 0.9 -> 1.2 (actual 1.3)  2nd: 2.5 -> 3.1 (actual 4.6)  3rd: 4.6 -> 6.0 (actual 5.6)  top: 14.2 -> 16.7 (actual 14.0)
+
+Antonio Williams, discounted 2027-31 title odds now, each version's chain fitted on the whole week-12 check (/tmp/nfl/ktc/aw_versions.py):
+Super Dynasty: Marcel 2.98, boosted 14.17 (smaller trees 11.90); 50/50 8.58 (live page csv 8.58)
+  page                12.8  (first-step factor 1.47)
+  fade K=4            11.9  (first-step factor 1.27)
+  fade K=1            11.4  (first-step factor 1.18)
+  young top knee 4    10.7  (first-step factor 1.47)
+  smaller trees       10.6  (first-step factor 1.40)
+Die Nasty: Marcel 4.51, boosted 17.29 (smaller trees 16.32); 50/50 10.90 (live page csv 10.90)
+  page                13.4  (first-step factor 1.27)
+  fade K=4            12.3  (first-step factor 1.09)
+  fade K=1            11.8  (first-step factor 1.02)
+  young top knee 4    11.5  (first-step factor 1.27)
+  smaller trees       12.2  (first-step factor 1.21)
