@@ -155,6 +155,25 @@ pull-in lifts the second quarter past what it produced), and the top quarter is 
 big careers either way. Williams under them: Super Dynasty 10.6-11.9 (page 12.8), Die Nasty 11.5-12.3 (13.3). The page
 stays.
 
+## A monotone boosted half (Dec 2; `mono_test.py`): no change
+
+Colin, on Antonio Williams (14.2 in the boosted half) and Malachi Fields (3.7), near twins (3rd round, every game, 7.5
+and 7.3 points a game, the same rookie contract): "But like so has Malachi fields right". The gap is small differences
+multiplied by the trees: Williams 0.9 years younger (x1.3), 16.3% of Washington's targets against Fields' 14.7% of the
+Giants' (x1.3), 49 air yards a game against 72, which counted against Fields (x1.34), and noise (half a point of
+guaranteed money and one pass attempt, x1.15). Williams' boosted half is more than double every other rookie WR's,
+Carnell Tate's (4th overall, 10.2 a game: 6.3) included. Monotone constraints (more production, usage, availability,
+guaranteed money or team scoring never lowers a projection; an older age or a later pick never raises it) took him to
+7.7 (seeds 7.3-8.2), Fields to 4.4 and the first- and second-round rookies to 7.5-8.2. Held out at week 12
+(`mono_test.txt`), trade accuracy against the page (Super Dynasty, Die Nasty): all those constraints -0.44 and -0.33
+points, squared error +2.3% and +2.9%; production, receiving usage, age and pick only -0.36 and -0.34; receiving usage
+only -0.07 and -0.16 (+0.5%, +1.4%); none better with its own share. What they forbid carries signal on average. And
+when the boosted half runs far above Marcel for a young player, it has been the closer of the two: held out, young
+players whose boosted half was 2-3 times Marcel's went on to 12.7 in Super Dynasty (boosted 8.1, Marcel 3.3, the page
+9.6) and 10.1 in Die Nasty (7.4, 3.0, 6.8), 24 players each; 3 times or more, 11.2 (9.2, 2.3, 10.1) and 6.2 (6.0, 1.2,
+4.5), 6 and 8 players. The page stays: near twins can land far apart on it, but the boosted half's big calls on young
+players have held up, and the page has run below them.
+
 ## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
@@ -204,6 +223,8 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   (`share_at`); shared by `dynasty_title.py` and `fair_test.py`.
 - `calib_test.py [weeks]`: young players' calibration eased at the top and smaller trees, held out (above, "Young
   players' calibration eased at the top"); results in `calib_test.txt`.
+- `mono_test.py [weeks] [--gbm=mono|mono_core|mono_usage] [--disagree]`: the boosted half with monotone constraints,
+  held out (above, "A monotone boosted half"); results in `mono_test.txt`.
 - `cut_test.py [weeks]`: the boosted share, the QBs' mix and the tree settings with every base season cut at weeks 3-17
   (above, "The boosted share through the season"), from `dynasty_title.py --week=N --boost=0|1 --seeds=1` runs (and
   `--gbm=small|big`); results in `cut_test.txt`.

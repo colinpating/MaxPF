@@ -51,10 +51,33 @@ SETTINGS = dict(objective='tweedie', tweedie_variance_power=1.3, learning_rate=0
 # regularized trees (g_tw_s), and bigger trees with smaller leaves
 ALT = dict(small=dict(SETTINGS, n_estimators=700, num_leaves=7, min_child_samples=80, colsample_bytree=0.7, reg_lambda=5.0),
            big=dict(SETTINGS, n_estimators=400, num_leaves=31, min_child_samples=20))
+# monotone: more production, usage, availability, guaranteed money or team scoring never lowers a projection, and an
+# older age or a later pick never raises it (Dec 2, 2026; Colin, on Antonio Williams 14.2 and Malachi Fields 3.7 in the
+# boosted half, near twins: "But like so has Malachi fields right")
+MONO_UP = ('lvl', 'lvl_raw', 'xlevel', 'avail', 'g', 'g1', 'g2', 'tgt_pg', 'car_pg', 'air_pg', 'rush_pg', 'att_pg', 'pyd_pg',
+           'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg', 'c_apy', 'c_gtd')
+MONO_DOWN = ('age', 'logpick')
+
+
+def monotone(feats):
+    return [1 if f in MONO_UP else -1 if f in MONO_DOWN else 0 for f in feats]
+
 FEATS = ['lvl', 'lvl_raw', 'xlevel', 'age', 'avail', 'g', 'g1', 'g2', 'n', 'exp', 'logpick', 'tgt_pg', 'car_pg', 'air_pg',
          'rush_pg', 'att_pg', 'pyd_pg', 'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg',
          'c_apy', 'c_left', 'c_rookie', 'c_gtd']
 GFEATS = FEATS + ['posc', 'h']
+ALT['mono'] = dict(SETTINGS, monotone_constraints=monotone(GFEATS), monotone_constraints_method='intermediate')
+# mono_core: only production and receiving usage up, age and draft pick down ('advanced', less restrictive); games,
+# availability, rushing, passing, contract and team scoring free (Dec 2; mono_test.py: constraining everything cost
+# trade accuracy)
+MONO_CORE_UP = ('lvl', 'lvl_raw', 'xlevel', 'ppg_t', 'ppg_1', 'ppg_2', 'tgt_pg', 'tshare', 'tshare_t', 'air_pg', 'ashare')
+ALT['mono_core'] = dict(SETTINGS, monotone_constraints=[1 if f in MONO_CORE_UP else -1 if f in MONO_DOWN else 0 for f in GFEATS],
+                        monotone_constraints_method='advanced')
+# mono_usage: only receiving usage up (targets, target and air-yard shares, air yards), everything else free: the
+# inputs behind Malachi Fields' extra air yards counting against him
+MONO_USAGE_UP = ('tgt_pg', 'tshare', 'tshare_t', 'air_pg', 'ashare')
+ALT['mono_usage'] = dict(SETTINGS, monotone_constraints=[1 if f in MONO_USAGE_UP else 0 for f in GFEATS],
+                         monotone_constraints_method='advanced')
 NF, SEED = 10, 2026            # player groups for held-out checks
 
 

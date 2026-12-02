@@ -1,0 +1,82 @@
+Super Dynasty, week 12, mono (the page's boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.80%  sq err  46.33  rank 0.562
+  monotone, share 0.5            trade acc  86.35%  sq err  47.40  rank 0.557 | vs 50/50 -0.44pp [-0.70, -0.18] better in 1%, sq err +2.3% [+1.1, +3.4]
+  monotone, share: trade acc 0:86.39 0.1:86.44 0.2:86.48 0.3:86.49 0.4:86.45 0.5:86.35 0.6:86.28 0.7:86.20 0.8:86.08 0.9:85.95 1:85.75
+  monotone, share chosen         trade acc  86.44%  sq err  47.12  rank 0.557 | vs 50/50 -0.35pp [-0.61, -0.07] better in 2%, sq err +1.7% [+0.4, +3.0]
+    picks: 0.1 x1, 0.3 x4, 0.2 x2
+  monotone alone vs page boosted alone trade acc  85.75%  sq err  49.32  rank 0.548 | vs 50/50 -0.29pp [-0.77, +0.17] better in 15%, sq err +2.4% [+0.1, +4.6]
+    young, page:                 low: 1.1 -> 1.7 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 4.0)  3rd: 4.7 -> 7.9 (actual 8.7)  top: 11.9 -> 17.0 (actual 13.3)
+    young, monotone:             low: 1.2 -> 1.7 (actual 2.4)  2nd: 3.0 -> 4.5 (actual 4.8)  3rd: 5.2 -> 8.0 (actual 7.5)  top: 13.8 -> 16.7 (actual 13.6)
+  squared error page -> monotone by position: QB 54.2->54.4  RB 50.9->52.7  WR 30.8->31.7  TE 61.2->62.1
+  first two NFL seasons 85.9->87.9; veterans 34.1->34.9
+
+Die Nasty, week 12, mono (the page's boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  87.02%  sq err  40.53  rank 0.497
+  monotone, share 0.5            trade acc  86.69%  sq err  41.74  rank 0.491 | vs 50/50 -0.33pp [-0.65, -0.01] better in 4%, sq err +2.9% [+0.7, +5.0]
+  monotone, share: trade acc 0:86.49 0.1:86.64 0.2:86.70 0.3:86.74 0.4:86.70 0.5:86.69 0.6:86.60 0.7:86.60 0.8:86.54 0.9:86.37 1:86.20
+  monotone, share chosen         trade acc  86.68%  sq err  41.58  rank 0.492 | vs 50/50 -0.33pp [-0.67, -0.02] better in 4%, sq err +2.6% [+0.4, +4.7]
+    picks: 0.2 x2, 0.4 x2, 0.5 x1, 0.3 x2
+  monotone alone vs page boosted alone trade acc  86.20%  sq err  43.78  rank 0.482 | vs 50/50 -0.35pp [-0.97, +0.24] better in 17%, sq err +4.8% [+0.4, +9.6]
+    young, page:                 low: 1.0 -> 1.2 (actual 2.1)  2nd: 2.6 -> 3.3 (actual 3.7)  3rd: 5.1 -> 6.9 (actual 5.4)  top: 13.5 -> 16.8 (actual 15.2)
+    young, monotone:             low: 1.1 -> 1.3 (actual 1.8)  2nd: 2.9 -> 3.5 (actual 4.6)  3rd: 5.7 -> 7.1 (actual 5.5)  top: 15.6 -> 16.5 (actual 14.5)
+  squared error page -> monotone by position: QB 21.3->21.2  RB 61.2->64.4  WR 37.0->37.4  TE 25.8->26.1
+  first two NFL seasons 83.3->85.8; veterans 27.3->28.1
+
+Super Dynasty, week 12, mono_core (the page's boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.80%  sq err  46.33  rank 0.562
+  monotone, share 0.5            trade acc  86.43%  sq err  47.27  rank 0.558 | vs 50/50 -0.36pp [-0.61, -0.13] better in 1%, sq err +2.0% [+0.7, +3.2]
+  monotone, share: trade acc 0:86.39 0.1:86.45 0.2:86.51 0.3:86.49 0.4:86.48 0.5:86.43 0.6:86.32 0.7:86.21 0.8:86.07 0.9:85.84 1:85.57
+  monotone, share chosen         trade acc  86.46%  sq err  47.05  rank 0.558 | vs 50/50 -0.33pp [-0.61, -0.05] better in 1%, sq err +1.5% [+0.2, +2.8]
+    picks: 0.2 x3, 0.3 x4
+  monotone alone vs page boosted alone trade acc  85.57%  sq err  49.25  rank 0.547 | vs 50/50 -0.47pp [-0.90, -0.03] better in 4%, sq err +2.2% [+0.0, +4.4]
+    young, page:                 low: 1.1 -> 1.7 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 4.0)  3rd: 4.7 -> 7.9 (actual 8.7)  top: 11.9 -> 17.0 (actual 13.3)
+    young, monotone:             low: 1.1 -> 1.7 (actual 2.6)  2nd: 2.7 -> 4.2 (actual 3.8)  3rd: 4.9 -> 7.7 (actual 7.7)  top: 13.1 -> 16.9 (actual 14.2)
+  squared error page -> monotone by position: QB 54.2->54.5  RB 50.9->51.5  WR 30.8->31.6  TE 61.2->63.6
+  first two NFL seasons 85.9->87.9; veterans 34.1->34.7
+
+Die Nasty, week 12, mono_core (the page's boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  87.02%  sq err  40.53  rank 0.497
+  monotone, share 0.5            trade acc  86.69%  sq err  41.48  rank 0.493 | vs 50/50 -0.34pp [-0.61, -0.07] better in 3%, sq err +2.3% [+0.7, +4.0]
+  monotone, share: trade acc 0:86.49 0.1:86.63 0.2:86.71 0.3:86.72 0.4:86.73 0.5:86.69 0.6:86.67 0.7:86.58 0.8:86.47 0.9:86.35 1:86.14
+  monotone, share chosen         trade acc  86.75%  sq err  41.19  rank 0.493 | vs 50/50 -0.28pp [-0.54, -0.01] better in 4%, sq err +1.7% [-0.0, +3.4]
+    picks: 0.3 x4, 0.4 x2, 0.2 x1
+  monotone alone vs page boosted alone trade acc  86.14%  sq err  43.32  rank 0.488 | vs 50/50 -0.42pp [-0.91, +0.06] better in 10%, sq err +3.9% [+0.5, +7.2]
+    young, page:                 low: 1.0 -> 1.2 (actual 2.1)  2nd: 2.6 -> 3.3 (actual 3.7)  3rd: 5.1 -> 6.9 (actual 5.4)  top: 13.5 -> 16.8 (actual 15.2)
+    young, monotone:             low: 1.0 -> 1.1 (actual 2.1)  2nd: 2.8 -> 3.5 (actual 4.7)  3rd: 5.2 -> 6.8 (actual 5.0)  top: 14.6 -> 16.7 (actual 14.8)
+  squared error page -> monotone by position: QB 21.3->21.7  RB 61.2->62.4  WR 37.0->37.9  TE 25.8->26.9
+  first two NFL seasons 83.3->86.2; veterans 27.3->27.7
+
+Super Dynasty, week 12, mono_usage (the page's boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.80%  sq err  46.33  rank 0.562
+  monotone, share 0.5            trade acc  86.72%  sq err  46.59  rank 0.561 | vs 50/50 -0.07pp [-0.23, +0.07] better in 19%, sq err +0.5% [-0.2, +1.2]
+  monotone, share: trade acc 0:86.39 0.1:86.53 0.2:86.63 0.3:86.73 0.4:86.77 0.5:86.72 0.6:86.69 0.7:86.57 0.8:86.45 0.9:86.28 1:86.00
+  monotone, share chosen         trade acc  86.67%  sq err  46.78  rank 0.561 | vs 50/50 -0.13pp [-0.28, +0.01] better in 6%, sq err +0.9% [+0.1, +1.7]
+    picks: 0.4 x4, 0.5 x2, 0.6 x1
+  monotone alone vs page boosted alone trade acc  86.00%  sq err  48.35  rank 0.551 | vs 50/50 -0.04pp [-0.28, +0.16] better in 39%, sq err +0.4% [-1.0, +1.7]
+    young, page:                 low: 1.1 -> 1.7 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 4.0)  3rd: 4.7 -> 7.9 (actual 8.7)  top: 11.9 -> 17.0 (actual 13.3)
+    young, monotone:             low: 1.1 -> 1.7 (actual 2.5)  2nd: 2.7 -> 4.4 (actual 3.3)  3rd: 4.7 -> 7.9 (actual 8.6)  top: 12.2 -> 17.1 (actual 13.9)
+  squared error page -> monotone by position: QB 54.2->54.0  RB 50.9->51.3  WR 30.8->30.9  TE 61.2->62.0
+  first two NFL seasons 85.9->86.5; veterans 34.1->34.2
+
+Die Nasty, week 12, mono_usage (the page's boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  87.02%  sq err  40.53  rank 0.497
+  monotone, share 0.5            trade acc  86.86%  sq err  41.10  rank 0.495 | vs 50/50 -0.16pp [-0.33, -0.01] better in 3%, sq err +1.4% [+0.3, +2.6]
+  monotone, share: trade acc 0:86.49 0.1:86.65 0.2:86.78 0.3:86.88 0.4:86.88 0.5:86.86 0.6:86.89 0.7:86.84 0.8:86.77 0.9:86.61 1:86.37
+  monotone, share chosen         trade acc  86.86%  sq err  41.15  rank 0.495 | vs 50/50 -0.16pp [-0.35, +0.01] better in 6%, sq err +1.6% [+0.4, +2.9]
+    picks: 0.5 x3, 0.4 x2, 0.6 x2
+  monotone alone vs page boosted alone trade acc  86.37%  sq err  42.88  rank 0.489 | vs 50/50 -0.19pp [-0.47, +0.07] better in 12%, sq err +2.8% [+0.8, +5.0]
+    young, page:                 low: 1.0 -> 1.2 (actual 2.1)  2nd: 2.6 -> 3.3 (actual 3.7)  3rd: 5.1 -> 6.9 (actual 5.4)  top: 13.5 -> 16.8 (actual 15.2)
+    young, monotone:             low: 1.0 -> 1.2 (actual 2.2)  2nd: 2.7 -> 3.5 (actual 3.7)  3rd: 5.2 -> 7.1 (actual 6.0)  top: 13.8 -> 16.7 (actual 14.7)
+  squared error page -> monotone by position: QB 21.3->21.5  RB 61.2->63.0  WR 37.0->36.8  TE 25.8->26.1
+  first two NFL seasons 83.3->84.9; veterans 27.3->27.6
+
+Super Dynasty, week 12: young players by the boosted half over Marcel's (held out)
+  3x or more             n   6  Marcel  2.30  boosted  9.24  50/50  5.77  page 10.11  actual 11.24
+  2-3x                   n  24  Marcel  3.31  boosted  8.14  50/50  5.72  page  9.61  actual 12.68
+  within 2x either way   n 321  Marcel  5.82  boosted  6.05  50/50  5.94  page  8.64  actual  8.54
+
+Die Nasty, week 12: young players by the boosted half over Marcel's (held out)
+  3x or more             n   8  Marcel  1.24  boosted  6.00  50/50  3.62  page  4.49  actual  6.21
+  2-3x                   n  24  Marcel  3.00  boosted  7.41  50/50  5.20  page  6.81  actual 10.06
+  within 2x either way   n 293  Marcel  6.13  boosted  6.61  50/50  6.37  page  7.88  actual  7.84
+
