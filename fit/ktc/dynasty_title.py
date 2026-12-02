@@ -3,7 +3,7 @@
 Since Nov 30, 2026, evening (Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same
 basis"): every position, RBs too, is half the Marcel-style projection (marcel_fit, marcel: least-squares fits by position
 and season ahead, level and age to points a game, availability, age and level to games) and half a boosted tree model
-(boosted.py: production, age, draft pick, usage, contract and team scoring). Since Dec 2 (Colin: "I guess I could imagine
+(boosted.py: production, age, draft pick, usage and team scoring; contracts until Dec 2). Since Dec 2 (Colin: "I guess I could imagine
 a more dynamic blend between the boosted and the marcel as Marcel gets more data"), half and half through week 12, then
 the boosted share falls in a straight line to a quarter at week 17, the whole season (boosted.share_at; cut_test.py). Held out (fair_test.py: base seasons
 2014-2020, players in ten groups, each method with its own recalibration), against the projection before it (Marcel,
@@ -118,6 +118,9 @@ if SNAPS:
     boosted.use_snaps()
 # --drop=contract,team,<input>: leave inputs out of the boosted model (Dec 2; Colin: "I don't get why contracts helps if
 # they're all basically on rookie contracts when this model is being used")
+CONTRACTS = '--contracts' in sys.argv          # the contract inputs back (the boosted model of Nov 30 to Dec 2)
+if CONTRACTS:
+    boosted.use_contracts()
 DROP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--drop=')), [])
 if DROP:
     boosted.drop_feats(DROP)
@@ -129,7 +132,7 @@ BOOST = 0.0 if COMPS else (BOOST_ARG if BOOST_ARG is not None else boosted.share
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
        + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST_ARG is not None and BOOST_ARG != boosted.share_at(WEEK_NOW) else '')
        + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else '')
-       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
+       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_contracts' if CONTRACTS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG

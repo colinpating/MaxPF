@@ -16,9 +16,8 @@ What it sees, for each player at week 12 of a base season (2013-2024 to fit, 202
 - usage, 3:2:1 by games like the level (nflverse weekly stats and ffopportunity's expected points): expected points a
   game, targets, carries, air yards, rushing and passing yards and attempts a game, his share of his teams' targets,
   carries and air yards (and of targets this season alone);
-- the contract in force at the base season (nflverse's copy of OverTheCap's historical contracts: the latest signed in
-  or before it): cap share, years left, rookie deal, guaranteed share;
 - his team's points a game through week 12.
+(Until Dec 2, 2026 also the contract in force: cap share, years left, rookie deal, guaranteed share; CONTRACT_FEATS.)
 Players hurt all of the base season (no games yet) aren't in what it was fitted or tested on, so they keep the
 Marcel-style projection alone (dynasty_title.py).
 
@@ -65,8 +64,14 @@ def monotone(feats):
     return [1 if f in MONO_UP else -1 if f in MONO_DOWN else 0 for f in feats]
 
 FEATS = ['lvl', 'lvl_raw', 'xlevel', 'age', 'avail', 'g', 'g1', 'g2', 'n', 'exp', 'logpick', 'tgt_pg', 'car_pg', 'air_pg',
-         'rush_pg', 'att_pg', 'pyd_pg', 'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg',
-         'c_apy', 'c_left', 'c_rookie', 'c_gtd']
+         'rush_pg', 'att_pg', 'pyd_pg', 'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg']
+# The contract in force (cap share, years left, rookie deal, guaranteed share) was an input from Nov 30 to Dec 2, 2026
+# (Colin: "I don't get why contracts helps if they're all basically on rookie contracts when this model is being used",
+# "Why would they not have a contract at all? Every player has a contract" ... "Ok"): re-tested on the page of Dec 2 it
+# added nothing (contract_test.py: on player-seasons with a contract on file, without them +0.10, -0.05 points of trade
+# accuracy in Super Dynasty at weeks 12 and 17, +0.04, -0.02 in Die Nasty), and its only help, a missing contract,
+# was a gap in OverTheCap's early history marking fringe players, true of no one today. use_contracts() puts them back.
+CONTRACT_FEATS = ['c_apy', 'c_left', 'c_rookie', 'c_gtd']
 GFEATS = FEATS + ['posc', 'h']
 # Pro Football Reference's offensive snaps (nflverse snap counts, 2013 on; Dec 2, 2026, Colin: "What data are we using
 # for playing time" ... "Ok" to testing snap share): his share of his team's offensive snaps in the games he played, this
@@ -74,7 +79,15 @@ GFEATS = FEATS + ['posc', 'h']
 SNAP_FEATS = ['snap', 'snap_t', 'gsnap_t']
 
 
-GROUPS = dict(contract=['c_apy', 'c_left', 'c_rookie', 'c_gtd'], team=['tm_ppg'])
+GROUPS = dict(contract=CONTRACT_FEATS, team=['tm_ppg'])
+
+
+def use_contracts():
+    """Put the contract inputs back (the boosted model of Nov 30 to Dec 2; dynasty_title.py --contracts)."""
+    for f in CONTRACT_FEATS:
+        if f not in FEATS:
+            FEATS.append(f)
+    GFEATS[:] = FEATS + ['posc', 'h']
 
 
 def drop_feats(names):
@@ -169,6 +182,24 @@ def contracts():
     return c.sort_values(['gsis_id', 'year_signed', 'value'])
 
 
+def contract_cols(B):
+    """The contract in force at each base season (the latest signed in or before it): cap share, years left, rookie
+    deal, guaranteed share; missing where OverTheCap's history (nflverse) has none for the player then."""
+    C = contracts()
+    cd = {k: g[['year_signed', 'years', 'value', 'apy_cap_pct', 'guaranteed', 'draft_year']].values for k, g in C.groupby('gsis_id')}
+    ca, cl, cr, cg = [], [], [], []
+    for p, t in zip(B.player_id, B.t):
+        v = cd.get(p)
+        if v is None or not (v[:, 0] <= t).any():
+            ca.append(np.nan); cl.append(np.nan); cr.append(np.nan); cg.append(np.nan)
+            continue
+        r = v[v[:, 0] <= t][-1]
+        ca.append(r[3]); cl.append(np.clip(r[0] + r[1] - 1 - t, -1, 6)); cr.append(float(r[0] == r[5]))
+        cg.append(r[4] / r[2] if r[2] and r[2] > 0 else np.nan)
+    B['c_apy'], B['c_left'], B['c_rookie'], B['c_gtd'] = ca, cl, cr, cg
+    return B
+
+
 def add_features(B, d, LV, te_bonus, week_now):
     """B: dynasty_title.py's base rows (player_id, t, pos, level, level_raw, p1, g1, p2, g2, pick, ...); d: its weekly
     points (pts_lg, xpts). Usage and expected points 3:2:1 like the level, recent seasons apart, draft, contract, team."""
@@ -201,18 +232,8 @@ def add_features(B, d, LV, te_bonus, week_now):
     tm = d[d.week <= week_now].sort_values('week').groupby(['player_id', 'season']).team.last()    # his last team in t
     ts = team_scoring(week_now)
     B['tm_ppg'] = [ts.get((t, tm.get((p, t))), np.nan) for p, t in zip(B.player_id, B.t)]
-    C = contracts()
-    cd = {k: g[['year_signed', 'years', 'value', 'apy_cap_pct', 'guaranteed', 'draft_year']].values for k, g in C.groupby('gsis_id')}
-    ca, cl, cr, cg = [], [], [], []
-    for p, t in zip(B.player_id, B.t):
-        v = cd.get(p)
-        if v is None or not (v[:, 0] <= t).any():
-            ca.append(np.nan); cl.append(np.nan); cr.append(np.nan); cg.append(np.nan)
-            continue
-        r = v[v[:, 0] <= t][-1]
-        ca.append(r[3]); cl.append(np.clip(r[0] + r[1] - 1 - t, -1, 6)); cr.append(float(r[0] == r[5]))
-        cg.append(r[4] / r[2] if r[2] and r[2] > 0 else np.nan)
-    B['c_apy'], B['c_left'], B['c_rookie'], B['c_gtd'] = ca, cl, cr, cg
+    if any(f in FEATS for f in CONTRACT_FEATS):
+        B = contract_cols(B)
     if 'snap' in FEATS:
         se, sf = snap_rows(week_now)
         Es = se.reindex(list(zip(B.player_id, B.t)))

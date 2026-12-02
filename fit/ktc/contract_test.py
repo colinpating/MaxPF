@@ -14,6 +14,9 @@ without a contract (Colin: "Why would they not have a contract at all? Every pla
 2022, mostly undrafted and minimum deals; and 7% of its rows lack the NFL id it is joined on (they carry OverTheCap's own:
 Kerryon Johnson, Dwayne Haskins, Tarik Cohen). No player on the page today is without one.
 
+The page dropped the contract inputs after this (Dec 2; Colin: "Ok"); the checks it compares were run with them in
+(dynasty_title.py --contracts writes the page's check of before, under the _contracts tag).
+
 usage: python3 contract_test.py [weeks] [--now] [--on-file]    default 12,17
 """
 import os
@@ -36,7 +39,7 @@ def kinds():
     """(player_id, t) -> rookie deal / veteran deal / none on file, the contract in force at the base season."""
     sys.argv = ['dynasty_title.py', 'sf']
     import dynasty_title as T
-    F = boosted.add_features(T.B[(T.B.t >= 2013) & (T.B.t <= 2024)], T.d, T.LV, T.TE_BONUS, T.WEEK_NOW)
+    F = boosted.contract_cols(boosted.add_features(T.B[(T.B.t >= 2013) & (T.B.t <= 2024)], T.d, T.LV, T.TE_BONUS, T.WEEK_NOW))
     k = np.where(F.c_rookie == 1, 'rookie deal', np.where(F.c_rookie == 0, 'veteran deal', 'none on file'))
     return pd.Series(k, index=pd.MultiIndex.from_arrays([F.player_id, F.t]))
 
@@ -65,6 +68,7 @@ def now(lg='sf'):
     sys.argv = ['dynasty_title.py', lg]
     import dynasty_title as T
     B = T.B[((T.B.t >= 2013) & (T.B.t <= 2024)) | (T.B.t == 2026)]
+    boosted.use_contracts()        # the page's inputs before Dec 2
     F = boosted.add_features(B, T.d, T.LV, T.TE_BONUS, T.WEEK_NOW)
     P, X = F[F.t <= 2024], F[F.t == 2026]
     out = X[['name', 'pos', 'age', 'pick', 'exp', 'g', 'level_raw', 'c_rookie', 'c_apy', 'c_gtd']].copy()

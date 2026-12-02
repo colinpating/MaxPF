@@ -64,7 +64,8 @@ import boosted                                  # the features, settings and pla
 
 
 def add_features(B):
-    return boosted.add_features(B, T.d, T.LV, T.TE_BONUS, T.WEEK_NOW).drop(columns='posc')
+    F = boosted.add_features(B, T.d, T.LV, T.TE_BONUS, T.WEEK_NOW).drop(columns='posc')
+    return F if 'c_apy' in F else boosted.contract_cols(F)        # the contract columns (out of the page's inputs since Dec 2)
 
 
 FEATS = boosted.FEATS

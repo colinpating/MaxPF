@@ -197,7 +197,7 @@ squared error +0.3% to +0.4% (Die Nasty week 17 -0.1%); with its own share no be
 already carry it. This year's rookie WRs barely move: Williams 14.2 -> 13.7 in the boosted half at 67% of Washington's
 snaps, Fields 3.7 -> 3.4 at 79% of the Giants'. The page stays.
 
-## Contracts in the boosted half (Dec 2; `contract_test.py`, `dynasty_title.py --drop=contract`)
+## Contracts in the boosted half (Dec 2; `contract_test.py`, `dynasty_title.py --drop=contract`): dropped
 
 Colin: "I don't get why contracts helps if they're all basically on rookie contracts when this model is being used". The
 page values everyone: of the 733 players it projects now, 485 are on veteran deals (57% of the page's value, 79 of its
@@ -221,7 +221,14 @@ carry OverTheCap's own (Kerryon Johnson, Dwayne Haskins, Tarik Cohen, Preston Wi
 contract mostly marks a fringe player, which is all that flag was doing; no player on the page today is without one.
 Scored only on player-seasons with a contract on file (`contract_test.py --on-file`), against the page: without the
 contract inputs +0.10, -0.05; +0.04, -0.02 (squared error -0.6% to +0.3%); the type only -0.04, -0.00; +0.10, -0.02. A
-tie either way: the contract inputs add nothing for players like today's.
+tie either way: the contract inputs add nothing for players like today's. Dropped from the boosted half on Dec 2
+(Colin: "Ok"; `boosted.CONTRACT_FEATS`, `dynasty_title.py --contracts` puts them back). Page values on the same data,
+before -> after (`switch_compare.py`): Super Dynasty, players worth 1+ change 0.32 on average; up Parker Washington 6.8
+-> 9.1, Isaiah Likely 8.4 -> 10.0, George Pickens 16.2 -> 17.7, Puka Nacua 20.3 -> 21.8, Sam LaPorta 9.1 -> 10.4, Trey
+McBride 20.5 -> 21.6; down Omarion Hampton 12.2 -> 10.4, Quinshon Judkins 13.6 -> 12.4, Kenneth Walker III 13.4 -> 12.3,
+Jonah Coleman 11.3 -> 10.3, Ashton Jeanty 18.1 -> 17.1, Antonio Williams 12.4 -> 11.6, Brock Purdy 15.0 -> 14.3. Die
+Nasty alike (0.36 on average; Washington 6.8 -> 10.2, Pickens 16.0 -> 17.6, Hampton 11.4 -> 9.6, Purdy 8.0 -> 7.0).
+Young backs on first- and second-round deals come down, cheap productive receivers and tight ends go up.
 
 ## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
@@ -230,8 +237,8 @@ is half the Marcel-style projection (below) and half a boosted tree model (`boos
 model for every position and season ahead, fitted on base seasons 2013-2024 cut at the week 2026 is at; since Dec 2 the
 boosted share falls after week 12, above). The boosted model sees the
 levels, this season's and the two before's points a game, games, availability, age, NFL seasons, draft pick, usage
-(expected points, targets, carries, air yards, rushing and passing, his shares of his team's), the contract in force
-(cap share, years left, rookie deal, guaranteed share; nflverse's copy of OverTheCap's) and his team's scoring. QBs still
+(expected points, targets, carries, air yards, rushing and passing, his shares of his team's) and his team's scoring
+(until Dec 2 also the contract in force: cap share, years left, rookie deal, guaranteed share; dropped, below). QBs still
 mix in 30% recent seasons held flat; players hurt all of 2026 so far keep the Marcel-style projection alone (the
 boosted model never saw a base season without games). `dynasty_title.py` now writes its held-out check in the fair
 tests' design (base seasons 2014-2020 held out one at a time, players in ten groups) and fits the season-by-age
@@ -276,8 +283,10 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   held out (above, "A monotone boosted half"); results in `mono_test.txt`.
 - `snap_test.py [weeks] [--now]`: snap shares in the boosted half, held out (above, "Snap shares"); results in
   `snap_test.txt`.
-- `contract_test.py [weeks] [--now]`: the boosted half without its contract inputs and with the contract type only, held
-  out, overall and by contract type (above, "Contracts in the boosted half"); results in `contract_test.txt`.
+- `contract_test.py [weeks] [--now] [--on-file]`: the boosted half without its contract inputs and with the contract type
+  only, held out, overall and by contract type (above, "Contracts in the boosted half"); results in `contract_test.txt`.
+  `switch_compare.py`: page values with and without them on the same data (after `dynasty_title.py sf|1qb` and
+  `dynasty_title.py sf|1qb --contracts`).
 - `cut_test.py [weeks]`: the boosted share, the QBs' mix and the tree settings with every base season cut at weeks 3-17
   (above, "The boosted share through the season"), from `dynasty_title.py --week=N --boost=0|1 --seeds=1` runs (and
   `--gbm=small|big`); results in `cut_test.txt`.
@@ -447,7 +456,7 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 ## Weekly refresh (Nov 30, night; Colin: "add a regular refresh with the rest")
 
 `bash fit/ktc/refresh.sh` rebuilds the whole page from an empty workspace in about four minutes: nflverse's data
-(`fit/download.py --fresh`, which now also gets OverTheCap's contracts the boosted model reads), the rosters and
+(`fit/download.py --fresh`, which also gets OverTheCap's contracts, read by the tests since Dec 2), the rosters and
 draft-slot odds in the MaxPF page's latest.json (colinpating/vibe-projects-hub, refreshed Tuesday mornings), KTC's
 lists (the public scrape above; a scrape more than four days old or broken keeps the last good list), the prospect
 model's values for the 2025 and 2026 classes (a clone of colinpating/nfl-prospect-model at
@@ -773,8 +782,8 @@ Found (Super Dynasty, Die Nasty; trade accuracy against the page in points, squa
 
 ## Limits
 
-Production, age and games, draft pick, and since Nov 30 (evening) usage, contract and team scoring through the boosted
-half (nothing on team or coaching changes, so Jefferson's down seasons count in full, and 2026 rookies rest on their
+Production, age and games, draft pick, and since Nov 30 (evening) usage and team scoring through the boosted half (contracts
+Nov 30 to Dec 2) (nothing on team or coaching changes, so Jefferson's down seasons count in full, and 2026 rookies rest on their
 first games, pulled toward a typical player); the boosted model is a black box beyond what the fair tests show;
 five seasons undersell the very young, quarterbacks most; KTC from the latest
 weekly scrape of its lists. The top is pulled in by one fitted
