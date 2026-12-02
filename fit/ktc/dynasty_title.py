@@ -93,10 +93,17 @@ BOOST = 0.0 if COMPS else float(next((a.split('=')[1] for a in sys.argv if a.sta
 # should use the maxpf weights everywhere for consistency if it doesn't make things worse")
 # Since Dec 1 the page's (weights_test.py: as good or better in both leagues); --weights=321 is the old 3:2:1.
 WEIGHTS = next((a.split('=')[1] for a in sys.argv if a.startswith('--weights=')), 'maxpf')
+# --seeds=N: the page's boosted model averaged over N fits with different random draws of rows and features (Dec 1, 2026;
+# Colin, on Antonio Williams, Jeanty and Dak looking high: "Ok test both"). One fit's draw moved a player by a point or two
+# (Williams' boosted half 9.4-15.3 over ten seeds). seeds_test.py: ten, with the chain from the one-fit check, held out
+# Super Dynasty trade accuracy +0.03pp, squared error -0.4%; the check itself (--check-seeds) stays one fit, so a refresh
+# takes about as long as before.
+SEEDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--seeds=')), 10))
+CHECK_SEEDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--check-seeds=')), 1))
 assert WEIGHTS in ('321', 'maxpf'), WEIGHTS
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
        + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST != boosted.SHARE else '')
-       + ('_w321' if WEIGHTS == '321' else ''))
+       + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
@@ -334,7 +341,7 @@ def heldout(P, now_cols):
         for k in range(boosted.NF):
             tr = P[(P.t != t) & (P.fold != k)]
             te = P[(P.t == t) & (P.fold == k) & P.test]
-            G = boosted.predict(boosted.fit(tr), te) if BOOST > 0 else np.zeros((len(te), H))
+            G = boosted.fit_predict(tr, te, CHECK_SEEDS) if BOOST > 0 else np.zeros((len(te), H))
             for p in LV:
                 q = (te.pos == p).values
                 if not q.any():
@@ -400,7 +407,7 @@ if __name__ == '__main__':
     comps_all = {p: B[(B.pos == p) & (B.t <= 2024) & (B.t >= 2013)] for p in LV}
     now = F[F.t == 2026].copy()
     fits = {p: [marcel_fit(comps_all[p], h, LV[p]) for h in range(1, H + 1)] for p in LV}
-    G = boosted.predict(boosted.fit(P), now) if BOOST > 0 else np.zeros((len(now), H))
+    G = boosted.fit_predict(P, now, SEEDS) if BOOST > 0 else np.zeros((len(now), H))
     out = []
     for i, (_, x) in enumerate(now.iterrows()):
         mp = np.array([predict(comps_all[x.pos], h, x) for h in range(1, H + 1)] if x.pos not in MARCEL_POS

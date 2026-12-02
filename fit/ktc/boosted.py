@@ -142,13 +142,19 @@ def stacked(D, target='y'):
     return pd.concat(rows)
 
 
-def fit(D, n_jobs=2, settings=None, feats=None):
+def fit(D, n_jobs=2, settings=None, feats=None, seed=7):
     """Fit on base rows D (with add_features' columns and y1-y5, the line's title odds each season ahead)."""
     import lightgbm as lgb
     st = stacked(D)
     feats = feats or GFEATS
-    return lgb.LGBMRegressor(verbose=-1, n_jobs=n_jobs, random_state=7, **(settings or SETTINGS)).fit(
+    return lgb.LGBMRegressor(verbose=-1, n_jobs=n_jobs, random_state=seed, **(settings or SETTINGS)).fit(
         st[feats], st.yy, categorical_feature=['posc'] if 'posc' in feats else 'auto')
+
+
+def fit_predict(D, X, seeds=1, feats=None):
+    """predict(fit(D), X), averaged over `seeds` fits with different random draws of rows and features (seeds 7, 8, ...):
+    one fit's draw moves a player's value by a point or two (Dec 1, 2026: Coleman 8.1-10.8 over ten seeds)."""
+    return np.mean([predict(fit(D, feats=feats, seed=7 + i), X, feats=feats) for i in range(seeds)], axis=0)
 
 
 def predict(model, X, feats=None):

@@ -1,0 +1,20 @@
+sf: 1718 player-seasons held out
+  one fit (the page)   trade acc 0.8680  sq err 46.33  rank 0.562
+  ten seeds averaged   trade acc 0.8682  sq err 46.18  rank 0.563
+  ten minus one: trade acc +0.02pp [-0.06, +0.10], better in 65%; sq err -0.3% [-0.7, +0.1]; rank +0.000 [-0.001, +0.002]
+    QB: trade acc 0.8302 -> 0.8296, sq err 54.22 -> 54.35
+    RB: trade acc 0.8694 -> 0.8709, sq err 50.90 -> 50.49
+    WR: trade acc 0.8769 -> 0.8781, sq err 30.82 -> 30.76
+    TE: trade acc 0.8780 -> 0.8764, sq err 61.17 -> 61.05
+  ten seeds, chain from the one-fit check: trade acc 0.8683  sq err 46.14  rank 0.563; vs one fit +0.03pp [-0.06, +0.12], sq err -0.4% [-0.8, -0.0]
+    rookies and second-years: sq err 85.91 -> 85.36
+1qb: 1646 player-seasons held out
+  one fit (the page)   trade acc 0.8702  sq err 40.53  rank 0.497
+  ten seeds averaged   trade acc 0.8707  sq err 40.58  rank 0.498
+  ten minus one: trade acc +0.05pp [-0.04, +0.14], better in 80%; sq err +0.1% [-0.4, +0.6]; rank +0.000 [-0.002, +0.002]
+    QB: trade acc 0.8150 -> 0.8185, sq err 21.34 -> 21.41
+    RB: trade acc 0.8755 -> 0.8764, sq err 61.22 -> 61.58
+    WR: trade acc 0.8813 -> 0.8823, sq err 36.98 -> 36.93
+    TE: trade acc 0.8583 -> 0.8609, sq err 25.79 -> 25.53
+  ten seeds, chain from the one-fit check: trade acc 0.8705  sq err 40.56  rank 0.497; vs one fit +0.03pp [-0.06, +0.13], sq err +0.1% [-0.4, +0.5]
+    rookies and second-years: sq err 83.28 -> 83.62

@@ -49,6 +49,32 @@ By position, backs gain most (trade accuracy +0.5pp and +0.7pp), tight ends a li
 a little (-0.5pp and -0.3pp). The boosted model's other inputs (usage, games, contract) still see each season
 separately; MaxPF's own boosted models sum usage 3:2:1 as inputs, which they learn to weigh themselves.
 
+## Ten seeds, and older quarterbacks (Dec 2; `seeds_test.py`, `qbflat_test.py`)
+
+Colin, on Antonio Williams, Jeanty and Dak looking high: "Yes what's the seeds again? Ok test both. I feel like 17ppg for
+dak not as good as this value suggests."
+
+**Ten seeds (in the page since Dec 2).** The boosted model grows each of its 500 trees on a random 80% of past
+player-seasons and of its inputs; the seed fixes those draws, and one draw can move a player by a point or two. The
+page's boosted half is now the average of ten fits (seeds 7-16; `--seeds`). Held out, through the whole chain
+(`seeds_test.txt`): Super Dynasty trade accuracy 86.80% to 86.82%, squared error -0.3%; Die Nasty 87.02% to 87.07%,
++0.1%. The held-out check behind the chain stays one fit (`--check-seeds`): the chain fitted on it and applied to
+ten-seed projections scored the same (+0.03pp both leagues), and a refresh takes about as long as before. On the page:
+Antonio Williams 14.8 to 12.4, Jeanty 18.4 to 18.1, Dak 16.9 to 16.8, Coleman 11.0 to 11.3 (Super Dynasty).
+(The seed spreads first quoted to Colin for Williams, Jeanty and Dak came from fits that didn't treat position as a
+category, so they were off; Coleman's were right.)
+
+**Older quarterbacks (no change).** A quarterback's projection is 70% the blend and 30% his recent level held flat, and
+the flat part doesn't age him. Held out, through the chain (`qbflat_test.txt`), none of these beat it: the flat level
+aged with MaxPF's quarterback curve (which is nearly flat: -0.7% a year to 33, then even, for quarterbacks who keep
+playing), the same with its share re-chosen, the share fading with age, the flat part shrinking each season ahead, no
+flat part (Super Dynasty -0.19pp trade accuracy, +1.4% squared error), and every season of quarterbacks past an age
+trimmed (the best: 34 and older times 0.8, chosen in every season, -0.1% squared error and even on trade accuracy; with
+a wider grid the age wandered from 33 to 36 and the gain went). Quarterbacks 34 and older did come in under their
+projections (Super Dynasty: projected 6.56, measured 5.34), but trimming them didn't rank anyone better, and Dak is 33.
+His value rests on his season: 21.9 points a game through week 12, third among quarterbacks (2025: 18.5, with 30
+touchdowns where his usage predicted 41).
+
 ## The projection (since Nov 30, evening: half Marcel-style, half a boosted model, every position)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
