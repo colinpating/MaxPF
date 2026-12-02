@@ -1,4 +1,4 @@
-"""Download the nflverse files the fitting scripts use (weekly player stats, players, schedules, injury reports,
+"""Download the nflverse files the fitting scripts use (weekly player stats, players, schedules, injury reports, snap counts,
 OverTheCap's contracts as nflverse keeps them, and ffopportunity's usage-based expected points).
 
 Files already there are kept; --fresh downloads again the ones that change during a season (the players, schedule and
@@ -40,6 +40,10 @@ def main():
             get(f'{REL}/injuries/injuries_{y}.parquet', f'{out}/injuries_{y}.parquet', now)
         except Exception as e:  # the current season's file can lag
             print('no injuries file for', y, e)
+        try:   # Pro Football Reference's snap counts, by pfr_id (the trade check's snap shares; Dec 2, 2026)
+            get(f'{REL}/snap_counts/snap_counts_{y}.parquet', f'{out}/snap_counts_{y}.parquet', now)
+        except Exception as e:
+            print('no snap counts file for', y, e)
 
 
 if __name__ == '__main__':

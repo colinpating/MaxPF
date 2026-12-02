@@ -174,6 +174,29 @@ players whose boosted half was 2-3 times Marcel's went on to 12.7 in Super Dynas
 4.5), 6 and 8 players. The page stays: near twins can land far apart on it, but the boosted half's big calls on young
 players have held up, and the page has run below them.
 
+## Antonio Williams' precedents (Dec 2)
+
+Colin: "Who are the precedents that are skewing the boost up by so much for players with Antonio Williams profile". Rookie
+WRs at week 12 who had played every game at 6-9 points a game: 32 from 2013-2024 base seasons. Most did little (median
+0.6 a season in title odds, the line); the top five made 58% of the group's total: Tyreek Hill 2016 (6.5 a season),
+Jaxon Smith-Njigba 2023 (6.3, two seasons so far), DeAndre Hopkins 2013 (5.6), A.J. Brown 2019 (4.5), Jarvis Landry 2014
+(2.9); then George Pickens, DJ Moore and Rashee Rice (2.1-2.7). The boosted half refitted without them: Williams 14.2 ->
+12.4 (without Hill, Smith-Njigba, Hopkins), 11.2 (the top five), 9.0 (the top eight); Malachi Fields 3.7 -> 3.0-3.4. The
+hits were mostly 21 to 22 1/2 with 25-55 air yards a game; the misses lean older deep threats (Valdes-Scantling,
+Callaway, Mooney, Gabriel, John Brown: 64-90): Williams (22.1, 49) looks like the hits, Fields (23.0, 72) the misses.
+
+## Snap shares (Dec 2; `snap_test.py`): no change
+
+Colin: "What data are we using for playing time": games with a stat line (a target, carry or pass attempt) in nflverse's
+weekly player stats and the usage in them; no snaps, routes or injury reports. Then "Ok" to adding snap share.
+`boosted.SNAP_FEATS` (`dynasty_title.py --snaps`): Pro Football Reference's offensive snaps (nflverse snap counts, 2013
+on, mapped by pfr_id; `download.py` fetches them now): his share of his team's offensive snaps in the games he played,
+this season and 3:2:1 over three like the usage, and his games with a snap this season. Held out (`snap_test.txt`),
+trade accuracy against the page: Super Dynasty -0.12 and -0.07 points at weeks 12 and 17, Die Nasty -0.02 and -0.02;
+squared error +0.3% to +0.4% (Die Nasty week 17 -0.1%); with its own share no better. Targets, shares and air yards
+already carry it. This year's rookie WRs barely move: Williams 14.2 -> 13.7 in the boosted half at 67% of Washington's
+snaps, Fields 3.7 -> 3.4 at 79% of the Giants'. The page stays.
+
 ## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
@@ -225,6 +248,8 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   players' calibration eased at the top"); results in `calib_test.txt`.
 - `mono_test.py [weeks] [--gbm=mono|mono_core|mono_usage] [--disagree]`: the boosted half with monotone constraints,
   held out (above, "A monotone boosted half"); results in `mono_test.txt`.
+- `snap_test.py [weeks] [--now]`: snap shares in the boosted half, held out (above, "Snap shares"); results in
+  `snap_test.txt`.
 - `cut_test.py [weeks]`: the boosted share, the QBs' mix and the tree settings with every base season cut at weeks 3-17
   (above, "The boosted share through the season"), from `dynasty_title.py --week=N --boost=0|1 --seeds=1` runs (and
   `--gbm=small|big`); results in `cut_test.txt`.

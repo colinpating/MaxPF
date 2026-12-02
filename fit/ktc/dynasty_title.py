@@ -112,6 +112,10 @@ WEEK_ARG = next((int(a.split('=')[1]) for a in sys.argv if a.startswith('--week=
 GBM = next((a.split('=')[1] for a in sys.argv if a.startswith('--gbm=')), None)
 if GBM:
     boosted.SETTINGS = boosted.ALT[GBM]
+# --snaps: snap shares among the boosted model's inputs (boosted.SNAP_FEATS; snap_test.py)
+SNAPS = '--snaps' in sys.argv
+if SNAPS:
+    boosted.use_snaps()
 assert WEIGHTS in ('321', 'maxpf'), WEIGHTS
 WEEK_NOW, POSS_NOW = nflweek.week_now()   # 2026 through its latest week (12 and 11 games on Nov 30); every past base season is cut at the same week
 if WEEK_ARG is not None:
@@ -120,7 +124,7 @@ BOOST = 0.0 if COMPS else (BOOST_ARG if BOOST_ARG is not None else boosted.share
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
        + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST_ARG is not None and BOOST_ARG != boosted.share_at(WEEK_NOW) else '')
        + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else '')
-       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else ''))
+       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG

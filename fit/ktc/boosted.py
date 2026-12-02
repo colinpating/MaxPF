@@ -25,6 +25,8 @@ Marcel-style projection alone (dynasty_title.py).
 Data: /tmp/nfl/raw from fit/download.py, plus contracts.parquet (nflverse-data release "contracts",
 historical_contracts.parquet).
 """
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -66,6 +68,17 @@ FEATS = ['lvl', 'lvl_raw', 'xlevel', 'age', 'avail', 'g', 'g1', 'g2', 'n', 'exp'
          'rush_pg', 'att_pg', 'pyd_pg', 'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg',
          'c_apy', 'c_left', 'c_rookie', 'c_gtd']
 GFEATS = FEATS + ['posc', 'h']
+# Pro Football Reference's offensive snaps (nflverse snap counts, 2013 on; Dec 2, 2026, Colin: "What data are we using
+# for playing time" ... "Ok" to testing snap share): his share of his team's offensive snaps in the games he played, this
+# season and 3:2:1 over three like the usage, and his games with a snap this season. Off unless use_snaps().
+SNAP_FEATS = ['snap', 'snap_t', 'gsnap_t']
+
+
+def use_snaps():
+    """Add the snap inputs to the boosted model (dynasty_title.py --snaps)."""
+    if 'snap' not in FEATS:
+        FEATS.extend(SNAP_FEATS)
+        GFEATS[:] = FEATS + ['posc', 'h']
 ALT['mono'] = dict(SETTINGS, monotone_constraints=monotone(GFEATS), monotone_constraints_method='intermediate')
 # mono_core: only production and receiving usage up, age and draft pick down ('advanced', less restrictive); games,
 # availability, rushing, passing, contract and team scoring free (Dec 2; mono_test.py: constraining everything cost
@@ -103,6 +116,29 @@ def usage_rows(d, te_bonus, week_now):
     e = W[W.week <= week_now].groupby(['player_id', 'season'])[num + ['g']].sum()
     f = W.groupby(['player_id', 'season'])[num + ['g']].sum()
     return e, f, num
+
+
+def snap_rows(week_now):
+    """Per player-season: offensive snaps, his teams' offensive snaps in the games he played (the most any of the team's
+    players had) and games with a snap, through week_now (e) and the full season (f); 2013 on."""
+    ids = pd.read_parquet(f'{RAW}/players.parquet', columns=['gsis_id', 'pfr_id']).dropna().drop_duplicates('pfr_id')
+    ids = ids.set_index('pfr_id').gsis_id
+    rows = []
+    for y in range(2013, 2027):
+        path = f'{RAW}/snap_counts_{y}.parquet'
+        if not os.path.exists(path):
+            continue
+        q = pd.read_parquet(path, columns=['game_id', 'season', 'game_type', 'week', 'pfr_player_id', 'team', 'offense_snaps'])
+        q = q[(q.game_type == 'REG') & (q.week <= 17)].copy()
+        q['tm_snaps'] = q.groupby(['game_id', 'team']).offense_snaps.transform('max')
+        q = q[q.offense_snaps > 0]
+        q['player_id'] = q.pfr_player_id.map(ids)
+        rows.append(q.dropna(subset=['player_id']))
+    q = pd.concat(rows, ignore_index=True)
+    q['season'] = q.season.astype(int)
+    q['gs'] = 1
+    agg = lambda z: z.groupby(['player_id', 'season'])[['offense_snaps', 'tm_snaps', 'gs']].sum()
+    return agg(q[q.week <= week_now]), agg(q)
 
 
 def team_scoring(week_now):
@@ -165,6 +201,16 @@ def add_features(B, d, LV, te_bonus, week_now):
         ca.append(r[3]); cl.append(np.clip(r[0] + r[1] - 1 - t, -1, 6)); cr.append(float(r[0] == r[5]))
         cg.append(r[4] / r[2] if r[2] and r[2] > 0 else np.nan)
     B['c_apy'], B['c_left'], B['c_rookie'], B['c_gtd'] = ca, cl, cr, cg
+    if 'snap' in FEATS:
+        se, sf = snap_rows(week_now)
+        Es = se.reindex(list(zip(B.player_id, B.t)))
+        F1s = sf.reindex(list(zip(B.player_id, B.t - 1))).fillna(0.0)
+        F2s = sf.reindex(list(zip(B.player_id, B.t - 2))).fillna(0.0)
+        num = 3 * Es.offense_snaps.fillna(0.0).values + 2 * F1s.offense_snaps.values + F2s.offense_snaps.values
+        den = 3 * Es.tm_snaps.fillna(0.0).values + 2 * F1s.tm_snaps.values + F2s.tm_snaps.values
+        B['snap'] = np.where(den > 0, num / np.where(den > 0, den, 1), np.nan)
+        B['snap_t'] = (Es.offense_snaps / Es.tm_snaps).values
+        B['gsnap_t'] = Es.gs.values
     B['posc'] = B.pos.map({p: i for i, p in enumerate(POSL)})
     return B
 

@@ -1,0 +1,62 @@
+Super Dynasty, week 12 (the page's boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.80%  sq err  46.33  rank 0.562
+  with snaps, share 0.5          trade acc  86.67%  sq err  46.50  rank 0.561 | vs 50/50 -0.12pp [-0.27, +0.01] better in 6%, sq err +0.4% [-0.4, +1.0]
+  with snaps, share: trade acc 0:86.39 0.1:86.51 0.2:86.61 0.3:86.71 0.4:86.72 0.5:86.67 0.6:86.61 0.7:86.56 0.8:86.38 0.9:86.17 1:85.91
+  with snaps, share chosen       trade acc  86.68%  sq err  46.54  rank 0.562 | vs 50/50 -0.11pp [-0.28, +0.05] better in 12%, sq err +0.4% [-0.4, +1.3]
+    picks: 0.4 x4, 0.3 x1, 0.5 x2
+  boosted alone: snaps vs page   trade acc  85.91%  sq err  48.40  rank 0.552 | vs 50/50 -0.14pp [-0.38, +0.10] better in 18%, sq err +0.6% [-0.6, +1.9]
+    young, page:                 low: 1.1 -> 1.7 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 4.0)  3rd: 4.7 -> 7.9 (actual 8.7)  top: 11.9 -> 17.0 (actual 13.3)
+    young, with snaps:           low: 1.1 -> 1.7 (actual 2.3)  2nd: 2.6 -> 4.3 (actual 3.6)  3rd: 4.7 -> 8.0 (actual 7.2)  top: 11.7 -> 16.9 (actual 15.1)
+  squared error page -> with snaps by position: QB 54.2->54.4  RB 50.9->50.8  WR 30.8->31.0  TE 61.2->61.8
+  first two NFL seasons 85.9->86.0; veterans 34.1->34.3
+
+Super Dynasty, week 17 (the page's boosted share 0.25): 1776 player-seasons held out
+  page                           trade acc  87.47%  sq err  43.38  rank 0.566
+  with snaps, share 0.25         trade acc  87.40%  sq err  43.51  rank 0.566 | vs 50/50 -0.07pp [-0.15, +0.02] better in 8%, sq err +0.3% [+0.0, +0.6]
+  with snaps, share: trade acc 0:87.39 0.1:87.45 0.2:87.42 0.3:87.41 0.4:87.31 0.5:87.21 0.6:87.08 0.7:87.00 0.8:86.82 0.9:86.63 1:86.31
+  with snaps, share chosen       trade acc  87.38%  sq err  43.67  rank 0.566 | vs 50/50 -0.08pp [-0.19, +0.03] better in 13%, sq err +0.7% [+0.1, +1.2]
+    picks: 0.2 x2, 0.1 x3, 0.3 x2
+  boosted alone: snaps vs page   trade acc  86.31%  sq err  46.33  rank 0.556 | vs 50/50 -0.16pp [-0.36, +0.07] better in 10%, sq err +1.0% [+0.0, +2.1]
+    young, page:                 low: 1.0 -> 1.7 (actual 2.1)  2nd: 2.2 -> 3.6 (actual 3.9)  3rd: 4.0 -> 6.8 (actual 7.5)  top: 11.9 -> 16.8 (actual 13.3)
+    young, with snaps:           low: 1.0 -> 1.7 (actual 1.8)  2nd: 2.2 -> 3.6 (actual 4.3)  3rd: 4.0 -> 6.8 (actual 7.5)  top: 11.9 -> 16.8 (actual 13.3)
+  squared error page -> with snaps by position: QB 50.3->50.2  RB 47.1->47.4  WR 29.3->29.3  TE 57.7->58.0
+  first two NFL seasons 76.8->76.8; veterans 32.1->32.3
+
+Die Nasty, week 12 (the page's boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  87.02%  sq err  40.53  rank 0.497
+  with snaps, share 0.5          trade acc  87.01%  sq err  40.64  rank 0.498 | vs 50/50 -0.02pp [-0.16, +0.15] better in 41%, sq err +0.3% [-0.5, +0.9]
+  with snaps, share: trade acc 0:86.49 0.1:86.69 0.2:86.85 0.3:86.90 0.4:86.97 0.5:87.01 0.6:86.98 0.7:86.92 0.8:86.82 0.9:86.61 1:86.46
+  with snaps, share chosen       trade acc  86.98%  sq err  40.68  rank 0.497 | vs 50/50 -0.04pp [-0.19, +0.11] better in 32%, sq err +0.4% [-0.5, +1.1]
+    picks: 0.5 x4, 0.6 x2, 0.4 x1
+  boosted alone: snaps vs page   trade acc  86.46%  sq err  42.17  rank 0.495 | vs 50/50 -0.10pp [-0.37, +0.20] better in 26%, sq err +1.1% [-0.6, +2.5]
+    young, page:                 low: 1.0 -> 1.2 (actual 2.1)  2nd: 2.6 -> 3.3 (actual 3.7)  3rd: 5.1 -> 6.9 (actual 5.4)  top: 13.5 -> 16.8 (actual 15.2)
+    young, with snaps:           low: 0.9 -> 1.2 (actual 1.8)  2nd: 2.6 -> 3.4 (actual 4.8)  3rd: 5.0 -> 6.9 (actual 4.8)  top: 13.3 -> 16.6 (actual 15.0)
+  squared error page -> with snaps by position: QB 21.3->21.5  RB 61.2->61.6  WR 37.0->37.3  TE 25.8->25.1
+  first two NFL seasons 83.3->83.2; veterans 27.3->27.5
+
+Die Nasty, week 17 (the page's boosted share 0.25): 1698 player-seasons held out
+  page                           trade acc  87.50%  sq err  38.80  rank 0.505
+  with snaps, share 0.25         trade acc  87.49%  sq err  38.78  rank 0.506 | vs 50/50 -0.02pp [-0.11, +0.07] better in 38%, sq err -0.1% [-0.4, +0.3]
+  with snaps, share: trade acc 0:87.33 0.1:87.45 0.2:87.50 0.3:87.50 0.4:87.48 0.5:87.38 0.6:87.30 0.7:87.18 0.8:87.01 0.9:86.81 1:86.58
+  with snaps, share chosen       trade acc  87.41%  sq err  39.14  rank 0.506 | vs 50/50 -0.09pp [-0.21, +0.03] better in 10%, sq err +0.9% [-0.2, +2.0]
+    picks: 0.3 x4, 0.2 x1, 0.5 x1, 0.4 x1
+  boosted alone: snaps vs page   trade acc  86.58%  sq err  41.33  rank 0.506 | vs 50/50 +0.02pp [-0.24, +0.28] better in 56%, sq err -0.0% [-1.5, +1.3]
+    young, page:                 low: 0.9 -> 1.2 (actual 1.1)  2nd: 2.3 -> 3.0 (actual 4.7)  3rd: 4.4 -> 6.0 (actual 5.6)  top: 13.9 -> 16.7 (actual 14.1)
+    young, with snaps:           low: 0.9 -> 1.2 (actual 1.8)  2nd: 2.3 -> 3.0 (actual 3.9)  3rd: 4.4 -> 6.0 (actual 5.3)  top: 13.8 -> 16.7 (actual 14.4)
+  squared error page -> with snaps by position: QB 23.2->22.9  RB 58.2->58.0  WR 34.1->34.4  TE 24.2->24.1
+  first two NFL seasons 78.1->78.0; veterans 25.7->25.7
+
+sf: this year's rookie WRs, boosted half over five seasons
+            name  pick   age  g  level_raw  snap_t  tshare_t  page  with_snaps
+Antonio Williams  71.0 22.13 11       7.51    0.67      0.16 14.17       13.70
+  Germie Bernard  47.0 22.75 10       7.14    0.71      0.18  6.84        7.72
+   KC Concepcion  24.0 21.94 11       7.83    0.75      0.20  6.41        6.70
+    Carnell Tate   4.0 21.62  9      10.17    0.80      0.25  6.30        6.28
+   Denzel Boston  39.0 22.74 10       9.65    0.90      0.20  6.10        5.83
+     Makai Lemon  20.0 22.25 11       5.81    0.80      0.19  3.46        3.53
+  Malachi Fields  74.0 23.02 11       7.29    0.79      0.15  3.70        3.39
+   Caleb Douglas  75.0 22.98  8       8.84    0.81      0.24  2.33        2.48
+   Ted Hurst III  84.0 22.17 10       5.41    0.53      0.13  1.62        1.64
+      Chris Bell  94.0 22.23 10       3.25    0.63      0.12  1.40        1.34
+   Dohnte Meyers 300.0 26.15 11       4.24    0.43      0.08  0.44        0.43
+    Josh Cameron 191.0 23.46 11       5.12    0.40      0.09  0.42        0.40
