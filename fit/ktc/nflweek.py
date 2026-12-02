@@ -23,5 +23,13 @@ def week_now(raw=RAW, season=2026):
     return week, poss
 
 
+def poss_at(week, raw=RAW, season=2026):
+    """Games a team has on 2026's schedule through `week`, the median over the 32 teams (11 through week 12, 16 through
+    week 17: every bye has passed), for dynasty_title.py --week=N."""
+    s = pd.read_parquet(f'{raw}/sched.parquet', columns=['season', 'game_type', 'week', 'home_team', 'away_team'])
+    s = s[(s.season == season) & (s.game_type == 'REG') & (s.week <= week)]
+    return int(pd.concat([s.home_team, s.away_team]).value_counts().median())
+
+
 if __name__ == '__main__':
     print(week_now())

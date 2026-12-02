@@ -1,0 +1,296 @@
+Super Dynasty, base seasons cut at week 3: 1387 player-seasons held out, median weighted games 10.0
+  50/50 (the page)               trade acc  85.65%  sq err  45.86  rank 0.537
+  Marcel-style alone             trade acc  85.42%  sq err  46.30  rank 0.536 | vs 50/50 -0.24pp [-0.65, +0.18] better in 18%, sq err +0.9% [-1.7, +3.3]
+  boosted alone                  trade acc  84.94%  sq err  47.61  rank 0.529 | vs 50/50 -0.69pp [-1.15, -0.22] better in 2%, sq err +3.8% [+0.8, +6.9]
+  share: trade acc 0:85.42 0.1:85.50 0.2:85.64 0.3:85.68 0.4:85.67 0.5:85.65 0.6:85.64 0.7:85.55 0.8:85.42 0.9:85.24 1:84.94
+         sq err    0:46.3 0.1:46.0 0.2:45.8 0.3:45.7 0.4:45.8 0.5:45.9 0.6:46.1 0.7:46.3 0.8:46.7 0.9:47.1 1:47.6
+  share chosen                   trade acc  85.62%  sq err  45.81  rank 0.536 | vs 50/50 -0.04pp [-0.16, +0.08] better in 27%, sq err -0.1% [-0.7, +0.5]
+    picks: 0.4 x5, 0.3 x1, 0.5 x1
+  by data: best (less data, more data) (0.5, 0.25) at 85.73%
+  share by data, chosen          trade acc  85.65%  sq err  45.71  rank 0.538 | vs 50/50 +0.00pp [-0.22, +0.24] better in 51%, sq err -0.3% [-1.7, +0.8]
+    picks (less data, more data): (0.5, 0.25) x4, (0.75, 0.25) x2, (0.5, 0.0) x1
+  squared error Marcel alone -> 50/50 by position: QB 53.3->54.9  RB 44.3->44.8  WR 33.8->32.6  TE 66.9->64.9
+  first two NFL seasons 89.3->83.8 (193); veterans 39.4->39.7; less data 41.1->40.1; more 51.5->51.6
+
+Super Dynasty, base seasons cut at week 6: 1604 player-seasons held out, median weighted games 11.7
+  50/50 (the page)               trade acc  85.76%  sq err  48.57  rank 0.559
+  Marcel-style alone             trade acc  85.49%  sq err  49.34  rank 0.553 | vs 50/50 -0.25pp [-0.68, +0.18] better in 16%, sq err +1.5% [-0.4, +3.5]
+  boosted alone                  trade acc  85.12%  sq err  50.16  rank 0.552 | vs 50/50 -0.64pp [-1.12, -0.22] better in 1%, sq err +3.3% [+1.5, +5.5]
+  share: trade acc 0:85.49 0.1:85.60 0.2:85.69 0.3:85.74 0.4:85.79 0.5:85.76 0.6:85.70 0.7:85.60 0.8:85.46 0.9:85.33 1:85.12
+         sq err    0:49.3 0.1:49.0 0.2:48.7 0.3:48.6 0.4:48.5 0.5:48.6 0.6:48.7 0.7:48.9 0.8:49.2 0.9:49.6 1:50.2
+  share chosen                   trade acc  85.75%  sq err  48.58  rank 0.559 | vs 50/50 +0.00pp [-0.11, +0.10] better in 50%, sq err +0.0% [-0.4, +0.4]
+    picks: 0.5 x2, 0.3 x1, 0.4 x4
+  by data: best (less data, more data) (0.75, 0.0) at 85.87%
+  share by data, chosen          trade acc  85.86%  sq err  48.65  rank 0.559 | vs 50/50 +0.11pp [-0.15, +0.35] better in 78%, sq err +0.1% [-1.1, +1.5]
+    picks (less data, more data): (0.5, 0.25) x3, (0.5, 0.0) x2, (0.75, 0.0) x2
+  squared error Marcel alone -> 50/50 by position: QB 52.6->53.6  RB 52.9->50.9  WR 33.5->33.0  TE 70.8->70.1
+  first two NFL seasons 94.1->89.6 (339); veterans 37.3->37.6; less data 46.9->45.1; more 51.8->52.0
+
+Super Dynasty, base seasons cut at week 9: 1680 player-seasons held out, median weighted games 13.7
+  50/50 (the page)               trade acc  86.31%  sq err  46.98  rank 0.559
+  Marcel-style alone             trade acc  85.92%  sq err  48.16  rank 0.552 | vs 50/50 -0.39pp [-0.75, -0.02] better in 4%, sq err +2.5% [+0.2, +4.9]
+  boosted alone                  trade acc  85.78%  sq err  48.06  rank 0.554 | vs 50/50 -0.54pp [-1.00, -0.12] better in 1%, sq err +2.3% [-0.3, +4.7]
+  share: trade acc 0:85.92 0.1:86.09 0.2:86.22 0.3:86.31 0.4:86.33 0.5:86.31 0.6:86.27 0.7:86.20 0.8:86.11 0.9:86.01 1:85.78
+         sq err    0:48.2 0.1:47.7 0.2:47.4 0.3:47.2 0.4:47.0 0.5:47.0 0.6:47.0 0.7:47.1 0.8:47.3 0.9:47.7 1:48.1
+  share chosen                   trade acc  86.29%  sq err  47.05  rank 0.559 | vs 50/50 -0.01pp [-0.09, +0.06] better in 39%, sq err +0.2% [-0.3, +0.6]
+    picks: 0.4 x5, 0.5 x2
+  by data: best (less data, more data) (0.5, 0.25) at 86.40%
+  share by data, chosen          trade acc  86.29%  sq err  47.10  rank 0.557 | vs 50/50 -0.02pp [-0.19, +0.13] better in 42%, sq err +0.3% [-0.6, +1.3]
+    picks (less data, more data): (0.5, 0.25) x5, (0.75, 0.25) x2
+  squared error Marcel alone -> 50/50 by position: QB 51.5->51.4  RB 54.7->50.9  WR 32.1->32.0  TE 64.9->64.8
+  first two NFL seasons 89.5->84.4 (385); veterans 35.9->35.8; less data 49.2->46.9; more 47.1->47.0
+
+Super Dynasty, base seasons cut at week 12: 1718 player-seasons held out, median weighted games 16.0
+  50/50 (the page)               trade acc  86.80%  sq err  46.33  rank 0.562
+  Marcel-style alone             trade acc  86.39%  sq err  47.13  rank 0.555 | vs 50/50 -0.41pp [-0.79, -0.04] better in 3%, sq err +1.7% [-0.3, +3.6]
+  boosted alone                  trade acc  86.04%  sq err  48.15  rank 0.554 | vs 50/50 -0.76pp [-1.20, -0.31] better in 0%, sq err +3.9% [+1.6, +6.3]
+  share: trade acc 0:86.39 0.1:86.56 0.2:86.69 0.3:86.77 0.4:86.80 0.5:86.80 0.6:86.76 0.7:86.67 0.8:86.53 0.9:86.31 1:86.04
+         sq err    0:47.1 0.1:46.8 0.2:46.5 0.3:46.3 0.4:46.3 0.5:46.3 0.6:46.5 0.7:46.8 0.8:47.1 0.9:47.6 1:48.1
+  share chosen                   trade acc  86.73%  sq err  46.54  rank 0.562 | vs 50/50 -0.07pp [-0.15, +0.00] better in 6%, sq err +0.5% [+0.1, +0.8]
+    picks: 0.4 x4, 0.5 x2, 0.6 x1
+  by data: best (less data, more data) (0.5, 0.25) at 86.86%
+  share by data, chosen          trade acc  86.82%  sq err  46.31  rank 0.564 | vs 50/50 +0.03pp [-0.08, +0.12] better in 67%, sq err -0.0% [-0.6, +0.6]
+    picks (less data, more data): (0.5, 0.25) x6, (0.5, 0.5) x1
+  squared error Marcel alone -> 50/50 by position: QB 54.1->54.2  RB 53.2->50.9  WR 31.2->30.8  TE 61.1->61.2
+  first two NFL seasons 90.1->85.9 (406); veterans 33.8->34.1; less data 45.6->44.2; more 48.6->48.5
+
+Super Dynasty, base seasons cut at week 15: 1762 player-seasons held out, median weighted games 18.4
+  50/50 (the page)               trade acc  87.20%  sq err  44.17  rank 0.564
+  Marcel-style alone             trade acc  87.05%  sq err  44.64  rank 0.560 | vs 50/50 -0.15pp [-0.50, +0.21] better in 23%, sq err +1.1% [-0.5, +3.0]
+  boosted alone                  trade acc  86.50%  sq err  46.23  rank 0.558 | vs 50/50 -0.70pp [-1.14, -0.28] better in 0%, sq err +4.6% [+1.9, +7.1]
+  share: trade acc 0:87.05 0.1:87.17 0.2:87.24 0.3:87.24 0.4:87.22 0.5:87.20 0.6:87.18 0.7:87.12 0.8:87.01 0.9:86.80 1:86.50
+         sq err    0:44.6 0.1:44.4 0.2:44.2 0.3:44.1 0.4:44.1 0.5:44.2 0.6:44.3 0.7:44.7 0.8:45.1 0.9:45.6 1:46.2
+  share chosen                   trade acc  87.15%  sq err  44.26  rank 0.564 | vs 50/50 -0.05pp [-0.17, +0.08] better in 26%, sq err +0.2% [-0.4, +0.9]
+    picks: 0.3 x5, 0.6 x1, 0.4 x1
+  by data: best (less data, more data) (0.5, 0.25) at 87.32%
+  share by data, chosen          trade acc  87.27%  sq err  44.08  rank 0.566 | vs 50/50 +0.07pp [-0.08, +0.23] better in 74%, sq err -0.2% [-1.2, +0.9]
+    picks (less data, more data): (0.5, 0.25) x5, (0.5, 0.0) x1, (0.75, 0.25) x1
+  squared error Marcel alone -> 50/50 by position: QB 51.3->51.7  RB 50.1->48.5  WR 29.7->29.6  TE 58.2->58.3
+  first two NFL seasons 79.9->76.1 (444); veterans 32.8->33.4; less data 37.9->36.6; more 51.3->51.7
+
+Super Dynasty, base seasons cut at week 17: 1776 player-seasons held out, median weighted games 20.3
+  50/50 (the page)               trade acc  87.27%  sq err  43.72  rank 0.565
+  Marcel-style alone             trade acc  87.39%  sq err  43.64  rank 0.565 | vs 50/50 +0.14pp [-0.16, +0.41] better in 79%, sq err -0.2% [-1.9, +1.7]
+  boosted alone                  trade acc  86.46%  sq err  45.88  rank 0.556 | vs 50/50 -0.83pp [-1.18, -0.48] better in 0%, sq err +4.9% [+3.1, +6.6]
+  share: trade acc 0:87.39 0.1:87.47 0.2:87.46 0.3:87.45 0.4:87.36 0.5:87.27 0.6:87.19 0.7:87.08 0.8:86.89 0.9:86.71 1:86.46
+         sq err    0:43.6 0.1:43.5 0.2:43.4 0.3:43.4 0.4:43.5 0.5:43.7 0.6:44.0 0.7:44.3 0.8:44.8 0.9:45.3 1:45.9
+  share chosen                   trade acc  87.42%  sq err  43.52  rank 0.566 | vs 50/50 +0.16pp [-0.04, +0.37] better in 90%, sq err -0.5% [-1.6, +0.6]
+    picks: 0.2 x4, 0.1 x2, 0.3 x1
+  by data: best (less data, more data) (0.25, 0.0) at 87.49%
+  share by data, chosen          trade acc  87.35%  sq err  43.58  rank 0.564 | vs 50/50 +0.08pp [-0.11, +0.26] better in 75%, sq err -0.3% [-1.4, +0.8]
+    picks (less data, more data): (0.25, 0.25) x3, (0.25, 0.0) x3, (0.5, 0.25) x1
+  squared error Marcel alone -> 50/50 by position: QB 50.1->50.9  RB 48.1->46.9  WR 29.4->29.7  TE 57.5->58.7
+  first two NFL seasons 77.9->76.7 (448); veterans 32.1->32.6; less data 36.5->35.7; more 50.8->51.8
+
+Super Dynasty, by week: trade accuracy (50/50, Marcel alone, best share, chosen share vs 50/50, by data vs 50/50)
+  week  3: 50/50 85.65%  Marcel 85.42%  best share 0.3  chosen -0.04pp (0.4 x5, 0.3 x1, 0.5 x1)  by data +0.00pp ((0.5, 0.25) x4, (0.75, 0.25) x2, (0.5, 0.0) x1)
+  week  6: 50/50 85.76%  Marcel 85.49%  best share 0.4  chosen +0.00pp (0.5 x2, 0.3 x1, 0.4 x4)  by data +0.11pp ((0.5, 0.25) x3, (0.5, 0.0) x2, (0.75, 0.0) x2)
+  week  9: 50/50 86.31%  Marcel 85.92%  best share 0.4  chosen -0.01pp (0.4 x5, 0.5 x2)  by data -0.02pp ((0.5, 0.25) x5, (0.75, 0.25) x2)
+  week 12: 50/50 86.80%  Marcel 86.39%  best share 0.5  chosen -0.07pp (0.4 x4, 0.5 x2, 0.6 x1)  by data +0.03pp ((0.5, 0.25) x6, (0.5, 0.5) x1)
+  week 15: 50/50 87.20%  Marcel 87.05%  best share 0.3  chosen -0.05pp (0.3 x5, 0.6 x1, 0.4 x1)  by data +0.07pp ((0.5, 0.25) x5, (0.5, 0.0) x1, (0.75, 0.25) x1)
+  week 17: 50/50 87.27%  Marcel 87.39%  best share 0.1  chosen +0.16pp (0.2 x4, 0.1 x2, 0.3 x1)  by data +0.08pp ((0.25, 0.25) x3, (0.25, 0.0) x3, (0.5, 0.25) x1)
+
+Die Nasty, base seasons cut at week 3: 1340 player-seasons held out, median weighted games 10.0
+  50/50 (the page)               trade acc  85.74%  sq err  38.49  rank 0.471
+  Marcel-style alone             trade acc  85.48%  sq err  38.68  rank 0.466 | vs 50/50 -0.25pp [-0.77, +0.30] better in 24%, sq err +0.5% [-2.5, +3.6]
+  boosted alone                  trade acc  85.03%  sq err  40.48  rank 0.464 | vs 50/50 -0.70pp [-1.29, -0.13] better in 3%, sq err +5.5% [+1.2, +9.8]
+  share: trade acc 0:85.48 0.1:85.70 0.2:85.82 0.3:85.86 0.4:85.82 0.5:85.74 0.6:85.74 0.7:85.61 0.8:85.41 0.9:85.24 1:85.03
+         sq err    0:38.7 0.1:38.5 0.2:38.4 0.3:38.3 0.4:38.4 0.5:38.5 0.6:38.7 0.7:39.0 0.8:39.4 0.9:39.9 1:40.5
+  share chosen                   trade acc  85.73%  sq err  38.28  rank 0.470 | vs 50/50 -0.01pp [-0.25, +0.23] better in 47%, sq err -0.5% [-2.0, +0.9]
+    picks: 0.3 x2, 0.1 x1, 0.4 x3, 0.5 x1
+  by data: best (less data, more data) (0.5, 0.25) at 85.85%
+  share by data, chosen          trade acc  85.71%  sq err  38.36  rank 0.473 | vs 50/50 -0.02pp [-0.27, +0.22] better in 45%, sq err -0.3% [-2.0, +1.4]
+    picks (less data, more data): (0.5, 0.25) x4, (0.25, 0.0) x1, (0.25, 0.25) x1, (0.75, 0.25) x1
+  squared error Marcel alone -> 50/50 by position: QB 20.1->20.1  RB 54.0->54.7  WR 38.8->37.4  TE 27.2->27.8
+  first two NFL seasons 87.5->81.9 (182); veterans 31.0->31.7; less data 39.0->38.2; more 38.4->38.8
+
+Die Nasty, base seasons cut at week 6: 1553 player-seasons held out, median weighted games 11.7
+  50/50 (the page)               trade acc  85.75%  sq err  41.94  rank 0.494
+  Marcel-style alone             trade acc  85.35%  sq err  42.70  rank 0.488 | vs 50/50 -0.41pp [-0.89, +0.07] better in 9%, sq err +1.8% [-1.1, +4.7]
+  boosted alone                  trade acc  85.18%  sq err  43.73  rank 0.491 | vs 50/50 -0.58pp [-1.12, -0.03] better in 4%, sq err +4.4% [+1.3, +7.6]
+  share: trade acc 0:85.35 0.1:85.50 0.2:85.66 0.3:85.75 0.4:85.73 0.5:85.75 0.6:85.69 0.7:85.61 0.8:85.53 0.9:85.41 1:85.18
+         sq err    0:42.7 0.1:42.4 0.2:42.2 0.3:42.0 0.4:41.9 0.5:41.9 0.6:42.1 0.7:42.3 0.8:42.6 0.9:43.1 1:43.7
+  share chosen                   trade acc  85.68%  sq err  42.05  rank 0.493 | vs 50/50 -0.08pp [-0.20, +0.06] better in 14%, sq err +0.3% [-0.4, +0.9]
+    picks: 0.4 x3, 0.3 x2, 0.5 x1, 0.6 x1
+  by data: best (less data, more data) (0.75, 0.25) at 85.87%
+  share by data, chosen          trade acc  85.71%  sq err  41.79  rank 0.496 | vs 50/50 -0.03pp [-0.28, +0.19] better in 43%, sq err -0.4% [-1.7, +0.9]
+    picks (less data, more data): (0.5, 0.25) x3, (0.75, 0.25) x2, (0.5, 0.0) x1, (0.75, 0.0) x1
+  squared error Marcel alone -> 50/50 by position: QB 21.1->21.4  RB 64.5->61.7  WR 39.0->38.9  TE 28.8->29.4
+  first two NFL seasons 94.7->88.2 (324); veterans 29.0->29.7; less data 47.6->45.3; more 37.9->38.6
+
+Die Nasty, base seasons cut at week 9: 1619 player-seasons held out, median weighted games 13.8
+  50/50 (the page)               trade acc  86.64%  sq err  41.48  rank 0.501
+  Marcel-style alone             trade acc  86.02%  sq err  42.76  rank 0.491 | vs 50/50 -0.64pp [-1.10, -0.20] better in 1%, sq err +3.3% [+0.3, +6.2]
+  boosted alone                  trade acc  86.36%  sq err  42.29  rank 0.499 | vs 50/50 -0.24pp [-0.67, +0.20] better in 21%, sq err +1.7% [-1.5, +4.6]
+  share: trade acc 0:86.02 0.1:86.21 0.2:86.38 0.3:86.47 0.4:86.56 0.5:86.64 0.6:86.66 0.7:86.65 0.8:86.60 0.9:86.49 1:86.36
+         sq err    0:42.8 0.1:42.4 0.2:42.1 0.3:41.8 0.4:41.6 0.5:41.5 0.6:41.4 0.7:41.5 0.8:41.6 0.9:41.9 1:42.3
+  share chosen                   trade acc  86.66%  sq err  41.46  rank 0.501 | vs 50/50 +0.04pp [-0.10, +0.18] better in 66%, sq err -0.1% [-1.3, +0.9]
+    picks: 0.6 x4, 0.7 x3
+  by data: best (less data, more data) (0.75, 0.5) at 86.73%
+  share by data, chosen          trade acc  86.69%  sq err  41.43  rank 0.504 | vs 50/50 +0.07pp [-0.12, +0.24] better in 73%, sq err -0.1% [-1.1, +0.8]
+    picks (less data, more data): (0.75, 0.5) x6, (0.75, 0.25) x1
+  squared error Marcel alone -> 50/50 by position: QB 21.5->21.9  RB 67.1->62.5  WR 37.8->38.3  TE 26.5->26.3
+  first two NFL seasons 92.6->86.6 (370); veterans 28.0->28.1; less data 49.3->46.6; more 36.3->36.4
+
+Die Nasty, base seasons cut at week 12: 1646 player-seasons held out, median weighted games 16.2
+  50/50 (the page)               trade acc  87.02%  sq err  40.53  rank 0.497
+  Marcel-style alone             trade acc  86.49%  sq err  41.61  rank 0.488 | vs 50/50 -0.55pp [-0.98, -0.09] better in 1%, sq err +2.7% [-0.2, +5.6]
+  boosted alone                  trade acc  86.56%  sq err  41.70  rank 0.493 | vs 50/50 -0.46pp [-0.91, -0.02] better in 5%, sq err +2.9% [-0.2, +6.3]
+  share: trade acc 0:86.49 0.1:86.68 0.2:86.85 0.3:86.95 0.4:87.04 0.5:87.02 0.6:87.01 0.7:86.98 0.8:86.90 0.9:86.76 1:86.56
+         sq err    0:41.6 0.1:41.3 0.2:41.0 0.3:40.8 0.4:40.6 0.5:40.5 0.6:40.6 0.7:40.7 0.8:40.9 0.9:41.3 1:41.7
+  share chosen                   trade acc  87.01%  sq err  40.61  rank 0.497 | vs 50/50 -0.02pp [-0.11, +0.08] better in 36%, sq err +0.2% [-0.3, +0.7]
+    picks: 0.6 x6, 0.5 x1
+  by data: best (less data, more data) (0.75, 0.5) at 87.03%
+  share by data, chosen          trade acc  86.94%  sq err  40.62  rank 0.494 | vs 50/50 -0.08pp [-0.24, +0.06] better in 21%, sq err +0.2% [-0.6, +1.0]
+    picks (less data, more data): (0.5, 0.5) x3, (0.5, 0.25) x2, (0.75, 0.25) x2
+  squared error Marcel alone -> 50/50 by position: QB 20.9->21.3  RB 65.3->61.2  WR 36.8->37.0  TE 25.3->25.8
+  first two NFL seasons 89.6->83.3 (388); veterans 26.8->27.3; less data 43.9->41.5; more 39.3->39.6
+
+Die Nasty, base seasons cut at week 15: 1692 player-seasons held out, median weighted games 18.6
+  50/50 (the page)               trade acc  87.13%  sq err  39.27  rank 0.498
+  Marcel-style alone             trade acc  86.85%  sq err  39.93  rank 0.489 | vs 50/50 -0.28pp [-0.68, +0.10] better in 11%, sq err +1.7% [-0.7, +4.2]
+  boosted alone                  trade acc  86.55%  sq err  40.67  rank 0.495 | vs 50/50 -0.58pp [-1.01, -0.16] better in 2%, sq err +3.7% [+0.9, +6.6]
+  share: trade acc 0:86.85 0.1:86.97 0.2:87.06 0.3:87.10 0.4:87.13 0.5:87.13 0.6:87.11 0.7:87.04 0.8:86.94 0.9:86.76 1:86.55
+         sq err    0:39.9 0.1:39.7 0.2:39.5 0.3:39.3 0.4:39.3 0.5:39.3 0.6:39.3 0.7:39.5 0.8:39.8 0.9:40.2 1:40.7
+  share chosen                   trade acc  87.07%  sq err  39.35  rank 0.497 | vs 50/50 -0.05pp [-0.15, +0.04] better in 19%, sq err +0.2% [-0.3, +0.7]
+    picks: 0.2 x1, 0.4 x2, 0.5 x4
+  by data: best (less data, more data) (0.5, 0.5) at 87.13%
+  share by data, chosen          trade acc  87.10%  sq err  39.24  rank 0.497 | vs 50/50 -0.03pp [-0.07, +0.03] better in 19%, sq err -0.1% [-0.5, +0.3]
+    picks (less data, more data): (0.5, 0.5) x5, (0.5, 0.25) x2
+  squared error Marcel alone -> 50/50 by position: QB 23.2->23.8  RB 61.6->59.1  WR 34.7->34.7  TE 24.0->24.5
+  first two NFL seasons 80.8->76.4 (426); veterans 26.2->26.8; less data 39.6->38.3; more 40.2->40.3
+
+Die Nasty, base seasons cut at week 17: 1698 player-seasons held out, median weighted games 20.5
+  50/50 (the page)               trade acc  87.41%  sq err  39.09  rank 0.506
+  Marcel-style alone             trade acc  87.33%  sq err  39.05  rank 0.500 | vs 50/50 -0.06pp [-0.46, +0.32] better in 41%, sq err -0.1% [-2.3, +2.3]
+  boosted alone                  trade acc  86.56%  sq err  41.33  rank 0.501 | vs 50/50 -0.86pp [-1.29, -0.41] better in 0%, sq err +5.6% [+3.2, +8.2]
+  share: trade acc 0:87.33 0.1:87.46 0.2:87.51 0.3:87.48 0.4:87.48 0.5:87.41 0.6:87.35 0.7:87.25 0.8:87.01 0.9:86.83 1:86.56
+         sq err    0:39.1 0.1:38.9 0.2:38.8 0.3:38.8 0.4:38.9 0.5:39.1 0.6:39.3 0.7:39.7 0.8:40.1 0.9:40.7 1:41.3
+  share chosen                   trade acc  87.39%  sq err  39.02  rank 0.504 | vs 50/50 -0.01pp [-0.22, +0.19] better in 50%, sq err -0.2% [-1.3, +1.1]
+    picks: 0.2 x2, 0.3 x3, 0.4 x1, 0.1 x1
+  by data: best (less data, more data) (0.25, 0.25) at 87.50%
+  share by data, chosen          trade acc  87.36%  sq err  39.07  rank 0.505 | vs 50/50 -0.05pp [-0.23, +0.14] better in 34%, sq err -0.0% [-1.2, +1.2]
+    picks (less data, more data): (0.25, 0.25) x4, (0.25, 0.5) x1, (0.25, 0.0) x1, (0.5, 0.25) x1
+  squared error Marcel alone -> 50/50 by position: QB 22.8->23.9  RB 58.9->58.2  WR 34.4->34.3  TE 24.0->24.8
+  first two NFL seasons 80.0->77.1 (424); veterans 25.4->26.4; less data 37.0->35.6; more 41.1->42.6
+
+Die Nasty, by week: trade accuracy (50/50, Marcel alone, best share, chosen share vs 50/50, by data vs 50/50)
+  week  3: 50/50 85.74%  Marcel 85.48%  best share 0.3  chosen -0.01pp (0.3 x2, 0.1 x1, 0.4 x3, 0.5 x1)  by data -0.02pp ((0.5, 0.25) x4, (0.25, 0.0) x1, (0.25, 0.25) x1, (0.75, 0.25) x1)
+  week  6: 50/50 85.75%  Marcel 85.35%  best share 0.5  chosen -0.08pp (0.4 x3, 0.3 x2, 0.5 x1, 0.6 x1)  by data -0.03pp ((0.5, 0.25) x3, (0.75, 0.25) x2, (0.5, 0.0) x1, (0.75, 0.0) x1)
+  week  9: 50/50 86.64%  Marcel 86.02%  best share 0.6  chosen +0.04pp (0.6 x4, 0.7 x3)  by data +0.07pp ((0.75, 0.5) x6, (0.75, 0.25) x1)
+  week 12: 50/50 87.02%  Marcel 86.49%  best share 0.4  chosen -0.02pp (0.6 x6, 0.5 x1)  by data -0.08pp ((0.5, 0.5) x3, (0.5, 0.25) x2, (0.75, 0.25) x2)
+  week 15: 50/50 87.13%  Marcel 86.85%  best share 0.5  chosen -0.05pp (0.2 x1, 0.4 x2, 0.5 x4)  by data -0.03pp ((0.5, 0.5) x5, (0.5, 0.25) x2)
+  week 17: 50/50 87.41%  Marcel 87.33%  best share 0.2  chosen -0.01pp (0.2 x2, 0.3 x3, 0.4 x1, 0.1 x1)  by data -0.05pp ((0.25, 0.25) x4, (0.25, 0.5) x1, (0.25, 0.0) x1, (0.5, 0.25) x1)
+
+Shares by week, chosen on both leagues and weeks [3, 6, 9, 12, 15, 17] together (nested by base season); trade accuracy against 50/50:
+  one share, every week: mean -0.002pp, better in 5 of 12
+    Super wk3 -0.02  Super wk6 +0.00  Super wk9 -0.02  Super wk12 -0.01  Super wk15 -0.01  Super wk17 +0.07  Die N wk3 +0.00  Die N wk6 -0.03  Die N wk9 -0.07  Die N wk12 +0.01  Die N wk15 -0.02  Die N wk17 +0.06
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2015: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2016: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2017: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.5
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.5
+      2020: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+  its own share each week: mean -0.013pp, better in 3 of 12
+    Super wk3 -0.01  Super wk6 -0.02  Super wk9 -0.06  Super wk12 -0.07  Super wk15 -0.03  Super wk17 +0.14  Die N wk3 +0.04  Die N wk6 -0.04  Die N wk9 -0.04  Die N wk12 -0.04  Die N wk15 -0.07  Die N wk17 +0.02
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.5 wk15 0.2 wk17 0.2
+      2015: wk3 0.4 wk6 0.3 wk9 0.5 wk12 0.4 wk15 0.3 wk17 0.3
+      2016: wk3 0.4 wk6 0.4 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.3
+      2017: wk3 0.4 wk6 0.4 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.2
+      2018: wk3 0.5 wk6 0.5 wk9 0.6 wk12 0.4 wk15 0.5 wk17 0.2
+      2019: wk3 0.4 wk6 0.5 wk9 0.6 wk12 0.6 wk15 0.6 wk17 0.3
+      2020: wk3 0.4 wk6 0.3 wk9 0.6 wk12 0.6 wk15 0.4 wk17 0.3
+  a line from week 3 to 17: mean -0.007pp, better in 4 of 12
+    Super wk3 -0.01  Super wk6 +0.00  Super wk9 -0.02  Super wk12 -0.04  Super wk15 +0.02  Super wk17 +0.09  Die N wk3 -0.00  Die N wk6 -0.03  Die N wk9 -0.07  Die N wk12 -0.04  Die N wk15 -0.05  Die N wk17 +0.07
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.5 wk6 0.4 wk9 0.4 wk12 0.3 wk15 0.2 wk17 0.2
+      2015: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.3 wk15 0.3 wk17 0.3
+      2016: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2017: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.4 wk15 0.4 wk17 0.4
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.4 wk15 0.4 wk17 0.4
+      2020: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+  flat to week 6, then a line to 17: mean -0.004pp, better in 5 of 12
+    Super wk3 -0.02  Super wk6 +0.00  Super wk9 -0.02  Super wk12 -0.04  Super wk15 +0.03  Super wk17 +0.09  Die N wk3 +0.00  Die N wk6 -0.03  Die N wk9 -0.07  Die N wk12 -0.04  Die N wk15 -0.03  Die N wk17 +0.07
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.3 wk15 0.3 wk17 0.3
+      2015: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.3 wk15 0.3 wk17 0.3
+      2016: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2017: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.4 wk15 0.4 wk17 0.4
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.4 wk15 0.4 wk17 0.4
+      2020: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.4
+  flat to week 9, then a line to 17: mean -0.019pp, better in 2 of 12
+    Super wk3 -0.05  Super wk6 -0.01  Super wk9 -0.01  Super wk12 -0.07  Super wk15 -0.01  Super wk17 +0.11  Die N wk3 -0.03  Die N wk6 -0.02  Die N wk9 -0.05  Die N wk12 -0.05  Die N wk15 -0.07  Die N wk17 +0.04
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.3 wk15 0.2 wk17 0.2
+      2015: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.3 wk17 0.3
+      2016: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.3 wk17 0.3
+      2017: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.3 wk17 0.3
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.4 wk15 0.3 wk17 0.2
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.4
+      2020: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.4
+  flat to week 12, then a line to 17: mean +0.002pp, better in 4 of 12
+    Super wk3 -0.01  Super wk6 -0.01  Super wk9 -0.02  Super wk12 -0.02  Super wk15 +0.01  Super wk17 +0.15  Die N wk3 -0.02  Die N wk6 +0.00  Die N wk9 -0.04  Die N wk12 -0.00  Die N wk15 -0.04  Die N wk17 +0.03
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.3 wk17 0.2
+      2015: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.3 wk17 0.3
+      2016: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.3 wk17 0.3
+      2017: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.3 wk17 0.2
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+      2020: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+  flat to week 15, then a line to 17: mean +0.001pp, better in 5 of 12
+    Super wk3 -0.02  Super wk6 +0.00  Super wk9 -0.02  Super wk12 -0.01  Super wk15 -0.01  Super wk17 +0.14  Die N wk3 +0.00  Die N wk6 -0.03  Die N wk9 -0.07  Die N wk12 +0.01  Die N wk15 -0.02  Die N wk17 +0.02
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.2
+      2015: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.3
+      2016: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.3
+      2017: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.2
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.2
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.3
+      2020: wk3 0.4 wk6 0.4 wk9 0.4 wk12 0.4 wk15 0.4 wk17 0.3
+  0.5 to week 12 (as now), then a line to a share chosen for 17: mean +0.015pp, better in 3 of 12
+    Super wk3 +0.00  Super wk6 +0.00  Super wk9 +0.00  Super wk12 +0.00  Super wk15 +0.02  Super wk17 +0.17  Die N wk3 +0.00  Die N wk6 +0.00  Die N wk9 +0.00  Die N wk12 +0.00  Die N wk15 -0.05  Die N wk17 +0.04
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.3 wk17 0.2
+      2015: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.3 wk17 0.2
+      2016: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+      2017: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.3 wk17 0.2
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+      2020: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.4 wk17 0.3
+  0.5 to week 15 (as now), then a line to a share chosen for 17: mean +0.013pp, better in 2 of 12
+    Super wk3 +0.00  Super wk6 +0.00  Super wk9 +0.00  Super wk12 +0.00  Super wk15 +0.00  Super wk17 +0.14  Die N wk3 +0.00  Die N wk6 +0.00  Die N wk9 +0.00  Die N wk12 +0.00  Die N wk15 +0.00  Die N wk17 +0.02
+    shares chosen by week (held-out season x week):
+      2014: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.2
+      2015: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.3
+      2016: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.3
+      2017: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.2
+      2018: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.2
+      2019: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.3
+      2020: wk3 0.5 wk6 0.5 wk9 0.5 wk12 0.5 wk15 0.5 wk17 0.3
+
+  Super wk17 small trees, 50/50  trade acc  87.28%  sq err  43.71  rank 0.565 | vs 50/50 +0.02pp [-0.09, +0.14] better in 60%, sq err -0.1% [-0.7, +0.6]
+  Super wk17 small trees, alone  trade acc  86.54%  sq err  45.77  rank 0.556 | vs 50/50 -0.75pp [-1.09, -0.42] better in 0%, sq err +4.7% [+2.6, +7.0]
+    small trees, trade acc by share: 0.2:87.47 0.3:87.41 0.5:87.28 1:86.54
+  Super wk17 big trees, 50/50    trade acc  87.29%  sq err  43.78  rank 0.567 | vs 50/50 +0.03pp [-0.12, +0.17] better in 64%, sq err +0.1% [-0.6, +0.9]
+  Super wk17 big trees, alone    trade acc  86.27%  sq err  46.40  rank 0.557 | vs 50/50 -1.02pp [-1.39, -0.58] better in 0%, sq err +6.1% [+3.9, +7.9]
+    big trees, trade acc by share: 0.2:87.47 0.3:87.43 0.5:87.29 1:86.27
+
+  Die N wk17 small trees, 50/50  trade acc  87.53%  sq err  38.96  rank 0.507 | vs 50/50 +0.12pp [-0.03, +0.27] better in 92%, sq err -0.3% [-1.2, +0.6]
+  Die N wk17 small trees, alone  trade acc  86.88%  sq err  40.81  rank 0.502 | vs 50/50 -0.52pp [-0.95, -0.12] better in 3%, sq err +4.3% [+1.8, +6.7]
+    small trees, trade acc by share: 0.2:87.58 0.3:87.61 0.5:87.53 1:86.88
+  Die N wk17 big trees, 50/50    trade acc  87.27%  sq err  39.47  rank 0.503 | vs 50/50 -0.13pp [-0.28, +0.00] better in 6%, sq err +1.0% [+0.4, +1.6]
+  Die N wk17 big trees, alone    trade acc  86.28%  sq err  42.41  rank 0.495 | vs 50/50 -1.13pp [-1.59, -0.64] better in 0%, sq err +8.4% [+5.5, +11.5]
+    big trees, trade acc by share: 0.2:87.44 0.3:87.43 0.5:87.27 1:86.28
+
+The page since Dec 2 (boosted.share_at: 0.5 through week 12, then a line to 0.25 at week 17), against 50/50; its end point was chosen on these seasons, so the nested lines above are the fair estimate:
+  Super wk15 share 0.35          trade acc  87.23%  sq err  44.08  rank 0.563 | vs 50/50 +0.02pp [-0.09, +0.14] better in 63%, sq err -0.2% [-0.7, +0.5]
+  Super wk17 share 0.25          trade acc  87.47%  sq err  43.38  rank 0.566 | vs 50/50 +0.20pp [+0.03, +0.37] better in 98%, sq err -0.8% [-1.6, +0.1]
+  Die N wk15 share 0.35          trade acc  87.12%  sq err  39.28  rank 0.495 | vs 50/50 -0.01pp [-0.13, +0.11] better in 45%, sq err +0.0% [-0.7, +0.9]
+  Die N wk17 share 0.25          trade acc  87.50%  sq err  38.80  rank 0.505 | vs 50/50 +0.10pp [-0.10, +0.30] better in 80%, sq err -0.7% [-1.8, +0.5]
+

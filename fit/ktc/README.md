@@ -75,11 +75,61 @@ projections (Super Dynasty: projected 6.56, measured 5.34), but trimming them di
 His value rests on his season: 21.9 points a game through week 12, third among quarterbacks (2025: 18.5, with 30
 touchdowns where his usage predicted 41).
 
-## The projection (since Nov 30, evening: half Marcel-style, half a boosted model, every position)
+## The boosted share through the season (Dec 2; `cut_test.py`, `dynasty_title.py --week=N`)
+
+Colin, on the weekly refresh: "And it's calibrated specifically on week 12? Is that logical for something we'll continue
+to update every week?" The fitted parts already follow the week: each refresh cuts every past base season at 2026's
+latest week (`nflweek.py`) and refits the boosted model, the held-out check and the calibration chain there. What had
+been chosen once, at week 12 on Nov 30, was the boosted share (0.5), the quarterbacks' 70:30 and the tree settings. Then,
+on the first result: "I guess I could imagine a more dynamic blend between the boosted and the marcel as Marcel gets
+more data ... Instead of fixed 50/50."
+
+`dynasty_title.py --week=N --boost=0|1` writes the held-out check (base seasons 2014-2020, players in ten groups) with
+every base season cut at week N, for the Marcel-style half alone and the boosted half alone; any share in between is the
+straight mix of the two (checked: the page's own run at week 12 matches the mix exactly). `cut_test.py` puts every
+version through the whole chain, refitted a base season at a time, at weeks 3, 6, 9, 12, 15 and 17 (17 is the whole
+fantasy season, where the page sits from late December until the next season starts). Trade accuracy (`cut_test.txt`):
+
+| Week | 3 | 6 | 9 | 12 | 15 | 17 |
+|---|---|---|---|---|---|---|
+| Super Dynasty, 50/50 | 85.65 | 85.76 | 86.31 | 86.80 | 87.20 | 87.27 |
+| Marcel-style alone | 85.42 | 85.49 | 85.92 | 86.39 | 87.05 | 87.39 |
+| Best share | 0.3 | 0.4 | 0.4 | 0.5 | 0.3 | 0.1 |
+| Die Nasty, 50/50 | 85.74 | 85.75 | 86.64 | 87.02 | 87.13 | 87.41 |
+| Marcel-style alone | 85.48 | 85.35 | 86.02 | 86.49 | 86.85 | 87.33 |
+| Best share | 0.3 | 0.5 | 0.6 | 0.4 | 0.5 | 0.2 |
+
+- The boosted half adds most mid-season (+0.4 and +0.6 points over Marcel alone at weeks 9-12) and fades as the season
+  completes (+0.15 and +0.28 at week 15, -0.13 and +0.07 at week 17): from week 12 on the boosted model alone stops
+  improving while Marcel keeps going. Its usage inputs know more than a partial season of points; a whole season of
+  points knows about as much.
+- Through week 15 the best share is flat around 0.4-0.5 (the best within 0.05 points of half and half), and choosing it
+  from the data, week by week or as one line through the season, only added noise (-0.01 to -0.08 points held out).
+- At week 17, 0.2-0.3 beat 0.5 in both leagues, squared error -0.7% in both. Chosen on the other base seasons, a line
+  from 0.5 at week 12 to a share at week 17 picked 0.2 or 0.3 for every held-out season: trade accuracy +0.17 and +0.04
+  points at week 17 (week 15: +0.02 and -0.05), nothing before. With 0.25 (chosen on all seasons, so a little
+  flattering): +0.20 (+0.03 to +0.37, better in 98% of resamples) and +0.10 (-0.10 to +0.30, 80%), squared error -0.8% and
+  -0.7%.
+- By player (Colin's "as Marcel gets more data", inside a week): one share for players with less data behind their level
+  (weighted games below the week's median among the tested), another for the rest. The choices leaned the way expected
+  (0.5-0.75 for less data, 0.25-0.5 for more), but held out it did nothing reliable: +0.05 points on average over the six
+  weeks in Super Dynasty, -0.02 in Die Nasty, no week better in both. The boosted model already sees games, seasons and
+  availability.
+- Quarterbacks' 70:30 holds at weeks 12 and 17 (chosen on the other seasons: -0.02 to -0.06).
+- Tree settings at week 17 (`boosted.ALT`): smaller trees +0.02 and +0.12 at 50/50, bigger +0.03 and -0.13; with the
+  share at 0.2-0.3 both tie the page's trees in Super Dynasty. Not changed.
+
+**In the page since Dec 2** (`boosted.share_at`): half and half through week 12, then a straight line to a quarter at
+week 17 (0.45, 0.4, 0.35, 0.3 for weeks 13-16) and a quarter through the offseason; `--boost=w` still fixes it. Nothing
+changes through week 12, so today's values stand. Every week now says its share on the page. Week 17 also takes MaxPF's
+whole-season decay for the season weights (before, two thirds of it and a third of week 15's; `maxpf_decay`).
+
+## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
 is half the Marcel-style projection (below) and half a boosted tree model (`boosted.py`: LightGBM, tweedie loss, one
-model for every position and season ahead, fitted on base seasons 2013-2024 cut at week 12). The boosted model sees the
+model for every position and season ahead, fitted on base seasons 2013-2024 cut at the week 2026 is at; since Dec 2 the
+boosted share falls after week 12, above). The boosted model sees the
 levels, this season's and the two before's points a game, games, availability, age, NFL seasons, draft pick, usage
 (expected points, targets, carries, air yards, rushing and passing, his shares of his team's), the contract in force
 (cap share, years left, rookie deal, guaranteed share; nflverse's copy of OverTheCap's) and his team's scoring. QBs still
@@ -119,10 +169,14 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 ## Files
 
 - `curve.py`: the curve above.
-- `boosted.py`: the boosted half of the projection (above): features, settings, player groups; shared by
-  `dynasty_title.py` and `fair_test.py`.
-- `dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--tdreg=w] [--tdskip=RB,...] [--curve]`: since Nov 30, evening,
-  half Marcel-style for every position and half `boosted.py` (above); writes its held-out check (2014-2020, players in
+- `boosted.py`: the boosted half of the projection (above): features, settings, player groups, its share by week
+  (`share_at`); shared by `dynasty_title.py` and `fair_test.py`.
+- `cut_test.py [weeks]`: the boosted share, the QBs' mix and the tree settings with every base season cut at weeks 3-17
+  (above, "The boosted share through the season"), from `dynasty_title.py --week=N --boost=0|1 --seeds=1` runs (and
+  `--gbm=small|big`); results in `cut_test.txt`.
+- `dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--tdreg=w] [--tdskip=RB,...] [--curve] [--week=N]`: since Nov 30,
+  evening, Marcel-style for every position mixed with `boosted.py` (above; half and half through week 12, a quarter
+  boosted by week 17, since Dec 2); writes its held-out check (2014-2020, players in
   ten groups) and `season_age_<league>.json`. From Nov 30 morning to evening, Marcel-style for QBs, WRs and TEs; before,
   and for RBs until the evening: each player's title odds 1-5 seasons ahead from comparable players at his
   position, seasons 2013-2025, weighted by closeness in points a game (last three seasons, 3:2:1), age and share of games

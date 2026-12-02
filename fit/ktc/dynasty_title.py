@@ -3,7 +3,9 @@
 Since Nov 30, 2026, evening (Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same
 basis"): every position, RBs too, is half the Marcel-style projection (marcel_fit, marcel: least-squares fits by position
 and season ahead, level and age to points a game, availability, age and level to games) and half a boosted tree model
-(boosted.py: production, age, draft pick, usage, contract and team scoring). Held out (fair_test.py: base seasons
+(boosted.py: production, age, draft pick, usage, contract and team scoring). Since Dec 2 (Colin: "I guess I could imagine
+a more dynamic blend between the boosted and the marcel as Marcel gets more data"), half and half through week 12, then
+the boosted share falls in a straight line to a quarter at week 17, the whole season (boosted.share_at; cut_test.py). Held out (fair_test.py: base seasons
 2014-2020, players in ten groups, each method with its own recalibration), against the projection before it (Marcel,
 comparables for RBs): trade accuracy 85.8% to 86.7% in Super Dynasty and 85.9% to 86.7% in Die Nasty, squared error
 -3.9% and -4.3%; most of it in players' first two NFL seasons and at RB. Backs get their own age multiplier in the
@@ -64,7 +66,7 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
   top players far too high (top 6 a season came in at 0.62 of their five-season projection, against 0.81 for the
   comparables whole), and the curve blend lifted the very best too (Jahmyr Gibbs). The comparables, whole, stay.
 
-usage: python3 dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--curve]
+usage: python3 dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--curve] [--week=N]
        (writes /tmp/nfl/ktc/dynasty_title[_1qb][tag].csv and its check; with the page's settings also season_age_<league>.json here)
 """
 import sys
@@ -87,7 +89,9 @@ TDSKIP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--t
 COMPS = '--comps' in sys.argv  # the comparables (the projection until Nov 30) for everyone, without the boosted half
 MARCEL_POS = [] if COMPS else ['QB', 'RB', 'WR', 'TE']   # RBs too since Nov 30, evening (a tie alone; same basis for all)
 import boosted
-BOOST = 0.0 if COMPS else float(next((a.split('=')[1] for a in sys.argv if a.startswith('--boost=')), boosted.SHARE))
+# --boost=w: the boosted model's share for everyone (0 for Marcel alone); without it, boosted.share_at the week the base
+# seasons are cut at (Dec 2, 2026: 0.5 through week 12, then down to 0.25 at week 17; cut_test.py)
+BOOST_ARG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--boost=')), None)
 # --weights=maxpf: past seasons weighted as MaxPF's next-season level does (1 : d : d^2 by games, d by position fitted
 # for the week the base seasons are cut at; maxpf/next_params.json) instead of 3:2:1 (Dec 1, 2026; Colin: "I think we
 # should use the maxpf weights everywhere for consistency if it doesn't make things worse")
@@ -100,10 +104,23 @@ WEIGHTS = next((a.split('=')[1] for a in sys.argv if a.startswith('--weights='))
 # takes about as long as before.
 SEEDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--seeds=')), 10))
 CHECK_SEEDS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--check-seeds=')), 1))
+# --week=N: every base season cut at week N instead of 2026's latest (Dec 2, 2026; Colin, on the weekly refresh: "Is that
+# logical for something we'll continue to update every week?"), to run the held-out check at other points of the season
+# (cut_test.py). Only the check means anything then: 2026's own rows are cut where 2026 is.
+WEEK_ARG = next((int(a.split('=')[1]) for a in sys.argv if a.startswith('--week=')), None)
+# --gbm=small|big: the boosted model with other tree settings (boosted.ALT), for cut_test.py
+GBM = next((a.split('=')[1] for a in sys.argv if a.startswith('--gbm=')), None)
+if GBM:
+    boosted.SETTINGS = boosted.ALT[GBM]
 assert WEIGHTS in ('321', 'maxpf'), WEIGHTS
+WEEK_NOW, POSS_NOW = nflweek.week_now()   # 2026 through its latest week (12 and 11 games on Nov 30); every past base season is cut at the same week
+if WEEK_ARG is not None:
+    WEEK_NOW, POSS_NOW = WEEK_ARG, nflweek.poss_at(WEEK_ARG)
+BOOST = 0.0 if COMPS else (BOOST_ARG if BOOST_ARG is not None else boosted.share_at(WEEK_NOW))
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
-       + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST != boosted.SHARE else '')
-       + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else ''))
+       + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST_ARG is not None and BOOST_ARG != boosted.share_at(WEEK_NOW) else '')
+       + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else '')
+       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
@@ -112,7 +129,6 @@ K = 0.0712 if LG == 'sf' else 0.0862
 TE_BONUS = 0.75 if LG == 'sf' else 0.0      # extra points a catch for tight ends
 SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
-WEEK_NOW, POSS_NOW = nflweek.week_now()   # 2026 through its latest week (12 and 11 games on Nov 30); every past base season is cut at the same week
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
                                # (with MaxPF's weights, 12 / 3 = 4: the same four games of the latest season)
 QB_MIX = 0.7                   # quarterbacks: this much projection, the rest recent seasons held flat
@@ -154,9 +170,11 @@ FULL['value'] = (K * np.maximum(0.0, FULL.pts - FULL.pos.map(LV) * FULL.g) if LI
 
 def maxpf_decay(week):
     """MaxPF's next-season decay per season back, by position, for base seasons cut after `week` (its plain form, fitted
-    at seven points of the season; interpolated as the app does)."""
+    at seven points of the season; interpolated as the app does). Week 17 is the trade check's whole season (it leaves
+    out week 18), so from there it takes MaxPF's whole-season fit (Dec 2, 2026; before, two thirds of it and a third of
+    week 15's)."""
     from maxpf import nextmodel
-    a, b, t = nextmodel.bracket(week)
+    a, b, t = nextmodel.bracket(18 if week >= 17 else week)
     P = nextmodel.params()['by_cut']
     return {p: (1 - t) * P[a]['level'][p]['plain']['d'] + t * P[b]['level'][p]['plain']['d'] for p in ('QB', 'RB', 'WR', 'TE')}
 

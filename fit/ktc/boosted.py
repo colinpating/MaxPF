@@ -1,7 +1,8 @@
 """The boosted half of the trade check's projection (Nov 30, 2026, evening; Colin: "Yes put the mix in").
 
 Each player's title odds 1-5 seasons ahead from a gradient-boosted tree model (LightGBM, tweedie loss, one model for
-every position and season ahead), mixed half and half with the Marcel-style projection in dynasty_title.py. Held out
+every position and season ahead), mixed with the Marcel-style projection in dynasty_title.py: half and half through week
+12, then less of it as the season completes, a quarter by week 17 (share_at; Dec 2, 2026). Held out
 (fair_test.py, base seasons 2014-2020, players in ten groups, every method with its own recalibration), the mix beat
 the Marcel-style projection with comparables for RBs (the page before): trade accuracy 85.8% to 86.7% in Super Dynasty
 and 85.9% to 86.7% in Die Nasty, squared error -3.9% and -4.3% (with backs' own age multiplier, recal.fit_chain); most
@@ -29,9 +30,27 @@ import pandas as pd
 
 RAW = '/tmp/nfl/raw'
 POSL = ['QB', 'RB', 'WR', 'TE']
-SHARE = 0.5                    # the boosted model's share of the projection (fair_test.py: 0.5 chosen in 6 of 7 seasons)
+SHARE = 0.5                    # the boosted model's share through week 12 (fair_test.py, Nov 30: 0.5 chosen in 6 of 7 seasons)
+# ...then a straight line down to a quarter at week 17, the whole fantasy season, where the page sits from late December
+# until the next season starts (Dec 2, 2026; Colin: "I guess I could imagine a more dynamic blend between the boosted and
+# the marcel as Marcel gets more data" ... "Instead of fixed 50/50"). cut_test.py, held out at weeks 3-17 in both leagues:
+# the boosted half adds most mid-season (+0.4 to +0.6 points of trade accuracy over Marcel alone at weeks 9-12) and little
+# once the season is complete (-0.1 and +0.1 at week 17), where 0.2-0.3 did best; through week 12 the best share is flat
+# around 0.4-0.5, and choosing it week by week only added noise.
+SHARE_WEEKS = {12: SHARE, 17: 0.25}
+
+
+def share_at(week):
+    """The boosted model's share for base seasons cut at `week`: 0.5 through week 12, then a straight line to 0.25 at
+    week 17 (0.45, 0.4, 0.35, 0.3 for weeks 13-16), and 0.25 after."""
+    ks = sorted(SHARE_WEEKS)
+    return round(float(np.interp(week, ks, [SHARE_WEEKS[k] for k in ks])), 4)
 SETTINGS = dict(objective='tweedie', tweedie_variance_power=1.3, learning_rate=0.03, n_estimators=500, num_leaves=15,
                 min_child_samples=40, subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0)
+# other tree settings for checks (dynasty_title.py --gbm=small|big, cut_test.py): fair_test.py's smaller, more
+# regularized trees (g_tw_s), and bigger trees with smaller leaves
+ALT = dict(small=dict(SETTINGS, n_estimators=700, num_leaves=7, min_child_samples=80, colsample_bytree=0.7, reg_lambda=5.0),
+           big=dict(SETTINGS, n_estimators=400, num_leaves=31, min_child_samples=20))
 FEATS = ['lvl', 'lvl_raw', 'xlevel', 'age', 'avail', 'g', 'g1', 'g2', 'n', 'exp', 'logpick', 'tgt_pg', 'car_pg', 'air_pg',
          'rush_pg', 'att_pg', 'pyd_pg', 'tshare', 'rshare', 'ashare', 'ppg_t', 'ppg_1', 'ppg_2', 'tshare_t', 'tm_ppg',
          'c_apy', 'c_left', 'c_rookie', 'c_gtd']

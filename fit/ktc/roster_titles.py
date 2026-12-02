@@ -43,6 +43,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+import boosted
 import nflweek
 import recal
 from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
@@ -154,7 +155,7 @@ def main():
     D = json.load(open(latest))
     kf = pd.read_csv(KTC_FILE, usecols=lambda c: c == 'scraped', nrows=1)
     week, _ = nflweek.week_now()
-    res = {'asof': D['generated'][:10], 'week': week, 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
+    res = {'asof': D['generated'][:10], 'week': week, 'boost': boosted.share_at(week), 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
            'ktc_asof': kf.scraped.iloc[0][:10] if 'scraped' in kf else re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
     for L in D['leagues']:
         sf = 'superflex' in L['slots']
