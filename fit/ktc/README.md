@@ -478,7 +478,9 @@ A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix tim
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
 current/index.html to the KTC Redux artifact, commits current/ to master, copies the page to the projects hub
 (`ktc-redux/index.html` in colinpating/vibe-projects-hub; Colin approved adding it on Dec 1) and sends Colin the
-summary. Like the
+summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
+publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
+Like the
 prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
 rookie class drafted, a new horizon), which is a rebuild, not a refresh.
 

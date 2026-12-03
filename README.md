@@ -21,6 +21,9 @@ Mike Clay's ESPN projections are no longer used.
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
 - **Hub page:** a weekly GitHub Action in `colinpating/vibe-projects-hub` runs `tools/publish.py` for the leagues in its
   `maxpf/config.json` and commits the numbers the page at colinpating.github.io/vibe-projects-hub/maxpf/ shows.
+  Colin's standing instruction (Dec 2, 2026: "Always update hub too"): when a session changes something the hub page
+  shows (the page's files, `tools/publish.py`, the numbers behind it), update the hub in the same session, without asking
+  first, rather than waiting for Tuesday's Action. The same goes for KTC Redux's hub copy (see fit/ktc/README.md).
 
 ## Layout
 | Path | What it does |
