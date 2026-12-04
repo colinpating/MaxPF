@@ -91,3 +91,35 @@ starters: 43 QBs not their team's week-1 passer in 2025 scaled by [np.float64(0.
       biggest sells: Michael Penix Jr. 4556->3086 (fair 1646, next season 0.0); Ricky Pearsall 5054->4470 (fair 2812, next season 0.0); Drake Maye 5501->6591 (fair 3569, next season 4.1); Justin Jefferson 9997->8052 (fair 8198, next season 0.0); Ben Sinnott 3243->2237 (fair 1482, next season 0.0); Jauan Jennings 4013->3414 (fair 2519, next season 0.3); Aaron Jones 3811->2599 (fair 2323, next season 0.0); Khalil Shakir 4746->3678 (fair 3338, next season 0.0)
 (3) next season's title odds (2025, whole season): rank correlation page (season 1) 0.595, page (five seasons) 0.587, KTC 0.573, blend 0.592; page - KTC +0.022 (90% +0.003 to +0.042); blend - KTC +0.020 (+0.009 to +0.032)
     pairs the page and KTC order differently, weighted by the next season's gap: page right 0.665
+
+## December 4, 2025 again, QBs scaled by qbstart.py's chance (--startprob, labels through 2024)
+starter chance (logistic, labels through 2024): factors [0.44, 0.71, 0.52, 0.49, 0.55]; lowest: Jake Browning 0.01; Brett Rypien 0.02; Cooper Rush 0.02; Adrian Martinez 0.02; Teddy Bridgewater 0.02; Kyle Allen 0.03; Kedon Slovis 0.03; Tanner McKee 0.04; Joe Milton III 0.07; Max Brosmer 0.07; Malik Willis 0.07; Quinn Ewers 0.07
+sf, base 2025 week 12, KTC ktc_2025-12-04.csv -> ktc_2026-12-03.csv: 337 veterans (61 off the list a year later), boosted share 0.5
+   by position {'WR': 135, 'RB': 88, 'TE': 64, 'QB': 50}
+(1) KTC change over the year against the page's gap: rank correlation +0.016 (90% -0.079 to +0.109); with KTC's level held fixed -0.017 (-0.109 to +0.083); share of the gap closed +0.03
+      QB (50): -0.020, level fixed -0.170
+      RB (88): +0.051, level fixed +0.043
+      WR (135): +0.048, level fixed -0.040
+      TE (64): -0.180, level fixed -0.213
+(2) buys (the fifth KTC undervalues most): 68 players, KTC 2925 -> 2602 (-323, median -319); next season title odds 0.82 against 0.93 for players KTC priced alike
+(2) middle three fifths: 201 players, KTC 2109 -> 1920 (-189, median -243); next season title odds 0.50 against 0.47 for players KTC priced alike
+(2) sells (the fifth KTC overvalues most): 68 players, KTC 4146 -> 3871 (-274, median -236); next season title odds 1.69 against 1.65 for players KTC priced alike
+      biggest buys: Sam LaPorta 5133->4956 (fair 7169, next season 2.1); Jake Ferguson 4476->2945 (fair 6286, next season 0.0); Carson Wentz 718->444 (fair 2361, next season 0.0); Brian Thomas Jr. 5055->3081 (fair 6642, next season 0.0); George Pickens 6326->5760 (fair 7906, next season 3.2); Russell Wilson 375->444 (fair 1927, next season 0.0); Travis Kelce 2947->3201 (fair 4483, next season 3.6); Dak Prescott 5277->5331 (fair 6537, next season 6.1)
+      biggest sells: Josh Allen 9988->9763 (fair 7484, next season 5.4); Jaxon Smith-Njigba 9982->9993 (fair 7487, next season 9.9); Joe Burrow 6901->8167 (fair 4636, next season 7.7); Drake Maye 9705->7172 (fair 7619, next season 2.4); Ja'Marr Chase 9882->9002 (fair 8118, next season 4.4); Jahmyr Gibbs 9638->9999 (fair 8033, next season 14.6); Sam Darnold 4750->3425 (fair 3184, next season 0.0); Ricky Pearsall 3877->2686 (fair 2507, next season 0.0)
+(3) next season's title odds (2026 through week 12): rank correlation page (season 1) 0.585, page (five seasons) 0.570, KTC 0.591, blend 0.595; page - KTC -0.007 (90% -0.027 to +0.012); blend - KTC +0.003 (-0.007 to +0.014)
+    pairs the page and KTC order differently, weighted by the next season's gap: page right 0.475
+starter chance (logistic, labels through 2024): factors [0.43, 0.67, 0.39, 0.52, 0.62]; lowest: Jake Browning 0.01; Brett Rypien 0.02; Cooper Rush 0.02; Adrian Martinez 0.02; Teddy Bridgewater 0.02; Kyle Allen 0.03; Kedon Slovis 0.03; Tanner McKee 0.04; Joe Milton III 0.07; Max Brosmer 0.07; Malik Willis 0.07; Quinn Ewers 0.07
+1qb, base 2025 week 12, KTC ktc_2025-12-04.csv -> ktc_2026-12-03.csv: 337 veterans (58 off the list a year later), boosted share 0.5
+   by position {'WR': 135, 'RB': 88, 'TE': 64, 'QB': 50}
+(1) KTC change over the year against the page's gap: rank correlation +0.070 (90% -0.020 to +0.157); with KTC's level held fixed +0.029 (-0.058 to +0.120); share of the gap closed +0.09
+      QB (50): +0.198, level fixed +0.037
+      RB (88): -0.017, level fixed -0.025
+      WR (135): +0.052, level fixed +0.012
+      TE (64): -0.188, level fixed -0.185
+(2) buys (the fifth KTC undervalues most): 68 players, KTC 2693 -> 2476 (-217, median -212); next season title odds 0.86 against 0.71 for players KTC priced alike
+(2) middle three fifths: 201 players, KTC 2428 -> 2188 (-240, median -330); next season title odds 0.52 against 0.56 for players KTC priced alike
+(2) sells (the fifth KTC overvalues most): 68 players, KTC 4242 -> 3799 (-443, median -418); next season title odds 1.50 against 1.47 for players KTC priced alike
+      biggest buys: George Pickens 6897->6154 (fair 8529, next season 3.9); Keon Coleman 3307->3487 (fair 4917, next season 0.0); Jacoby Brissett 969->2126 (fair 2558, next season 0.0); Brian Thomas Jr. 5763->3836 (fair 7335, next season 0.0); Davis Mills 239->306 (fair 1713, next season 0.0); Dak Prescott 4402->4408 (fair 5691, next season 4.1); Rachaad White 2978->3066 (fair 4178, next season 0.0); Russell Wilson 484->211 (fair 1645, next season 0.0)
+      biggest sells: Jaxon Smith-Njigba 9999->9998 (fair 8074, next season 12.0); Joe Burrow 5588->6280 (fair 4148, next season 6.3); Josh Allen 7668->7745 (fair 6314, next season 3.5); Jahmyr Gibbs 9998->9999 (fair 8671, next season 17.7); Ricky Pearsall 4766->3312 (fair 3441, next season 0.0); Bijan Robinson 9814->9302 (fair 8502, next season 9.2); Chris Godwin 3213->2536 (fair 1916, next season 0.0); Lamar Jackson 6805->5547 (fair 5522, next season 0.0)
+(3) next season's title odds (2026 through week 12): rank correlation page (season 1) 0.555, page (five seasons) 0.546, KTC 0.567, blend 0.565; page - KTC -0.012 (90% -0.033 to +0.008); blend - KTC -0.002 (-0.012 to +0.008)
+    pairs the page and KTC order differently, weighted by the next season's gap: page right 0.505

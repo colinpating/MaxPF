@@ -286,7 +286,9 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 - `qbjob_test.py`: a quarterback's own job (his role now; next season's week-1 starter) as boosted inputs and as a
   multiplier, held out (above, "A quarterback's own job"); results in `qbjob_test.txt`. `dynasty_title.py
   --starters=<csv>` and `fit/ktc/qb_starters.csv` (when it exists) put the multiplier in the page.
-- `ktc_history.py <sf|1qb> --base=Y --week=N --ktc0=<ktc.csv> --ktc1=<ktc.csv> --check=<check.csv> [--starters]`: the page rebuilt as
+- `qbstart.py <sf|1qb> <week>`: each QB's chance of starting week 1 next season (above); `qbstart_test.py` puts it in the
+  trade check, held out (no gain); `qb_start_chance_2027.csv`, today's chances, to start the offseason starters list.
+- `ktc_history.py <sf|1qb> --base=Y --week=N --ktc0=<ktc.csv> --ktc1=<ktc.csv> --check=<check.csv> [--starters|--startprob]`: the page rebuilt as
   of a past date against KTC that day and a year later, from the KTC scraper's git history (above, "KTC a year
   later"); results in `ktc_history.txt`.
 - `snap_test.py [weeks] [--now]`: snap shares in the boosted half, held out (above, "Snap shares"); results in
@@ -739,6 +741,27 @@ check's flagged rows the same way before the season-by-age correction is fitted;
 `fit/ktc/qb_starters.csv` exists. No file, no change: the page today is as before. The list has to be next season's
 starters, not this week's (a stand-in from this season's recent passers would cut Hurts and Jackson, hurt now). Fill it
 once jobs are clear, after free agency and the draft.
+
+### Predicting next season's starter instead (Dec 4; `qbstart.py`, `qbstart_test.py`, `qbstart_test.txt`; Colin: "Would be better to have something that sorta predicts next year starter like combo of age contract performance of season"): no change
+
+`qbstart.py` gives each QB a chance of starting week 1 next season from what the page knows at the cut: his starts
+(share of his team's games, of its last four, week 1 this season, last season's; starting QBs from nflverse's
+schedules), his play (level, this season's level, EPA per dropback), age, years in the league, draft pick, his contract
+(cap share, years left, rookie deal, guaranteed share), his team (win share, points a game, another first-round QB in
+its last two drafts). Logistic regression, held out by base season: AUC 0.910, log loss 0.377 against 0.686 for the base
+rate, well calibrated (0.9+ predicted: 94% started; under 0.1: 6%); a boosted classifier is no better (0.912, 0.364).
+This season's level, recent starts, EPA, contract and age carry it.
+
+In the trade check each QB's seasons ahead were scaled by p + (1 - p) x the factor for QBs who don't start, and in a
+second version by a factor for each band of p (under 0.2, 0.2-0.5, 0.5-0.8, 0.8+), all from the other base seasons. A
+tie at weeks 12 and 17 in both leagues (-0.03 to +0.03 points; by band -0.07 to +0.01), against +0.06 to +0.15 for
+knowing the starters. The reason shows in the bands: QBs the model calls unlikely starters already produce at least what
+the page projects for them (season-1 factor 0.9-2.2 for chances under 0.2), because their thin games and production
+already have them low; the value of knowing the starters is in the surprises (a starter who loses his job, a backup who
+wins one), which the season doesn't predict. On KTC's December 2025 lists it changed nothing (the same buys: Carson Wentz,
+Russell Wilson, Jacoby Brissett, Davis Mills). Not in the page. Its use: the starters list for the offseason. 
+`qb_start_chance_2027.csv` has every QB's chance today (19 at 0.8 and up, 23 between 0.2 and 0.8, 50 under 0.2); rerun
+after free agency and the draft, put the sure ones on the list and decide the middle ones by hand.
 
 ## His team's quarterback (Dec 4; `qb_test.py`, `qb_test.txt`; Colin: "Yes" to testing a QB link for receivers): no change
 

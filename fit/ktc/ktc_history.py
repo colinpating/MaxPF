@@ -44,6 +44,7 @@ BASE, WEEK = int(arg('base')), int(arg('week'))
 KTC0, KTC1, CHECK = arg('ktc0'), arg('ktc1'), arg('check')
 SEEDS = int(arg('seeds', '3'))
 STARTERS = '--starters' in sys.argv
+STARTPROB = '--startprob' in sys.argv     # qbstart.py's chance instead of the known starters (fitted on labels known then)
 LAST = 2024                    # the last complete outcome season at both dates
 sys.argv = ['dynasty_title.py', LGA, f'--week={WEEK}', f'--seeds={SEEDS}']
 import boosted
@@ -92,6 +93,26 @@ if STARTERS:     # QBs who weren't next season's week-1 passer scaled down as dy
         f = 1 + (rf / rr - 1) * fl_.sum() / (fl_.sum() + T.START_K); fac.append(round(f, 2))
         CK_.loc[fl_, f'p{h}'] *= f; O.loc[flO, f't{2026 + h}'] *= f
     print(f'starters: {flO.sum()} QBs not their team\'s week-1 passer in {BASE + 1} scaled by {fac}')
+if STARTPROB:
+    import qbstart as QS
+    J = boosted.qbjob_cols(T.B[(T.B.t >= 2014) & (T.B.t <= 2020)].copy(), T.d, T.WEEK_NOW).set_index(['player_id', 't']).qs_start
+    st = np.array([J.get(k, np.nan) for k in zip(CK_.player_id, CK_.t)]); qb_ = (CK_.pos == 'QB').values
+    SF = QS.features(T.B[(T.B.t >= 2013) & (T.B.t <= BASE)], T.d, T.WEEK_NOW, T.LV)
+    tr = SF[(SF.t <= LAST - 1) & SF.start_next.notna()]           # next season's start known by then
+    mdl = QS.Logit().fit(tr[QS.FEATS], tr.start_next)
+    now = SF[SF.t == BASE]
+    pr = dict(zip(now.player_id, mdl.predict(now[QS.FEATS])))
+    pO = np.array([pr.get(p, np.nan) if pos == 'QB' else np.nan for p, pos in zip(O.player_id, O.pos)])
+    fac = []
+    for h in range(1, 6):
+        rf = CK_[f'a{h}'].values[qb_ & (st == 0)].sum() / max(CK_[f'p{h}'].values[qb_ & (st == 0)].sum(), 1e-9)
+        rr = CK_[f'a{h}'].values[qb_ & (st == 1)].sum() / max(CK_[f'p{h}'].values[qb_ & (st == 1)].sum(), 1e-9)
+        n_ = (qb_ & (st == 0)).sum(); f = 1 + (rf / rr - 1) * n_ / (n_ + T.START_K); fac.append(round(float(f), 2))
+        q = np.where(np.isnan(pO), 1.0, pO)
+        O[f't{2026 + h}'] = O[f't{2026 + h}'] * (q + (1 - q) * f)
+    show = O.assign(p=pO)[O.pos == 'QB'].sort_values('p')
+    print(f'starter chance (logistic, labels through {LAST}): factors {fac}; lowest:',
+          '; '.join(f'{r.name} {r.p:.2f}' for r in show.head(12).itertuples()))
 O0, _, _ = recal.apply(O, CK_, f'{HERE}/replay_title_odds_{LGA}.csv', f'{HERE}/season_age_{LGA}.json')
 O = recal.discount(O0)
 O['p1'] = O0.t2027                                         # next season, recalibrated, the page's unit
@@ -178,4 +199,4 @@ for i in range(len(V)):
     right += np.abs(dy[m & (np.sign(dy) == d1)]).sum(); wrong += np.abs(dy[m & (np.sign(dy) != d1)]).sum()
 print(f'    pairs the page and KTC order differently, weighted by the next season\'s gap: page right {right / (right + wrong):.3f}')
 os.makedirs('/tmp/nfl/ktc/history', exist_ok=True)
-V.to_csv(f'/tmp/nfl/ktc/history/{LGA}_{BASE}_wk{WEEK}' + ('_starters' if STARTERS else '') + '.csv', index=False)
+V.to_csv(f'/tmp/nfl/ktc/history/{LGA}_{BASE}_wk{WEEK}' + ('_starters' if STARTERS else '') + ('_startprob' if STARTPROB else '') + '.csv', index=False)
