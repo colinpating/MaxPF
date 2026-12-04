@@ -634,6 +634,27 @@ the partner's lineup change (one partner only) sit beside it. Super Dynasty exam
 contender's edge from the same points is measured since Nov 30 (MaxPF's fit/contender.py, below) and shown as a
 line under the trade, not in the headline.
 
+### KTC's own trade calculator (Dec 4; Colin, after asking what KTC over- and undervalues: "What about factoring in
+that ktcs trade calc adjusts for 3 to 1 trades", then "Sure" to showing it in the trade box)
+
+The trade box now shows KTC's calculator beside the plain KTC sum: a "KTC calculator, net" row in its KTC column and a
+line under the headline ("KTC's trade calculator: +N for you, after its value adjustment adds X to what you get", and
+"even by KTC's 5% rule" when it is). `ktcCalc` in the template is KTC's value adjustment as its site code ran in Nov
+2026 (processVNew / solveForX / adjustPackageNew, ALGOTOUSE=2), from a public league site's line-for-line port
+(github.com/Oliverwkw/LOTG-Stats, site/app.js, PRs #626 and #640, the second checked against keeptradecut.com: a 2,698
+v 2,801 trade gets +483 on the 2,801 side, which ours reproduces). Each asset scores (0.1 (v/(top+100))^1.4 + 0.7
+(v/(1.05 x best in the trade))^1.25 + 0.2) x v; the gap between the sides' scores becomes "a player worth X" (Newton's
+method) and goes to the side getting more. top is the league's highest KTC value (9,999). Checked headless on both
+example trades against a Python copy (Super Dynasty Jeanty + Olave for Nacua: plain -4,868, calculator -4,590;
+Die Nasty McMillan + Skattebo for Chase: plain -2,109, calculator +3,977).
+
+What it does to consolidation, priced in title odds off each league's KTC curve (Dec 2 build): the equal pieces the
+calculator calls even for one star add up to, for a 20-point star, 19.0 (2-for-1) and 15.0 (3-for-1) in Super
+Dynasty and 12.7 and 7.0 in Die Nasty; for a 10-point star 6.5 and 5.8, and 4.2 and 2.9. Adding up raw values would
+take 6.6 and 3.5 for the 20-point star in Super Dynasty. So it closes most of the gap for 2-for-1s at the very top in
+Super Dynasty, little of it in Die Nasty, where KTC's 1QB curve is flatter. These sums assume every piece would start
+for the side giving it up, so they overstate what a package is worth.
+
 ## Title odds by team (Dec 1; Colin: "Want a team level agg view comparison of each on total title odds in the ktc redux")
 A "Teams" switch beside the players table and the KTC chart: each team's title odds the way the trade box scores a trade
 (every season, the best lineup the league's slots allow from its players and picks, its four best backups a quarter),
