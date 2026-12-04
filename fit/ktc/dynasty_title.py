@@ -69,6 +69,7 @@ Since Nov 30, 2026 (Colin: Jonah Coleman, a 4th-round rookie with 6 games, came 
 usage: python3 dynasty_title.py [sf|1qb] [--boost=w] [--comps] [--curve] [--week=N]
        (writes /tmp/nfl/ktc/dynasty_title[_1qb][tag].csv and its check; with the page's settings also season_age_<league>.json here)
 """
+import re
 import sys
 
 import numpy as np
@@ -125,6 +126,17 @@ if CONTRACTS:
 QBL = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--qb=')), [])
 if QBL:
     boosted.use_qb(QBL)
+# --qbjob=role|start|role,start: a quarterback's own job among the boosted model's inputs (boosted.QB_ROLE_FEATS,
+# QB_START_FEATS; qbjob_test.py)
+QBJ = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--qbjob=')), [])
+if QBJ:
+    boosted.use_qbjob(QBJ)
+# --starters=<csv>: next season's expected week-1 quarterbacks (a column player_id or name), for the offseason page once
+# jobs are clear. Every other QB's seasons ahead are scaled down by the factors the held-out check measures for QBs who
+# weren't their team's week-1 passer the next season (qbjob_test.py, Dec 4, 2026: about 0.4 in season 1, about half
+# after; trade accuracy +0.15 and +0.11 points, QBs alone +1.0 and +2.0). Without it nothing changes.
+STARTERS = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--starters=')), None)
+START_K = 20.0                 # flagged QB-seasons of weight that pull each factor toward 1 (5 and 50 also tested)
 DROP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--drop=')), [])
 if DROP:
     boosted.drop_feats(DROP)
@@ -136,7 +148,7 @@ BOOST = 0.0 if COMPS else (BOOST_ARG if BOOST_ARG is not None else boosted.share
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
        + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST_ARG is not None and BOOST_ARG != boosted.share_at(WEEK_NOW) else '')
        + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else '')
-       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_qb' + ''.join(QBL) if QBL else '') + ('_contracts' if CONTRACTS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
+       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_qb' + ''.join(QBL) if QBL else '') + ('_qbjob' + ''.join(QBJ) if QBJ else '') + ('_contracts' if CONTRACTS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
@@ -414,6 +426,19 @@ if __name__ == '__main__':
     m = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'replay_title_odds_{LG}.csv')).set_index(['pid', 'season']).d_title * 100
     for h in range(1, H + 1):
         C[f'a{h}'] = [m.get((pid, t + h), 0.0) for pid, t in zip(C.player_id, C.t)]      # the replays' measured title odds
+    START_FAC = None
+    if STARTERS:                 # QBs who weren't next season's week-1 passer: each season ahead's factor, from the check
+        J = boosted.qbjob_cols(B[(B.t >= 2014) & (B.t <= 2020)].copy(), d, WEEK_NOW).set_index(['player_id', 't']).qs_start
+        st = np.array([J.get(k, np.nan) for k in zip(C.player_id, C.t)])
+        qb_ = (C.pos == 'QB').values; fl_ = qb_ & (st == 0)
+        START_FAC = {}
+        for h in range(1, H + 1):
+            rf = C[f'a{h}'].values[fl_].sum() / max(C[f'p{h}'].values[fl_].sum(), 1e-9)
+            rr = C[f'a{h}'].values[qb_ & ~fl_].sum() / max(C[f'p{h}'].values[qb_ & ~fl_].sum(), 1e-9)
+            START_FAC[h] = float(1 + (rf / rr - 1) * fl_.sum() / (fl_.sum() + START_K))
+            C.loc[fl_, f'p{h}'] = C.loc[fl_, f'p{h}'] * START_FAC[h]
+        print(f'QBs not starting next season ({fl_.sum()} of {qb_.sum()} in the check): seasons 1-5 x',
+              [round(START_FAC[h], 2) for h in range(1, H + 1)])
     C['pred3'] = C.p1 + C.p2 + C.p3
     C['act3'] = C.y1 + C.y2 + C.y3          # the line; recal.measured swaps in the replays' a1-a3
     print('held out, base seasons 2014-2020: rank correlation with the replays\' measured title odds over five seasons')
@@ -455,6 +480,17 @@ if __name__ == '__main__':
                         exp=int(x.exp) if pd.notna(x.exp) else None, marcel5=round(float(mp.sum()), 2), boosted5=round(float(G[i].sum()), 2),
                         boost=w, **{f'v{2026 + h}': round(v, 3) for h, v in zip(range(1, H + 1), pr)}))
     O = pd.DataFrame(out)
+    if START_FAC:
+        L_ = pd.read_csv(STARTERS)
+        norm_ = lambda x: re.sub(r'[^a-z]', '', str(x).lower())
+        ids_ = set(L_.player_id.astype(str)) if 'player_id' in L_ else set()
+        nms_ = set(L_.name.map(norm_)) if 'name' in L_ else set()
+        on_ = O.player_id.astype(str).isin(ids_) | O.name.map(norm_).isin(nms_)
+        off_ = (O.pos == 'QB') & ~on_
+        for h in range(1, H + 1):
+            O.loc[off_, f'v{2026 + h}'] = O.loc[off_, f'v{2026 + h}'] * START_FAC[h]
+        O['starter'] = np.where(O.pos == 'QB', on_, np.nan)
+        print(f'starters list: {on_[O.pos == "QB"].sum()} QBs on it, {off_.sum()} scaled down')
     for h in range(1, H + 1):
         O[f't{2026 + h}'] = O[f'v{2026 + h}'].round(2)          # percentage points of title odds
     O['title3'] = O[['t2027', 't2028', 't2029']].sum(axis=1).round(1)

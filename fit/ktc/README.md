@@ -283,7 +283,10 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   held out (above, "A monotone boosted half"); results in `mono_test.txt`.
 - `qb_test.py`: his team's quarterback in the boosted half (now; and the next season's week-1 passer), held out (above,
   "His team's quarterback"); results in `qb_test.txt`.
-- `ktc_history.py <sf|1qb> --base=Y --week=N --ktc0=<ktc.csv> --ktc1=<ktc.csv> --check=<check.csv>`: the page rebuilt as
+- `qbjob_test.py`: a quarterback's own job (his role now; next season's week-1 starter) as boosted inputs and as a
+  multiplier, held out (above, "A quarterback's own job"); results in `qbjob_test.txt`. `dynasty_title.py
+  --starters=<csv>` and `fit/ktc/qb_starters.csv` (when it exists) put the multiplier in the page.
+- `ktc_history.py <sf|1qb> --base=Y --week=N --ktc0=<ktc.csv> --ktc1=<ktc.csv> --check=<check.csv> [--starters]`: the page rebuilt as
   of a past date against KTC that day and a year later, from the KTC scraper's git history (above, "KTC a year
   later"); results in `ktc_history.txt`.
 - `snap_test.py [weeks] [--now]`: snap shares in the boosted half, held out (above, "Snap shares"); results in
@@ -706,8 +709,36 @@ next season (Russell Wilson, Carson Wentz, Joshua Dobbs, Jacoby Brissett, Davis 
 and can't see that they won't start; KTC can. Its sells KTC was right about are mostly stars (Jaxon Smith-Njigba, Josh
 Allen, Jahmyr Gibbs in December). Read the "vs KTC" gaps with that in mind: trust them most for backs and receivers,
 least for quarterbacks who may not start and for tight ends. A 50/50 blend with KTC never did much worse than the better
-of the two, but two dates are too few to adopt one. Next test this points to: a quarterback's own starting job next
-season (his team's week-1 passer, as boosted.qb_cols already finds it), for the offseason page.
+of the two, but two dates are too few to adopt one. Tested next: a quarterback's own job (below).
+
+## A quarterback's own job (Dec 4; `qbjob_test.py`, `qbjob_test.txt`; Colin: "Ok yes" to testing it): ready for the offseason, off until then
+
+The page's worst buys against KTC were quarterbacks without a job the next season (above). Two kinds of information,
+each built as boosted inputs (`boosted.QB_ROLE_FEATS`, `QB_START_FEATS`; `dynasty_title.py --qbjob=role|role,start`) and
+as a targeted multiplier, held out as every test (trade accuracy against the page; Super Dynasty, then Die Nasty):
+- **Role, known in season**: his share of his team's pass attempts in its last four games through the cut, and over the
+  season. Boosted inputs at week 12: -0.12 [-0.25, -0.01] and -0.15 [-0.27, -0.03]; a multiplier for QBs under half
+  their team's recent attempts: -0.11 and -0.01 at week 12, -0.02 and -0.01 at week 17. Nothing: the page already sees a
+  benched or hurt QB in his games and production, and a QB out of the lineup now (Jalen Hurts or Lamar Jackson hurt) is
+  often next season's starter anyway.
+- **Start, known before the next season**: he threw the most passes for his team (any team) in its first game the next
+  season; an upper bound on what the offseason page can know, since jobs settle through the spring and summer. As
+  boosted inputs at week 17, a tie (+0.02 and +0.03). As a multiplier on QBs who won't start, each season ahead times
+  its own factor from the other base seasons (pulled toward 1 by 20 QB-seasons): season 1 about 0.4, seasons 2-5 about
+  0.4-0.8. Week 17: +0.15 points [+0.02, +0.28], better in 96% of resamples, squared error -0.8%, and +0.11 [+0.03,
+  +0.19], better in 99%; QBs alone 85.2% -> 86.2% and 81.4% -> 83.4% (rank 0.660 -> 0.680 and 0.547 -> 0.589). The
+  flagged QBs: projected 3.25 over five seasons, 1.96 with the factor, actual 1.30 (Super Dynasty). Pulled toward 1 by
+  5 instead of 20: +0.19 and +0.15; by 50: +0.12 and +0.07.
+- Rechecked on KTC's April 2025 lists (`ktc_history.py --starters`): the gap to KTC on QBs, with KTC's level held fixed,
+  -0.20 -> -0.08 (Super Dynasty) and -0.26 -> -0.14 (Die Nasty); next season +0.003 and +0.001 in rank correlation.
+  Joshua Dobbs drops off the buys; Russell Wilson stays (he did start week 1 of 2025, then lost the job).
+
+In the page from the offseason: `dynasty_title.py --starters=<csv>` (a column player_id or name: next season's expected
+week-1 QBs) scales every other QB's seasons ahead by those factors, fitted on the page's own held-out check, and the
+check's flagged rows the same way before the season-by-age correction is fitted; `refresh.sh` passes it when
+`fit/ktc/qb_starters.csv` exists. No file, no change: the page today is as before. The list has to be next season's
+starters, not this week's (a stand-in from this season's recent passers would cut Hurts and Jackson, hurt now). Fill it
+once jobs are clear, after free agency and the draft.
 
 ## His team's quarterback (Dec 4; `qb_test.py`, `qb_test.txt`; Colin: "Yes" to testing a QB link for receivers): no change
 

@@ -1,0 +1,87 @@
+# qbjob_test.py, Dec 4, 2026 (held out, base seasons 2014-2020; k = 20 flagged QB-seasons of shrinkage unless noted)
+Super Dynasty, week 12, his role now as boosted inputs (the page's share 0.5): 1718 player-seasons, 265 QB
+  page                           trade acc  86.78%  sq err  46.27  rank 0.561
+  with it, share 0.5             trade acc  86.66%  sq err  46.57  rank 0.560 | vs 50/50 -0.12pp [-0.25, -0.01] better in 4%, sq err +0.6% [-0.0, +1.2]
+    QBs alone: trade acc 83.46% -> 83.18%, sq err 53.9 -> 54.0, rank 0.645 -> 0.641  (share 0.5)
+  with it, share chosen          trade acc  86.63%  sq err  46.55  rank 0.559 | vs 50/50 -0.14pp [-0.30, +0.01] better in 6%, sq err +0.6% [-0.2, +1.4]
+    picks: 0.3 x3, 0.4 x4
+  boosted alone: with it vs page trade acc  85.74%  sq err  48.39  rank 0.545 | vs 50/50 -0.21pp [-0.44, -0.00] better in 5%, sq err +1.2% [-0.0, +2.5]
+
+Super Dynasty, week 12, his role now and next season's start as boosted inputs (the page's share 0.5): 1718 player-seasons, 265 QB
+  page                           trade acc  86.78%  sq err  46.27  rank 0.561
+  with it, share 0.5             trade acc  86.83%  sq err  46.29  rank 0.562 | vs 50/50 +0.05pp [-0.08, +0.18] better in 73%, sq err +0.0% [-0.6, +0.7]
+    QBs alone: trade acc 83.46% -> 84.03%, sq err 53.9 -> 52.8, rank 0.645 -> 0.652  (share 0.5)
+  with it, share chosen          trade acc  86.80%  sq err  46.38  rank 0.562 | vs 50/50 +0.02pp [-0.15, +0.16] better in 56%, sq err +0.2% [-0.6, +1.1]
+    picks: 0.4 x2, 0.3 x1, 0.5 x4
+  boosted alone: with it vs page trade acc  86.14%  sq err  47.89  rank 0.550 | vs 50/50 +0.19pp [-0.04, +0.42] better in 90%, sq err +0.2% [-1.0, +1.5]
+
+Super Dynasty, week 17, his role now and next season's start as boosted inputs (the page's share 0.25): 1776 player-seasons, 267 QB
+  page                           trade acc  87.40%  sq err  43.55  rank 0.566
+  with it, share 0.25            trade acc  87.42%  sq err  43.50  rank 0.566 | vs 50/50 +0.02pp [-0.05, +0.10] better in 67%, sq err -0.1% [-0.4, +0.1]
+    QBs alone: trade acc 85.17% -> 85.26%, sq err 50.0 -> 49.5, rank 0.660 -> 0.662  (share 0.25)
+  with it, share chosen          trade acc  87.42%  sq err  43.58  rank 0.566 | vs 50/50 +0.02pp [-0.08, +0.12] better in 63%, sq err +0.1% [-0.4, +0.5]
+    picks: 0.1 x4, 0.2 x3
+  boosted alone: with it vs page trade acc  86.45%  sq err  46.02  rank 0.551 | vs 50/50 +0.25pp [+0.03, +0.47] better in 96%, sq err -0.6% [-1.7, +0.4]
+
+Super Dynasty, week 12, targeted multiplier for QBs under half his team's attempts in its last four games: 62 of 265 QB-seasons flagged; factors by held-out season, season 1 1.15-1.70; season 2 0.79-1.34; season 3 1.04-1.63; season 4 0.89-1.43; season 5 0.80-1.42
+  page                           trade acc  86.78%  sq err  46.27  rank 0.561
+  with the multiplier            trade acc  86.67%  sq err  46.38  rank 0.559 | vs 50/50 -0.11pp [-0.19, -0.03] better in 0%, sq err +0.2% [-0.0, +0.6]
+    QBs alone: trade acc 83.46% -> 82.92%, sq err 53.9 -> 54.6, rank 0.645 -> 0.632  (multiplier)
+    flagged QBs: squared error 51.9 -> 55.2; five-season value, projected (page) 2.94, with it 3.60, actual 3.53
+
+Super Dynasty, week 17, targeted multiplier for QBs under half his team's attempts in its last four games: 78 of 267 QB-seasons flagged; factors by held-out season, season 1 1.10-1.36; season 2 0.68-0.91; season 3 0.82-1.05; season 4 0.80-1.10; season 5 0.67-0.82
+  page                           trade acc  87.40%  sq err  43.55  rank 0.566
+  with the multiplier            trade acc  87.38%  sq err  43.61  rank 0.566 | vs 50/50 -0.02pp [-0.07, +0.02] better in 18%, sq err +0.1% [-0.0, +0.3]
+    QBs alone: trade acc 85.17% -> 84.98%, sq err 50.0 -> 50.5, rank 0.660 -> 0.661  (multiplier)
+    flagged QBs: squared error 25.1 -> 26.6; five-season value, projected (page) 3.61, with it 3.47, actual 3.05
+
+Super Dynasty, week 17, targeted multiplier for QBs not next season's week-1 passer: 83 of 267 QB-seasons flagged; factors by held-out season, season 1 0.34-0.50; season 2 0.60-0.80; season 3 0.47-0.60; season 4 0.41-0.59; season 5 0.43-0.68
+  page                           trade acc  87.40%  sq err  43.55  rank 0.566
+  with the multiplier            trade acc  87.55%  sq err  43.20  rank 0.566 | vs 50/50 +0.15pp [+0.02, +0.28] better in 96%, sq err -0.8% [-1.4, -0.3]
+    QBs alone: trade acc 85.17% -> 86.17%, sq err 50.0 -> 47.3, rank 0.660 -> 0.680  (multiplier)
+    flagged QBs: squared error 20.0 -> 11.3; five-season value, projected (page) 3.25, with it 1.96, actual 1.30
+
+Die Nasty, week 12, his role now as boosted inputs (the page's share 0.5): 1646 player-seasons, 191 QB
+  page                           trade acc  86.95%  sq err  40.80  rank 0.496
+  with it, share 0.5             trade acc  86.81%  sq err  41.14  rank 0.493 | vs 50/50 -0.15pp [-0.27, -0.03] better in 2%, sq err +0.9% [-0.0, +1.7]
+    QBs alone: trade acc 81.41% -> 81.51%, sq err 21.3 -> 21.4, rank 0.515 -> 0.519  (share 0.5)
+  with it, share chosen          trade acc  86.78%  sq err  41.31  rank 0.493 | vs 50/50 -0.18pp [-0.33, -0.04] better in 2%, sq err +1.3% [+0.3, +2.3]
+    picks: 0.4 x3, 0.5 x3, 0.6 x1
+  boosted alone: with it vs page trade acc  86.12%  sq err  42.78  rank 0.483 | vs 50/50 -0.34pp [-0.55, -0.13] better in 0%, sq err +1.2% [-0.5, +2.8]
+
+Die Nasty, week 12, his role now and next season's start as boosted inputs (the page's share 0.5): 1646 player-seasons, 191 QB
+  page                           trade acc  86.95%  sq err  40.80  rank 0.496
+  with it, share 0.5             trade acc  86.92%  sq err  40.90  rank 0.496 | vs 50/50 -0.03pp [-0.17, +0.09] better in 34%, sq err +0.3% [-0.5, +1.0]
+    QBs alone: trade acc 81.41% -> 81.56%, sq err 21.3 -> 21.0, rank 0.515 -> 0.521  (share 0.5)
+  with it, share chosen          trade acc  86.93%  sq err  41.00  rank 0.496 | vs 50/50 -0.03pp [-0.19, +0.13] better in 42%, sq err +0.5% [-0.3, +1.3]
+    picks: 0.6 x2, 0.5 x3, 0.4 x2
+  boosted alone: with it vs page trade acc  86.37%  sq err  42.43  rank 0.488 | vs 50/50 -0.09pp [-0.34, +0.14] better in 28%, sq err +0.3% [-1.1, +1.6]
+
+Die Nasty, week 17, his role now and next season's start as boosted inputs (the page's share 0.25): 1698 player-seasons, 192 QB
+  page                           trade acc  87.42%  sq err  39.01  rank 0.504
+  with it, share 0.25            trade acc  87.45%  sq err  39.01  rank 0.505 | vs 50/50 +0.03pp [-0.05, +0.10] better in 75%, sq err +0.0% [-0.3, +0.3]
+    QBs alone: trade acc 81.38% -> 81.81%, sq err 22.9 -> 22.8, rank 0.547 -> 0.551  (share 0.25)
+  with it, share chosen          trade acc  87.47%  sq err  38.97  rank 0.505 | vs 50/50 +0.06pp [-0.03, +0.16] better in 83%, sq err -0.1% [-0.4, +0.2]
+    picks: 0.2 x7
+  boosted alone: with it vs page trade acc  86.34%  sq err  41.87  rank 0.495 | vs 50/50 +0.01pp [-0.25, +0.24] better in 57%, sq err -0.1% [-1.1, +0.9]
+
+Die Nasty, week 12, targeted multiplier for QBs under half his team's attempts in its last four games: 28 of 191 QB-seasons flagged; factors by held-out season, season 1 0.97-1.57; season 2 0.80-1.02; season 3 0.91-1.50; season 4 0.63-1.02; season 5 0.86-1.14
+  page                           trade acc  86.95%  sq err  40.80  rank 0.496
+  with the multiplier            trade acc  86.94%  sq err  40.80  rank 0.495 | vs 50/50 -0.01pp [-0.03, +0.01] better in 13%, sq err +0.0% [-0.0, +0.0]
+    QBs alone: trade acc 81.41% -> 81.10%, sq err 21.3 -> 21.3, rank 0.515 -> 0.505  (multiplier)
+    flagged QBs: squared error 5.5 -> 6.2; five-season value, projected (page) 1.53, with it 1.64, actual 1.76
+
+Die Nasty, week 17, targeted multiplier for QBs under half his team's attempts in its last four games: 38 of 192 QB-seasons flagged; factors by held-out season, season 1 1.07-1.48; season 2 0.54-0.77; season 3 0.67-1.00; season 4 0.73-1.16; season 5 0.64-0.74
+  page                           trade acc  87.42%  sq err  39.01  rank 0.504
+  with the multiplier            trade acc  87.41%  sq err  39.05  rank 0.503 | vs 50/50 -0.01pp [-0.03, +0.01] better in 28%, sq err +0.1% [+0.0, +0.2]
+    QBs alone: trade acc 81.38% -> 81.03%, sq err 22.9 -> 23.3, rank 0.547 -> 0.542  (multiplier)
+    flagged QBs: squared error 6.4 -> 8.1; five-season value, projected (page) 2.27, with it 2.05, actual 1.86
+
+Die Nasty, week 17, targeted multiplier for QBs not next season's week-1 passer: 33 of 192 QB-seasons flagged; factors by held-out season, season 1 0.40-0.50; season 2 0.54-0.62; season 3 0.37-0.50; season 4 0.42-0.60; season 5 0.57-0.81
+  page                           trade acc  87.42%  sq err  39.01  rank 0.504
+  with the multiplier            trade acc  87.52%  sq err  38.94  rank 0.506 | vs 50/50 +0.11pp [+0.03, +0.19] better in 99%, sq err -0.2% [-0.5, +0.1]
+    QBs alone: trade acc 81.38% -> 83.36%, sq err 22.9 -> 22.1, rank 0.547 -> 0.589  (multiplier)
+    flagged QBs: squared error 12.7 -> 6.0; five-season value, projected (page) 2.28, with it 1.37, actual 0.40
+
+
+# the start multiplier with other shrinkage (week 17): k=5 trade acc +0.19pp [+0.01, +0.34] (Super Dynasty), +0.15pp [+0.04, +0.26] (Die Nasty); k=50 +0.12pp [+0.02, +0.23], +0.07pp [+0.03, +0.13]

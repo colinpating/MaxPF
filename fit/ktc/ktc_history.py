@@ -43,6 +43,7 @@ LGA = next(a for a in sys.argv[1:] if not a.startswith('--'))
 BASE, WEEK = int(arg('base')), int(arg('week'))
 KTC0, KTC1, CHECK = arg('ktc0'), arg('ktc1'), arg('check')
 SEEDS = int(arg('seeds', '3'))
+STARTERS = '--starters' in sys.argv
 LAST = 2024                    # the last complete outcome season at both dates
 sys.argv = ['dynasty_title.py', LGA, f'--week={WEEK}', f'--seeds={SEEDS}']
 import boosted
@@ -79,7 +80,19 @@ for p in T.LV:
         rows.append(dict(player_id=x.player_id, name=x['name'], pos=p, age=x.age + 0.25, pick=x.pick, exp=x.exp,
                          g=x.g, g_prev=x.g1, level=x.level_raw, y1=x.y1, **{f't{2026 + h}': v[h - 1] for h in range(1, 6)}))
 O = pd.DataFrame(rows)
-O0, _, _ = recal.apply(O, pd.read_csv(CHECK), f'{HERE}/replay_title_odds_{LGA}.csv', f'{HERE}/season_age_{LGA}.json')
+CK_ = pd.read_csv(CHECK)
+if STARTERS:     # QBs who weren't next season's week-1 passer scaled down as dynasty_title.py --starters does
+    J = boosted.qbjob_cols(T.B[(T.B.t >= 2014) & (T.B.t <= 2020) | (T.B.t == BASE)].copy(), T.d, T.WEEK_NOW).set_index(['player_id', 't']).qs_start
+    st = np.array([J.get(k, np.nan) for k in zip(CK_.player_id, CK_.t)]); qb_ = (CK_.pos == 'QB').values; fl_ = qb_ & (st == 0)
+    stO = np.array([J.get((p, BASE), np.nan) for p in O.player_id]); flO = (O.pos == 'QB').values & (stO == 0)
+    fac = []
+    for h in range(1, 6):
+        rf = CK_[f'a{h}'].values[fl_].sum() / max(CK_[f'p{h}'].values[fl_].sum(), 1e-9)
+        rr = CK_[f'a{h}'].values[qb_ & ~fl_].sum() / max(CK_[f'p{h}'].values[qb_ & ~fl_].sum(), 1e-9)
+        f = 1 + (rf / rr - 1) * fl_.sum() / (fl_.sum() + T.START_K); fac.append(round(f, 2))
+        CK_.loc[fl_, f'p{h}'] *= f; O.loc[flO, f't{2026 + h}'] *= f
+    print(f'starters: {flO.sum()} QBs not their team\'s week-1 passer in {BASE + 1} scaled by {fac}')
+O0, _, _ = recal.apply(O, CK_, f'{HERE}/replay_title_odds_{LGA}.csv', f'{HERE}/season_age_{LGA}.json')
 O = recal.discount(O0)
 O['p1'] = O0.t2027                                         # next season, recalibrated, the page's unit
 
@@ -104,7 +117,8 @@ curve = CK.pays(V.title5, V.ktc)
 V['fair'] = CK.at(curve, V.title5)
 V['under'] = V.fair - V.ktc                                       # > 0: the page says KTC undervalues him
 V['dk'] = V.ktc1 - V.ktc
-print(f'{LGA}, base {BASE} week {WEEK}, KTC {KTC0.split("/")[-2]} -> {KTC1.split("/")[-2]}: {len(V)} veterans '
+lab_ = lambda p: os.path.basename(p) if os.path.basename(p) != 'ktc.csv' else p.split('/')[-2]
+print(f'{LGA}, base {BASE} week {WEEK}, KTC {lab_(KTC0)} -> {lab_(KTC1)}: {len(V)} veterans '
       f'({(V.ktc1 == floor).sum()} off the list a year later), boosted share {w:g}')
 print('   by position', V.pos.value_counts().to_dict())
 
@@ -164,4 +178,4 @@ for i in range(len(V)):
     right += np.abs(dy[m & (np.sign(dy) == d1)]).sum(); wrong += np.abs(dy[m & (np.sign(dy) != d1)]).sum()
 print(f'    pairs the page and KTC order differently, weighted by the next season\'s gap: page right {right / (right + wrong):.3f}')
 os.makedirs('/tmp/nfl/ktc/history', exist_ok=True)
-V.to_csv(f'/tmp/nfl/ktc/history/{LGA}_{BASE}_wk{WEEK}.csv', index=False)
+V.to_csv(f'/tmp/nfl/ktc/history/{LGA}_{BASE}_wk{WEEK}' + ('_starters' if STARTERS else '') + '.csv', index=False)

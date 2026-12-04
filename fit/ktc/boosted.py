@@ -88,7 +88,61 @@ SNAP_FEATS = ['snap', 'snap_t', 'gsnap_t']
 #   one he last played for in the base season (a player who moves isn't followed: that would leak whether he played).
 QB_NOW_FEATS = ['qb_lvl', 'qb_age']
 QB_NEXT_FEATS = ['qbn_lvl', 'qbn_age', 'qbn_same', 'qbn_new']
-GROUPS = dict(contract=CONTRACT_FEATS, team=['tm_ppg'], qbnow=QB_NOW_FEATS, qbnext=QB_NEXT_FEATS)
+# A quarterback's own job (Dec 4, 2026; Colin: "Ok yes" to testing it after the KTC history check, where the page's
+# worst buys were quarterbacks without a job the next season; qbjob_test.py). Off unless use_qbjob(). QBs only.
+# role (known in season): his share of his team's pass attempts in its last four games through the week cut, and over
+#   the season through the cut (his last team; 0 when he's been benched or hurt since);
+# start (known before the next season, so only for the offseason page): he threw the most passes for his team (any
+#   team) in its first game of the next season.
+QB_ROLE_FEATS = ['qr_share4', 'qr_share']
+QB_START_FEATS = ['qs_start']
+GROUPS = dict(contract=CONTRACT_FEATS, team=['tm_ppg'], qbnow=QB_NOW_FEATS, qbnext=QB_NEXT_FEATS, qbrole=QB_ROLE_FEATS,
+              qbstart=QB_START_FEATS)
+
+
+def use_qbjob(modes):
+    """Add a quarterback's own job inputs (dynasty_title.py --qbjob=role|start|role,start)."""
+    for m in modes:
+        for f in {'role': QB_ROLE_FEATS, 'start': QB_START_FEATS}[m]:
+            if f not in FEATS:
+                FEATS.append(f)
+    GFEATS[:] = FEATS + ['posc', 'h']
+
+
+def qbjob_cols(B, d, week_now):
+    """A quarterback's own job inputs for base rows B (NaN for other positions)."""
+    W = []
+    for y in range(2012, 2027):
+        s = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=['player_id', 'season', 'week', 'season_type', 'team', 'attempts'])
+        W.append(s[(s.season_type == 'REG') & (s.week <= 17)])
+    W = pd.concat(W, ignore_index=True)
+    W['player_id'] = W.player_id.astype(str)
+    W['attempts'] = W.attempts.fillna(0)
+    cut = W[W.week <= week_now]
+    tw = cut.groupby(['season', 'team', 'week']).attempts.sum().reset_index()          # team attempts by game
+    last4 = {k: set(g.sort_values('week').week.tail(4)) for k, g in tw.groupby(['season', 'team'])}
+    team_att = tw.groupby(['season', 'team']).attempts.sum().to_dict()
+    tw_i = tw.set_index(['season', 'team', 'week']).attempts.to_dict()
+    mine = cut.groupby(['player_id', 'season', 'team', 'week']).attempts.sum().to_dict()
+    pl_team = cut.groupby(['player_id', 'season', 'team']).attempts.sum().to_dict()
+    tm = d[d.week <= week_now].sort_values('week').groupby(['player_id', 'season']).team.last().to_dict()
+    first = W[W.week == W.groupby(['season', 'team']).week.transform('min')]
+    starters = set(zip(first.sort_values('attempts').groupby(['season', 'team']).player_id.last().values,
+                       first.sort_values('attempts').groupby(['season', 'team']).season.last().values))
+    s4, sa, st = [], [], []
+    for p, t, pos in zip(B.player_id, B.t, B.pos):
+        team = tm.get((p, t))
+        if pos != 'QB' or team is None:
+            s4.append(np.nan); sa.append(np.nan); st.append(np.nan)
+            continue
+        wk = last4.get((t, team), set())
+        den = sum(tw_i.get((t, team, w), 0) for w in wk)
+        s4.append(sum(mine.get((p, t, team, w), 0) for w in wk) / den if den > 0 else np.nan)
+        ta = team_att.get((t, team), 0)
+        sa.append(pl_team.get((p, t, team), 0) / ta if ta > 0 else np.nan)
+        st.append(float((p, t + 1) in starters) if t + 1 <= int(W.season.max()) else np.nan)
+    B['qr_share4'], B['qr_share'], B['qs_start'] = s4, sa, st
+    return B
 
 
 def use_qb(modes):
@@ -302,6 +356,8 @@ def add_features(B, d, LV, te_bonus, week_now):
         B['gsnap_t'] = Es.gs.values
     if any(f in FEATS for f in QB_NOW_FEATS + QB_NEXT_FEATS):
         B = qb_cols(B, d, LV, week_now)
+    if any(f in FEATS for f in QB_ROLE_FEATS + QB_START_FEATS):
+        B = qbjob_cols(B, d, week_now)
     B['posc'] = B.pos.map({p: i for i, p in enumerate(POSL)})
     return B
 

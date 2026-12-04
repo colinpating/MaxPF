@@ -58,9 +58,13 @@ python3 "$K/prospect_recent.py" "$PROS" "$W/prospect_recent.csv"
 export PROSPECTS_FILE=$W/prospect_recent.csv
 
 log "projections: Super Dynasty"
-python3 "$K/dynasty_title.py" sf
+# next season's expected week-1 quarterbacks, once jobs are clear in the offseason (qbjob_test.py; README, "A
+# quarterback's own job"): every other QB is scaled down. No file, no change.
+STARTERS_ARG=""
+if [ -f "$K/qb_starters.csv" ]; then STARTERS_ARG="--starters=$K/qb_starters.csv"; log "  QB starters list: $K/qb_starters.csv"; fi
+python3 "$K/dynasty_title.py" sf $STARTERS_ARG
 log "projections: Die Nasty"
-python3 "$K/dynasty_title.py" 1qb
+python3 "$K/dynasty_title.py" 1qb $STARTERS_ARG
 
 log "draft picks"
 python3 "$K/pick_values.py" "$LATEST" "$K/rookie_ranks_2021-2025.csv" "$W/pick_values.json"
