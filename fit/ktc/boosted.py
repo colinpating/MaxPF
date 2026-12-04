@@ -79,7 +79,63 @@ GFEATS = FEATS + ['posc', 'h']
 SNAP_FEATS = ['snap', 'snap_t', 'gsnap_t']
 
 
-GROUPS = dict(contract=CONTRACT_FEATS, team=['tm_ppg'])
+# His team's quarterback (Dec 4, 2026; Colin: "Yes" to testing a QB link for receivers; qb_test.py). Off unless use_qb().
+# now: the passer with the most attempts for his team through the week cut, his level above the QB level and his age
+#   (what the page knows in season: an old or weak passer is likely to change);
+# next: his team's passer in week 1 of the next season (known before it starts, so only for the offseason rebuild):
+#   that passer's level and age at the base season (missing for a rookie or a passer with no NFL games then), whether
+#   he's the same passer as now, and whether he's a rookie. Only for backs, receivers and tight ends; his team is the
+#   one he last played for in the base season (a player who moves isn't followed: that would leak whether he played).
+QB_NOW_FEATS = ['qb_lvl', 'qb_age']
+QB_NEXT_FEATS = ['qbn_lvl', 'qbn_age', 'qbn_same', 'qbn_new']
+GROUPS = dict(contract=CONTRACT_FEATS, team=['tm_ppg'], qbnow=QB_NOW_FEATS, qbnext=QB_NEXT_FEATS)
+
+
+def use_qb(modes):
+    """Add the quarterback inputs (dynasty_title.py --qb=now|next|now,next)."""
+    for m in modes:
+        for f in {'now': QB_NOW_FEATS, 'next': QB_NEXT_FEATS}[m]:
+            if f not in FEATS:
+                FEATS.append(f)
+    GFEATS[:] = FEATS + ['posc', 'h']
+
+
+def qb_cols(B, d, LV, week_now):
+    """The quarterback inputs for base rows B (needs B's QB rows at the same base seasons for their levels and ages)."""
+    W = []
+    for y in range(2012, 2027):
+        s = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=['player_id', 'season', 'week', 'season_type', 'team', 'attempts'])
+        W.append(s[(s.season_type == 'REG') & (s.week <= 17)])
+    W = pd.concat(W, ignore_index=True)
+    W['player_id'] = W.player_id.astype(str)
+    W['attempts'] = W.attempts.fillna(0)
+    # the main passer through the cut, and in each team's first game of a season
+    cut = W[W.week <= week_now].groupby(['season', 'team', 'player_id']).attempts.sum().reset_index()
+    main = cut.sort_values('attempts').groupby(['season', 'team']).player_id.last()
+    first = W[W.week == W.groupby(['season', 'team']).week.transform('min')]
+    wk1 = first.sort_values('attempts').groupby(['season', 'team']).player_id.last()
+    debut = W.groupby('player_id').season.min().to_dict()
+    Q = B[B.pos == 'QB'].set_index(['player_id', 't'])
+    qlv = (Q.level - LV['QB']).to_dict(); qage = Q.age.to_dict()
+    tm = d[d.week <= week_now].sort_values('week').groupby(['player_id', 'season']).team.last().to_dict()
+    main, wk1 = main.to_dict(), wk1.to_dict()          # plain dicts: a lookup on a MultiIndex Series is slow
+    out = {k: [] for k in QB_NOW_FEATS + QB_NEXT_FEATS}
+    for p, t, pos in zip(B.player_id, B.t, B.pos):
+        team = tm.get((p, t))
+        if pos == 'QB' or team is None:
+            for k in out: out[k].append(np.nan)
+            continue
+        q = main.get((t, team))
+        out['qb_lvl'].append(qlv.get((q, t), np.nan)); out['qb_age'].append(qage.get((q, t), np.nan))
+        n = wk1.get((t + 1, team))
+        if n is None:
+            for k in QB_NEXT_FEATS: out[k].append(np.nan)
+            continue
+        out['qbn_lvl'].append(qlv.get((n, t), np.nan)); out['qbn_age'].append(qage.get((n, t), np.nan))
+        out['qbn_same'].append(float(n == q)); out['qbn_new'].append(float(debut.get(n, t + 1) >= t + 1))
+    for k, v in out.items():
+        B[k] = v
+    return B
 
 
 def use_contracts():
@@ -244,6 +300,8 @@ def add_features(B, d, LV, te_bonus, week_now):
         B['snap'] = np.where(den > 0, num / np.where(den > 0, den, 1), np.nan)
         B['snap_t'] = (Es.offense_snaps / Es.tm_snaps).values
         B['gsnap_t'] = Es.gs.values
+    if any(f in FEATS for f in QB_NOW_FEATS + QB_NEXT_FEATS):
+        B = qb_cols(B, d, LV, week_now)
     B['posc'] = B.pos.map({p: i for i, p in enumerate(POSL)})
     return B
 

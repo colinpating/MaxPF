@@ -1,0 +1,79 @@
+# qb_test.py, Dec 4, 2026 (held out, base seasons 2014-2020)
+Super Dynasty, week 12, his passer now (the page's boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.78%  sq err  46.27  rank 0.561
+  with the passer, share 0.5     trade acc  86.58%  sq err  46.84  rank 0.560 | vs 50/50 -0.20pp [-0.36, -0.03] better in 2%, sq err +1.2% [+0.3, +2.1]
+  with the passer, share: trade acc 0:86.39 0.1:86.52 0.2:86.60 0.3:86.68 0.4:86.63 0.5:86.58 0.6:86.55 0.7:86.42 0.8:86.27 0.9:86.05 1:85.67
+  with the passer, share chosen  trade acc  86.60%  sq err  46.70  rank 0.559 | vs 50/50 -0.18pp [-0.38, +0.01] better in 8%, sq err +0.9% [-0.2, +2.0]
+    picks: 0.3 x4, 0.4 x3
+  boosted alone: passer vs page  trade acc  85.67%  sq err  48.87  rank 0.545 | vs 50/50 -0.28pp [-0.54, -0.02] better in 4%, sq err +2.3% [+0.6, +4.0]
+  squared error page -> with the passer by position: QB 53.9->54.3  RB 50.8->52.8  WR 30.6->30.8  TE 61.6->60.8
+  backs, receivers, tight ends, passer changed next season (474): squared error 42.7 -> 42.3
+  backs, receivers, tight ends, same passer next season (979): squared error 45.9 -> 47.0
+
+Super Dynasty, week 12, his passer now and next season's (the page's boosted share 0.5): 1718 player-seasons held out
+  page                           trade acc  86.78%  sq err  46.27  rank 0.561
+  with the passer, share 0.5     trade acc  86.59%  sq err  46.85  rank 0.558 | vs 50/50 -0.18pp [-0.37, -0.02] better in 4%, sq err +1.2% [+0.3, +2.2]
+  with the passer, share: trade acc 0:86.39 0.1:86.52 0.2:86.62 0.3:86.67 0.4:86.64 0.5:86.59 0.6:86.53 0.7:86.44 0.8:86.28 0.9:86.10 1:85.77
+  with the passer, share chosen  trade acc  86.67%  sq err  46.64  rank 0.558 | vs 50/50 -0.11pp [-0.32, +0.11] better in 20%, sq err +0.8% [-0.4, +1.8]
+    picks: 0.3 x7
+  boosted alone: passer vs page  trade acc  85.77%  sq err  49.00  rank 0.544 | vs 50/50 -0.18pp [-0.50, +0.13] better in 18%, sq err +2.5% [+0.7, +4.5]
+  squared error page -> with the passer by position: QB 53.9->54.2  RB 50.8->52.1  WR 30.6->31.3  TE 61.6->61.1
+  backs, receivers, tight ends, passer changed next season (474): squared error 42.7 -> 41.7
+  backs, receivers, tight ends, same passer next season (979): squared error 45.9 -> 47.3
+
+Super Dynasty, week 17, his passer now and next season's (the page's boosted share 0.25): 1776 player-seasons held out
+  page                           trade acc  87.40%  sq err  43.55  rank 0.566
+  with the passer, share 0.25    trade acc  87.29%  sq err  43.97  rank 0.564 | vs 50/50 -0.12pp [-0.20, -0.03] better in 1%, sq err +1.0% [+0.5, +1.5]
+  with the passer, share: trade acc 0:87.39 0.1:87.36 0.2:87.34 0.3:87.24 0.4:87.13 0.5:86.94 0.6:86.79 0.7:86.58 0.8:86.35 0.9:86.09 1:85.69
+  with the passer, share chosen  trade acc  87.37%  sq err  43.70  rank 0.564 | vs 50/50 -0.03pp [-0.19, +0.13] better in 40%, sq err +0.4% [-0.5, +1.4]
+    picks: 0.0 x6, 0.1 x1
+  boosted alone: passer vs page  trade acc  85.69%  sq err  47.82  rank 0.542 | vs 50/50 -0.52pp [-0.82, -0.25] better in 0%, sq err +3.3% [+1.6, +5.3]
+  squared error page -> with the passer by position: QB 50.0->50.4  RB 47.6->48.3  WR 29.1->29.4  TE 58.3->58.6
+  backs, receivers, tight ends, passer changed next season (502): squared error 42.2 -> 42.5
+  backs, receivers, tight ends, same passer next season (1007): squared error 42.5 -> 43.0
+
+Die Nasty, week 12, his passer now (the page's boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  86.95%  sq err  40.80  rank 0.496
+  with the passer, share 0.5     trade acc  86.87%  sq err  41.07  rank 0.495 | vs 50/50 -0.09pp [-0.27, +0.09] better in 22%, sq err +0.7% [-0.2, +1.5]
+  with the passer, share: trade acc 0:86.49 0.1:86.62 0.2:86.73 0.3:86.82 0.4:86.82 0.5:86.87 0.6:86.80 0.7:86.72 0.8:86.63 0.9:86.47 1:86.24
+  with the passer, share chosen  trade acc  86.88%  sq err  41.05  rank 0.495 | vs 50/50 -0.08pp [-0.26, +0.12] better in 26%, sq err +0.6% [-0.3, +1.5]
+    picks: 0.5 x6, 0.4 x1
+  boosted alone: passer vs page  trade acc  86.24%  sq err  42.55  rank 0.486 | vs 50/50 -0.21pp [-0.51, +0.10] better in 14%, sq err +0.6% [-1.0, +2.1]
+  squared error page -> with the passer by position: QB 21.3->21.1  RB 62.7->63.1  WR 36.6->37.2  TE 25.6->25.3
+  backs, receivers, tight ends, passer changed next season (475): squared error 40.7 -> 40.9
+  backs, receivers, tight ends, same passer next season (980): squared error 44.6 -> 45.1
+
+Die Nasty, week 12, his passer now and next season's (the page's boosted share 0.5): 1646 player-seasons held out
+  page                           trade acc  86.95%  sq err  40.80  rank 0.496
+  with the passer, share 0.5     trade acc  86.70%  sq err  41.67  rank 0.493 | vs 50/50 -0.25pp [-0.45, -0.07] better in 1%, sq err +2.1% [+1.0, +3.3]
+  with the passer, share: trade acc 0:86.49 0.1:86.61 0.2:86.69 0.3:86.72 0.4:86.73 0.5:86.70 0.6:86.64 0.7:86.54 0.8:86.39 0.9:86.21 1:85.92
+  with the passer, share chosen  trade acc  86.72%  sq err  41.54  rank 0.494 | vs 50/50 -0.24pp [-0.43, -0.06] better in 2%, sq err +1.8% [+0.6, +2.9]
+    picks: 0.3 x1, 0.4 x5, 0.5 x1
+  boosted alone: passer vs page  trade acc  85.92%  sq err  43.86  rank 0.481 | vs 50/50 -0.53pp [-0.85, -0.20] better in 1%, sq err +3.6% [+1.2, +6.0]
+  squared error page -> with the passer by position: QB 21.3->21.0  RB 62.7->64.7  WR 36.6->37.4  TE 25.6->25.5
+  backs, receivers, tight ends, passer changed next season (475): squared error 40.7 -> 41.7
+  backs, receivers, tight ends, same passer next season (980): squared error 44.6 -> 45.7
+
+Die Nasty, week 17, his passer now and next season's (the page's boosted share 0.25): 1698 player-seasons held out
+  page                           trade acc  87.42%  sq err  39.01  rank 0.504
+  with the passer, share 0.25    trade acc  87.37%  sq err  39.33  rank 0.503 | vs 50/50 -0.04pp [-0.15, +0.06] better in 24%, sq err +0.8% [+0.2, +1.4]
+  with the passer, share: trade acc 0:87.33 0.1:87.38 0.2:87.40 0.3:87.36 0.4:87.30 0.5:87.17 0.6:87.03 0.7:86.88 0.8:86.68 0.9:86.36 1:85.95
+  with the passer, share chosen  trade acc  87.35%  sq err  39.25  rank 0.502 | vs 50/50 -0.06pp [-0.21, +0.09] better in 24%, sq err +0.6% [+0.0, +1.2]
+    picks: 0.1 x3, 0.2 x4
+  boosted alone: passer vs page  trade acc  85.95%  sq err  43.15  rank 0.489 | vs 50/50 -0.39pp [-0.67, -0.09] better in 1%, sq err +3.0% [+0.2, +5.5]
+  squared error page -> with the passer by position: QB 22.9->22.8  RB 58.7->59.5  WR 34.4->34.4  TE 24.1->24.5
+  backs, receivers, tight ends, passer changed next season (499): squared error 42.0 -> 42.4
+  backs, receivers, tight ends, same passer next season (1007): squared error 40.6 -> 41.0
+
+
+# qb_test.py --targeted (exploratory)
+Super Dynasty, week 17, a worse next-season passer as a multiplier (exploratory): 225 of 1174 backs and receivers flagged; factors by held-out season, season 1 [np.float64(0.89), np.float64(0.95), np.float64(0.71), np.float64(0.89), np.float64(0.93), np.float64(0.96), np.float64(0.96)], season 2 [np.float64(1.09), np.float64(0.87), np.float64(1.02), np.float64(1.18), np.float64(1.07), np.float64(1.06), np.float64(1.2)]
+  page                           trade acc  87.40%  sq err  43.55  rank 0.566
+  with the multiplier            trade acc  87.38%  sq err  43.64  rank 0.566 | vs 50/50 -0.03pp [-0.06, +0.00] better in 7%, sq err +0.2% [-0.0, +0.6]
+  flagged: squared error 36.8 -> 37.5
+
+Die Nasty, week 17, a worse next-season passer as a multiplier (exploratory): 225 of 1174 backs and receivers flagged; factors by held-out season, season 1 [np.float64(0.82), np.float64(0.9), np.float64(0.66), np.float64(0.83), np.float64(0.88), np.float64(0.94), np.float64(0.91)], season 2 [np.float64(1.12), np.float64(0.84), np.float64(0.96), np.float64(1.16), np.float64(1.08), np.float64(1.06), np.float64(1.2)]
+  page                           trade acc  87.42%  sq err  39.01  rank 0.504
+  with the multiplier            trade acc  87.43%  sq err  39.15  rank 0.504 | vs 50/50 +0.01pp [-0.03, +0.06] better in 66%, sq err +0.4% [-0.1, +1.0]
+  flagged: squared error 50.1 -> 51.3
+

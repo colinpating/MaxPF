@@ -121,6 +121,10 @@ if SNAPS:
 CONTRACTS = '--contracts' in sys.argv          # the contract inputs back (the boosted model of Nov 30 to Dec 2)
 if CONTRACTS:
     boosted.use_contracts()
+# --qb=now|next|now,next: his team's quarterback among the boosted model's inputs (boosted.QB_NOW_FEATS, QB_NEXT_FEATS; qb_test.py)
+QBL = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--qb=')), [])
+if QBL:
+    boosted.use_qb(QBL)
 DROP = next((a.split('=')[1].split(',') for a in sys.argv if a.startswith('--drop=')), [])
 if DROP:
     boosted.drop_feats(DROP)
@@ -132,7 +136,7 @@ BOOST = 0.0 if COMPS else (BOOST_ARG if BOOST_ARG is not None else boosted.share
 TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + ('_skip' + ''.join(TDSKIP) if TDSKIP != ['RB'] else '')
        + ('_comps' if COMPS else '') + (f'_boost{BOOST:g}' if not COMPS and BOOST_ARG is not None and BOOST_ARG != boosted.share_at(WEEK_NOW) else '')
        + ('_w321' if WEIGHTS == '321' else '') + (f'_s{SEEDS}' if SEEDS != 10 else '') + (f'_cs{CHECK_SEEDS}' if CHECK_SEEDS != 1 else '')
-       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_contracts' if CONTRACTS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
+       + (f'_wk{WEEK_ARG}' if WEEK_ARG is not None else '') + (f'_g{GBM}' if GBM else '') + ('_snaps' if SNAPS else '') + ('_qb' + ''.join(QBL) if QBL else '') + ('_contracts' if CONTRACTS else '') + ('_drop-' + '-'.join(DROP) if DROP else ''))
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG

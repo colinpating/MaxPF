@@ -135,7 +135,10 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    rosters and the board is no longer needed.
 2. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
-   for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels. Tested and not
+   for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
+   passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game
+   worse, or a rookie, produced about 10% less in season 1 and caught up in season 2, so five-season values didn't
+   move; MaxPF needs only season 1, so test it here once 2027's starters are known; fit/ktc/qb_test.py). Tested and not
    used (fit/README.md): opponent strength and betting lines. Used since Nov 29 2026: Sleeper's projection for the
    next game (rescaled, players without an injury tag).
 4. Rookie first-season levels come from position and projected NFL draft range, so "Rookies for your roster" ties

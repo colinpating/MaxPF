@@ -281,6 +281,11 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   players' calibration eased at the top"); results in `calib_test.txt`.
 - `mono_test.py [weeks] [--gbm=mono|mono_core|mono_usage] [--disagree]`: the boosted half with monotone constraints,
   held out (above, "A monotone boosted half"); results in `mono_test.txt`.
+- `qb_test.py`: his team's quarterback in the boosted half (now; and the next season's week-1 passer), held out (above,
+  "His team's quarterback"); results in `qb_test.txt`.
+- `ktc_history.py <sf|1qb> --base=Y --week=N --ktc0=<ktc.csv> --ktc1=<ktc.csv> --check=<check.csv>`: the page rebuilt as
+  of a past date against KTC that day and a year later, from the KTC scraper's git history (above, "KTC a year
+  later"); results in `ktc_history.txt`.
 - `snap_test.py [weeks] [--now]`: snap shares in the boosted half, held out (above, "Snap shares"); results in
   `snap_test.txt`.
 - `contract_test.py [weeks] [--now] [--on-file]`: the boosted half without its contract inputs and with the contract type
@@ -654,6 +659,72 @@ Dynasty and 12.7 and 7.0 in Die Nasty; for a 10-point star 6.5 and 5.8, and 4.2 
 take 6.6 and 3.5 for the 20-point star in Super Dynasty. So it closes most of the gap for 2-for-1s at the very top in
 Super Dynasty, little of it in Die Nasty, where KTC's 1QB curve is flatter. These sums assume every piece would start
 for the side giving it up, so they overstate what a package is worth.
+
+### Trade finder (Dec 4; Colin: "Yes" to "a trade finder: for each team, search for deals KTC's calculator calls fair (so they'd likely accept) where your lineup-adjusted title odds rise most, filtered to the partner's weak spots")
+
+Under the trade box (`page/template.html`, tfStart and renderFinder). For the team you trade as, every 1-for-1, 2-for-1
+and 1-for-2 with each other team, among players and picks with a KTC value and title odds, rosters as they are now.
+A deal is kept when KTC's calculator (ktcCalc) says the other side doesn't lose: even by its 5% rule, or ahead for them
+by at most 20% (TF_FAIR; past that you'd be giving away value KTC sees). In a side of two each piece is at least 15%
+of the bigger one's KTC value (TF_THROW), so throw-ins don't multiply the list. Each kept deal is scored through both
+lineups exactly as the trade box scores a trade (teamValue, every season 2027-31, four best backups a quarter) and
+listed by your lineup's gain; by default only deals that also raise the partner's lineup (their weak spot), with a
+switch to see the ones a manager going by KTC alone would take. Variety: at most two deals for the same piece you'd
+get, three for the same piece you'd give, and three with each team when the list is across all teams. Filters: one
+team, the shape. A tap loads the deal into the trade box. The search runs a team at a time, yielding between teams:
+about 1.3 seconds in headless Chrome for Super Dynasty.
+
+First run (Dec 4 build, as cpdodger): Super Dynasty, 22 deals that help both lineups (33 without that filter), led by
+2028 mid 1st + Rashee Rice for Jayden Daniels (yours +4.4, theirs +0.7, even by KTC) and Olave + a 2027 mid 3rd for
+Daniels (+4.3, +1.2); without the filter the top is Mendoza + Terrance Ferguson for Puka Nacua (+15.9 for you, -17.3
+for them, even by KTC), where this page and KTC disagree most. Die Nasty, 20 deals (33), led by Matthew Golden + Eli
+Raridon for Josh Allen (+2.4, +0.2) and Golden + Luther Burden for Ja'Marr Chase (+2.3, +0.9). The finder follows the
+page's values, so its biggest finds are its biggest disagreements with KTC (below, "KTC a year later").
+
+## KTC a year later (Dec 4; `ktc_history.py`, `ktc_history.txt`; Colin: "Yes" to testing whether KTC moves toward the page)
+
+The KTC scraper's git history holds every scrape since April 26, 2025, so the page can be rebuilt as it stood on a past
+date and set against KTC that day and a year later (`history/` keeps the four lists used). The page is rebuilt with
+only what was known then: every fit (Marcel-style pieces, the boosted model) on outcome seasons through 2024, the last
+complete one at both dates; the recalibration comes from today's held-out check at the same week (fitted on outcomes
+through 2025: a small leak, the same for everyone). Gap: KTC's value minus what KTC pays for the page's title odds that
+day (compare_ktc.pays). 369 and 337 veterans matched; the fifth KTC undervalues most by the page are its buys.
+
+| | April 27, 2025 (week 17 of 2024); 2025 season | Dec 4, 2025 (week 12); 2026 through week 12 |
+|---|---|---|
+| Next season, rank correlation: page (season 1), KTC, 50/50 | SD 0.634, 0.609, 0.631; DN 0.594, 0.573, 0.592 | SD 0.584, 0.591, 0.595; DN 0.554, 0.567, 0.565 |
+| Page minus KTC (90% range) | SD +0.026 (+0.005 to +0.047); DN +0.021 (+0.002 to +0.041) | SD -0.008 (-0.030 to +0.013); DN -0.013 (-0.035 to +0.007) |
+| Pairs ordered differently, page right (weighted) | 66%, 66% | 47%, 50% |
+| Buys / sells, next season against players KTC priced alike | SD 1.60 vs 1.03 / 1.25 vs 1.93; DN 1.05 vs 0.68 / 1.14 vs 1.64 | SD 0.84 vs 1.00 / 1.69 vs 1.66; DN 0.86 vs 0.71 / 1.46 vs 1.44 |
+| KTC's change over the year against the gap (with KTC's level held fixed) | SD +0.075 (+0.065); DN +0.085 (+0.046) | SD +0.021 (-0.016); DN +0.071 (+0.027) |
+
+So: in the offseason test the page beat KTC on the next season and its buys and sells were right by a wide margin; in
+December it tied. KTC hardly moved toward the page in either year once its own level is held fixed. By position, KTC
+moved toward the page's backs (+0.19 and +0.14, April) and receivers, and away from its quarterbacks and tight ends
+(level fixed -0.17 to -0.26 for QBs in three of the four runs; -0.11 to -0.19 for TEs). The page's worst buys are quarterbacks without a job the
+next season (Russell Wilson, Carson Wentz, Joshua Dobbs, Jacoby Brissett, Davis Mills): it values the games they started
+and can't see that they won't start; KTC can. Its sells KTC was right about are mostly stars (Jaxon Smith-Njigba, Josh
+Allen, Jahmyr Gibbs in December). Read the "vs KTC" gaps with that in mind: trust them most for backs and receivers,
+least for quarterbacks who may not start and for tight ends. A 50/50 blend with KTC never did much worse than the better
+of the two, but two dates are too few to adopt one. Next test this points to: a quarterback's own starting job next
+season (his team's week-1 passer, as boosted.qb_cols already finds it), for the offseason page.
+
+## His team's quarterback (Dec 4; `qb_test.py`, `qb_test.txt`; Colin: "Yes" to testing a QB link for receivers): no change
+
+`boosted.QB_NOW_FEATS`, `QB_NEXT_FEATS` (`dynasty_title.py --qb=now|now,next`), for backs, receivers and tight ends:
+his team's main passer through the week cut (level above the QB level, age), and next season's week-1 passer (level and
+age at the base season, the same passer or not, a rookie or not; known before the season, so only for the offseason
+page). Held out as every test (trade accuracy against the page, Super Dynasty then Die Nasty):
+- now, week 12: -0.20 points [-0.36, -0.03] and -0.09 [-0.27, +0.09]; with its own boosted share no better;
+- now and next, week 12: -0.18 and -0.25; week 17 (the offseason page): -0.12 and -0.04; the boosted half alone worse
+  in every run (-0.18 to -0.53).
+- Exploratory, built the targeted way instead: backs and receivers whose team starts a worse passer (a point a game or
+  more, or a rookie) next season get seasons 1-2 times a factor fitted on the other base seasons. The effect is real
+  but short: season 1 at 0.66-0.96 of what the rest get (about 0.9), season 2 back at 0.84-1.20. Trade accuracy -0.03
+  and +0.01 points, a tie: five seasons wash a one-season dip out. The page stays. For MaxPF's one-season-ahead
+  projection the season-1 dip is the part that matters: worth testing there once 2027's starters are known.
+Fixing the slow runs on the way: two builds at once ran four to ten times slower than one because LightGBM's threads
+spin while waiting; `OMP_WAIT_POLICY=PASSIVE` brings a full held-out build back to about two minutes.
 
 ## Title odds by team (Dec 1; Colin: "Want a team level agg view comparison of each on total title odds in the ktc redux")
 A "Teams" switch beside the players table and the KTC chart: each team's title odds the way the trade box scores a trade

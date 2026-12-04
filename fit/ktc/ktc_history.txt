@@ -1,0 +1,61 @@
+# ktc_history.py, Dec 4, 2026
+
+## April 27, 2025 (page at week 17 of 2024), KTC a year later, outcomes the whole 2025 season
+sf, base 2024 week 17, KTC 2025-04-27 -> 2026-04-27: 369 veterans (67 off the list a year later), boosted share 0.25
+   by position {'WR': 155, 'RB': 95, 'TE': 64, 'QB': 55}
+(1) KTC change over the year against the page's gap: rank correlation +0.075 (90% -0.012 to +0.162); with KTC's level held fixed +0.065 (-0.021 to +0.154); share of the gap closed +0.11
+      QB (55): +0.005, level fixed -0.195
+      RB (95): +0.172, level fixed +0.191
+      WR (155): +0.078, level fixed +0.052
+      TE (64): -0.093, level fixed -0.108
+(2) buys (the fifth KTC undervalues most): 74 players, KTC 2752 -> 2562 (-190, median -347); next season title odds 1.60 against 1.03 for players KTC priced alike
+(2) middle three fifths: 221 players, KTC 2147 -> 1928 (-218, median -247); next season title odds 0.66 against 0.62 for players KTC priced alike
+(2) sells (the fifth KTC overvalues most): 74 players, KTC 4215 -> 3759 (-456, median -483); next season title odds 1.25 against 1.93 for players KTC priced alike
+      biggest buys: Jordan Addison 4785->4019 (fair 6872, next season 0.0); Travis Kelce 3194->2804 (fair 4847, next season 4.4); Russell Wilson 2303->65 (fair 3865, next season 0.0); Sam LaPorta 5957->5058 (fair 7509, next season 2.5); J.K. Dobbins 2337->3061 (fair 3816, next season 1.4); David Njoku 3688->2825 (fair 5139, next season 0.0); Joshua Dobbs 751->65 (fair 2191, next season 0.0); De'Von Achane 6099->6815 (fair 7535, next season 10.3)
+      biggest sells: Michael Penix Jr. 5416->3138 (fair 2053, next season 0.0); Drake Maye 6718->9438 (fair 3794, next season 7.0); Josh Allen 9993->9990 (fair 7790, next season 9.1); Justin Jefferson 9682->7807 (fair 7689, next season 0.0); Lamar Jackson 9597->7712 (fair 7779, next season 1.2); Ricky Pearsall 3993->3612 (fair 2241, next season 0.0); Jordan Love 6329->5657 (fair 4699, next season 0.9); Rashee Rice 5394->5155 (fair 3817, next season 3.2)
+(3) next season's title odds (2025, whole season): rank correlation page (season 1) 0.634, page (five seasons) 0.631, KTC 0.609, blend 0.631; page - KTC +0.026 (90% +0.005 to +0.047); blend - KTC +0.023 (+0.012 to +0.035)
+    pairs the page and KTC order differently, weighted by the next season's gap: page right 0.662
+1qb, base 2024 week 17, KTC 2025-04-27 -> 2026-04-27: 369 veterans (67 off the list a year later), boosted share 0.25
+   by position {'WR': 155, 'RB': 95, 'TE': 64, 'QB': 55}
+(1) KTC change over the year against the page's gap: rank correlation +0.085 (90% -0.000 to +0.168); with KTC's level held fixed +0.046 (-0.043 to +0.132); share of the gap closed +0.14
+      QB (55): -0.003, level fixed -0.259
+      RB (95): +0.129, level fixed +0.136
+      WR (155): +0.144, level fixed +0.107
+      TE (64): -0.087, level fixed -0.131
+(2) buys (the fifth KTC undervalues most): 74 players, KTC 2334 -> 2147 (-187, median -316); next season title odds 1.05 against 0.68 for players KTC priced alike
+(2) middle three fifths: 221 players, KTC 2577 -> 2308 (-269, median -331); next season title odds 0.77 against 0.72 for players KTC priced alike
+(2) sells (the fifth KTC overvalues most): 74 players, KTC 4269 -> 3798 (-471, median -414); next season title odds 1.14 against 1.64 for players KTC priced alike
+      biggest buys: J.K. Dobbins 2915->3799 (fair 4770, next season 1.7); Jordan Addison 5783->4916 (fair 7411, next season 0.0); Joshua Dobbs 219->23 (fair 1694, next season 0.0); Rachaad White 3490->3450 (fair 4952, next season 0.0); Alexander Mattison 1552->1111 (fair 2977, next season 0.0); Jalen Hurts 6348->5467 (fair 7714, next season 1.1); Sam Howell 1101->683 (fair 2457, next season 0.0); Russell Wilson 1808->23 (fair 3097, next season 0.0)
+      biggest sells: Michael Penix Jr. 4556->3086 (fair 1523, next season 0.0); Ricky Pearsall 5054->4470 (fair 2758, next season 0.0); Drake Maye 5501->6591 (fair 3558, next season 4.1); Ben Sinnott 3243->2237 (fair 1442, next season 0.0); Justin Jefferson 9997->8052 (fair 8199, next season 0.0); Jauan Jennings 4013->3414 (fair 2460, next season 0.3); Aaron Jones 3811->2599 (fair 2268, next season 0.0); Khalil Shakir 4746->3678 (fair 3324, next season 0.0)
+(3) next season's title odds (2025, whole season): rank correlation page (season 1) 0.594, page (five seasons) 0.585, KTC 0.573, blend 0.592; page - KTC +0.021 (90% +0.002 to +0.041); blend - KTC +0.019 (+0.009 to +0.031)
+    pairs the page and KTC order differently, weighted by the next season's gap: page right 0.660
+
+## December 4, 2025 (page at week 12 of 2025), KTC a year later, outcomes 2026 through week 12
+sf, base 2025 week 12, KTC 2025-12-04 -> 2026-12-03: 337 veterans (61 off the list a year later), boosted share 0.5
+   by position {'WR': 135, 'RB': 88, 'TE': 64, 'QB': 50}
+(1) KTC change over the year against the page's gap: rank correlation +0.021 (90% -0.076 to +0.114); with KTC's level held fixed -0.016 (-0.108 to +0.083); share of the gap closed +0.03
+      QB (50): +0.005, level fixed -0.165
+      RB (88): +0.044, level fixed +0.035
+      WR (135): +0.050, level fixed -0.049
+      TE (64): -0.158, level fixed -0.185
+(2) buys (the fifth KTC undervalues most): 68 players, KTC 3014 -> 2701 (-313, median -281); next season title odds 0.84 against 1.00 for players KTC priced alike
+(2) middle three fifths: 201 players, KTC 2071 -> 1883 (-188, median -243); next season title odds 0.49 against 0.45 for players KTC priced alike
+(2) sells (the fifth KTC overvalues most): 68 players, KTC 4167 -> 3880 (-287, median -247); next season title odds 1.69 against 1.66 for players KTC priced alike
+      biggest buys: Sam LaPorta 5133->4956 (fair 7153, next season 2.1); Carson Wentz 718->444 (fair 2678, next season 0.0); Russell Wilson 375->444 (fair 2251, next season 0.0); Jake Ferguson 4476->2945 (fair 6267, next season 0.0); Brian Thomas Jr. 5055->3081 (fair 6624, next season 0.0); George Pickens 6326->5760 (fair 7891, next season 3.2); Travis Kelce 2947->3201 (fair 4465, next season 3.6); Dak Prescott 5277->5331 (fair 6580, next season 6.1)
+      biggest sells: Jaxon Smith-Njigba 9982->9993 (fair 7471, next season 9.9); Josh Allen 9988->9763 (fair 7477, next season 5.4); Joe Burrow 6901->8167 (fair 4698, next season 7.7); Drake Maye 9705->7172 (fair 7625, next season 2.4); Ja'Marr Chase 9882->9002 (fair 8103, next season 4.4); Jahmyr Gibbs 9638->9999 (fair 8018, next season 14.6); Sam Darnold 4750->3425 (fair 3141, next season 0.0); Ricky Pearsall 3877->2686 (fair 2394, next season 0.0)
+(3) next season's title odds (2026 through week 12): rank correlation page (season 1) 0.584, page (five seasons) 0.568, KTC 0.591, blend 0.595; page - KTC -0.008 (90% -0.030 to +0.013); blend - KTC +0.004 (-0.008 to +0.015)
+    pairs the page and KTC order differently, weighted by the next season's gap: page right 0.465
+1qb, base 2025 week 12, KTC 2025-12-04 -> 2026-12-03: 337 veterans (58 off the list a year later), boosted share 0.5
+   by position {'WR': 135, 'RB': 88, 'TE': 64, 'QB': 50}
+(1) KTC change over the year against the page's gap: rank correlation +0.071 (90% -0.018 to +0.159); with KTC's level held fixed +0.027 (-0.060 to +0.119); share of the gap closed +0.09
+      QB (50): +0.191, level fixed +0.016
+      RB (88): -0.017, level fixed -0.024
+      WR (135): +0.043, level fixed -0.001
+      TE (64): -0.182, level fixed -0.179
+(2) buys (the fifth KTC undervalues most): 68 players, KTC 2668 -> 2475 (-193, median -212); next season title odds 0.86 against 0.71 for players KTC priced alike
+(2) middle three fifths: 201 players, KTC 2456 -> 2198 (-258, median -335); next season title odds 0.54 against 0.57 for players KTC priced alike
+(2) sells (the fifth KTC overvalues most): 68 players, KTC 4185 -> 3771 (-414, median -418); next season title odds 1.46 against 1.44 for players KTC priced alike
+      biggest buys: Jacoby Brissett 969->2126 (fair 2835, next season 0.0); Davis Mills 239->306 (fair 1882, next season 0.0); George Pickens 6897->6154 (fair 8518, next season 3.9); Keon Coleman 3307->3487 (fair 4916, next season 0.0); Brian Thomas Jr. 5763->3836 (fair 7326, next season 0.0); Russell Wilson 484->211 (fair 1943, next season 0.0); Carson Wentz 764->211 (fair 2177, next season 0.0); Dak Prescott 4402->4408 (fair 5715, next season 4.1)
+      biggest sells: Jaxon Smith-Njigba 9999->9998 (fair 8064, next season 12.0); Joe Burrow 5588->6280 (fair 4208, next season 6.3); Ricky Pearsall 4766->3312 (fair 3415, next season 0.0); Josh Allen 7668->7745 (fair 6320, next season 3.5); Isaiah Likely 3472->5419 (fair 2126, next season 4.4); Chris Godwin 3213->2536 (fair 1874, next season 0.0); Jahmyr Gibbs 9998->9999 (fair 8660, next season 17.7); Bijan Robinson 9814->9302 (fair 8492, next season 9.2)
+(3) next season's title odds (2026 through week 12): rank correlation page (season 1) 0.554, page (five seasons) 0.544, KTC 0.567, blend 0.565; page - KTC -0.013 (90% -0.035 to +0.007); blend - KTC -0.002 (-0.012 to +0.009)
+    pairs the page and KTC order differently, weighted by the next season's gap: page right 0.502
