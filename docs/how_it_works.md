@@ -4,6 +4,11 @@ pick after them by playoff finish, champion last. Rosters are projected as they 
 **Banked points.** Weeks already played come straight from Sleeper: each team's Max PF, record and points for. Only
 the rest of the season is simulated.
 
+**MaxPF by week.** A table of each team's MaxPF in every regular-season week, as it was or as projected, or as a
+running season total, or as its rank that week. Sleeper reports Max PF only as a season total, so each week played is
+rebuilt from Sleeper's player points for that week (the best lineup the team could have set); the check against
+Sleeper's total shows how closely they add up. Weeks still to play are the average of the simulated seasons.
+
 **Each player's level** is his expected points per game when he plays, in your league's scoring.
 - Before the season: his last three seasons, weighted by games played (older seasons count less), pulled toward the
   position's average, then adjusted for age. A rookie starts from where he went in the NFL draft: for example, a

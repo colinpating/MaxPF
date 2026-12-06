@@ -1,6 +1,6 @@
 """Run the projections for a set of Sleeper leagues and write JSON for the hub page: latest.json (this season's pick
-odds, next season's, the check against Sleeper's Max PF) and history.json (one snapshot per run, so the page can show
-how the odds moved). A league that fails keeps its previous numbers, with the error recorded.
+odds, next season's, each team's MaxPF by week, the check against Sleeper's Max PF) and history.json (one snapshot per
+run, so the page can show how the odds moved). A league that fails keeps its previous numbers, with the error recorded.
 
 usage: python3 -I tools/publish.py <config.json> <out_dir> [--mock <dir>] [--games-csv <file>] [--usage-dir <dir>]
 
@@ -21,6 +21,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, ROOT)
 from maxpf import league as lg
 from maxpf import nextseason as ns
+from maxpf.report import week_grid
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper, BASE
 
@@ -112,6 +113,10 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
     except Exception as e:
         out['trades_error'] = f'{type(e).__name__}: {e}'
         traceback.print_exc()
+    # MaxPF by week, by team: weeks played rebuilt from Sleeper's player points (Sleeper reports only the season total),
+    # weeks left the simulations' average; maxpf[i][k] is team i's MaxPF in weeks[k]
+    weeks, played, grid = week_grid(L, res)
+    out['weekly'] = {'weeks': weeks, 'played': played, 'maxpf': [[round(float(v), 1) for v in row] for row in grid]}
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}

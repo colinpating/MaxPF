@@ -126,6 +126,11 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   (draft slot and NFL years, and a boosted no-games classifier): the first version gave young picks fringe players'
   odds of no games. Whole engine, 90 paired leagues: MaxPF miss 202 to 196, bias -48 to -29, slot log score +0.021 +-
   0.018. The app needs pyarrow now (contracts).
+- Dec 6 2026 (Colin: "can you show an in season weekly view of max pf per week by team"): "MaxPF by week" in the app's
+  this-season tab, replacing the remaining-weeks table: every regular-season week by team, weeks played rebuilt from
+  Sleeper's player points (Sleeper gives Max PF only as a season total) and weeks left projected, shown per week, as a
+  running total or as the week's rank (`report.weekly_table`). Also printed by `main.py` and written to latest.json as
+  `weekly` (`tools/publish.py`); the hub page doesn't show it yet (that session couldn't reach vibe-projects-hub).
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
