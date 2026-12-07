@@ -15,7 +15,7 @@ import os
 
 from maxpf import league as lg
 from maxpf import nextseason as ns
-from maxpf.report import summary, slot_table, weekly_table
+from maxpf.report import playoff_scenarios, scenario_lines, summary, slot_table, weekly_table
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper
 
@@ -54,6 +54,13 @@ def main():
     wt = weekly_table(L, res)
     print('\nMaxPF by week (weeks played rebuilt from Sleeper\'s player points; "(proj)" = average simulated week):')
     print(wt.to_string(index=False))
+    if L.sim.reg_weeks:
+        sc = playoff_scenarios(L, res)
+        print('\nPlayoff scenarios (each way a team\'s own games can go: its playoff chance, how often; under each, the other '
+              'games that move it most; ties go to points for):')
+        for t in sorted(sc['teams'], key=lambda i: -sc['teams'][i]['p']):
+            print(f"{L.teams[t].name}: playoffs {sc['teams'][t]['p']:.0%}")
+            print('\n'.join('  ' + x for x in scenario_lines(L, sc, t)))
     print('\nRebuilt MaxPF vs Sleeper (completed weeks):')
     print(L.check.to_string(index=False))
     if a.csv:

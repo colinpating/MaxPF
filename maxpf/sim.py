@@ -69,6 +69,8 @@ class Result:
     playoffs: np.ndarray      # (n_sims, n_teams) bool
     place: np.ndarray         # (n_sims, n_teams) playoff finish (0 if missed)
     week_maxpf: np.ndarray    # (n_teams, n_weeks) mean simulated MaxPF by week
+    games: list = field(default_factory=list)   # regular-season games simulated, in week order: (week, team a, team b,
+                                                # (n_sims,) bool a won, (n_sims,) bool tied), for playoff scenarios
 
     def slot_probs(self):
         n = len(self.teams)
@@ -216,12 +218,14 @@ def _finish(teams, season, MAX, ACT, wk_index, n_sims):
     ties = np.tile([t.ties for t in teams], (n_sims, 1)).astype(float)
     pf = np.tile([t.pf for t in teams], (n_sims, 1)).astype(float)
     maxpf = np.tile([t.banked_maxpf for t in teams], (n_sims, 1)).astype(float)
+    games = []
     for w in season.reg_weeks:
         i = wk_index[w]
         a = ACT[:, i, :]
         pf += a
         maxpf += MAX[:, i, :]
         for x, y in season.schedule.get(w, []):
+            games.append((w, x, y, a[:, x] > a[:, y], a[:, x] == a[:, y]))
             wins[:, x] += a[:, x] > a[:, y]
             wins[:, y] += a[:, y] > a[:, x]
             ties[:, x] += a[:, x] == a[:, y]
@@ -263,4 +267,4 @@ def _finish(teams, season, MAX, ACT, wk_index, n_sims):
     slot[rows, order_np] = np.arange(1, T - P + 1)[None, :]
     week_maxpf = MAX.mean(0).T if len(season.weeks) else np.zeros((T, 0))
     return Result(teams=teams, n_sims=n_sims, slot=slot, maxpf=maxpf, pf=pf, wins=wins + 0.5 * ties,
-                  playoffs=playoffs, place=place, week_maxpf=week_maxpf)
+                  playoffs=playoffs, place=place, week_maxpf=week_maxpf, games=games)

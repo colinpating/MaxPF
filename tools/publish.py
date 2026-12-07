@@ -21,7 +21,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, ROOT)
 from maxpf import league as lg
 from maxpf import nextseason as ns
-from maxpf.report import week_grid
+from maxpf.report import playoff_scenarios, standings, week_grid
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper, BASE
 
@@ -119,6 +119,17 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
     weeks, played, grid = week_grid(L, res)
     out['weekly'] = {'weeks': weeks, 'played': played, 'live': L.live_week,
                      'maxpf': [[round(float(v), 1) for v in row] for row in grid]}
+    # playoff scenarios while regular-season weeks are left: the standings (record and points for, the week under way's
+    # points so far, who each team still plays), and for each team in the hunt, each way its own games can go and the
+    # other games that move its chances most (maxpf.report.playoff_scenarios)
+    if L.sim.reg_weeks:
+        try:
+            sc = playoff_scenarios(L, res)
+            out['scenarios'] = {'standings': standings(L, res), 'live': L.live_week, 'median': bool(L.sim.median_win),
+                                'divisions': L.sim.division is not None, **sc}
+        except Exception as e:
+            out['scenarios_error'] = f'{type(e).__name__}: {e}'
+            traceback.print_exc()
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
