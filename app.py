@@ -14,7 +14,7 @@ import streamlit as st
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from maxpf import league as lg
 from maxpf import nextseason as ns
-from maxpf.report import summary, slot_table, weekly_table
+from maxpf.report import playoff_scenarios, scenario_lines, standings, summary, slot_table, weekly_table
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper, BASE
 
@@ -175,6 +175,43 @@ def week_grid_view(L, res):
     st.caption(' '.join(bits))
 
 
+def scenarios_view(L, res):
+    """The standings as they stand, and for a team in the hunt, each way its own games can go and the other games that
+    move its playoff chance most."""
+    names = [t.name for t in L.teams]
+    rows = standings(L, res)
+    live = L.live_week
+    df = pd.DataFrame([{'Team': names[r['i']], 'Record': r['record'], 'PF': r['pf'],
+                        **({f'Wk {live} so far': r['now']} if live else {}),
+                        'Still to play': ', '.join(f"{names[x['opp']]} (wk {x['week']})" for x in r['left']),
+                        'Playoffs': r['playoffs']} for r in rows])
+    st.dataframe(df, hide_index=True, width='stretch', height=H, column_config={
+        'Playoffs': st.column_config.NumberColumn('Playoffs', format='percent'),
+        'PF': st.column_config.NumberColumn('PF', format='%.2f', help='Points for: ties in the standings go to it, as in Sleeper'),
+        'Team': st.column_config.TextColumn('Team', pinned=True)})
+    sc = playoff_scenarios(L, res)
+    hunt = [r['i'] for r in rows if r['i'] in sc['teams']]
+    bits = [f'In Sleeper\u2019s order: wins, then points for (PF), which breaks ties. The top {L.playoff_teams} make the playoffs'
+            + (', division winners first' if L.sim.division is not None else '') + '.']
+    if live:
+        bits.append(f'Record and PF are through week {L.last_scored}; week {live} so far counts only its final games.')
+    if L.sim.median_win:
+        bits.append('Each week also counts a win or loss against the league median, which the paths below leave out.')
+    st.caption(' '.join(bits))
+    if not hunt:
+        st.caption('Every team is in or out in the simulations already.')
+        return
+    k = st.selectbox('Scenarios for', range(len(hunt)), format_func=lambda j: names[hunt[j]], key='po_team')
+    t = hunt[k]
+    md = []
+    for line in scenario_lines(L, sc, t):
+        md.append(('    - ' + line.strip()) if line.startswith('    ') else f'- {line}')
+    st.markdown('\n'.join(md))
+    st.caption(f'{names[t]}\u2019s playoff chance for each way its own games can go, and how often that happens in the simulations; '
+               'under each, the other games that move it most (the chance if that team wins, and if it loses). Close '
+               'races come down to points for, so a win can still miss.')
+
+
 st.subheader(L.name)
 for n in L.notes:
     st.info(n)
@@ -199,6 +236,9 @@ with tab_now:
         'Exp pick': st.column_config.NumberColumn('Exp pick', format='%.1f')})
     st.markdown('**Chance of each pick**')
     pick_grid(res.slot_probs(), [t.name for t in L.teams], res.slot.mean(0))
+    if L.sim.reg_weeks:
+        st.markdown('**Playoff scenarios**')
+        scenarios_view(L, res)
     st.markdown('**MaxPF by week**')
     week_grid_view(L, res)
     with st.expander('Check against Sleeper\u2019s Max PF'):

@@ -9,6 +9,13 @@ as Sleeper scored them, and the lineups each manager set stand: only the players
 open are simulated. A player stays on a team's list for the week once his game starts, even if he's dropped or traded
 after, as Sleeper does.
 
+**Playoff scenarios.** The standings as they stand (record, points for, the week under way so far, who each team
+still plays), and for each team still in the hunt, every way its own games can go: its final record, how often that
+happens in the simulated seasons and its playoff chance then. Under each, the other games that move that chance most,
+with the chance if one side wins and if the other does; only gaps bigger than simulation noise are listed. Ties in the
+standings go to points for, as Sleeper breaks them, so a team can win and still miss. With more than three games left,
+the paths are grouped by how many the team wins.
+
 **MaxPF by week.** A table of each team's MaxPF in every regular-season week, as it was or as projected, or as a
 running season total, or as its rank that week. Sleeper reports Max PF only as a season total, so each week played is
 rebuilt from Sleeper's player points for that week (the best lineup the team could have set); the check against

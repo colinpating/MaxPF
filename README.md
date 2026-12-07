@@ -32,7 +32,7 @@ Mike Clay's ESPN projections are no longer used.
 | `maxpf/league.py` | League → simulator inputs; rebuilds each past week's MaxPF (the weekly table, and a check against Sleeper's total) |
 | `maxpf/model.py` | Player levels, uncertainty, availability, weekly scatter (reads `maxpf/params.json`) |
 | `maxpf/lineup.py` | Exact best-lineup math (MaxPF) and the lineup a manager would start |
-| `maxpf/report.py` | Tables: pick odds, chance of each pick, MaxPF by week by team (`weekly_table`) |
+| `maxpf/report.py` | Tables: pick odds, chance of each pick, MaxPF by week by team (`weekly_table`), standings and playoff scenarios (`standings`, `playoff_scenarios`) |
 | `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
 | `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
@@ -41,7 +41,7 @@ Mike Clay's ESPN projections are no longer used.
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
 | `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, values by format for your own picks, and title odds added over three seasons by league (`tools/export_rookies.py`) |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
-| `tests/` | Lineup math vs an exact solver; mock leagues built from real NFL data for end-to-end runs |
+| `tests/` | Lineup math vs an exact solver; playoff scenarios on made-up simulations; mock leagues built from real NFL data for end-to-end runs |
 
 ## Tests
 ```

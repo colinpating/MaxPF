@@ -138,6 +138,14 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   them; checked on both leagues' drops this season), the lineups as set decide the matchups, and those games count in the
   players' levels. Only the players still to play and the open matchups are simulated. Mock league, every game final:
   the week's MaxPF and started points equal the rebuild from Sleeper's lists and Sleeper's matchup points exactly.
+- Dec 7 2026 (Colin: "Show the playoff scenarios on the hub page", after asking why "win and in" was only 46%):
+  playoff scenarios (`report.playoff_scenarios`, `report.standings`, `Result.games`). The standings as they stand, and
+  for each team between 0.5% and 99.5%: each way its own games can go (every path up to three games, else by wins), how
+  often and its playoff chance then; under each, the other games that move it most, at least 3 points and three
+  standard errors apart so noise stays out. In the app's this-season tab, printed by `main.py`, and written to
+  latest.json as `scenarios`, which the hub page shows with a team picker. Super Dynasty, week 13 under way:
+  cpdodger lose 13/win 14 85% (hnlzack over kittkaneko 91% vs 72%, tmunetake over dysue 97% vs 79%), lose both 0%;
+  the miss after a win is the points-for tiebreak.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
