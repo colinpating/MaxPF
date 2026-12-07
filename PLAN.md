@@ -130,7 +130,7 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   this-season tab, replacing the remaining-weeks table: every regular-season week by team, weeks played rebuilt from
   Sleeper's player points (Sleeper gives Max PF only as a season total) and weeks left projected, shown per week, as a
   running total or as the week's rank (`report.weekly_table`). Also printed by `main.py` and written to latest.json as
-  `weekly` (`tools/publish.py`); the hub page doesn't show it yet (that session couldn't reach vibe-projects-hub).
+  `weekly` (`tools/publish.py`), which the hub page shows the same way since Dec 7 (vibe-projects-hub, `maxpf/`).
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
