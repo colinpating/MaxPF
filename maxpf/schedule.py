@@ -36,3 +36,17 @@ def byes(season, last_week=18, fetch_csv=None):
         for t, w in g.groupby(side).week:
             out.setdefault(TO_SLEEPER.get(t, t), set()).update(int(x) for x in w)
     return {t: weeks - played for t, played in out.items()}
+
+
+def kickoffs(season, week, fetch_csv=None):
+    """{Sleeper team abbreviation: kickoff (UTC datetime)} for one regular-season week; teams on bye are left out."""
+    g = games(fetch_csv)
+    g = g[(g.season == season) & (g.game_type == 'REG') & (g.week == week)]
+    out = {}
+    for r in g.itertuples():
+        if pd.isna(r.gameday) or pd.isna(r.gametime):
+            continue
+        t = pd.Timestamp(f'{r.gameday} {r.gametime}', tz='America/New_York').tz_convert('UTC').to_pydatetime()
+        for side in (r.home_team, r.away_team):
+            out[TO_SLEEPER.get(side, side)] = t
+    return out

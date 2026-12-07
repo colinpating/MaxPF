@@ -131,6 +131,13 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   Sleeper's player points (Sleeper gives Max PF only as a season total) and weeks left projected, shown per week, as a
   running total or as the week's rank (`report.weekly_table`). Also printed by `main.py` and written to latest.json as
   `weekly` (`tools/publish.py`), which the hub page shows the same way since Dec 7 (vibe-projects-hub, `maxpf/`).
+- Dec 7 2026 (Colin: "Can you run the real time for this week"): a week under way counts what's already happened
+  (`league.live_games`, `league.live_lineups`, `Season.live`, `Player.fixed`): a game is final four hours after kickoff
+  (nflverse schedule); its players score what Sleeper's live matchup lists give them (on the team's list for the week,
+  else nothing), players dropped or traded after kickoff stay on their old team's list for that week (as Sleeper keeps
+  them; checked on both leagues' drops this season), the lineups as set decide the matchups, and those games count in the
+  players' levels. Only the players still to play and the open matchups are simulated. Mock league, every game final:
+  the week's MaxPF and started points equal the rebuild from Sleeper's lists and Sleeper's matchup points exactly.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's

@@ -4,6 +4,11 @@ pick after them by playoff finish, champion last. Rosters are projected as they 
 **Banked points.** Weeks already played come straight from Sleeper: each team's Max PF, record and points for. Only
 the rest of the season is simulated.
 
+**A week under way.** Once some of the week's games are over (four hours after kickoff), those players' points count
+as Sleeper scored them, and the lineups each manager set stand: only the players still to play and the matchups still
+open are simulated. A player stays on a team's list for the week once his game starts, even if he's dropped or traded
+after, as Sleeper does.
+
 **MaxPF by week.** A table of each team's MaxPF in every regular-season week, as it was or as projected, or as a
 running season total, or as its rank that week. Sleeper reports Max PF only as a season total, so each week played is
 rebuilt from Sleeper's player points for that week (the best lineup the team could have set); the check against

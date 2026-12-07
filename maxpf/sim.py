@@ -29,6 +29,7 @@ class Player:
     week_mult: dict = None   # optional {week: multiplier on the level}, e.g. from Sleeper's projection for the next game
     miss: float = None       # optional chance of missing a game after playing one (else the tier's), e.g. next season's
                              # from his own availability (nextmodel)
+    fixed: dict = None       # optional {week: points}: what he already scored in a week under way (his game is final)
 
 
 @dataclass
@@ -53,6 +54,8 @@ class Season:
     median_win: bool = False
     fixed_points: dict = field(default_factory=dict)   # week -> started points per team, for weeks already played
     division: list = None             # division of each team (Sleeper's roster setting); None if no divisions
+    live: dict = field(default_factory=dict)   # week under way -> (points its starters have already scored, per team;
+                                               # [player indices of its starters still to play], per team)
 
 
 @dataclass
@@ -180,12 +183,16 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         for w, m in (p.week_mult or {}).items():
             if w in wk_index:
                 WM[wk_index[w], i] = m
+    FX = [(wk_index[w], i, np.float32(v)) for i, p in enumerate(players) for w, v in (p.fixed or {}).items() if w in wk_index]
+    live = {wk_index[w]: v for w, v in season.live.items() if w in wk_index}
     for s0 in range(0, n_sims, chunk):
         n = min(chunk, n_sims - s0)
         base = _base_levels(players, s0, n)
         true = _true_levels(players, base, rng).astype(np.float32)
         act = _availability(players, season, rng, n)
         scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players))) * act
+        for k, i, v in FX:                       # games already final in a week under way: what they scored
+            scores[:, k, i] = v
         expected = base[:, None, :] * WM[None] * act
         for t in range(T):
             c = team_cols[t]
@@ -194,6 +201,9 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
             mx, st = best_and_started(scores[..., c], expected[..., c], team_pos[t], slots, team_combos[t])
             MAX[s0:s0 + n, :, t] = mx
             ACT[s0:s0 + n, :, t] = st
+        for k, (done, todo) in live.items():     # a week under way: the lineups as set, final games as scored
+            for t in range(T):
+                ACT[s0:s0 + n, k, t] = done[t] + (scores[:, k, todo[t]].sum(1) if len(todo[t]) else 0)
     for w, pts in season.fixed_points.items():
         if w in wk_index:
             ACT[:, wk_index[w], :] = np.asarray(pts, np.float32)[None, :]

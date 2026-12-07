@@ -2,7 +2,7 @@
 availability, the remaining schedule, byes and the playoff format. Also rebuilds past weeks' MaxPF from Sleeper's own
 weekly points, to check the lineup rules and which players count against Sleeper's Max PF."""
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -46,6 +46,7 @@ class LeagueInputs:
     fetch_csv: object = None
     week_maxpf: dict = field(default_factory=dict)  # completed regular-season week -> each team's MaxPF that week,
                                                     # rebuilt from Sleeper's player points (Sleeper reports only totals)
+    live_week: int = None                       # the week under way, if some of its games are final (they count as scored)
 
 
 def _f(x, default=0.0):
@@ -113,8 +114,29 @@ def last_scored_week(league, state):
     return 0
 
 
-def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None, fetch_bytes=None):
-    """fetch_csv() -> NFL games CSV text and fetch_bytes(url) -> bytes replace the downloads in tests."""
+GAME_HOURS = 4          # a game counts as final this long after kickoff (overtime included)
+
+
+def live_games(client, league_id, S, week, fetch_csv=None, now=None):
+    """A week under way: (Sleeper's matchups for it, kickoffs by NFL team, the teams whose games are final). Empty
+    unless Sleeper already has points for the week and at least one game is over."""
+    if week > 18:
+        return [], {}, set()
+    mups = client.matchups(league_id, week) or []
+    if not any(_f(v) for m in mups for v in (m.get('players_points') or {}).values()):
+        return [], {}, set()
+    try:
+        kick = nfl_schedule.kickoffs(S, week, fetch_csv=fetch_csv)
+    except Exception:                       # no schedule: can't tell which games are over
+        return [], {}, set()
+    now = now or datetime.now(timezone.utc)
+    done = {t for t, k in kick.items() if now >= k + timedelta(hours=GAME_HOURS)}
+    return (mups, kick, done) if done else ([], {}, set())
+
+
+def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None, fetch_bytes=None, now=None):
+    """fetch_csv() -> NFL games CSV text and fetch_bytes(url) -> bytes replace the downloads in tests; now (UTC) says
+    which of a week under way's games are final (default: the clock)."""
     league = client.league(league_id)
     if not league:
         raise RuntimeError(f'League {league_id} not found on Sleeper.')
@@ -150,6 +172,17 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     progress('This season, week by week')
     weekly = {w: client.week_stats(S, w, final=(w < last)) for w in done_weeks}
     mups_done = {w: client.matchups(league_id, w, final=(w < last)) for w in done_weeks}
+    # the week under way: its final games count as scored (and in players' levels); the rest of it is simulated
+    live_week = max(last + 1, start_week)
+    mups_live, kick_live, done_live = live_games(client, league_id, S, live_week, fetch_csv=fetch_csv, now=now)
+    if done_live:
+        weekly[live_week] = client.week_stats(S, live_week, final=False)
+    else:
+        live_week = None
+    level_weeks = done_weeks + ([live_week] if live_week else [])
+
+    def counted(w, team):                     # weeks whose game this NFL team has finished
+        return w != live_week or team in done_live
 
     # position averages (M) in this league's scoring: last season's rostered-level pool
     pool_n = model.params()['pool_n']
@@ -256,7 +289,9 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             pre, pre_sd = model.preseason_level(pos, hist, age, M[pos], yexp, pick=pick)
             # this season so far: points, and usage-based expected points where the usage file has the game
             gw = {}
-            for w in done_weeks:
+            for w in level_weeks:
+                if not counted(w, team):
+                    continue
                 x = (weekly.get(w) or {}).get(pid)
                 if x and sc.games(x) > 0:
                     gw[w] = sc.league_points(x, scoring)
@@ -274,7 +309,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 pf, run0 = model.first_game(status, pos, tier)
             else:
                 pf, run0 = model.first_game(None, pos, tier)
-                team_weeks = [w for w in done_weeks if team and w not in bye.get(team, set())]
+                team_weeks = [w for w in level_weeks if team and w not in bye.get(team, set()) and counted(w, team)]
                 run = 0
                 for w in reversed(team_weeks):
                     if w in gw:
@@ -317,6 +352,13 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             row['Next game'] = round(pl.level * nxt, 1)
         if ok:
             notes.append(f"Sleeper's projections for week {last + 1} are blended in for {len(ok)} players without an injury tag.")
+
+    live = {}
+    if live_week:
+        live = live_lineups(players, mups_live, kick_live, done_live, live_week, rid_index, db, M)
+        n_games, n_done = len(kick_live) // 2, len(done_live) // 2
+        notes.append(f'Week {live_week} is under way: {n_done} of {n_games} games are final, so those players\u2019 points '
+                     'count as scored and the lineups stand as set; the rest of the week is simulated.')
 
     with_games = [x for x in prow if x['Games'] and x['Pos'] in model.CORE]
     if use_x and with_games:
@@ -394,7 +436,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     if int(st.get('divisions') or 0) > 1:
         division = [int((r.get('settings') or {}).get('division') or 0) for r in rosters]
     season = Season(weeks=weeks, reg_weeks=reg_left, schedule=schedule, byes=bye, playoff_teams=P, playoff_rounds=rounds,
-                    median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division)
+                    median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division, live=live)
 
     picks = {}
     try:
@@ -414,7 +456,44 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     return LeagueInputs(league_id, league.get('name') or 'League', S, players, teams, slots, season, last, reg_end, P,
                         pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
                         draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt,
-                        fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv, week_maxpf=week_maxpf)
+                        fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv, week_maxpf=week_maxpf,
+                        live_week=live_week)
+
+
+def live_lineups(players, mups, kick, done, week, rid_index, db, M):
+    """A week under way. Each player whose game is over (or who has no game) gets what he scored, from Sleeper's list of
+    the team's players for the week; one who isn't on the team's list scores nothing for it. Sleeper keeps a player on
+    the list once his game starts, even if he's dropped or traded after, so players on a list but no longer on the
+    roster are added, for that week only. Returns {week: (points the team's starters already scored, [indices of its
+    starters still to play])}, the started lineup as set (adds `players` in place)."""
+    def over(pid):
+        team = player_info(pid, db)[1]
+        return not team or team not in kick or team in done
+    lists = {rid_index[m['roster_id']]: m for m in mups if m.get('roster_id') in rid_index}
+    idx = {(pl.pid, pl.owner): j for j, pl in enumerate(players)}
+    for pl in players:
+        if over(pl.pid):
+            m = lists.get(pl.owner) or {}
+            on = pl.pid in (m.get('players') or [])
+            pl.fixed = {week: _f((m.get('players_points') or {}).get(pl.pid)) if on else 0.0}
+    done_pts, todo = np.zeros(len(rid_index)), [[] for _ in rid_index]
+    for i, m in lists.items():
+        pts = m.get('players_points') or {}
+        for pid in m.get('players') or []:
+            if (pid, i) not in idx and over(pid):
+                pos, _, name, _ = player_info(pid, db)
+                if pos in model.SUPPORTED:
+                    idx[(pid, i)] = len(players)
+                    players.append(Player(pid, name, pos, '', i, 0.0, 0.0, model.tier_of(pos, 0.0, M[pos]),
+                                          fixed={week: _f(pts.get(pid))}))
+        for pid in m.get('starters') or []:
+            if not pid or pid == '0':
+                continue
+            if over(pid) or (pid, i) not in idx:
+                done_pts[i] += _f(pts.get(pid))
+            else:
+                todo[i].append(idx[(pid, i)])
+    return {week: (done_pts, [np.array(t, int) for t in todo])}
 
 
 def rebuild_check(rosters, names, mups, db, slots, reg_end, rid_index):

@@ -161,6 +161,8 @@ def week_grid_view(L, res):
                     'points (Sleeper reports Max PF only as a season total).')
     if proj:
         bits.append('(proj) weeks, in grey: the average of the simulated seasons, byes and injuries included.')
+    if L.live_week:
+        bits.append(f'Week {L.live_week} (live) is under way: games already final count as scored, the rest is simulated.')
     if view == 'total' and played and proj:
         bits.append('Projected weeks run on from Sleeper\u2019s own total, as the pick odds do.')
     if view == 'rank':
@@ -180,7 +182,11 @@ tab_now, tab_next = st.tabs([f'{L.season + 1} draft (this season)', f'{L.season 
 
 with tab_now:
     left = list(L.sim.reg_weeks)
-    if left:
+    if left and L.live_week:
+        st.caption(f'Banked through week {L.last_scored}; week {L.live_week} under way (its final games as scored); '
+                   f'simulating the rest of weeks {left[0]}–{left[-1]} and the playoffs '
+                   f'({res.n_sims:,} seasons). {L.playoff_teams} playoff teams; slots: {L.slots.label()}.')
+    elif left:
         st.caption(f'Banked through week {L.last_scored}; simulating weeks {left[0]}–{left[-1]} and the playoffs '
                    f'({res.n_sims:,} seasons). {L.playoff_teams} playoff teams; slots: {L.slots.label()}.')
     else:

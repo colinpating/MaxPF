@@ -114,9 +114,11 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
         out['trades_error'] = f'{type(e).__name__}: {e}'
         traceback.print_exc()
     # MaxPF by week, by team: weeks played rebuilt from Sleeper's player points (Sleeper reports only the season total),
-    # weeks left the simulations' average; maxpf[i][k] is team i's MaxPF in weeks[k]
+    # weeks left the simulations' average (`live`: the week under way, its final games as scored); maxpf[i][k] is team
+    # i's MaxPF in weeks[k]
     weeks, played, grid = week_grid(L, res)
-    out['weekly'] = {'weeks': weeks, 'played': played, 'maxpf': [[round(float(v), 1) for v in row] for row in grid]}
+    out['weekly'] = {'weeks': weeks, 'played': played, 'live': L.live_week,
+                     'maxpf': [[round(float(v), 1) for v in row] for row in grid]}
     ck = L.check
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
