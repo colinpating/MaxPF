@@ -44,6 +44,8 @@ class LeagueInputs:
     fa_raw: list = field(default_factory=list)  # the unrostered players behind waiver_next, shaped like raw
     fetch: object = None                        # fetch(url) -> bytes and fetch_csv() -> NFL games CSV, as load got them
     fetch_csv: object = None
+    week_maxpf: dict = field(default_factory=dict)  # completed regular-season week -> each team's MaxPF that week,
+                                                    # rebuilt from Sleeper's player points (Sleeper reports only totals)
 
 
 def _f(x, default=0.0):
@@ -188,7 +190,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     # lists (to check the lineup rules), and see whether IR and taxi players are on the latest list.
     reserve_ids = {pid for r in rosters for pid in (r.get('reserve') or [])}
     taxi_ids = {pid for r in rosters for pid in (r.get('taxi') or [])}
-    check = rebuild_check(rosters, names, mups_done, db, slots, reg_end, rid_index)
+    check, week_maxpf = rebuild_check(rosters, names, mups_done, db, slots, reg_end, rid_index)
     listed_now = set()
     for w in sorted(mups_done, reverse=True)[:1]:
         listed_now = {pid for m in mups_done[w] or [] for pid in (m.get('players') or [])}
@@ -412,15 +414,18 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     return LeagueInputs(league_id, league.get('name') or 'League', S, players, teams, slots, season, last, reg_end, P,
                         pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
                         draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt,
-                        fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv)
+                        fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv, week_maxpf=week_maxpf)
 
 
 def rebuild_check(rosters, names, mups, db, slots, reg_end, rid_index):
     """Rebuild each team's MaxPF for completed regular-season weeks from Sleeper's weekly player lists and per-player
-    points, with this tool's lineup math. A gap near zero means the lineup rules match Sleeper's Max PF."""
+    points, with this tool's lineup math. A gap near zero means the lineup rules match Sleeper's Max PF. Returns the
+    check table and {week: each team's MaxPF that week} (Sleeper reports Max PF only as a season total)."""
     tot = np.zeros(len(rosters))
     weeks = [w for w in mups if w <= reg_end]
-    for w in weeks:
+    by_week = {}
+    for w in sorted(weeks):
+        wk = np.zeros(len(rosters))
         for m in mups[w] or []:
             i = rid_index.get(m.get('roster_id'))
             if i is None:
@@ -435,10 +440,12 @@ def rebuild_check(rosters, names, mups, db, slots, reg_end, rid_index):
             pos_idx = {k: np.array(v, int) for k, v in pos_idx.items()}
             combos = count_vectors(slots, {k: len(v) for k, v in pos_idx.items()})
             best, _ = best_and_started(sc_[None, :], sc_[None, :], pos_idx, slots, combos)
-            tot[i] += best[0]
+            wk[i] += best[0]
+        by_week[w] = [round(float(x), 2) for x in wk]
+        tot += wk
     sleeper = np.array([_f((r.get('settings') or {}).get('ppts')) + _f((r.get('settings') or {}).get('ppts_decimal')) / 100
                         for r in rosters])
     check = pd.DataFrame({'Team': names, 'Sleeper Max PF': sleeper.round(2), 'Rebuilt': tot.round(2)})
     check['Gap'] = (check['Rebuilt'] - check['Sleeper Max PF']).round(2)
     check.attrs['weeks'] = len(weeks)
-    return check
+    return check, by_week

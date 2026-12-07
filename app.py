@@ -14,7 +14,7 @@ import streamlit as st
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from maxpf import league as lg
 from maxpf import nextseason as ns
-from maxpf.report import summary, slot_table
+from maxpf.report import summary, slot_table, weekly_table
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper, BASE
 
@@ -127,6 +127,52 @@ def pick_grid(probs, names, exp):
                  hide_index=True, width='stretch', height=H)
 
 
+def week_shade(col, low_is_more=False):
+    """Darker = more MaxPF, compared within the column (one week, or one season total)."""
+    v = col.astype(float)
+    span = v.max() - v.min()
+    f = (v - v.min()) / span if span > 0 else v * 0 + 0.5
+    if low_is_more:
+        f = 1 - f
+    return [f'background-color: rgba(56, 139, 253, {0.05 + 0.6 * x:.2f})' for x in f]
+
+
+WEEK_VIEWS = {'MaxPF each week': 'week', 'Season total to date': 'total', 'Rank in the week': 'rank'}
+
+
+def week_grid_view(L, res):
+    pick = st.radio('MaxPF by week', list(WEEK_VIEWS), horizontal=True, key='wk_view', label_visibility='collapsed')
+    view = WEEK_VIEWS[pick]
+    df = weekly_table(L, res, view)
+    proj = df.attrs['proj_cols']
+    wk_cols = [c for c in df.columns if c.startswith('Wk ')]
+    tot_cols = ['So far', 'Proj MaxPF']
+    sty = df.style.format({**{c: ('{:.0f}' if view == 'rank' else '{:,.1f}') for c in wk_cols},
+                           **{c: '{:,.1f}' for c in tot_cols}})
+    sty = sty.apply(week_shade, subset=wk_cols, low_is_more=view == 'rank').apply(week_shade, subset=tot_cols)
+    if proj:                                            # projected weeks in muted text (the grid ignores italics)
+        sty = sty.map(lambda _: 'color: #9ca3af', subset=proj)
+    st.dataframe(sty, hide_index=True, width='stretch', height=H,
+                 column_config={'Team': st.column_config.TextColumn('Team', pinned=True)})
+    played = [c for c in wk_cols if c not in proj]
+    bits = []
+    if played:
+        bits.append('Weeks played: the best lineup each team could have set that week, rebuilt from Sleeper\u2019s player '
+                    'points (Sleeper reports Max PF only as a season total).')
+    if proj:
+        bits.append('(proj) weeks, in grey: the average of the simulated seasons, byes and injuries included.')
+    if view == 'total' and played and proj:
+        bits.append('Projected weeks run on from Sleeper\u2019s own total, as the pick odds do.')
+    if view == 'rank':
+        bits.append('1 = the league\u2019s highest MaxPF that week.')
+    bits.append('Shading compares teams within each column; darker is more MaxPF. Lowest projected MaxPF first.')
+    off = L.check[L.check['Gap'].abs() >= 0.5] if played and len(L.check) else L.check.iloc[:0]
+    if len(off):
+        bits.append('Rebuilt weeks don\u2019t add up exactly to Sleeper\u2019s total for ' +
+                    ', '.join(f'{t} ({g:+.1f})' for t, g in zip(off['Team'], off['Gap'])) + '; see the check below.')
+    st.caption(' '.join(bits))
+
+
 st.subheader(L.name)
 for n in L.notes:
     st.info(n)
@@ -147,16 +193,8 @@ with tab_now:
         'Exp pick': st.column_config.NumberColumn('Exp pick', format='%.1f')})
     st.markdown('**Chance of each pick**')
     pick_grid(res.slot_probs(), [t.name for t in L.teams], res.slot.mean(0))
-    with st.expander('MaxPF by week, rest of the season'):
-        if left:
-            idx = [L.sim.weeks.index(w) for w in left]
-            dfw = pd.DataFrame(res.week_maxpf[:, idx].round(1), columns=[f'Wk {w}' for w in left])
-            dfw.insert(0, 'Team', [t.name for t in L.teams])
-            dfw['Banked'] = [round(t.banked_maxpf, 1) for t in L.teams]
-            st.dataframe(dfw, hide_index=True, width='stretch', height=H)
-            st.caption('Average simulated MaxPF per remaining week. Byes and injuries are in these.')
-        else:
-            st.write('No regular-season weeks left.')
+    st.markdown('**MaxPF by week**')
+    week_grid_view(L, res)
     with st.expander('Check against Sleeper\u2019s Max PF'):
         ck = L.check
         st.caption(f"Each team's MaxPF rebuilt from Sleeper's weekly player points over {ck.attrs.get('weeks', 0)} completed "

@@ -29,9 +29,10 @@ Mike Clay's ESPN projections are no longer used.
 | Path | What it does |
 | --- | --- |
 | `maxpf/sleeper.py` | Sleeper API client (small disk cache in `cache/`) |
-| `maxpf/league.py` | League → simulator inputs; rebuilds past weeks' MaxPF to check against Sleeper |
+| `maxpf/league.py` | League → simulator inputs; rebuilds each past week's MaxPF (the weekly table, and a check against Sleeper's total) |
 | `maxpf/model.py` | Player levels, uncertainty, availability, weekly scatter (reads `maxpf/params.json`) |
 | `maxpf/lineup.py` | Exact best-lineup math (MaxPF) and the lineup a manager would start |
+| `maxpf/report.py` | Tables: pick odds, chance of each pick, MaxPF by week by team (`weekly_table`) |
 | `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
 | `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |

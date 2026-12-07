@@ -15,7 +15,7 @@ import os
 
 from maxpf import league as lg
 from maxpf import nextseason as ns
-from maxpf.report import summary, slot_table
+from maxpf.report import summary, slot_table, weekly_table
 from maxpf.sim import simulate
 from maxpf.sleeper import Sleeper
 
@@ -51,6 +51,9 @@ def main():
     print(S.to_string(index=False))
     print('\nChance of each pick:')
     print(slot_table(L, res).round(2).to_string(index=False))
+    wt = weekly_table(L, res)
+    print('\nMaxPF by week (weeks played rebuilt from Sleeper\'s player points; "(proj)" = average simulated week):')
+    print(wt.to_string(index=False))
     print('\nRebuilt MaxPF vs Sleeper (completed weeks):')
     print(L.check.to_string(index=False))
     if a.csv:
