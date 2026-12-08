@@ -822,6 +822,14 @@ page). Held out as every test (trade accuracy against the page, Super Dynasty th
 Fixing the slow runs on the way: two builds at once ran four to ten times slower than one because LightGBM's threads
 spin while waiting; `OMP_WAIT_POLICY=PASSIVE` brings a full held-out build back to about two minutes.
 
+## Three cards in place of the switch (Dec 8; Colin: "I think we can have a list view also available in team view ... Maybe 3 separate cards")
+The players table, title odds by team and the KTC chart are now three cards one after another under the trade, each with
+its own heading, instead of one card switching between them, so the player list and the team view are both on the page.
+The table and the chart share the Players filters (a position filters the chart; a team or search highlights its players);
+title odds by team follows the league and its season buttons. The table shows the first 50 rows of what's filtered (25 on
+a phone) with a button for the rest, so the two cards below stay a short scroll away; a team's roster or a search fits
+under it. The "KTC vs. title odds chart" link at the top jumps to the chart card.
+
 ## Title odds by team (Dec 1; Colin: "Want a team level agg view comparison of each on total title odds in the ktc redux")
 A "Teams" switch beside the players table and the KTC chart: each team's title odds the way the trade box scores a trade
 (every season, the best lineup the league's slots allow from its players and picks, its four best backups a quarter),
