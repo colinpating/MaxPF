@@ -164,8 +164,12 @@ def week_arrays(S, P, weeks):
 def waiver_line(owner, pos, pts, exp):
     """In-season pickups (Dec 8, 2026; Colin, on the replay rosters): each week, the free agent a team short at a position
     could pick up there, the WAIVER_RANK[position]-th best undrafted player by that week's projection among those who play
-    (other teams claim too, so not the very best; fit/waiver_history.py sets the ranks from the leagues' real pickups). Every team can start him in place of its own players, chosen by projection
-    like them. Returns his points and projection, (weeks, positions in POS order)."""
+    (other teams claim too, so not the very best). Every team can start him in place of its own players, chosen by
+    projection like them. Set the ranks so replay teams start a pickup about as often as real teams do
+    (fit/waiver_usage.py): matching the projections of the pickups real teams started (fit/waiver_history.py) put the
+    1QB QB pickup at the best free agent, and replay teams then started a waiver QB 26 times per 100 team-weeks, against
+    4 in Die Nasty. By usage (points from started pickups per team-week): 1QB QB:5,RB:7,WR:6,TE:8; superflex
+    QB:4,RB:8,WR:5,TE:12. Returns his points and projection, (weeks, positions in POS order)."""
     W = pts.shape[0]
     wp, we = np.zeros((W, len(POS))), np.zeros((W, len(POS)))
     for j, p in enumerate(POS):
