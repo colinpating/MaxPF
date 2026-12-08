@@ -48,6 +48,8 @@ TE_BONUS, PPR = float(C.get('te_bonus', 0.0)), float(C.get('ppr', 0.5))
 ROSTERS = [{p: int(r.get(p, 0)) for p in POS} for r in C['rosters']]
 REPL_N = {'QB': 2 * NT if any('QB' in f for f in SLOTS.flex) else NT, 'RB': 3 * NT, 'WR': 7 * NT // 2, 'TE': NT + NT // 6}
 NOISE = 1.5                     # draft-value noise, points a game
+WAIVERS = os.environ.get('CL_WAIVERS', '0') == '1'     # in-season pickups (Dec 8, 2026): see waiver_line
+WAIVER_RANK = int(os.environ.get('CL_WAIVER_RANK', '3'))
 SLEEPER_FROM = 2020
 W_NEXT = {p: v['w_next'] for p, v in model.params()['sleeper_next'].items()}
 STAT = {'pass_yd': 0.04, 'pass_td': 4, 'pass_int': -2, 'pass_2pt': 2, 'rush_yd': 0.1, 'rush_td': 6, 'rush_2pt': 2,
@@ -158,6 +160,23 @@ def week_arrays(S, P, weeks):
     return pts, played, exp * played
 
 
+def waiver_line(owner, pos, pts, exp):
+    """In-season pickups (Dec 8, 2026; Colin, on the replay rosters): each week, the free agent a team short at a position
+    could pick up there, the WAIVER_RANK-th best undrafted player by that week's projection among those who play (other
+    teams claim too, so not the very best). Every team can start him in place of its own players, chosen by projection
+    like them. Returns his points and projection, (weeks, positions in POS order)."""
+    W = pts.shape[0]
+    wp, we = np.zeros((W, len(POS))), np.zeros((W, len(POS)))
+    for j, p in enumerate(POS):
+        free = np.where((owner < 0) & (pos == p))[0]
+        if not len(free):
+            continue
+        e = exp[:, free]
+        pick = np.argsort(-e, axis=1, kind='stable')[:, min(WAIVER_RANK, len(free)) - 1]
+        we[:, j] = e[np.arange(W), pick]; wp[:, j] = pts[np.arange(W), free[pick]]
+    return wp, we
+
+
 def draft(P, rng):
     """Snake draft on preseason value with some noise; each team fills the position counts of one real team."""
     quota = [dict(ROSTERS[k]) for k in rng.permutation(len(ROSTERS))[:NT]]
@@ -250,9 +269,14 @@ def run_season(S):
     for _ in range(D):
         owner = draft(P, rng)
         teams = [np.where(owner == t)[0] for t in range(NT)]
+        PT, EX, PS = pts, exp, pos
+        if WAIVERS:                                              # each team also holds this week's pickup at each position
+            wp, we = waiver_line(owner, pos, pts, exp)
+            PT, EX, PS = np.concatenate([pts, wp], 1), np.concatenate([exp, we], 1), np.concatenate([pos, np.array(POS)])
+            teams = [np.concatenate([tm, np.arange(len(pos), len(pos) + len(POS))]) for tm in teams]
         MAX0, ACT0 = np.zeros((W, NT)), np.zeros((W, NT))
         for t in range(NT):
-            m, a = lineups(teams[t], pos, pts, exp)
+            m, a = lineups(teams[t], PS, PT, EX)
             MAX0[:, t], ACT0[:, t] = m[0], a[0]
         u = owner[xi]
         tgt = rng.integers(0, NT, nX)
@@ -270,11 +294,11 @@ def run_season(S):
                     zero = np.array([np.where(cols == xi[j])[0][0] for j in sel])
                     w_i = wv[p]
                     ext = (p, np.repeat(pts[None, :, w_i], len(sel), 0), np.repeat(exp[None, :, w_i], len(sel), 0)) if w_i is not None else None
-                    m, a = lineups(cols, pos, pts, exp, extra=ext, zero=zero)
+                    m, a = lineups(cols, PS, PT, EX, extra=ext, zero=zero)
                     MAX_u[sel], ACT_u[sel] = m, a
                 sel = np.where((tgt == t) & (u != t) & (pos[xi] == p))[0]
                 if len(sel):
-                    m, a = lineups(teams[t], pos, pts, exp, extra=(p, pts[:, xi[sel]].T, exp[:, xi[sel]].T))
+                    m, a = lineups(teams[t], PS, PT, EX, extra=(p, pts[:, xi[sel]].T, exp[:, xi[sel]].T))
                     MAX_t[sel], ACT_t[sel] = m, a
         rows = np.arange(nX)
         A_act = np.repeat(ACT0[None], nX, 0); A_max = np.repeat(MAX0[None], nX, 0)
@@ -355,6 +379,6 @@ if __name__ == '__main__':
     res = summarize(T)
     res['league'] = {k: v for k, v in C.items() if k != 'rosters'}
     res['rosters_per_team'] = {p: float(np.mean([r[p] for r in ROSTERS])) for p in POS}
-    res['runs'] = dict(seasons=SEASONS, drafts=D, schedules=K, player_seasons=int(len(T)))
+    res['runs'] = dict(seasons=SEASONS, drafts=D, schedules=K, player_seasons=int(len(T)), waivers=WAIVERS, waiver_rank=WAIVER_RANK if WAIVERS else None)
     json.dump(res, open(OUT + '.json', 'w'), indent=1)
     print(json.dumps({k: {p: round(v['est'], 2) for p, v in res[k].items()} for k in ('started', 'maxpf', 'title', 'title_linear')}, indent=1))
