@@ -1,0 +1,32 @@
+# Saves the history of cpdodger's Sleeper leagues (every season, each week's rosters and starters, every waiver and
+# free-agent add and drop) to the "data-league" branch, for setting the replays' waiver pickups from what the leagues'
+# managers actually did (tools/collect_league_history.py). Runs when the script or this file changes, or on demand.
+name: Collect league history
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['tools/collect_league_history.py', '.github/workflows/collect-league-history.yml']
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Download the leagues' history
+        run: python -I tools/collect_league_history.py cpdodger /tmp/league_history
+      - name: Save to the data-league branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan data-league
+          git rm -rf -q .
+          cp /tmp/league_history/* .
+          git add leagues.csv weeks.csv.gz transactions.csv.gz
+          git commit -q -m "League history (cpdodger's Sleeper leagues)"
+          git push -f origin data-league
