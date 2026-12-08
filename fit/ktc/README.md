@@ -49,7 +49,9 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   went on to 0.75 of theirs in both leagues) and TEs (0.78 Super Dynasty, 0.85 Die Nasty) and low for QBs (1.25,
   1.73); RBs about right (1.07, 1.03). Over three seasons (2015-23) the WR and TE tilt was smaller (WR 0.90, 0.82; TE
   0.97, 1.06) and the QB one the same (1.24, 1.76). The prospect model turns value into title odds with one curve per
-  league for every position, so this is where a fix would go.
+  league for every position. A factor per position on that curve, tested the same day (its explore/title_position.py),
+  evens the positions out held out but makes players' title odds less accurate (squared error +5% in both leagues), so
+  it stays out; the page notes the gap.
 
 ## MaxPF's season weights (Dec 1; `weights_test.py`, `dynasty_title.py --weights=321` for the old)
 
