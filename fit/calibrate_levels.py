@@ -49,7 +49,8 @@ ROSTERS = [{p: int(r.get(p, 0)) for p in POS} for r in C['rosters']]
 REPL_N = {'QB': 2 * NT if any('QB' in f for f in SLOTS.flex) else NT, 'RB': 3 * NT, 'WR': 7 * NT // 2, 'TE': NT + NT // 6}
 NOISE = 1.5                     # draft-value noise, points a game
 WAIVERS = os.environ.get('CL_WAIVERS', '0') == '1'     # in-season pickups (Dec 8, 2026): see waiver_line
-WAIVER_RANK = int(os.environ.get('CL_WAIVER_RANK', '3'))
+_wr = os.environ.get('CL_WAIVER_RANK', '3')   # one rank for every position, or by position: QB:1,RB:6,WR:6,TE:5
+WAIVER_RANK = {p: int(v) for p, v in (x.split(':') for x in _wr.split(','))} if ':' in _wr else {p: int(_wr) for p in ('QB', 'RB', 'WR', 'TE')}
 SLEEPER_FROM = 2020
 W_NEXT = {p: v['w_next'] for p, v in model.params()['sleeper_next'].items()}
 STAT = {'pass_yd': 0.04, 'pass_td': 4, 'pass_int': -2, 'pass_2pt': 2, 'rush_yd': 0.1, 'rush_td': 6, 'rush_2pt': 2,
@@ -162,8 +163,8 @@ def week_arrays(S, P, weeks):
 
 def waiver_line(owner, pos, pts, exp):
     """In-season pickups (Dec 8, 2026; Colin, on the replay rosters): each week, the free agent a team short at a position
-    could pick up there, the WAIVER_RANK-th best undrafted player by that week's projection among those who play (other
-    teams claim too, so not the very best). Every team can start him in place of its own players, chosen by projection
+    could pick up there, the WAIVER_RANK[position]-th best undrafted player by that week's projection among those who play
+    (other teams claim too, so not the very best; fit/waiver_history.py sets the ranks from the leagues' real pickups). Every team can start him in place of its own players, chosen by projection
     like them. Returns his points and projection, (weeks, positions in POS order)."""
     W = pts.shape[0]
     wp, we = np.zeros((W, len(POS))), np.zeros((W, len(POS)))
@@ -172,7 +173,7 @@ def waiver_line(owner, pos, pts, exp):
         if not len(free):
             continue
         e = exp[:, free]
-        pick = np.argsort(-e, axis=1, kind='stable')[:, min(WAIVER_RANK, len(free)) - 1]
+        pick = np.argsort(-e, axis=1, kind='stable')[:, min(WAIVER_RANK[p], len(free)) - 1]
         we[:, j] = e[np.arange(W), pick]; wp[:, j] = pts[np.arange(W), free[pick]]
     return wp, we
 
