@@ -29,6 +29,28 @@ then went back: the same curve was tested as the prospect model's target that af
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
 
+## The prospect model on five seasons (Dec 8; Colin, of the prospect model's five-season numbers: "Everywhere?")
+- The NFL prospect model's target became a player's first five NFL seasons, each after the first counting 8% less (the
+  discount here), on Dec 7 (its NEXT_STEPS.md). Its title odds cover that window now, so the page takes them as they
+  are. A 2027 pick spreads its player's five-season number over 2027-31 by how past rookies' value ran season by season
+  at his position (first four rounds of the rebuilt drafts: each season against the five together, discounted, so the
+  discounted seasons add back up to the model's number), in place of three seasons plus seasons 4 and 5 from past
+  rookies. 2025-26 rookies with fewer than 4 NFL games spread theirs by `rookie_shares_<league>.json`, each season now
+  against the first five together, discounted (refitted; the old shares rescaled, to within 0.0001).
+- MaxPF's data/prospect_model_2027.csv was re-exported with them (five-season values and title odds, and the prospect
+  model's Dec 7 board: 95 prospects, real birth dates), and data/rookies_2027.csv with its NFL slots (the consensus
+  order is unchanged and matches the prospect model's 2027 class tab).
+- The Dec 8 build (which also adds week 13's games): 2027 picks in discounted five-season title odds, Super Dynasty
+  1.01 19.0 -> 19.8, 1.02 10.7 -> 10.8, the rest of round 1 up 0.2 to 0.6, all 48 spots +4.7%; Die Nasty 1.01 18.1 ->
+  19.8, 1.03 9.4 -> 10.7, all +5.9%. 2028 picks don't change. The rookies valued from the prospect model moved under a
+  point (Ty Simpson 4.0 -> 5.0 in Super Dynasty; most others down 0.1 to 0.4).
+- Past classes on five seasons (2015-21 in the replays), the model's title odds against what the replays measured:
+  about right on average (1.00 in both leagues), but by position its 20 highest projections ran high for WRs (they
+  went on to 0.75 of theirs in both leagues) and TEs (0.78 Super Dynasty, 0.85 Die Nasty) and low for QBs (1.25,
+  1.73); RBs about right (1.07, 1.03). Over three seasons (2015-23) the WR and TE tilt was smaller (WR 0.90, 0.82; TE
+  0.97, 1.06) and the QB one the same (1.24, 1.76). The prospect model turns value into title odds with one curve per
+  league for every position, so this is where a fix would go.
+
 ## MaxPF's season weights (Dec 1; `weights_test.py`, `dynasty_title.py --weights=321` for the old)
 
 Colin asked whether MaxPF weights past seasons differently from the trade check and whether that's justified (MaxPF's
@@ -385,7 +407,7 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 - Rookies (Nov 30, Colin: "fix Mendoza and rookie problems... blend in prospect profile, draft capital, rookie draft
   slot and then blend in actual perf so far over time"): 2025 and 2026 draftees with fewer than 4 NFL games take the
   prospect model's projection (`prospect_recent.py` -> `prospect_recent_2026-11-30.csv`: college production, age and
-  NFL draft slot, title odds over the first three seasons), spread over 2027-31 by how players drafted 2010-2018 at
+  NFL draft slot, title odds over the first three seasons; five, discounted, since Dec 8), spread over 2027-31 by how players drafted 2010-2018 at
   the position spread their value over their first seven seasons (`rookie_shares.py` -> `rookie_shares_<league>.json`).
   25 players in Super Dynasty and 18 in Die Nasty (Mendoza 7.4, Jordyn Tyson 12.0). From 4 games on, NFL play: a
   blend fading from the prospect model as games pile up (its weight k / (k + weighted games)) was tested held out on
@@ -587,14 +609,16 @@ A pick is worth the title odds its player adds over his first seasons inside 202
 2028 pick). Its spot follows the MaxPF page's odds of each team's draft slot (now.probs for 2027, next.probs for 2028;
 both leagues draft the same order every round).
 
-- 2027 picks (Colin: use the prospect model): the prospect model's title odds over three NFL seasons for the 2027 class,
+- 2027 picks (Colin: use the prospect model): the prospect model's title odds for the 2027 class over five NFL seasons,
+  each after the first counting 8% less (since Dec 8; three seasons before, with seasons 4 and 5 from past rookies),
   the same numbers as its dashboard and the MaxPF page's rookie table (data/prospect_model_2027.csv: its projection
   carried to title odds by its own curve fitted to the same replays), in the consensus rookie order
   (data/rookies_2027.csv, the order the MaxPF 2027 projection uses), averaged over 4,000 simulated drafts in which a
-  player's spot strays from his average rank by 0.5 + 0.2 x that rank. Seasons 4 and 5 come from past rookies at the
-  same position (first four rounds of the rebuilt drafts below). Players the model has no projection for take the past
-  average at their position and projected NFL slot. On past classes (2013-23) the model was about right on average and
-  about 10% low on its 20 highest projections at QB, RB and WR.
+  player's spot strays from his average rank by 0.5 + 0.2 x that rank. Each of the five seasons takes its share from
+  past rookies at the same position (first four rounds of the rebuilt drafts below). Players the model has no
+  projection for take the past average at their position and projected NFL slot. On past classes the model was about
+  right on average, with its top projections high for WRs and TEs and low for QBs (above, Dec 8; on three seasons,
+  2013-23, it had been about 10% low on its 20 highest projections at QB, RB and WR).
 - 2028 picks (no class to project yet): past rookie drafts rebuilt from the NFL classes of 2013-2021. Each class's QBs,
   RBs, WRs and TEs, at the position they were drafted at (nflverse draft_picks; the players file lists today's, so
   Cordarrelle Patterson shows as an RB there), go in the order real rookie drafts give their position and NFL draft

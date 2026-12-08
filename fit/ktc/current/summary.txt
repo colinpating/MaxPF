@@ -1,7 +1,9 @@
-Trade check rebuilt Dec 2: NFL through week 12, rosters as of Dec 1, KTC as of Dec 2.
+Trade check rebuilt Dec 8: NFL through week 13, rosters as of Dec 7, KTC as of Dec 7.
 Super Dynasty:
-  your players, 1+ point of 2027-31 title odds: none moved that much
-  biggest moves in the league: no player moved half a point
+  your players, 1+ point of 2027-31 title odds: KC Concepcion Jr. 7.1 -> 9.0; Jonah Coleman 11.3 -> 12.3
+  biggest moves in the league: Carnell Tate 9.2 -> 14.4 (The Strib Club); Antonio Williams 12.8 -> 8.3 (Jojigly); Eli Stowers 5.3 -> 1.1 (kittkaneko); Omarion Hampton 12.2 -> 8.7 (kittkaneko); De'Von Achane 10.4 -> 7.2 (dysue)
+  your roster: added Kedon Slovis, Sean Tucker
 Die Nasty 🤮:
-  your players, 1+ point of 2027-31 title odds: none moved that much
-  biggest moves in the league: Antonio Williams 12.4 -> 13.3 (kmunes); Luther Burden III 8.9 -> 8.4 (cpdodger)
+  your players, 1+ point of 2027-31 title odds: Carnell Tate 8.8 -> 14.3; Matthew Golden 12.5 -> 14.6; Parker Washington 6.9 -> 8.8; KC Concepcion Jr. 6.6 -> 8.4; Cam Skattebo 6.5 -> 4.8; Luther Burden III 8.4 -> 9.8
+  biggest moves in the league: Carnell Tate 8.8 -> 14.3 (cpdodger); Antonio Williams 13.3 -> 8.3 (kmunes); Omarion Hampton 11.6 -> 8.4 (Ned Destroyer); Drake London 9.2 -> 11.8 (Perpetual Tank); Germie Bernard 5.7 -> 3.1 (Tanking Again?)
+  your roster: added Raheim Sanders

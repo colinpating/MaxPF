@@ -7,12 +7,14 @@ Every season is in the title odds the replays measured, like the players on the 
 measured levels at the straight-line rate, scaled by position to what the replays measured for drafted rookies'
 seasons (--curve: the replays' big-season curve instead, curve.py; tested and not adopted, see dynasty_title.py).
 
-2027 picks: the prospect model's title odds for the 2027 class over three NFL seasons (data/prospect_model_2027.csv,
-from its own curve fitted to the same replays), taken in the consensus rookie order (data/rookies_2027.csv, the order the MaxPF
-2027 projection uses). Each spot's value averages 4,000 simulated drafts in which the order moves around the consensus
-by a spread that grows down the board (0.5 + 0.2 x average rank). Seasons 4 and 5 come from past rookies at the same position:
-what rookies taken in the first four rounds of a rookie draft added in their fourth and fifth seasons, against their
-first three.
+2027 picks: the prospect model's title odds for the 2027 class over five NFL seasons, each after the first counting 8%
+less as here (data/prospect_model_2027.csv, from its own curve fitted to the same replays; its target since Dec 7, 2026,
+three seasons before, when seasons 4 and 5 were added from past rookies), taken in the consensus rookie order
+(data/rookies_2027.csv, the order the MaxPF 2027 projection uses). Each spot's value averages 4,000 simulated drafts in
+which the order moves around the consensus by a spread that grows down the board (0.5 + 0.2 x average rank). The five
+seasons are told apart by past rookies at the same position: what rookies taken in the first four rounds of a rookie
+draft added in each of their first five seasons, against those five together, discounted the same way, so a pick's
+seasons, discounted on the page, add back up to the model's number.
 
 2028 picks (no class to project yet): past rookie drafts, rebuilt from the NFL classes of 2013-2021 (five seasons of
 results each). Each class's QBs, RBs, WRs and TEs (at the position they were drafted at) go in the order real rookie
@@ -35,6 +37,7 @@ import pandas as pd
 sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 from history import weekly
 import curve
+import recal
 
 DATA = '/home/claude/maxpf/data'
 LEAGUES = {'sf': dict(LV=dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225), K=0.0712, TE_BONUS=0.75, rank='sf'),
@@ -45,6 +48,7 @@ N = ROUNDS * TEAMS
 UDFA = 300.0                     # undrafted: valued like the latest picks, as MaxPF does
 CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
+DISC = (1 + recal.DISCOUNT) ** -np.arange(H)    # each season after a player's first counting 8% less: the page's discount and the prospect model's
 
 
 def kern(x, y, x0, bw):
@@ -119,20 +123,22 @@ def model_spots(R, key, lg, sims=4000, seed=1):
     rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
     m = pd.read_csv(f'{DATA}/prospect_model_2027.csv')
     x = rk.merge(m[['player', 'pos', 'title_sf', 'title_1qb', 'title_tep_sf', 'title_tep_1qb']], on=['player', 'pos'], how='left')
-    # the model's three-season title odds in this league (TE premium in Super Dynasty), percentage points
-    x['v3'] = 100 * (np.where(x.pos == 'TE', x.title_tep_sf, x.title_sf) if key == 'sf' else x.title_1qb)
-    # no model projection: what past rookies at his position and projected NFL slot added over three seasons
-    R3 = R.assign(y3=R[YS[:3]].sum(axis=1))
-    miss = x.v3.isna()
+    # the model's five-season title odds in this league (TE premium in Super Dynasty), percentage points: seasons 1-5, each
+    # after the first counting 8% less, as the page discounts (since Dec 7, 2026; three seasons before)
+    x['v5'] = 100 * (np.where(x.pos == 'TE', x.title_tep_sf, x.title_sf) if key == 'sf' else x.title_1qb)
+    # no model projection: what past rookies at his position and projected NFL slot added over five seasons, discounted alike
+    R5 = R.assign(y5=R[YS].values @ DISC)
+    miss = x.v5.isna()
     for i in x.index[miss]:
-        g = R3[R3.position == x.pos[i]]
-        x.loc[i, 'v3'] = float(kern(np.log(g.pick), g.y3, [np.log(min(UDFA, x.proj_pick[i] if pd.notna(x.proj_pick[i]) else UDFA))], 0.35)[0])
+        g = R5[R5.position == x.pos[i]]
+        x.loc[i, 'v5'] = float(kern(np.log(g.pick), g.y5, [np.log(min(UDFA, x.proj_pick[i] if pd.notna(x.proj_pick[i]) else UDFA))], 0.35)[0])
     x['fallback'] = miss
-    # seasons 1-5 against the first three, by position, from rookies taken in the first four rounds of rebuilt drafts
+    # each of seasons 1-5 against the five together, discounted, by position, from rookies taken in the first four rounds of
+    # rebuilt drafts: a player's seasons (undiscounted, as the page wants them) add back up to his five-season number
     top = R[R.spot <= N]
     sh = top.groupby('position')[YS].sum()
-    share = sh.div(sh[YS[:3]].sum(axis=1), axis=0)
-    T = np.array([x.v3.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H), percentage points
+    share = sh.div(sh[YS].values @ DISC, axis=0)
+    T = np.array([x.v5.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H), percentage points
     avg = x[f'avg_{lg["rank"]}'].values
     sd = 0.5 + 0.2 * avg            # how far a player's draft spot strays from his average rank: more further down the board
     rng = np.random.default_rng(seed)
@@ -188,7 +194,7 @@ def main():
         R = rebuilt_drafts(d, P, lg, FR[FR.league == key], key)
         Vh, raw = history_spots(R)
         Vm, who, share = model_spots(R, key, lg)
-        print(f"{L['name']}: seasons 1-5 against the first three, past rookies by position:",
+        print(f"{L['name']}: seasons 1-5 against the five together (discounted), past rookies by position:",
               {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
         print('  five-season title odds by spot      past classes | 2027 class by the prospect model')
         for r in range(ROUNDS):
