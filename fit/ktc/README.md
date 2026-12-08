@@ -12,8 +12,9 @@ check"), built from `page/` with the latest `roster_titles_*.json`.
 A player-season's title odds: the percentage points it adds to a team's chance of winning the title, from replays of
 Colin's leagues (fit/title_value.py and fit/calibrate_levels.py, 2015-2025, 150 drafts x 40 schedules a season). The
 same unit as the prospect model and MaxPF: points above the measured level, a season at least zero, at the replays'
-straight-line rate (Super Dynasty QB 14.80, RB 9.02, WR 9.78, TE 9.09 with the TE premium, 0.0712 per 100 points; Die
-Nasty QB 18.02, RB 9.02, WR 9.78, TE 7.77, 0.0862). The projections are then recalibrated to the title odds the
+straight-line rate (since Dec 8, 2026, replays with weekly waiver pickups: Super Dynasty QB 15.47, RB 9.59, WR 10.16, TE
+9.66 with the TE premium, 0.0757 per 100 points; Die Nasty QB 18.59, RB 9.59, WR 10.16, TE 8.42, 0.0940; before, without
+pickups: 14.80, 9.02, 9.78, 9.09, 0.0712; 18.02, 9.02, 9.78, 7.77, 0.0862). The projections are then recalibrated to the title odds the
 replays measured (`replay_title_odds_<league>.csv`: each player-season's d_title), the yardstick the prospect model's
 title odds are fitted to, so veterans, past rookies and 2027 prospects are all in the same unit. Against it the straight
 line runs about 10% low in Super Dynasty and about 10% high in Die Nasty (backs and receivers). Five-season title odds
@@ -28,6 +29,21 @@ rises faster than points for big seasons. On Nov 29 night the page briefly used 
 then went back: the same curve was tested as the prospect model's target that afternoon (its NEXT_STEPS.md,
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
+
+## Replays with waiver pickups (Dec 8; Colin: "Hmm ok rebuild but make sure this makes sense")
+- MaxPF's replays now give every team a weekly waiver pickup at each position, set so replay teams start pickups as often
+  as the real leagues' teams (fit/README.md, "Replacement levels with waiver pickups"). Rebuilt on them: the levels and
+  rates above (`dynasty_title.py`, `pick_values.py`), `replay_title_odds_<league>.csv` (each player-season's title odds
+  from the new replays), the contender edge (`fit/leagues/<league>_contender.json`, unchanged within its ranges),
+  `rookie_shares_<league>.json` (within 0.01) and, through `refresh.sh`, the season-by-age correction and the top
+  pull-in (five-season totals above 15: x 0.426 -> 0.362 in Super Dynasty, 0.557 -> 0.508 in Die Nasty).
+- Why numbers fall: with the wire there, a middling season adds less (in the replays a 1QB QB at 18-20 a game 1.65 ->
+  1.25 points of title odds, an RB at 10-12 1.92 -> 1.53 in superflex) while a top season adds the same (RBs at 16+ 11.1
+  -> 11.1). Before the pull-in a star barely moves (Jahmyr Gibbs 30.6 -> 30.1); the stronger pull-in, fitted on the new
+  replays, takes 5-10% off the top (Gibbs 22.5 -> 20.7 on the page). 1QB QBs near the line move most (Mahomes 6.9 -> 5.2,
+  Lawrence 5.5 -> 3.7, Goff 4.0 -> 2.3). Picks fall 3-15%, later picks most (Super Dynasty 2027 1.01 23.3 -> 22.5, 1.06
+  8.2 -> 7.5, 3.06 3.0 -> 2.6). Colin's: Jeanty 18.5 -> 17.5, Jonah Coleman 12.3 -> 11.1, Olave 8.8 -> 7.6 (Super
+  Dynasty); Mahomes 6.9 -> 5.2 (Die Nasty).
 
 ## The prospect model on five seasons (Dec 8; Colin, of the prospect model's five-season numbers: "Everywhere?")
 - The NFL prospect model's target became a player's first five NFL seasons, each after the first counting 8% less (the

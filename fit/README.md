@@ -208,7 +208,8 @@ Is a point worth more to a team that's already strong? The replays below, rerun 
 preseason strength (best lineup on preseason levels, ranked 1-12): title odds per 100 points above the level, against
 all teams, for ranks 1-4, 5-10, 11 and 12: Super Dynasty 1.14, 0.98, 0.89, 0.64; Die Nasty 1.08, 1.02, 0.85, 0.72 (ranges
 in the script). A modest contender edge, much less for the weakest; no extra stud premium for contenders. The trade
-check (`fit/ktc`) shows it for 2027 under each trade (`leagues/<league>_contender.json`).
+check (`fit/ktc`) shows it for 2027 under each trade (`leagues/<league>_contender.json`). Rerun Dec 8, 2026 with weekly
+waiver pickups (below): Super Dynasty 1.12, 0.99, 0.96, 0.63; Die Nasty 1.10, 1.01, 0.82, 0.75, the same within the ranges.
 
 ## Replacement levels, measured (Nov 29 2026; `calibrate_levels.py`, `calibrate_report.py`)
 A player's value to a team is its best lineup with him less its best lineup without him; points above a replacement
@@ -260,6 +261,44 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
   reason as in the prospect model.
 - The shortcut itself holds: points above the started level explain 0.94-0.98 of the points players add (QBs in 1QB
   0.79, where a QB value point adds less the bigger the season: free slope 0.59).
+
+## Replacement levels with waiver pickups (Dec 8, 2026; `calibrate_levels.py` with `CL_WAIVERS`, `waiver_usage.py`)
+Colin asked whether the replays' drafted teams were realistic; they had one gap: no waiver pickups, so a bye or an injury
+could only be covered from the roster, which made depth worth too much. Now every replay team can also start, each week,
+the k-th best free agent at each position by that week's projection (`waiver_line`). k is set so replay teams start
+pickups as often as the real teams do, from the leagues' Sleeper history (`tools/collect_league_history.py`; started
+pickups per 100 team-weeks and points a start: Die Nasty 2023-26 QB 4.2 at 16.2, RB 12.9 at 6.6, WR 14.7 at 4.8, TE 10.6
+at 5.2; Super Dynasty 2025-26 QB 9.0 at 15.2, RB 14.5 at 7.7, WR 22.8 at 6.5, TE 4.3 at 5.2), matching the points from
+started pickups per team-week: 1QB QB 5, RB 7, WR 6, TE 8; superflex QB 4, RB 8, WR 5, TE 12. A first try matched the
+projections of the pickups real teams started (`waiver_history.py`), which put the 1QB QB pickup at the best free agent:
+replay teams then started one 26 times per 100 team-weeks and the 1QB QB level went to 20.4. Colin caught it ("the
+waiver wire quarterbacks are all projecting for like 11 points or less"); the 5th best projects about 10 in the weeks
+he's started and scores 11.6.
+
+Same replays otherwise (150 drafts x 40 schedules, 2015-2025, 6,318 player-seasons per league). Points a game:
+
+| | QB | RB | WR | TE |
+| --- | --- | --- | --- | --- |
+| Superflex, titles (straight line), no pickups | 14.46 (13.46-15.21) | 8.66 (8.06-9.16) | 9.45 (8.84-9.90) | 8.75 (8.11-9.27) |
+| Superflex, titles, pickups | 15.15 (14.40-15.76) | 9.26 (8.82-9.83) | 9.85 (9.37-10.27) | 9.34 (8.70-9.95) |
+| Superflex, started, pickups | 13.37 (13.13-13.67) | 7.96 (7.77-8.19) | 8.39 (8.23-8.55) | 8.06 (7.92-8.19) |
+| 1QB, titles (straight line), no pickups | 18.35 (17.45-19.09) | 9.37 (8.89-10.00) | 10.10 (9.50-10.55) | 8.11 (7.54-8.84) |
+| 1QB, titles, pickups | 18.91 (18.15-19.64) | 9.92 (9.33-10.44) | 10.48 (9.83-10.87) | 8.75 (8.05-9.18) |
+| 1QB, started, pickups | 17.72 (17.30-18.27) | 8.54 (8.36-8.72) | 9.05 (8.87-9.26) | 7.48 (7.25-7.69) |
+
+- Every level rises 0.4-0.7 a game: with the wire there to cover byes and injuries, a fringe player adds less. Title
+  odds a player-season added correlate 0.97-0.99 with the no-pickup replays; the losses are at the bottom (1QB QBs under
+  15 a game 0.14-0.26 points of title odds -> about 0; RBs at 8-10 a game 0.86 -> 0.54 in 1QB, 0.98 -> 0.60 superflex)
+  and the best seasons add the same (RBs at 16+ 12.3 -> 12.5 in 1QB).
+- Straight-line rates: 1QB 0.0862 -> 0.0940 per 100 points, superflex 0.0712 -> 0.0757. At the new levels a point buys
+  closer to the same title odds at every position in 1QB (per 100 points QB 11.0, RB 9.3, WR 9.2, TE 9.8; without
+  pickups QBs and TEs bought more), superflex alike (7.1-8.2).
+- Where the levels fall (points a game of the N-th best, 8+ games, 2015-2025): 1QB QB 18.9 is the QB9 (QB12 17.7), RB
+  9.9 the RB29, WR 10.5 the WR30, TE 8.75 the TE10; superflex QB 15.2 the QB20 (QB24 14.0), RB 9.3 the RB32, WR 9.9 the
+  WR35, TE 9.3 (TE premium) the TE18. About the last starters, a little above them for 1QB QBs and WRs.
+- In use since Dec 8 (Colin: "ok rebuild but make sure this makes sense"): `fit/leagues/<league>_levels.json`, the
+  prospect model's levels and title-odds curve, the trade check (`fit/ktc`: levels, rates and
+  `replay_title_odds_<league>.csv`) and the contender edge (`contender.py`, now with the same pickups).
 
 ## What the trade check teaches the next-season projection (Dec 1, 2026; `next_fair.py`, `next_fair_stage2.py`, `backtest_next_fair.py`)
 Colin: "Can we learn anything from our trade model that's worth incorporating into our max pf model? Again make sure don't

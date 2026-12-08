@@ -40,8 +40,8 @@ import curve
 import recal
 
 DATA = '/home/claude/maxpf/data'
-LEAGUES = {'sf': dict(LV=dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225), K=0.0712, TE_BONUS=0.75, rank='sf'),
-           '1qb': dict(LV=dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475), K=0.0862, TE_BONUS=0.0, rank='1qb')}
+LEAGUES = {'sf': dict(LV=dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075), K=0.0757, TE_BONUS=0.75, rank='sf'),
+           '1qb': dict(LV=dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325), K=0.094, TE_BONUS=0.0, rank='1qb')}
 CLASSES = list(range(2013, 2022))
 H, TEAMS, ROUNDS = 5, 12, 4
 N = ROUNDS * TEAMS

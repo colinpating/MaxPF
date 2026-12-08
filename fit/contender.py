@@ -13,6 +13,9 @@ from resampling whole seasons; and the team's own title odds.
 Results (Nov 30, 2026), rate against all teams:
   Super Dynasty: ranks 1-4 1.14 (1.11-1.17), 5-10 0.98 (0.97-1.00), 11th 0.89 (0.82-0.97), 12th 0.64 (0.56-0.71)
   Die Nasty:     ranks 1-4 1.08 (1.03-1.14), 5-10 1.02 (0.99-1.05), 11th 0.85 (0.77-0.95), 12th 0.72 (0.64-0.81)
+Rerun Dec 8, 2026 with weekly waiver pickups (calibrate_levels.py, CL_WAIVERS=1 at the usage-matched ranks) and the
+new levels: Super Dynasty 1.12 (1.08-1.16), 0.99 (0.97-1.02), 0.96 (0.92-1.01), 0.63 (0.56-0.70); Die Nasty 1.10
+(1.06-1.13), 1.01 (0.98-1.04), 0.82 (0.75-0.89), 0.75 (0.68-0.82). The same within the ranges.
 A real but modest contender edge; the weakest teams gain much less. No extra stud premium for contenders: by the size
 of the season, strong and weak teams' rates have the same shape. Preseason strength predicts titles only loosely (the
 top team's title odds average 13-14%, the 12th's 3-4%), which keeps the edge small. Teams whose real season went well
@@ -31,8 +34,8 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEVELS = {'superflex': dict(QB=14.79725, RB=9.018, WR=9.7785, TE=9.09225),
-          '1qb': dict(QB=18.01575, RB=9.018, WR=9.7785, TE=7.77475)}
+LEVELS = {'superflex': dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075),
+          '1qb': dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325)}
 GROUPS = ([0, 4, 10, 11, 12], ['1-4', '5-10', '11', '12'])
 CL = None
 
@@ -54,9 +57,14 @@ def run_season(S):
         # preseason strength: each team's best lineup on preseason levels (points a game), ranked 1 = strongest
         strength = np.array([CL.lineups(teams[t], pos, pre1, pre1)[0][0, 0] for t in range(CL.NT)])
         rank = np.empty(CL.NT, int); rank[np.argsort(-strength, kind='stable')] = np.arange(1, CL.NT + 1)
+        PT, EX, PS = pts, exp, pos
+        if CL.WAIVERS:                       # weekly waiver pickups, as calibrate_levels.py's replays (Dec 8, 2026)
+            wp, we = CL.waiver_line(owner, pos, pts, exp)
+            PT, EX, PS = np.concatenate([pts, wp], 1), np.concatenate([exp, we], 1), np.concatenate([pos, np.array(CL.POS)])
+            teams = [np.concatenate([tm, np.arange(len(pos), len(pos) + len(CL.POS))]) for tm in teams]
         MAX0, ACT0 = np.zeros((W, CL.NT)), np.zeros((W, CL.NT))
         for t in range(CL.NT):
-            m, a = CL.lineups(teams[t], pos, pts, exp)
+            m, a = CL.lineups(teams[t], PS, PT, EX)
             MAX0[:, t], ACT0[:, t] = m[0], a[0]
         u = owner[xi]
         tgt = rng.integers(0, CL.NT, nX)
@@ -73,10 +81,10 @@ def run_season(S):
                     zero = np.array([np.where(cols == xi[j])[0][0] for j in sel])
                     w_i = wv[p]
                     ext = (p, np.repeat(pts[None, :, w_i], len(sel), 0), np.repeat(exp[None, :, w_i], len(sel), 0)) if w_i is not None else None
-                    ACT_u[sel] = CL.lineups(cols, pos, pts, exp, extra=ext, zero=zero)[1]
+                    ACT_u[sel] = CL.lineups(cols, PS, PT, EX, extra=ext, zero=zero)[1]
                 sel = np.where((tgt == t) & (u != t) & (pos[xi] == p))[0]
                 if len(sel):
-                    ACT_t[sel] = CL.lineups(teams[t], pos, pts, exp, extra=(p, pts[:, xi[sel]].T, exp[:, xi[sel]].T))[1]
+                    ACT_t[sel] = CL.lineups(teams[t], PS, PT, EX, extra=(p, pts[:, xi[sel]].T, exp[:, xi[sel]].T))[1]
         rows = np.arange(nX)
         A_act = np.repeat(ACT0[None], nX, 0)
         has_u = u >= 0
