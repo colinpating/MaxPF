@@ -6,8 +6,9 @@ Takes the newest forecasts/<year>/<pos>_<date>.csv for each position from a clon
 the player and his projected NFL pick (consensus rank); his dynasty value by format comes from the model's outputs at
 the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m fields for backs, receivers and TEs,
 and each league's value for QBs), falling back to the snapshot's value; and the title odds each adds to an average
-team over his first three seasons, by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_
-fields).
+team over his first five seasons, each after the first counting 8% less (the model's target since Dec 7, 2026; his
+first three before), by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_ fields). The
+values are over the same five seasons.
 
 Also writes rookies_<year>_consensus_sources.csv next to <out_csv>: the published rookie rankings and mocks behind
 everyone else's draft order, one row per player per list, from the prospect model's boards/dynasty_mocks_<year>.json
@@ -41,8 +42,9 @@ for pos in ('qb', 'rb', 'wr', 'te'):
                      'value_sf': g(r.player, 'value_superflex', float(getattr(r, 'value_superflex', v))) if pos == 'qb' else v,
                      'value_1qb': g(r.player, 'value_1qb', float(getattr(r, 'value_1qb', v))) if pos == 'qb' else v,
                      'value_tep': g(r.player, 'value_tep_m', float(getattr(r, 'value_tep', v))) if pos == 'te' else v,
-                     # title odds added to an average team over his first three seasons, by league (TEs with and without
-                     # the TE premium), from the model's title_ fields (since Nov 29, 2026)
+                     # title odds added to an average team over his first five seasons, each after the first counting 8%
+                     # less (three until Dec 7, 2026), by league (TEs with and without the TE premium), from the model's
+                     # title_ fields (since Nov 29, 2026)
                      'title_sf': g(r.player, 'title_superflex', float('nan')), 'title_1qb': g(r.player, 'title_1qb', float('nan')),
                      'title_tep_sf': g(r.player, 'title_tep_superflex' if pos == 'te' else 'title_superflex', float('nan')),
                      'title_tep_1qb': g(r.player, 'title_tep_1qb' if pos == 'te' else 'title_1qb', float('nan')),

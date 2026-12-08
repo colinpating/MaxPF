@@ -91,7 +91,8 @@ def own_titles(board, own, fmt):
 
 
 def board_titles(board, fmt):
-    """The prospect model's title odds added over three seasons, for the league's format (NaN where it has none)."""
+    """The prospect model's title odds added over five seasons, each after the first counting 8% less (three until Dec 7,
+    2026), for the league's format (NaN where it has none)."""
     sf, tep = bool(fmt.get('superflex')), bool(fmt.get('tep'))
     col = f"title{'_tep' if tep else ''}_{'sf' if sf else '1qb'}"
     return board[col].astype(float) if col in board else pd.Series(np.nan, index=board.index)
@@ -274,7 +275,8 @@ def rookie_adds(L, players, me, n_sims=1500, seed=1, top=30, own=None):
     roster against without him, no other rookies drafted (so it isolates him), on the same simulated seasons. Candidates:
     the consensus board's top `top` for this league, plus the prospect model's top 12 if not among them. Returns the
     team's title odds and MaxPF without a rookie, and one row per candidate with what he adds, best first, beside the
-    prospect model's value for him (model) and the title odds it adds to an average team over three seasons (model_title)."""
+    prospect model's value for him (model) and the title odds it adds to an average team over five seasons, each after the
+    first counting 8% less (model_title)."""
     b = getattr(L, '_rookie_board', None)
     if b is None or me is None:
         return {}
