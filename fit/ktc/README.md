@@ -822,6 +822,21 @@ page). Held out as every test (trade accuracy against the page, Super Dynasty th
 Fixing the slow runs on the way: two builds at once ran four to ten times slower than one because LightGBM's threads
 spin while waiting; `OMP_WAIT_POLICY=PASSIVE` brings a full held-out build back to about two minutes.
 
+## A starting QB first in the superflex spot (Dec 8; Colin: "How come in list view it shows Mendoza worth 2 and herber worth 2 but in graph view it only shows 2.4 title odds for my qb spots", then "Ok")
+The lineup rule (teamValue and teamParts: the trade box, title odds by team and the trade finder) filled the superflex
+spot with whoever had the most title odds left. Title odds are measured against each position's own line, so a second
+QB just over the QB line lost the spot to a back or a pick, though in a real lineup he plays there (he scores more
+points). Colin's Super Dynasty lineup: a pick took the superflex spot every season, so Herbert (2.0 on his own) and
+Mendoza (2.1) counted 2.4 together. Now the spot goes first to the best QB left with at least 0.1 points of title odds
+that season (SF_START; a backup's is about zero), else as before.
+`sflex_test.py`, specified before running: on MaxPF's superflex replays with pickups (2015-2025, 440 drafts of 12
+teams, 40 schedules each), each team scored by the rule from its players' measured title odds, against the team's
+real title odds. 27% of teams had a non-QB in the superflex spot as built; 8% score differently. Rank correlation 0.6452
+as built, 0.6454 with the QB first (+0.0002, -0.0004 to +0.0006); title odds at stake between pairs of teams on the right
+side 0.9165 and 0.9164. A tie, which the rule set in advance gave to the QB, as lineups are set. On the page: Colin's
+QBs 2.4 -> 4.1 and his total 81.3 -> 79.3 (8th -> 9th), since the picks it benches had counted for more; Jojigly 99.1
+-> 96.5, mohtani808 76.0 -> 74.6, tmunetake 65.3 -> 64.6; the rest unchanged.
+
 ## Three cards in place of the switch (Dec 8; Colin: "I think we can have a list view also available in team view ... Maybe 3 separate cards")
 The players table, title odds by team and the KTC chart are now three cards one after another under the trade, each with
 its own heading, instead of one card switching between them, so the player list and the team view are both on the page.
