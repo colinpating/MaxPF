@@ -29,7 +29,8 @@ OUT_SHORT = ('Out', 'Sus', 'COV')
 
 @lru_cache(maxsize=1)
 def params():
-    with open(os.path.join(HERE, 'params.json')) as f:
+    """The fitted file; MAXPF_PARAMS names another (to compare fits in the backtests)."""
+    with open(os.environ.get('MAXPF_PARAMS') or os.path.join(HERE, 'params.json')) as f:
         return json.load(f)
 
 
@@ -138,7 +139,9 @@ def availability(pos, tier=1):
 
 
 def season_out(pos, tier, age):
-    """Chance a player who isn't retired plays no games at all this season (preseason projections only)."""
+    """Chance a player who starts the season healthy (on a team, no injury tag) plays no games at all this season, though
+    not retired (preseason projections only). Fitted on players healthy at week 1 since Dec 12, 2026; before, on every
+    player, so it counted the injured twice (their tag already keeps them out)."""
     if pos in SOLO:
         return 0.0
     tab = params().get('season_out', {}).get(pos, {}).get(str(tier))
@@ -148,8 +151,18 @@ def season_out(pos, tier, age):
     return float(tab.get(band, 0.0))
 
 
-def first_game(status, pos='WR', tier=1):
-    """(chance of playing the next game, games already missed) from Sleeper's injury_status."""
+def season_out_reserve(pos, tier):
+    """Preseason, a player on a reserve list (IR, PUP, NFI, suspended): the chance of no games all season beyond
+    what the weekly chain already gives a player out long."""
+    if pos in SOLO:
+        return 0.0
+    v = params().get('season_out_reserve')
+    return float(v[min(int(tier), 2)]) if v else 0.0
+
+
+def first_game(status, pos='WR', tier=1, week1=False):
+    """(chance of playing the next game, games already missed) from Sleeper's injury_status. week1: the season's first
+    game, when a player with no tag nearly always plays (stars) or is more often without a touch (deep bench)."""
     sp = params()['status_play']
     if status in OUT_LONG:
         return 0.0, 3
@@ -161,8 +174,26 @@ def first_game(status, pos='WR', tier=1):
         return sp.get('Questionable', 0.61), 0
     if pos in SOLO:
         return 0.99, 0
-    h = sp.get('healthy', 0.95)
+    h = sp.get('healthy_week1') if week1 and sp.get('healthy_week1') else sp.get('healthy', 0.95)
     return (h[tier] if isinstance(h, list) else h), 0
+
+
+def own_miss(pos, tier, seq):
+    """In season: the chance of missing a game after playing one, from the player's own record this season (seq: played
+    or not, the team's games so far, in order) shrunk toward the tier's by own_miss_prior games' worth. None for K, DEF, or
+    without the fitted prior (then the tier's rate stands)."""
+    A = params().get('own_miss_prior')
+    if not A or pos not in CORE or len(seq) < 2:
+        return None
+    pp = sum(1 for a, b in zip(seq, seq[1:]) if a and b)
+    pm = sum(1 for a, b in zip(seq, seq[1:]) if a and not b)
+    return (A * availability(pos, tier)['miss_after_play'] + pm) / (A + pp + pm)
+
+
+def final_week():
+    """The NFL's final regular-season week, when starters rest and the hurt are shut down: the miss rate after a game
+    played as a multiple of the usual one, by tier, and the chance of staying out after 1-5+ misses. None if not fitted."""
+    return params().get('availability_final')
 
 
 def season_share(pos, tier, h, games=17):

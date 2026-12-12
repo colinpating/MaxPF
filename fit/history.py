@@ -85,6 +85,54 @@ def team_games(data_dir, first=2012, last=2026):
     return {k: sorted(v) for k, v in out.items()}
 
 
+ON_TEAM = ('ACT', 'INA', 'DEV')                       # active, inactive on game day, practice squad
+RESERVE = ('RES', 'PUP', 'RSN', 'RSR', 'NWT', 'SUS', 'EXE', 'E01', 'E14')   # reserve and exempt lists: injured, PUP,
+                                                                            # non-football, suspended, exempt
+
+
+def roster_status(data_dir, first=2012, last=2026):
+    """{(gsis id, season, week): 'team', 'reserve' or 'off'} from nflverse's weekly rosters (regular season): on a team
+    and available that week (active, inactive on game day or practice squad), on a reserve or exempt list, or released,
+    retired or unsigned. A team on its bye has no rows that week: use status_at."""
+    rank = {'team': 2, 'reserve': 1, 'off': 0}                # a player cut by one team and signed by another that week
+    out = {}
+    for y in range(first, last + 1):
+        try:
+            r = pd.read_parquet(f'{data_dir}/roster_weekly_{y}.parquet', columns=['week', 'game_type', 'gsis_id', 'status'])
+        except FileNotFoundError:
+            continue
+        r = r[(r.game_type == 'REG') & r.gsis_id.notna()]
+        for g, w, st in zip(r.gsis_id, r.week.astype(int), r.status):
+            v = 'team' if st in ON_TEAM else 'reserve' if st in RESERVE else 'off'
+            k = (g, y, w)
+            if rank[v] > rank.get(out.get(k), -1):
+                out[k] = v
+    return out
+
+
+def roster_teams(data_dir, first=2012, last=2026):
+    """{(gsis id, season): the team the player was on most weeks of the regular season (on its roster or reserve lists)}."""
+    out = {}
+    for y in range(first, last + 1):
+        try:
+            r = pd.read_parquet(f'{data_dir}/roster_weekly_{y}.parquet', columns=['game_type', 'gsis_id', 'team', 'status'])
+        except FileNotFoundError:
+            continue
+        r = r[(r.game_type == 'REG') & r.gsis_id.notna() & r.status.isin(ON_TEAM + RESERVE)]
+        for g, t in r.groupby('gsis_id').team.agg(lambda x: x.mode().iat[0]).items():
+            out[(g, y)] = t
+    return out
+
+
+def status_at(rstat, gsis, season, week):
+    """The player's roster status in the latest week up to `week` that has one (a bye week has none); None if none yet."""
+    for w in range(week, 0, -1):
+        v = rstat.get((gsis, season, w))
+        if v is not None:
+            return v
+    return None
+
+
 def injuries(data_dir, first=2012, last=2026):
     rows = []
     for y in range(first, last + 1):

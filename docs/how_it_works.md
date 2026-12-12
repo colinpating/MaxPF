@@ -1,5 +1,7 @@
 **Draft order.** Teams that miss the playoffs pick first, ordered by regular-season MaxPF, lowest first. Playoff teams
-pick after them by playoff finish, champion last. Rosters are projected as they stand (no trades).
+pick after them by playoff finish, champion last, except that the 5th-place game's winner picks before its loser (the
+default; the leagues decide it each year, so the app's settings can turn it off). Rosters are projected as they stand
+(no trades).
 
 **Banked points.** Weeks already played come straight from Sleeper: each team's Max PF, record and points for. Only
 the rest of the season is simulated.
@@ -41,8 +43,12 @@ Sleeper's total shows how closely they add up. Weeks still to play are the avera
   players', so the range depends on how good he is, and it narrows as games accrue.
 
 **Availability.** Byes come from the NFL schedule. The injury report sets the next game: Out 0%, Doubtful about 1%,
-Questionable about 67%. After that, each player has a chance of missing a game and of coming back, by position and by
-how good he is. Deep-bench players miss far more games than starters.
+Questionable about 68%. After that, each player has a chance of missing a game and of coming back, by position and by
+how good the player is. Deep-bench players miss far more games than starters. In the NFL's final week starters sit
+more often (rest, shutdowns). Once the season is under way, a player's own record counts too: one who keeps playing
+misses less than others at the same level, one who has been in and out misses more. Preseason, a player who starts
+healthy has a small chance of a season lost to injury (deep bench up to about 5%, starters about 1% or less); one who
+starts on a reserve list stays out until coming back, with an extra chance of never playing that season.
 
 **Weekly scores** are drawn from how real games scatter around a player's level, boom weeks and duds included, not a
 bell curve. That matters for MaxPF, because your bench's boom weeks count.
@@ -57,11 +63,16 @@ and the draft order.
 - In season, for points per game over the rest of the fantasy regular season, the level explains 39% (QB), 53% (RB),
   51% (WR) and 44% (TE) of the differences between players in held-out seasons. Before the Nov 27 2026 refinement it
   was 35%, 51%, 50% and 43%.
-- On simulated 12-team leagues drafted from each of 2016–2025, the 80% MaxPF range held the real result 79% of the
-  time from the preseason and 84–88% during the season. The old version of this app, with a fresh bell-curve draw
-  every week and no injuries, held it 28% of the time.
-- The chance of a top-3 pick scored 0.10 after week 6 and 0.06 after week 11 (Brier score, lower is better), against
+- On simulated 12-team leagues drafted from each of 2016–2025, each checkpoint knowing the injury report and reserve
+  lists as the app does, the 80% MaxPF range held the real result 84% of the time from the preseason and 83–86% during
+  the season. The old version of this app, with a fresh bell-curve draw every week and no injuries, held it 28% of the
+  time.
+- The chance of a top-3 pick scored 0.09 after week 6 and 0.06 after week 11 (Brier score, lower is better), against
   0.19 for a blind guess.
+- Replayed on Colin's real leagues (Die Nasty 2023–2025, Super Dynasty 2025) as it would have run during those seasons
+  (fit/replay/README.md): pick and playoff odds beat a blind guess from the preseason on and land close to how often
+  they came true. Real rosters outplayed the projection early (about 70 points preseason, from deep-bench players and
+  young players' breakouts), and moves after the projection added about 36 more.
 - Sleeper's projection for the next game raised that accuracy further for 2020–2025: for the rest of the season, QB
   47% → 49%, RB 54% → 57%, WR 54% → 56%, TE 38% → 40% (all players, held-out seasons). Over a whole team the gain is
   small, because most of what's left in a team's MaxPF is week-to-week scatter.

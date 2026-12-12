@@ -2,7 +2,8 @@
 head-to-head results, standings, playoff bracket -> rookie-draft order.
 
 Draft order (Colin's leagues): teams that miss the playoffs pick first by regular-season MaxPF, lowest first; playoff
-teams pick after them by playoff finish, champion last.
+teams pick after them by playoff finish, champion last, except that the 5th-place game's winner picks before its loser
+(Season.fifth_winner_first; the leagues decide it each year).
 """
 from dataclasses import dataclass, field
 
@@ -56,6 +57,9 @@ class Season:
     division: list = None             # division of each team (Sleeper's roster setting); None if no divisions
     live: dict = field(default_factory=dict)   # week under way -> (points its starters have already scored, per team;
                                                # [player indices of its starters still to play], per team)
+    final_week: int = None            # the NFL's final regular-season week (starters rest): its own availability
+    fifth_winner_first: bool = True   # the 5th-place game's winner picks before its loser (Colin's leagues have usually
+                                      # done this, but decide it each year; False: strictly by finish, 6th place first)
 
 
 @dataclass
@@ -110,11 +114,18 @@ def _availability(players, season, rng, n):
     stay = np.array([model.availability(p.pos, p.tier)['stay_out'] for p in players])        # (npl, 5)
     pf = np.array([p.p_first for p in players])
     lost = rng.random((n, npl)) < np.array([p.p_lost for p in players])[None, :]
+    fin = model.final_week() if season.final_week in season.weeks else None
+    if fin:
+        mult = np.array([fin['miss_mult'][min(p.tier, 2)] if p.pos in model.CORE else 1.0 for p in players])
+        h_fin = np.clip(h * mult, 0.0, 0.95)
+        stay_fin = np.array([fin['stay_out'] if p.pos in model.CORE else model.availability(p.pos, p.tier)['stay_out']
+                             for p in players])
     for t, w in enumerate(season.weeks):
         game = np.array([bool(p.nfl_team) and w not in season.byes.get(p.nfl_team, ()) for p in players])
         if not game.any():
             continue
-        p_miss_next = np.where(run == 0, h[None, :], stay[np.arange(npl)[None, :], np.clip(run - 1, 0, 4)])
+        h_w, stay_w = (h_fin, stay_fin) if fin and w == season.final_week else (h, stay)
+        p_miss_next = np.where(run == 0, h_w[None, :], stay_w[np.arange(npl)[None, :], np.clip(run - 1, 0, 4)])
         p_play = np.where(first, pf[None, :], 1 - p_miss_next)
         plays = (rng.random((n, npl)) < p_play) & game[None, :] & ~lost
         act[:, t, :] = plays
@@ -262,6 +273,11 @@ def _finish(teams, season, MAX, ACT, wk_index, n_sims):
         finish = _play_bracket(entries, list(season.playoff_rounds), ACT, wk_index)
         place[rows, finish] = np.arange(1, finish.shape[1] + 1)[None, :]
         slot[rows, finish] = T - np.arange(finish.shape[1])[None, :]          # champion picks last
+        if season.fifth_winner_first and finish.shape[1] >= 6:                # 5th place picks before 6th
+            r1 = np.arange(n_sims)
+            s5 = slot[r1, finish[:, 4]].copy()
+            slot[r1, finish[:, 4]] = slot[r1, finish[:, 5]]
+            slot[r1, finish[:, 5]] = s5
     out = np.where(playoffs, np.inf, maxpf)
     order_np = np.argsort(out, 1)[:, :T - P]
     slot[rows, order_np] = np.arange(1, T - P + 1)[None, :]
