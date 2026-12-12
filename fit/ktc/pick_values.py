@@ -11,7 +11,17 @@ seasons (--curve: the replays' big-season curve instead, curve.py; tested and no
 less as here (data/prospect_model_2027.csv, from its own curve fitted to the same replays; its target since Dec 7, 2026,
 three seasons before, when seasons 4 and 5 were added from past rookies), taken in the consensus rookie order
 (data/rookies_2027.csv, the order the MaxPF 2027 projection uses). Each spot's value averages 4,000 simulated drafts in
-which the order moves around the consensus by a spread that grows down the board (0.5 + 0.2 x average rank). The five
+which the order moves around the consensus by a spread that grows down the board (0.5 + 0.2 x average rank).
+
+Since Dec 12, 2026 (Colin: yes to a 2027-vs-2028 comparison that corrects for the 2027 order being set before the NFL
+draft) the page's 2027 values are the draft as it will go after April's NFL draft rather than in today's order: in each
+simulated draft every prospect's NFL pick is drawn around his big-board rank (the rank the prospect model projects him
+at; log pick - log rank ~ N(0.04, sd by position), as on NFL Mock Draft Database's boards of 2016-26: QB 0.78, RB 0.40,
+WR 0.42, TE 0.35); his title odds move with the pick (two thirds of the difference the model's held-out projections of
+2015-21 show between players of his position drafted there and at his rank, the share that follows one player; scaled so
+his average over the draws stays his value now); and he keeps his place in today's consensus, moved by what the pick does
+to a player's place in post-draft rookie drafts (the kernel the 2028 picks use, at the drawn pick against his rank), with
+the same managers' spread. Checks in pick_draft_test.py / .txt. Today's order is kept as spots_2027_now. The five
 seasons are told apart by past rookies at the same position: what rookies taken in the first four rounds of a rookie
 draft added in each of their first five seasons, against those five together, discounted the same way, so a pick's
 seasons, discounted on the page, add back up to the model's number.
@@ -20,7 +30,10 @@ seasons, discounted on the page, add back up to the model's number.
 results each). Each class's QBs, RBs, WRs and TEs (at the position they were drafted at) go in the order real rookie
 drafts put players of their position and NFL draft slot: a kernel in log pick, by position, fitted to FantasyPros'
 post-draft consensus rookie rankings of 2021-2025 (rookie_ranks.py; 1QB rookie rankings for Die Nasty, rookies within
-the superflex dynasty rankings for Super Dynasty). Values by spot are averaged over the nine classes and smoothed over
+the superflex dynasty rankings for Super Dynasty). Since Dec 12, 2026 each class's draft is simulated with the same
+managers' spread around that order as the 2027 picks (it had been taken as it stood, which ran the late rounds low against
+the 2027 picks: with the same spread, the prospect model's held-out projections of 2015-21 match those classes' title odds
+by tier within about 10%, pick_draft_test.py). Values by spot are averaged over the nine classes and smoothed over
 neighbouring spots (locally linear, so the first spots aren't pulled toward the middle).
 
 Each pick's spot follows the MaxPF page's odds of each team's draft slot (both leagues draft in the same order every
@@ -49,7 +62,16 @@ CAL_N = 4 * TEAMS                # past rookies' season shares and measured rati
 UDFA = 300.0                     # undrafted: valued like the latest picks, as MaxPF does
 CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
-DISC = (1 + recal.DISCOUNT) ** -np.arange(H)    # each season after a player's first counting 8% less: the page's discount and the prospect model's
+DISC = (1 + recal.DISCOUNT) ** -np.arange(H)
+PROSPECTS = '/home/claude/nfl-prospect-model/outputs'
+# a prospect's NFL pick around his big-board rank: log pick - log rank, NFL Mock Draft Database's boards of 2016-26 against
+# the real picks of the QBs, RBs, WRs and TEs on them (pick_draft_test.py)
+BOARD_SHIFT, BOARD_SD = 0.04, dict(QB=0.78, RB=0.40, WR=0.42, TE=0.35)
+# how much of the spread in value between players drafted at different picks follows one player who moves: on the prospect
+# model's 2015-21 held-out projections, the elasticity to the pick holding the production-only projection fixed is about
+# two thirds of the elasticity across players (WR -1.13 v -1.68, RB -0.92 v -1.28, QB -0.66 v -1.03; pick_draft_test.py)
+OWN_SHARE = 0.67
+GRID = np.arange(1, int(UDFA) + 1)    # each season after a player's first counting 8% less: the page's discount and the prospect model's
 
 
 def kern(x, y, x0, bw):
@@ -111,17 +133,69 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
     return R
 
 
-def history_spots(R, N):
-    """(N, H) title odds a season for each of the first N spots of a rookie draft, from the rebuilt past drafts."""
-    raw = R[R.spot <= N].groupby('spot')[YS].mean().reindex(range(1, N + 1)).fillna(0.0)
+def history_spots(R, N, sims=2000, seed=2):
+    """(N, H) title odds a season for each of the first N spots of a rookie draft, from the rebuilt past drafts, with the
+    same managers' spread around each player's place as the 2027 picks (0.5 + 0.2 x place; since Dec 12, 2026, before
+    which the rebuilt order was taken as it stood, which ran the late rounds low against the 2027 picks: pick_draft_test.py)."""
+    rng = np.random.default_rng(seed)
+    per = []
+    for _, g in R.groupby('rookie_season'):
+        v = g.sort_values('spot')[YS].values; base = np.arange(1, len(v) + 1); acc = np.zeros((N, H))
+        for _ in range(sims):
+            acc += v[np.argsort(base + rng.normal(0, 1, len(v)) * (0.5 + 0.2 * base))[:N]]
+        per.append(acc / sims)
+    raw = pd.DataFrame(np.mean(per, 0), index=range(1, N + 1), columns=YS)
     spots = np.arange(1, N + 1)
     V = np.column_stack([np.minimum.accumulate(np.maximum(0.0, loclin(spots, raw[c].values, spots, 2.5))) for c in YS])
     return V, raw
 
 
-def model_spots(R, key, lg, N, sims=4000, seed=1):
-    """(N, H) title odds a season for each spot of the 2027 rookie draft, from the prospect model and the consensus order;
-    also who goes at each spot most often."""
+def value_by_pick(key):
+    """(position -> (300,)) the prospect model's average held-out title odds (percentage points, five seasons discounted) at
+    each NFL pick, 2015-21 classes: how a prospect's value moves with where he's drafted."""
+    out = {}
+    for pos in ('QB', 'RB', 'WR', 'TE'):
+        P = pd.DataFrame(json.load(open(f'{PROSPECTS}/{pos.lower()}_players.json'))['rows'])
+        P = P[P.draft_class.between(2015, 2021)]
+        col = ('title_tep_superflex' if pos == 'TE' else 'title_superflex') if key == 'sf' else 'title_1qb'
+        P = P.dropna(subset=[col])
+        pick = P['pick'].fillna(UDFA).clip(upper=UDFA)
+        out[pos] = np.maximum(1e-3, 100 * kern(np.log(pick), P[col], np.log(GRID), 0.30))
+    return out
+
+
+def order_by_pick(F):
+    """(position -> (300,)) expected log rank in a post-draft rookie draft at each NFL pick (rebuilt_drafts' kernel)."""
+    F = F.assign(lr=np.log(F['rank'].where(F.ranked, F.n_ranked + 20)))
+    return {pos: kern(np.log(F[F.pos == pos].pick), F[F.pos == pos].lr, np.log(GRID), 0.35) for pos in ('QB', 'RB', 'WR', 'TE')}
+
+
+def after_draft(x, T, avg, key, F, N, sims, rng):
+    """(N, H) mean title odds by spot and (N, players) how often each player goes there, in rookie drafts held after the NFL
+    draft: picks drawn around the board rank and values moved with the pick; each player keeps his place in today's
+    consensus (avg), moved by what his NFL pick does to a player's place in post-draft rookie drafts against his board
+    rank (order_by_pick), plus managers' spread."""
+    pos, n = x.pos.values, len(x)
+    rank = np.log(x.proj_pick.fillna(UDFA).clip(1, UDFA).values)
+    at_rank = np.clip(np.rint(np.exp(rank)), 1, UDFA).astype(int) - 1
+    sd = np.array([BOARD_SD[p] for p in pos])
+    picks = np.exp(rank[None, :] + BOARD_SHIFT + rng.normal(0, 1, (sims, n)) * sd[None, :])
+    idx = np.where(picks > 262, int(UDFA), np.clip(np.rint(picks), 1, UDFA)).astype(int) - 1     # past the 7th round: undrafted
+    fv, ob = value_by_pick(key), order_by_pick(F)
+    scale = np.column_stack([fv[pos[j]][idx[:, j]] for j in range(n)]) ** OWN_SHARE
+    scale /= scale.mean(0, keepdims=True)                   # each player's average over the draws stays his value now
+    lr = np.log(avg)[None, :] + np.column_stack([ob[pos[j]][idx[:, j]] - ob[pos[j]][at_rank[j]] for j in range(n)])
+    V = np.zeros((N, H)); who = np.zeros((N, n))
+    for s in range(sims):
+        o = np.lexsort((avg, lr[s])); spot = np.empty(n); spot[o] = np.arange(1, n + 1)
+        order = np.argsort(spot + rng.normal(0, 1, n) * (0.5 + 0.2 * spot))[:N]
+        V += T[order] * scale[s, order][:, None]; who[np.arange(N), order] += 1
+    return V / sims, who / sims
+
+
+def model_spots(R, key, lg, N, F, sims=4000, seed=1):
+    """(N, H) title odds a season for each spot of the 2027 rookie draft, from the prospect model, as the draft will go after
+    the NFL draft (after_draft) and in today's consensus order; also who goes at each spot most often after the draft."""
     rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
     m = pd.read_csv(f'{DATA}/prospect_model_2027.csv')
     x = rk.merge(m[['player', 'pos', 'title_sf', 'title_1qb', 'title_tep_sf', 'title_tep_1qb']], on=['player', 'pos'], how='left')
@@ -144,15 +218,15 @@ def model_spots(R, key, lg, N, sims=4000, seed=1):
     avg = x[f'avg_{lg["rank"]}'].values
     sd = 0.5 + 0.2 * avg            # how far a player's draft spot strays from his average rank: more further down the board
     rng = np.random.default_rng(seed)
-    V = np.zeros((N, H)); who = np.zeros((N, len(x)))
+    Vnow = np.zeros((N, H))
     for _ in range(sims):
-        order = np.argsort(avg + rng.normal(0, 1, len(x)) * sd)[:N]
-        V += T[order]; who[np.arange(N), order] += 1
-    V /= sims; who /= sims
-    V = np.column_stack([np.minimum.accumulate(V[:, h]) for h in range(H)])
+        Vnow += T[np.argsort(avg + rng.normal(0, 1, len(x)) * sd)[:N]]
+    Vnow /= sims
+    V, who = after_draft(x, T, avg, key, F, N, sims, rng)
+    mono = lambda A: np.column_stack([np.minimum.accumulate(A[:, h]) for h in range(H)])
     names = [[(x.player[j], x.pos[j], round(float(who[s, j]), 2), round(float(T[j].sum()), 1), bool(x.fallback[j]))
               for j in np.argsort(-who[s])[:3] if who[s, j] > 0.04] for s in range(N)]
-    return V, names, share
+    return mono(V), names, share, mono(Vnow)
 
 
 def pick_rows(L, V27, V28):
@@ -198,15 +272,16 @@ def main():
         N = rounds * TEAMS
         R = rebuilt_drafts(d, P, lg, FR[FR.league == key], key)
         Vh, raw = history_spots(R, N)
-        Vm, who, share = model_spots(R, key, lg, N)
+        Vm, who, share, Vnow = model_spots(R, key, lg, N, FR[FR.league == key])
         print(f"{L['name']}: seasons 1-5 against the five together (discounted), past rookies by position:",
               {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
-        print('  five-season title odds by spot      past classes | 2027 class by the prospect model')
+        print('  five-season title odds by spot      past classes | 2027 class by the prospect model, after the NFL draft | in today\'s order')
         for r in range(rounds):
             sl = slice(r * TEAMS, (r + 1) * TEAMS)
-            print(f'  round {r + 1}', ' '.join(f'{v:4.1f}' for v in Vh[sl].sum(axis=1)), '|', ' '.join(f'{v:4.1f}' for v in Vm[sl].sum(axis=1)))
+            print(f'  round {r + 1}', ' '.join(f'{v:4.1f}' for v in Vh[sl].sum(axis=1)), '|', ' '.join(f'{v:4.1f}' for v in Vm[sl].sum(axis=1)),
+                  '|', ' '.join(f'{v:4.1f}' for v in Vnow[sl].sum(axis=1)))
         if ex:
-            ex.write(f"== {L['name']}: who goes at each 2027 spot most often (share of simulated drafts, five-season title odds)\n")
+            ex.write(f"== {L['name']}: who goes at each 2027 spot most often after the NFL draft (share of simulated drafts, five-season title odds)\n")
             for s in range(TEAMS * 2):
                 ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} {Vm[s].sum():5.1f}: " + '; '.join(
                     f"{n} {p} {int(100 * w)}% {v}{' (no model value)' if fb else ''}" for n, p, w, v, fb in who[s]) + '\n')
@@ -216,6 +291,7 @@ def main():
                 ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} raw {raw.iloc[s].sum():5.1f} smoothed {Vh[s].sum():5.1f}: " + '; '.join(
                     f"{n} {int(c)} {p} {y:.1f}" for n, c, p, y in zip(t.display_name, t.rookie_season, t.position, t.y)) + '\n')
         res[key] = dict(spots_2027=[[round(float(v), 3) for v in row] for row in Vm],
+                        spots_2027_now=[[round(float(v), 3) for v in row] for row in Vnow],
                         spots_2028=[[round(float(v), 3) for v in row] for row in Vh],
                         picks=pick_rows(L, Vm, Vh))
     json.dump(res, open(out, 'w'), separators=(',', ':'))

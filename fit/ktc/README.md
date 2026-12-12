@@ -667,6 +667,36 @@ version: a 2027 mid 1st (7.4) at 5,495 against the TE+ line's 5,903, a 2028 earl
 Limits: April's NFL draft will move the 2027 values; nine past classes, so the top spots rest on a few stars;
 FantasyPros' rankings start with the 2021 class; the 2028 order rests on a projected 2027 season.
 
+### 2027 picks after the NFL draft, and 2027 or 2028 (Dec 12; Colin: yes to a 2027-vs-2028 comparison that corrects for 2027 picks being valued before the NFL draft)
+2027 picks were valued in today's consensus order, set before April's NFL draft, while 2028 picks come from past drafts
+held after it. `pick_draft_test.py` (`pick_draft_test.txt`) measured how much that matters, and `pick_values.py` now
+values 2027 picks as the draft will go after the NFL draft:
+- A prospect's NFL pick against his big-board rank (MDD's consensus boards 2016-26, QBs/RBs/WRs/TEs in the top 100):
+  median pick = rank, sd of log pick / rank QB 0.78, RB 0.40, WR 0.42, TE 0.35. Of the gap in projected value between
+  players drafted at different picks, about two thirds follows one player who moves (prospect model held-out
+  projections: elasticity to the pick 0.64-0.72 of the cross-player one, holding the production-only projection fixed).
+- In each simulated 2027 draft every prospect's NFL pick is drawn around his rank, his title odds move with it (scaled so
+  his average stays his value now: summed over the class, the values match today's), and he keeps his place in today's
+  consensus moved by what that pick does to a player's place in post-draft rookie drafts (the 2028 picks' kernel), with
+  the same managers' spread. By KTC tier (five seasons of a career) it moved the 2027 values by -13% to +12%: Super
+  Dynasty round 1 11.1/6.2/5.2 -> 11.3/6.6/5.4, Die Nasty 11.8/4.8/4.3 -> 11.8/5.4/3.9 (early/mid/late). On past
+  classes the same holds: drafts ordered by the final pre-draft board (ESPN 2013-21, MDD 2016-21) instead of the real
+  picks lost little in round 1 (real/board 0.91-1.11) and more in rounds 3-4 (up to 1.67). So the gap I flagged was
+  small; what separates the years is the class: in the model's own order the 2027 class is 0.72 of a typical class's best
+  player at its best (Jeremiah Smith), 0.77-0.84 at ranks 2-4, about 0.90 at 5-12, and deeper after that in Super Dynasty
+  (1.08-1.16).
+- The 2028 picks' rebuilt drafts now take the same managers' spread as the 2027 picks. Without it the late rounds ran
+  low against 2027 (Super Dynasty mid 4th 0.6 v 1.0 with it); with it, the prospect model's held-out projections of
+  2015-21 match what those players did by tier within about 10% (0.84-1.12), so the two years are in the same units.
+  Super Dynasty 2028 round 1 15.1/8.4/6.6 -> 14.5/8.5/6.3 (career five seasons), Die Nasty 15.0/7.3/4.5 -> 14.5/7.4/4.7.
+- Page: a "2027 or 2028 picks" card under Needs, each KTC tier's title odds both years (2027-31, as everywhere on the
+  page, so a 2028 pick counts four seasons), how many 2028 picks one 2027 pick is worth, the same counting the 2028
+  pick's fifth season (2032), KTC's prices and rate, and which year to end up with where the rates differ by more than
+  10%; tiers where the team picked owns a pick are shaded. Dec 12: Super Dynasty round 1, a 2027 pick is worth 1.00-1.13
+  of a 2028 one (0.84-0.93 counting 2032) while KTC charges 1.06-1.17: early and mid 2027 1sts are worth more as 2028
+  1sts plus something; rounds 2-4, 2027 picks are worth 1.18-2.00 of 2028's at KTC rates of 1.03-1.19: get 2027 picks.
+  Die Nasty round 1 0.98-1.08 (0.79-0.91 with 2032) at KTC 1.07-1.16; rounds 2-4 close, 2027 3rds and 4ths cheap.
+
 ## Two-for-ones: trades scored through both lineups
 
 Colin asked whether KTC-style two-for-one adjustments make sense here. Mostly they patch KTC's own scale: its values
