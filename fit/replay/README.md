@@ -42,51 +42,63 @@ rebuild gap the app already reports).
 ## Results
 
 Averages over the 48 team-seasons. "Kept roster" is what the roster the engine was given would have scored with no moves
-after the checkpoint, which separates the engine's own miss from trades and pickups it can't see. First version (before)
-and after the availability refit of Dec 12 (fit/README.md, "Availability"); `scores.txt` has the full table for after.
+after the checkpoint, which separates the engine's own miss from trades and pickups it can't see. Three versions: the
+first (Dec 12), after the availability refit (fit/README.md, "Availability"), and now: Sleeper's week-1 projection and
+QB roles before week 1, and Sleeper rescaled over the NFL's players instead of the league's rosters in season
+(fit/README.md, "Sleeper before week 1 and QB roles"). `scores.txt` has the full table for now.
 
 | Checkpoint | Preseason | After wk 4 | After wk 6 | After wk 9 | After wk 11 | After wk 13 |
 | --- | --- | --- | --- | --- | --- | --- |
-| MaxPF miss (avg, points), before | 176 | 119 | 79 | 49 | 31 | 16 |
-| ... after | 151 | 105 | 67 | 46 | 29 | 16 |
-| MaxPF bias, before | −149 | −92 | −75 | −25 | −17 | −5 |
-| ... after | −106 | −69 | −55 | −14 | −11 | −3 |
-| From the engine (vs kept roster), before | −113 | −69 | −56 | −19 | −15 | −5 |
-| ... after | −70 | −46 | −36 | −7 | −8 | −3 |
-| From moves after the checkpoint (both) | −36 | −23 | −19 | −6 | −2 | 0 |
-| Real MaxPF inside the 80% range, before | 71% | 65% | 75% | 79% | 90% | 85% |
-| ... after | 77% | 75% | 83% | 83% | 90% | 88% |
-| Kept-roster MaxPF inside the 80% range, after | 90% | 90% | 88% | 85% | 90% | 90% |
-| Rank correlation, projected vs real MaxPF (after) | 0.59 | 0.78 | 0.89 | 0.92 | 0.97 | 0.99 |
-| Playoffs, Brier (coin flip 0.25), after | 0.204 | 0.141 | 0.113 | 0.070 | 0.048 | 0.024 |
-| Draft slot, log score (blind −2.48), after | −2.12 | −1.76 | −1.59 | −1.44 | −1.36 | −1.10 |
-| Draft slot, avg miss of expected slot (blind 3.0), after | 2.3 | 1.6 | 1.3 | 1.2 | 1.2 | 1.0 |
+| MaxPF miss (avg, points), first | 176 | 119 | 79 | 49 | 31 | 16 |
+| ... availability refit | 151 | 105 | 67 | 46 | 29 | 16 |
+| ... now | 140 | 103 | 65 | 45 | 29 | 16 |
+| MaxPF bias, first | −149 | −92 | −75 | −25 | −17 | −5 |
+| ... availability refit | −106 | −69 | −55 | −14 | −11 | −3 |
+| ... now | −85 | −63 | −52 | −12 | −10 | −3 |
+| From the engine (vs kept roster), first | −113 | −69 | −56 | −19 | −15 | −5 |
+| ... availability refit | −70 | −46 | −36 | −7 | −8 | −3 |
+| ... now | −48 | −39 | −33 | −6 | −7 | −2 |
+| From moves after the checkpoint (all) | −36 | −23 | −19 | −6 | −2 | 0 |
+| Real MaxPF inside the 80% range, first | 71% | 65% | 75% | 79% | 90% | 85% |
+| ... availability refit | 77% | 75% | 83% | 83% | 90% | 88% |
+| ... now | 81% | 79% | 83% | 85% | 90% | 90% |
+| Kept-roster MaxPF inside the 80% range, now | 90% | 90% | 88% | 85% | 90% | 92% |
+| Rank correlation, projected vs real MaxPF, now | 0.54 | 0.78 | 0.89 | 0.92 | 0.97 | 0.99 |
+| Playoffs, Brier (coin flip 0.25), now | 0.206 | 0.141 | 0.112 | 0.070 | 0.048 | 0.024 |
+| Draft slot, log score (blind −2.48), now | −2.12 | −1.77 | −1.59 | −1.44 | −1.34 | −1.09 |
+| Draft slot, avg miss of expected slot (blind 3.0), now | 2.3 | 1.6 | 1.3 | 1.2 | 1.2 | 1.0 |
 
-Before the refit, the last four rows were within noise of these (rank correlation 0.58 / 0.78 / 0.89 / 0.93 / 0.97 /
-0.99; playoffs Brier 0.201 / 0.141 / 0.114 / 0.070 / 0.048 / 0.025; slot log score −2.14 / −1.77 / −1.58 / −1.46 /
-−1.36 / −1.09): the refit lifted every team's MaxPF by a similar amount, so the order and the odds barely moved.
+The settings fix of Dec 12 (MaxPF #7: in season the app had ignored Die Nasty's divisions) moved the in-season odds
+rows too; against the same code before the Sleeper changes, the in-season odds moved within ±0.006 and the preseason
+rank correlation fell from 0.59 to 0.54 (Pearson 0.79 both: within noise for 12 teams a league). With the role values
+fitted on 2020-2022 only, before any replayed season, the preseason row reads 140 / −87 / −51 / 81%.
 
-Calibration after the refit, checkpoints pooled (each team counts once per checkpoint, so the rows aren't independent):
+Before the availability refit, the odds rows were within noise of these (rank correlation 0.58 / 0.78 / 0.89 / 0.93 /
+0.97 / 0.99; playoffs Brier 0.201 / 0.141 / 0.114 / 0.070 / 0.048 / 0.025; slot log score −2.14 / −1.77 / −1.58 /
+−1.46 / −1.36 / −1.09): the refit lifted every team's MaxPF by a similar amount, so the order and the odds barely moved.
+
+Calibration now, checkpoints pooled (each team counts once per checkpoint, so the rows aren't independent):
 
 | Forecast | Playoffs: n, happened | Top-3 pick: n, happened | No. 1 pick: n, happened |
 | --- | --- | --- | --- |
-| under 10% (avg 1%) | 83, 1% | 180, 0% | 250, 0% |
-| 10-30% | 17, 12% (avg 17%) | 31, 16% (avg 19%) | 12, 0% (avg 21%) |
-| 30-50% | 33, 30% (avg 39%) | 10, 40% (avg 41%) | 3, 2 of 3 |
-| 50-70% | 36, 72% (avg 60%) | 8, 75% (avg 59%) | 7, 6 of 7 |
-| 70-90% | 59, 80% (avg 80%) | 14, 86% (avg 82%) | 5, 5 of 5 |
-| over 90% | 60, 97% (avg 98%) | 45, 100% (avg 98%) | 11, 11 of 11 |
+| under 10% (avg 1%) | 83, 1% | 182, 0% | 250, 0% |
+| 10-30% | 19, 11% (avg 19%) | 27, 19% (avg 19%) | 11, 0% (avg 21%) |
+| 30-50% | 34, 38% (avg 41%) | 12, 33% (avg 39%) | 4, 2 of 4 |
+| 50-70% | 33, 73% (avg 61%) | 7, 71% (avg 58%) | 6, 5 of 6 |
+| 70-90% | 58, 78% (avg 79%) | 16, 88% (avg 82%) | 6, 6 of 6 |
+| over 90% | 61, 97% (avg 98%) | 44, 100% (avg 98%) | 11, 11 of 11 |
 
 Reading it:
 
 - **Pick and playoff odds hold up.** Both beat a blind guess from preseason on and sharpen steadily. Calibration is
   about right; if anything the middle bins are a little timid (60% calls came in 72%), but four seasons can't settle
   that. Title odds can't be judged: four champions, each given 11-13% at the end of the regular season.
-- **MaxPF ran low early, mostly from missed games; the refit fixed most of it.** The first version under-projected the
-  rosters it was given by 113 points preseason and 56 after week 6 (about 6% for each week left), in both leagues and at
-  every strength, so the 80% range caught the real total only 65-75% of the time before week 9. After the refit: 70 and
-  36, and 75-83%. What's left preseason is mostly deep-bench players and young players' breakouts (next section), plus
-  the 36 points that moves after the checkpoint add, which no projection of the roster as it stands can see.
+- **MaxPF ran low early, mostly from missed games and role changes; the fixes took most of it.** The first version
+  under-projected the rosters it was given by 113 points preseason and 56 after week 6 (about 6% for each week left),
+  in both leagues and at every strength, so the 80% range caught the real total only 65-75% of the time before week 9.
+  After the availability refit: 70 and 36, and 75-83%. With Sleeper before week 1 and QB roles: 48 and 33, and 79-85%.
+  What's left preseason is mostly deep-bench players' games (next section), plus the 36 points that moves after the
+  checkpoint add, which no projection of the roster as it stands can see.
 
 ## Where the MaxPF shortfall comes from (`replay_players.py`)
 
@@ -94,14 +106,14 @@ Each rostered player's expected points over the weeks left (level, chance of pla
 what they scored, a game counted the way the app counts one for a level (Sleeper's games-played flag). Per team, all
 rostered players, scored minus expected:
 
-| | Preseason, before | Preseason, after | After wk 6, before | After wk 6, after |
-| --- | --- | --- | --- | --- |
-| All | +224 | +144 | +102 | +65 |
-| ... from games | +223 | +144 | +105 | +69 |
-| Starters (tiers 1-2: 80% of the position average and up), from games | +84 | +20 | +53 | +28 |
-| ... games − expected, each | +0.71 | +0.20 | +0.39 | +0.21 |
-| Deep bench (tier 0), from games | +142 | +127 | +56 | +45 |
-| Young deep bench (NFL years 2-3), from points a game | +39 | +39 | +7 | +7 |
+| | Preseason: first | refit | now | After wk 6: first | refit | now |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | +224 | +144 | +120 | +102 | +65 | +62 |
+| ... from games | +223 | +144 | +145 | +105 | +69 | +69 |
+| Starters (tiers 1-2: 80% of the position average and up), from games | +84 | +20 | +29 | +53 | +28 | +28 |
+| ... games − expected, each | +0.71 | +0.20 | +0.28 | +0.39 | +0.21 | +0.21 |
+| Deep bench (tier 0), from games | +142 | +127 | +119 | +56 | +45 | +45 |
+| Young deep bench (NFL years 2-3), from points a game | +39 | +39 | +8 | +7 | +7 | +6 |
 
 Before the refit nearly all of the gap was games: rostered players, starters especially, played more often than the
 availability chain expected. Three causes, all in the fit (`fit_params.py`), all fixed on Dec 12:
@@ -112,13 +124,22 @@ availability chain expected. Three causes, all in the fit (`fit_params.py`), all
    of the time against about 7%. That spread the last week's sitting over every fantasy week.
 3. Every player in a tier shared one miss rate; a player who keeps playing misses less than one who has been in and out.
 
-What's left is mostly the deep bench (tier 0). Part of it is counting: Sleeper's games-played flag includes special-
+After the refit, what was left preseason was the deep bench (tier 0): young players who broke out (+39 a team in
+points a game for tier-0 players in NFL years 2-3), backup QBs named the starter (tier-0 QBs +21 a team), and bench
+rookies, who came in 47 points a team under on points a game though they played 0.8 games more each than expected.
+Most of those were role changes that Sleeper's week-1 projection knows and past seasons can't, so since Dec 12 the
+preseason level blends it in and QBs get a role from Sleeper's projected throws (fit/README.md, "Sleeper before week 1
+and QB roles"). Now: young deep bench +8, tier-0 QBs 0, bench rookies −22. Starters' games went the other way (+20 to
++29) without getting worse: QBs whose past put them at tier 1 but who were backups in week 1 (Anthony Richardson
+2025, Michael Penix 2024, Kirk Cousins 2025) had been projected for about 11 games and played 2-6, which offset other
+starters' extra games; now they're projected for about 3.5. Rookie Drake Maye (2024) went the other way: 3.5 projected
+behind Jacoby Brissett, 9 played.
+
+What's left is mostly the deep bench's games. Part of it is counting: Sleeper's games-played flag includes special-
 teams-only games, which the fit's nflverse stat lines mostly don't (for 2023-2025 rostered players, Sleeper counts 9%
 more games for tier 0, at most 2% more for tiers 1-2), so a deep-bench player's games run high here and their points a
-game low; the two mostly cancel in their points. The rest is managers keeping the backups who get on the field and the
-young ones who break out (+39 a team in points a game for tier-0 players in NFL years 2-3). Bench rookies came in 47
-points a team under on points a game preseason, though they played 0.8 games more each than expected. Kickers and
-defenses ran 0-7 points a team high.
+game low; the two mostly cancel in their points. The rest is managers keeping the backups who get on the field.
+Kickers and defenses ran 0-7 points a team high.
 
 ## Draft order
 
@@ -136,7 +157,11 @@ defenses ran 0-7 points a team high.
 
 ## Next
 
-1. Look for a signal for young bench players' breakouts (usage trend, snap share) and test it on held-out seasons and
-   here.
-2. Count deep-bench games the same way in the fit and the app (special-teams-only games), if it matters for MaxPF.
+1. Count deep-bench games the same way in the fit and the app (special-teams-only games), if it matters for MaxPF.
+2. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
+   against a level without it).
 3. Score 2026 here once it's complete.
+
+Done Dec 12: young bench players' breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and
+snap shares weren't needed for the preseason gap: what the replay missed were role changes, which Sleeper's depth
+charts know before any snap is played.

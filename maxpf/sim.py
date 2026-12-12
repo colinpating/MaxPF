@@ -31,6 +31,7 @@ class Player:
     miss: float = None       # optional chance of missing a game after playing one (else the tier's), e.g. next season's
                              # from his own availability (nextmodel)
     fixed: dict = None       # optional {week: points}: what he already scored in a week under way (his game is final)
+    avail_tier: int = None   # optional tier for the availability chain (else tier), e.g. a QB Sleeper projects to start
 
 
 @dataclass
@@ -110,16 +111,17 @@ def _availability(players, season, rng, n):
     act = np.zeros((n, nw, npl), bool)
     run = np.tile(np.array([p.run0 for p in players]), (n, 1))
     first = np.ones((n, npl), bool)
-    h = np.array([p.miss if p.miss is not None else model.availability(p.pos, p.tier)['miss_after_play'] for p in players])
-    stay = np.array([model.availability(p.pos, p.tier)['stay_out'] for p in players])        # (npl, 5)
+    at = [p.tier if p.avail_tier is None else p.avail_tier for p in players]
+    h = np.array([p.miss if p.miss is not None else model.availability(p.pos, t)['miss_after_play'] for p, t in zip(players, at)])
+    stay = np.array([model.availability(p.pos, t)['stay_out'] for p, t in zip(players, at)])        # (npl, 5)
     pf = np.array([p.p_first for p in players])
     lost = rng.random((n, npl)) < np.array([p.p_lost for p in players])[None, :]
     fin = model.final_week() if season.final_week in season.weeks else None
     if fin:
-        mult = np.array([fin['miss_mult'][min(p.tier, 2)] if p.pos in model.CORE else 1.0 for p in players])
+        mult = np.array([fin['miss_mult'][min(t, 2)] if p.pos in model.CORE else 1.0 for p, t in zip(players, at)])
         h_fin = np.clip(h * mult, 0.0, 0.95)
-        stay_fin = np.array([fin['stay_out'] if p.pos in model.CORE else model.availability(p.pos, p.tier)['stay_out']
-                             for p in players])
+        stay_fin = np.array([fin['stay_out'] if p.pos in model.CORE else model.availability(p.pos, t)['stay_out']
+                             for p, t in zip(players, at)])
     for t, w in enumerate(season.weeks):
         game = np.array([bool(p.nfl_team) and w not in season.byes.get(p.nfl_team, ()) for p in players])
         if not game.any():

@@ -3259,5 +3259,34 @@
   0.1309,
   0.0
  ],
- "own_miss_prior": 16
+ "own_miss_prior": 16,
+ "sleeper_pre": {
+  "QB": {
+   "w_next": 1.0,
+   "w_later": 0.862,
+   "scale_n": 48
+  },
+  "RB": {
+   "w_next": 0.781,
+   "w_later": 0.573,
+   "scale_n": 90
+  },
+  "WR": {
+   "w_next": 0.657,
+   "w_later": 0.522,
+   "scale_n": 120
+  },
+  "TE": {
+   "w_next": 0.663,
+   "w_later": 0.479,
+   "scale_n": 42
+  }
+ },
+ "qb_role_pre": {
+  "start_att": 20,
+  "other": {
+   "p_first": 0.0823,
+   "miss_after_play": 0.4534
+  }
+ }
 }

@@ -169,6 +169,19 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   8th; now the default and a setting (`Season.fifth_winner_first`, a checkbox in the app, `main.py --fifth-loser-first`,
   the hub config's `fifth_place_winner_first`), and the hub page says which rule it used. Die Nasty's draft after 2023
   went by record at picks 5-6.
+- Dec 12 2026 (Colin: "Ok to both", the replay's breakout follow-up; `fit/fit_role.py`, fit/README.md "Sleeper before
+  week 1 and QB roles"): the replay's preseason misses were mostly role changes (backup QBs named the starter, young
+  backs and receivers who took a job), which Sleeper's depth charts know and past seasons can't. Before week 1 the app
+  now blends Sleeper's week-1 projection into the level (`params['sleeper_pre']`, rescaled over the NFL's top players
+  by our level), and a QB's role comes from Sleeper's projected throws: a starter (20+) gets the chain at tier 1 or
+  above, another QB on a team whose starter Sleeper names plays at backup rates (`params['qb_role_pre']`; on a team with
+  no starter named, the tier chain; skipped while fewer than 24 teams have one, as in the early offseason, when
+  Sleeper's entries carry no stats). Held out by season 2020-2025, squared miss of rosterable players' points in
+  weeks 1-14: -13% (QBs -28%), better in all six seasons. Replay preseason: kept-roster bias -70 to -48 (-51 with the
+  values fitted on 2020-2022 only), real total inside the 80% range 77% to 81%, odds within noise. In season, Sleeper's
+  next-game projection is now rescaled over the players it projects, as fitted, not over the league's rosters (which
+  managers fill with the players Sleeper likes, so the rescale took back its lift): replay bias after week 4 / 6 -46 /
+  -36 to -39 / -33, odds within noise. Caveat: top-12 QBs come out about 11 points low over weeks 1-14 before week 1.
 
 - Dec 12 2026 (Colin: "1-4 and 6" from a list of ways to make the dashboards more actionable): two new views, both in
   latest.json and on the hub page.
@@ -199,15 +212,15 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    `tools/export_mocks.py` there; since Nov 30, 2026 both projects read that one list with the same rule). After the NFL draft (late April): real
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
-2. From the league replay (fit/replay/README.md): look for a signal for young bench players' breakouts (usage trend,
-   snap share) and test it on held-out seasons and the replay. Score 2026 once it's complete.
+2. From the league replay (fit/replay/README.md): score 2026 once it's complete; test QB roles in season against the
+   level with Sleeper's in-season blend; count deep-bench games the same way in the fit and the app.
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
    passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game
    worse, or a rookie, produced about 10% less in season 1 and caught up in season 2, so five-season values didn't
    move; MaxPF needs only season 1, so test it here once 2027's starters are known; fit/ktc/qb_test.py). Tested and not
    used (fit/README.md): opponent strength and betting lines. Used since Nov 29 2026: Sleeper's projection for the
-   next game (rescaled, players without an injury tag).
+   next game (rescaled, players without an injury tag); since Dec 12 2026 also before week 1, with QB roles.
 4. Rookie first-season levels come from position and projected NFL draft range, so "Rookies for your roster" ties
    players in the same range (Jeremiah Smith and Charlie Becker, say). Challenger: the prospect model's own
    first-season projection for each player; test it on past rookies' first seasons before switching.

@@ -3,7 +3,8 @@ projections (2020-2025) against what really happened. Writes params['sleeper_nex
 fit_params.py, which keeps it).
 
 Sleeper's numbers are first rescaled so that, by position and week, they average the same as our levels over the
-players they cover (as-is, Sleeper's QBs run about 6% high in this scoring and would lift every team together). Only
+players they cover (as-is, Sleeper's QBs run about 6% high in this scoring and would lift every team together); the
+app rescales over the same players (every player Sleeper projects, not the league's rosters: fit/README.md). Only
 players without an injury tag that week (nflverse injury report) are blended: for the others the injury model already
 gives a chance of sitting, and Sleeper's number may discount the injury too.
 

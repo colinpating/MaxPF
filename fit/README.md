@@ -128,7 +128,9 @@ rosters it was given preseason, −56 after week 6, nearly all of it games roste
 availability chain expected. After the refit below: −70 and −36, the real total inside the 80% range 77% and 83% of
 the time (71% and 75% before), with the odds unchanged within noise. Real drafts gave the 5th-place game's winner pick
 7 and its loser pick 8; the engine now does the same by default (`Season.fifth_winner_first`; Colin: decided year by
-year, so it's a setting in the app, `main.py` and the hub's config).
+year, so it's a setting in the app, `main.py` and the hub's config). Then Sleeper before week 1 and QB roles (below):
+preseason −70 → −48 (−51 with the role values fitted on 2020-2022 only, before any replayed season), the real total
+inside the 80% range 77% → 81%.
 
 ## Availability refit (Dec 12 2026; `fit_params.py`, `availability_heldout.csv.gz`)
 The replay traced the shortfall to three things in the availability fit:
@@ -196,6 +198,60 @@ what's left in a team's MaxPF is week-to-week scatter (about 89% of a team's rem
 draft-slot log score +0.007 ± 0.019, +0.019 ± 0.012 and +0.003 ± 0.015 after weeks 6, 9 and 11; top-3 Brier a little
 better at every checkpoint; MaxPF miss unchanged (101.5, 69.1, 45.7). Caveat: Sleeper keeps its last projection
 before each game, so late-week news is in the test, while the weekly job reads Tuesday's.
+
+**Over which players (Dec 12 2026).** The fit rescales over every player Sleeper projects (our level above 0.5, no
+injury tag); the app rescaled over the league's rostered players instead. Managers roster the players Sleeper likes,
+so over their rosters Sleeper's numbers run 3-6% higher against ours than over the NFL's top players (before week 1,
+in every league-season of the replay), and the rescale took that back from exactly the players it should lift. The app now rescales over the same
+players as the fit. League replay, against the same code before (kept-roster MaxPF bias after weeks 4 / 6 / 9 / 11:
+−46 / −36 / −7 / −8 → −39 / −33 / −6 / −7; MaxPF miss 105 / 67 / 46 / 29 → 103 / 65 / 45 / 29; slot log score and
+playoffs Brier unchanged within ±0.006).
+
+## Sleeper before week 1 and QB roles (Dec 12 2026; `fit_role.py`, `role_heldout.csv.gz`, `role_qb_heldout.csv.gz`)
+The replay's preseason shortfall came mostly from players whose role changed over the offseason: backup QBs named the
+starter (Jordan Love 2023, Sam Darnold 2024, Bo Nix as a rookie) and young backs and receivers who took a starting job
+(Kyren Williams, Puka Nacua, Chase Brown). Before week 1 the app knew only past seasons; Sleeper's projections, which
+know depth charts, came in from week 1 on. Two additions, fitted on 2020-2025 week-1 projections and held out by season
+(`python3 -I fit/fit_role.py <data_dir> <sleeper_dir>`, after `fit_params.py`, which keeps what it writes):
+
+- **Level.** Sleeper's week-1 projection is blended into the preseason level as in season (`sleeper_pre`: weight for
+  week 1 / weeks after: QB 1.00 / 0.86, RB 0.78 / 0.57, WR 0.66 / 0.52, TE 0.66 / 0.48), put on our scale over the top
+  players in the NFL by our level (48 QB, 90 RB, 120 WR, 42 TE), not over the league's rosters (see above).
+- **QB roles.** A QB's tier stands in for his role in the availability chain, and tier 0 mixes backups (who rarely
+  play) with weak starters (who play nearly every game): tier-0 QBs played about half their games either way. Sleeper's
+  projected pass attempts say which: 20 or more is the starter, who gets the chain at tier 1 or above whatever his past
+  points; another QB on a team whose starter Sleeper names plays week 1 8% of the time and misses 45% of games after
+  one he played (`qb_role_pre`; starters played week 1 every time and missed 7%). Where Sleeper names no starter for a
+  team (its entry for the starter has no stats now and then: Tom Brady and Ben Roethlisberger in 2021, Philip Rivers in
+  2020), the tier chain as before. While Sleeper's entries carry no stats at all (the early offseason: none of the 2027
+  week-1 entries did on Dec 12), fewer than 24 teams have a named starter and the app skips roles.
+
+Squared miss of points in weeks 1-14, held out by season, against the projection before (mean over the six seasons,
+± two standard errors; seasons better):
+
+| Players | n | Before | Level blend | Level blend and QB roles (used) | Points bias before → used |
+| --- | --- | --- | --- | --- | --- |
+| Rosterable (12-team dynasty) | 2,059 | 2,202 | −124 ± 76 (6) | −289 ± 132 (6) | +0.2 → −0.5 |
+| ... QBs | 315 | 4,660 | −231 ± 288 (5) | −1,308 ± 728 (6) | +5.4 → +0.1 |
+| ... NFL years 2-3 | 557 | 1,616 | −158 ± 85 (6) | same | −3.9 → −2.3 |
+| ... rookies | 262 | 1,478 | −90 ± 60 (5) | same | +1.6 → −1.7 |
+| ... veterans | 925 | 1,922 | −80 ± 70 (5) | same | +0.6 → +0.8 |
+| All | 3,719 | 1,565 | −102 ± 54 (6) | −248 ± 80 (6) | +3.6 → +2.4 |
+
+Tested and left out: tiers for RBs, WRs and TEs from Sleeper's projection or the blended level (no better than the level
+blend for them); QB roles in season (the in-season rows in `fit_role.py`'s output are against a level without the
+in-season Sleeper blend, which already lowers a backup's level, so they can't say). League replay (Colin's leagues,
+2023-2025): preseason kept-roster bias −70 → −48, MaxPF miss 151 → 140, real total inside the 80% range 77% → 81%,
+playoffs Brier 0.204 → 0.206 and slot log score −2.124 → −2.117 (both within noise). With the values fitted on 2020-2022
+only: −51, 140, 81%. Player by player in the replay, the squared miss fell at every position (QB 5,283 → 3,904, RB
+2,720 → 2,514, WR 1,651 → 1,555, TE 1,522 → 1,348). Two caveats. Sleeper keeps its last projection before each game,
+which is what's fitted here; in the summer its projections are rougher and depth charts unsettled, so the blend knows
+less then than these numbers say. And the top 12 QBs by our level now come out about 11 points low over weeks 1-14
+(about right before; the rescale is one factor a position, and Sleeper spreads QBs less than we do), though their
+squared miss still falls a little (5,032 → 4,908); the QB rescale over the top 24, 32 or 64 instead of 48 changed the
+QB result by under 50 against a ±700 band. In the replay, the rank order of teams' MaxPF before week 1 came out a
+little worse (Spearman 0.59 → 0.54 averaged over the four league-seasons, Pearson 0.79 both): within noise for 12
+teams a league.
 
 ## Tested and not used: matchups (Nov 28 2026)
 Opponent: points the defense has allowed to the position so far, against the league average, as

@@ -115,6 +115,7 @@ def last_scored_week(league, state):
 
 
 GAME_HOURS = 4          # a game counts as final this long after kickoff (overtime included)
+QB_TEAMS_MIN = 24       # NFL teams with a starting QB in Sleeper's week-1 projections for QB roles to be used (32 complete)
 
 
 def live_games(client, league_id, S, week, fetch_csv=None, now=None):
@@ -256,15 +257,77 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     except Exception:  # no nflverse player list: Sleeper's own GSIS ids only, rookies at the rounds 1-3 average
         nfl_picks, match = {}, (lambda pid, p: str(p.get('gsis_id') or '').strip() or (pid if str(pid).startswith('00-') else None))
 
-    # Sleeper's projection for the next game: it knows news, depth charts and the matchup that games so far can't show
-    proj_next, SP = {}, model.params().get('sleeper_next') or {}
-    if last >= 1 and SP:
+    # Sleeper's projection for the next game: it knows news, depth charts and the matchup that games so far can't show.
+    # In season with the in-season weights; before week 1 with its own (fit/fit_role.py), when it matters most: past
+    # seasons can't show a new starter
+    proj_next, proj_att = {}, {}
+    SP = model.params().get('sleeper_next' if last >= 1 else 'sleeper_pre') or {}
+    QR = model.params().get('qb_role_pre') if last == 0 else None
+    if SP:
         try:
             for pid, pj in (client.week_projections(S, last + 1) or {}).items():   # not `st`: that holds the league's settings
                 if isinstance(pj, dict):
-                    proj_next[pid] = sc.league_points(pj.get('stats', pj), scoring)
+                    pj = pj.get('stats', pj)
+                    proj_next[pid] = sc.league_points(pj, scoring)
+                    proj_att[pid] = float(pj.get('pass_att') or 0.0)
         except Exception as e:
             notes.append(f"Sleeper's projections unavailable ({type(e).__name__}); levels use games played alone.")
+    qb_start_teams = {player_info(pid, db)[1] for pid, a in proj_att.items()
+                      if QR and a >= QR['start_att'] and player_info(pid, db)[0] == 'QB'} - {''}
+    if QR and len(qb_start_teams) < QB_TEAMS_MIN:
+        QR = None       # Sleeper hasn't projected the starters yet (early offseason: entries without stats): tier chain
+        notes.append("Sleeper hasn't projected week 1's starting QBs yet, so QBs' roles come from past seasons alone.")
+    qb_roles = {'starter': 0, 'backup': 0}
+
+    def level_for(pid, pos, team, p):
+        """One player's level as the app computes it: (age, NFL years, history, GSIS id, history weight, rookie,
+        preseason level and sd, this season's points by week, games, level and sd now)."""
+        age = age_at(p, S)
+        yexp = p.get('years_exp')
+        hist = []
+        for j in (1, 2, 3):
+            x = (past[j] or {}).get(pid)
+            g = sc.games(x)
+            hist.append((sc.league_points(x, scoring) / g, g) if g > 0 else (0.0, 0.0))
+        gsis = match(pid, p)
+        W = model.history_weight(pos, hist)
+        rookie = pos in model.CORE and W == 0 and (yexp or 0) == 0
+        pick = None
+        if rookie and gsis and gsis in nfl_picks:
+            pick = nfl_picks[gsis] or 300.0             # undrafted: starts like the latest picks
+        pre, pre_sd = model.preseason_level(pos, hist, age, M[pos], yexp, pick=pick)
+        # this season so far: points, and usage-based expected points where the usage file has the game
+        gw = {}
+        for w in level_weeks:
+            if not counted(w, team):
+                continue
+            x = (weekly.get(w) or {}).get(pid)
+            if x and sc.games(x) > 0:
+                gw[w] = sc.league_points(x, scoring)
+        if pos in SOLO and not gw and pid in solo_pts:
+            gw = dict(solo_pts[pid])
+        games = [(w, gw[w], gw[w] - luck_w[(gsis, w)] if use_x and gsis and (gsis, w) in luck_w else None) for w in sorted(gw)]
+        level, sd = model.inseason_level(pos, pre, pre_sd, games, W=W, rookie=rookie, started=last >= 2,
+                                         tier=model.tier_of(pos, pre, M[pos]), use_x=use_x)
+        return age, yexp, hist, gsis, W, rookie, pre, pre_sd, gw, games, level, sd
+
+    # Sleeper is put on our scale over the NFL's players, as in the fits, not over this league's rosters: managers roster
+    # the players Sleeper likes, so a rescale over them would take back what Sleeper adds (fit/fit_role.py). Before
+    # week 1 over the top players by our level (scale_n a position), in season over every player Sleeper projects
+    fac_pop = {}
+    if proj_next and (last >= 1 or all('scale_n' in SP[q] for q in SP)):
+        pool = {q: [] for q in SP}
+        for pid, sp_pts in proj_next.items():
+            pos, team, _, p = player_info(pid, db)
+            if pos not in pool or not team or sp_pts <= 0.5 or p.get('injury_status'):
+                continue
+            lv = level_for(pid, pos, team, p)[10]
+            if lv > (0.05 if last == 0 else 0.5):
+                pool[pos].append((lv, sp_pts))
+        for q, v in pool.items():
+            top = sorted(v, reverse=True)[:SP[q]['scale_n']] if last == 0 else v
+            if top and sum(b for _, b in top) > 0:
+                fac_pop[q] = sum(a for a, _ in top) / sum(b for _, b in top)
 
     players, prow, raw = [], [], []
     for i, r in enumerate(rosters):
@@ -275,38 +338,12 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             pos, team, name, p = player_info(pid, db)
             if pos not in model.SUPPORTED:
                 continue
-            age = age_at(p, S)
-            yexp = p.get('years_exp')
-            hist = []
-            for j in (1, 2, 3):
-                x = (past[j] or {}).get(pid)
-                g = sc.games(x)
-                hist.append((sc.league_points(x, scoring) / g, g) if g > 0 else (0.0, 0.0))
-            gsis = match(pid, p)
-            W = model.history_weight(pos, hist)
-            rookie = pos in model.CORE and W == 0 and (yexp or 0) == 0
-            pick = None
-            if rookie and gsis and gsis in nfl_picks:
-                pick = nfl_picks[gsis] or 300.0             # undrafted: starts like the latest picks
-            pre, pre_sd = model.preseason_level(pos, hist, age, M[pos], yexp, pick=pick)
-            # this season so far: points, and usage-based expected points where the usage file has the game
-            gw = {}
-            for w in level_weeks:
-                if not counted(w, team):
-                    continue
-                x = (weekly.get(w) or {}).get(pid)
-                if x and sc.games(x) > 0:
-                    gw[w] = sc.league_points(x, scoring)
-            if pos in SOLO and not gw and pid in solo_pts:
-                gw = dict(solo_pts[pid])
-            games = [(w, gw[w], gw[w] - luck_w[(gsis, w)] if use_x and gsis and (gsis, w) in luck_w else None) for w in sorted(gw)]
+            age, yexp, hist, gsis, W, rookie, pre, pre_sd, gw, games, level, sd = level_for(pid, pos, team, p)
             n, c = len(gw), (np.mean(list(gw.values())) if gw else 0.0)
             xs = [g[2] for g in games if g[2] is not None]
-            level, sd = model.inseason_level(pos, pre, pre_sd, games, W=W, rookie=rookie, started=last >= 2,
-                                             tier=model.tier_of(pos, pre, M[pos]), use_x=use_x)
             tier = model.tier_of(pos, level, M[pos])
             status = p.get('injury_status')
-            lost, miss = 0.0, None
+            lost, miss, avail_tier = 0.0, None, None
             if status in LISTED:
                 pf, run0 = model.first_game(status, pos, tier)
                 if last == 0 and status in model.OUT_LONG:     # preseason, on a reserve list: some never play this season
@@ -323,12 +360,27 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     pf, run0 = 1 - model.availability(pos, tier)['stay_out'][min(run, 5) - 1], run
                 if last == 0:
                     lost = model.season_out(pos, tier, age)
+                    if QR and pos == 'QB' and pid in proj_att:
+                        # before week 1, a QB's role from Sleeper's projected throws: a starter plays like a tier-1+ QB
+                        # whatever the past points, another QB on a team whose starter Sleeper names like a backup. On a
+                        # team with no starter named (Sleeper's entry has no stats now and then), the tier chain
+                        # (fit/fit_role.py)
+                        if proj_att[pid] >= QR['start_att']:
+                            qb_roles['starter'] += 1
+                            tq = max(tier, 1)
+                            if tq != tier:
+                                pf = model.first_game(None, pos, tq, week1=True)[0]
+                                lost = model.season_out(pos, tq, age)
+                                avail_tier = tq
+                        elif team in qb_start_teams:
+                            qb_roles['backup'] += 1
+                            pf, miss = QR['other']['p_first'], QR['other']['miss_after_play']
                 else:                     # the player's own record this season: one who keeps playing misses less (fit/README.md)
                     miss = model.own_miss(pos, tier, [w in gw for w in team_weeks])
                     if miss is not None and not run:
                         pf = min(1.0, pf * (1 - miss) / (1 - model.availability(pos, tier)['miss_after_play']))
             players.append(Player(pid, name, pos, team, i, float(level), float(sd), tier, float(pf), int(run0), float(lost),
-                                  miss=miss))
+                                  miss=miss, avail_tier=avail_tier))
             raw.append({'pid': pid, 'name': name, 'pos': pos, 'team': team, 'owner': i, 'age': age, 'yexp': yexp,
                         'hist': hist, 'n': n, 'c': float(c), 'status': status, 'gsis': gsis,
                         'ir': pid in reserve_ids, 'taxi': pid in (r.get('taxi') or [])})
@@ -349,7 +401,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         fac = {}
         for q in {pl.pos for pl, _ in ok}:
             grp = [pl for pl, _ in ok if pl.pos == q]
-            fac[q] = sum(pl.level for pl in grp) / sum(proj_next[pl.pid] for pl in grp)
+            fac[q] = fac_pop.get(q) or sum(pl.level for pl in grp) / sum(proj_next[pl.pid] for pl in grp)
         later = [w for w in range(last + 2, 19)]
         for pl, row in ok:
             q = SP[pl.pos]
@@ -357,10 +409,13 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             nxt = float(np.clip(((1 - q['w_next']) * pl.level + q['w_next'] * s_) / pl.level, 0.2, 5))
             lat = float(np.clip(((1 - q['w_later']) * pl.level + q['w_later'] * s_) / pl.level, 0.2, 5))
             pl.week_mult = {last + 1: nxt, **{w: lat for w in later}}
-            pl.rel_sd = float(pl.rel_sd * q['sd_scale'])
+            pl.rel_sd = float(pl.rel_sd * q.get('sd_scale', 1.0))
             row['Next game'] = round(pl.level * nxt, 1)
         if ok:
             notes.append(f"Sleeper's projections for week {last + 1} are blended in for {len(ok)} players without an injury tag.")
+    if QR and sum(qb_roles.values()):
+        notes.append(f"Before week 1, QB roles come from the throws Sleeper projects (rostered QBs: {qb_roles['starter']} "
+                     f"starting, {qb_roles['backup']} backing up a starter Sleeper names).")
 
     live = {}
     if live_week:

@@ -27,6 +27,10 @@ Sleeper's total shows how closely they add up. Weeks still to play are the avera
 - Before the season: his last three seasons, weighted by games played (older seasons count less), pulled toward the
   position's average, then adjusted for age. A rookie starts from where he went in the NFL draft: for example, a
   running back taken in the top 10 starts at about 1.5× an average rostered back.
+- Once Sleeper has projections for week 1 (late summer), they are blended in too, because past seasons can't show a
+  new starter: about 65–80% of the weight for week 1 and about half for the weeks after it (all of week 1 and 86% after
+  it for QBs). Sleeper's numbers are first put on our scale over the NFL's top players at each position, not over your
+  league's rosters, since managers roster the players Sleeper likes.
 - During the season, that preseason level is blended with this season's games:
   - Recent games count more. A game six games back counts half as much as last week's.
   - This season's scoring leans partly on usage: the points a player's targets, carries and throws usually produce
@@ -38,7 +42,8 @@ Sleeper's total shows how closely they add up. Weeks still to play are the avera
     their preseason level when they do play. For the best players it's about 95%.
   - Sleeper's projection for the next game is blended in for players without an injury tag. Sleeper knows news,
     depth charts and matchups that games so far can't show. It gets about 60–90% of the weight for that game and
-    about half for the games after it, after its numbers are rescaled so each position averages the same as ours.
+    about half for the games after it, after its numbers are rescaled so each position averages the same as ours over
+    the players Sleeper projects.
 - The level is uncertain, so each simulated season draws a true level once. Stars' levels are steadier than depth
   players', so the range depends on how good he is, and it narrows as games accrue.
 
@@ -48,7 +53,10 @@ how good the player is. Deep-bench players miss far more games than starters. In
 more often (rest, shutdowns). Once the season is under way, a player's own record counts too: one who keeps playing
 misses less than others at the same level, one who has been in and out misses more. Preseason, a player who starts
 healthy has a small chance of a season lost to injury (deep bench up to about 5%, starters about 1% or less); one who
-starts on a reserve list stays out until coming back, with an extra chance of never playing that season.
+starts on a reserve list stays out until coming back, with an extra chance of never playing that season. Before week 1,
+a QB's role comes from the throws Sleeper projects for him: the starter plays like a starter even if his past points
+are a backup's (a new starter), and another QB on a team whose starter Sleeper names plays like a backup (about 8% of
+the time in week 1, and in and out after that).
 
 **Weekly scores** are drawn from how real games scatter around a player's level, boom weeks and duds included, not a
 bell curve. That matters for MaxPF, because your bench's boom weeks count.
@@ -72,7 +80,10 @@ and the draft order.
 - Replayed on Colin's real leagues (Die Nasty 2023–2025, Super Dynasty 2025) as it would have run during those seasons
   (fit/replay/README.md): pick and playoff odds beat a blind guess from the preseason on and land close to how often
   they came true. Real rosters outplayed the projection early (about 70 points preseason, from deep-bench players and
-  young players' breakouts), and moves after the projection added about 36 more.
+  young players' breakouts), and moves after the projection added about 36 more. With Sleeper's week-1 projection and
+  QB roles (Dec 12 2026), the preseason gap fell to about 48 points.
+- Sleeper's week-1 projection and QB roles, for 2020–2025 before week 1: the squared miss of a rosterable player's
+  points over weeks 1–14 fell 13% (QBs 28%), better in every held-out season.
 - Sleeper's projection for the next game raised that accuracy further for 2020–2025: for the rest of the season, QB
   47% → 49%, RB 54% → 57%, WR 54% → 56%, TE 38% → 40% (all players, held-out seasons). Over a whole team the gain is
   small, because most of what's left in a team's MaxPF is week-to-week scatter.
