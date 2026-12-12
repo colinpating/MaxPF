@@ -101,6 +101,13 @@ MaxPF range is a little wider than it needs to be (88% inside an 80% range after
 odds are close to calibrated: in `compare_models.py`'s 50 leagues after week 9, teams given about 60% or 80% for a
 top-3 pick got one 59% and 83% of the time, and teams given about 40% or 60% for the playoffs made it 42% and 64%.
 
+## League replay (Dec 12 2026; `replay.py`, `replay_players.py`)
+The same engine on Colin's real leagues (Die Nasty 2023-2025, Super Dynasty 2025), as it would have run before week 1
+and after weeks 4, 6, 9, 11 and 13; full write-up in replay/README.md. Pick and playoff odds beat a blind guess from
+preseason on and look calibrated. Unlike the simulated leagues above, MaxPF runs low on real rosters: −113 against the
+rosters it was given preseason, −56 after week 6, mostly because rostered starters play more games than the
+availability chain expects.
+
 ## Before and after the Nov 27 2026 refinement (`compare_models.py`)
 The same 50 simulated leagues (five per season, 2016–2025, managers disagreeing a little in the draft), projected by
 the model as of Nov 27 2026 and by the refined one:

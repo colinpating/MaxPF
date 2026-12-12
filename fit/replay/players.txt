@@ -1,0 +1,68 @@
+
+Checkpoint 0: per team, over the regular-season weeks left. Scored minus expected, split into games (games gap x expected points a game) and points a game (ppg gap x games played)
+players               1280.00
+scored - exp           224.01
+from games             140.60
+from pts a game         83.41
+games - exp (each)       0.44
+          players  scored - exp  from games  from pts a game  games - exp (each)
+pos tier                                                                        
+DEF 1        57.0         -0.14        1.54            -1.68                0.18
+K   1        44.0         -3.19       -4.96             1.77               -0.65
+QB  0        58.0         23.37        7.86            15.51                0.34
+    1        95.0         11.59        4.17             7.43                0.15
+    2        11.0          3.76        5.45            -1.69                1.11
+RB  0       231.0         43.43       12.95            30.48                0.15
+    1        96.0          7.03       14.32            -7.29                0.63
+    2        46.0         33.54       18.65            14.89                1.34
+TE  0        97.0         24.62       10.24            14.38                0.39
+    1        58.0         17.92       12.33             5.59                1.17
+    2        16.0          3.78       -0.20             3.98                0.01
+WR  0       283.0         34.02       35.65            -1.63                0.56
+    1       154.0         28.11       23.56             4.55                0.74
+    2        34.0         -3.84       -0.95            -2.89               -0.06
+             players  scored - exp  from games  from pts a game  games - exp (each)
+tier kind                                                                          
+0    rookie    238.0        -21.10      -18.03            -3.07               -1.13
+     vet       206.0         63.10       58.27             4.83                1.89
+     yr 2-3    225.0         83.44       26.46            56.99                0.59
+1    rookie     44.0         11.36        8.23             3.13                1.13
+     vet       270.0         38.49       38.32             0.18                0.65
+     yr 2-3     89.0         14.80        7.82             6.98                0.35
+2    rookie      3.0         -0.31        2.19            -2.50                2.24
+     vet        77.0         33.08       22.05            11.03                0.94
+     yr 2-3     27.0          4.47       -1.29             5.76               -0.27
+
+Checkpoint 6: per team, over the regular-season weeks left. Scored minus expected, split into games (games gap x expected points a game) and points a game (ppg gap x games played)
+players               1291.00
+scored - exp           102.03
+from games              71.37
+from pts a game         30.66
+games - exp (each)       0.08
+          players  scored - exp  from games  from pts a game  games - exp (each)
+pos tier                                                                        
+DEF 1        54.0         -4.34        0.81            -5.15                0.09
+K   1        44.0         -7.27       -5.16            -2.10               -0.64
+QB  0        59.0          8.27        4.60             3.68                0.03
+    1        95.0          0.38        0.68            -0.30                0.00
+    2        15.0          4.91        5.34            -0.42                0.83
+RB  0       234.0         20.14        6.72            13.42               -0.23
+    1        83.0         13.15       12.12             1.03                0.68
+    2        59.0         17.52       14.96             2.56                0.79
+TE  0       100.0         13.99        6.32             7.68                0.12
+    1        55.0          6.75        0.19             6.56                0.05
+    2        19.0          7.75        4.68             3.07                0.97
+WR  0       282.0         13.59        8.35             5.24               -0.09
+    1       150.0          2.79        7.46            -4.67                0.24
+    2        42.0          4.39        4.32             0.07                0.33
+             players  scored - exp  from games  from pts a game  games - exp (each)
+tier kind                                                                          
+0    rookie    255.0         17.97        1.20            16.77               -0.60
+     vet       211.0         10.90       12.58            -1.68                0.27
+     yr 2-3    209.0         27.12       12.20            14.92                0.15
+1    rookie     26.0          7.31        3.81             3.49                0.64
+     vet       263.0         13.40       16.22            -2.82                0.29
+     yr 2-3     94.0          2.37        0.42             1.95                0.03
+2    rookie      9.0         -1.14        1.58            -2.71                0.58
+     vet        94.0         23.09       22.42             0.67                0.73
+     yr 2-3     32.0         12.62        5.30             7.32                0.52
