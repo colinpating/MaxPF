@@ -37,6 +37,8 @@ Mike Clay's ESPN projections are no longer used.
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
 | `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
 | `maxpf/nextmodel.py` | Next season's levels and availability (`maxpf/next_params.json`, `next_trees.json.gz`, fitted by `fit/fit_next.py`): MaxPF's form with touchdowns at usage mixed with boosted models, from nflverse data |
+| `maxpf/tank.py` | Tank sell list: each of your players sold on his own and a ladder selling them together, re-simulated on the same draws; pick value from KTC Redux's spot values (`fit/ktc/current/pick_values.json`) |
+| `maxpf/board.py` | Who's likely there at your picks: the consensus rookie board played out on each simulated draft order, you taking the prospect model's best |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
 | `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, values by format for your own picks, and title odds added over five seasons by league, each after the first counting 8% less (the prospect model's target since Dec 7, 2026; three before) (`tools/export_rookies.py`) |
