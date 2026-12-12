@@ -190,6 +190,20 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .tvt th,.tvt td{text-align:right;font-variant-numeric:tabular-nums}
 .tvt th.pl,.tvt td.pl{text-align:left}
 .tvt tr.me td{font-weight:700}
+.win-v{margin:10px 0 0;max-width:80ch;font-size:16px}
+.win-v b{font-weight:600}
+.win-v:empty{display:none}
+.wint,.needt,.surt{margin-top:12px}
+.wint th,.wint td,.needt th,.needt td,.surt th,.surt td{text-align:right}
+.wint th.pl,.wint td.pl,.needt th.pl,.needt td.pl,.surt th.pl,.surt td.pl{text-align:left}
+.wint tr.me td,.needt tr.me td{font-weight:700}
+.wint tr.after td{font-style:italic;color:var(--mute)}
+.wint td.c{background:color-mix(in srgb,var(--turf) 22%,transparent)}
+.wint td small,.needt td small{display:inline;color:var(--mute);font-size:13px;margin-left:4px}
+.needt button,.surt button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.surt tbody tr{cursor:pointer}
+.surt tbody tr:hover td{background:var(--panel)}
+.nd-h{margin-top:18px}
 @media(max-width:860px){.trade{grid-template-columns:minmax(0,1fr)}.net{border-left:0;padding-left:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.net p{margin:0}.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:600px){#tvYr button{padding:0 8px;font-size:14px}.sides{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}th{font-size:13px}.box th,.box td{padding:6px 3px}.list .tm,.list .pos,.full{display:none}.list .add{width:38px}.add button{width:34px;height:34px;font-size:18px}.own,.pp,.short{display:inline}.big{font-size:56px}input[type=search]{width:100%}.lhead h2{width:100%}.net{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.bar,.tot{transition:none}}
@@ -240,6 +254,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
       <h3 class="rt-h">Trade finder <span>· deals KTC's calculator calls fair that add the most to your lineup</span></h3>
       <div class="tf-ctl">
         <label class="sr" for="tfTeam">Trade with</label><select id="tfTeam"></select>
+        <label class="sr" for="tfPos">You get</label><select id="tfPos"><option value="all">Getting any position</option><option value="QB">Getting a QB</option><option value="RB">Getting an RB</option><option value="WR">Getting a WR</option><option value="TE">Getting a TE</option><option value="PICK">Getting a pick</option></select>
         <div class="seg" id="tfShape" role="group" aria-label="Shape"><button type="button" data-sh="all" aria-pressed="true">Any</button><button type="button" data-sh="11" aria-pressed="false">1 for 1</button><button type="button" data-sh="21" aria-pressed="false">2 for 1</button><button type="button" data-sh="12" aria-pressed="false">1 for 2</button></div>
         <button type="button" class="tf-chk" id="tfBoth" aria-pressed="true">Only if it helps their lineup too</button>
       </div>
@@ -267,6 +282,26 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <div class="scroll"><table class="list" id="list"><thead id="lhd"></thead><tbody id="lbd"></tbody></table></div>
   <p class="cnt" id="cnt"></p>
   <button type="button" class="link lmore" id="lMore" hidden>Show all</button>
+</div>
+</section>
+<section class="band card" id="winCard" aria-labelledby="winh2">
+<div class="wrap">
+  <div class="lhead"><h2 id="winh2">Contend or rebuild</h2></div>
+  <p class="ch-s" id="winS"></p>
+  <p class="win-v" id="winV"></p>
+  <div class="scroll"><table class="list wint" id="winT"></table></div>
+  <p class="ch-n" id="winN"></p>
+</div>
+</section>
+<section class="band card" id="needCard" aria-labelledby="needh2">
+<div class="wrap">
+  <div class="lhead"><h2 id="needh2">Needs</h2></div>
+  <p class="ch-s" id="needS"></p>
+  <p class="win-v" id="needV"></p>
+  <div class="scroll"><table class="list needt" id="needT"></table></div>
+  <h3 class="rt-h nd-h">Depth you could trade from <span>· players worth more than they add to your lineup; tap one to put him in the trade</span></h3>
+  <div class="scroll"><table class="list surt" id="surT"></table></div>
+  <p class="ch-n" id="needN"></p>
 </div>
 </section>
 <section class="band card" id="teamsCard" aria-labelledby="tvh2">
@@ -726,6 +761,131 @@ function tvTip(row, x, y) {
 }
 const tvHide = () => { const t = $('tvTip'); if (t) t.hidden = true; for (const e of $('tv').querySelectorAll('.tvr.hot')) e.classList.remove('hot'); };
 
+// Contend or rebuild (Dec 12, 2026; Colin: KTC Redux is for "a macro view of how my team stands"): each team's lineup
+// title odds every season, the way the trade box scores a trade (teamValue), ranked within the league; the top four is
+// the contender line the replays measured (fit/contender.py). With a trade in the box, the team you trade as is shown
+// after it too. MaxPF's simulation of 2027 (L.maxpf_next: playoffs, title and the 2028 pick as rosters stand) beside it.
+const CONTEND = 4;
+function windowRows(L, rosterOf) {
+  const H = L.years.length, T = L.teams.length;
+  const v = L.teams.map((_, t) => L.years.map((_, h) => teamValue(L, rosterOf(t), h)));
+  const rank = v.map(() => L.years.map(() => 0));
+  for (let h = 0; h < H; h++) v.map((x, t) => [x[h], t]).sort((a, b) => b[0] - a[0]).forEach(([, t], i) => { rank[t][h] = i + 1; });
+  return {v, rank, T, H};
+}
+function verdict(L, W, t) {
+  const r = W.rank[t], y = L.years, T = W.T, out = [];
+  const top = r.map((x, h) => x <= CONTEND ? h : -1).filter(h => h >= 0);
+  const lo = Math.min(...r), hi = Math.max(...r);
+  if (r[0] <= CONTEND) {
+    const end = r.findIndex(x => x > CONTEND);
+    out.push(end < 0 ? `<b>Contend now:</b> ${ordn(r[0])} in ${y[0]} and in the top four every season through ${y[y.length - 1]}.`
+      : `<b>Contend now:</b> ${ordn(r[0])} in ${y[0]}, ${end === 1 ? `but ${ordn(r[1])} by ${y[1]}` : `in the top four through ${y[end - 1]}, ${ordn(r[end])} by ${y[end]}`}: your window is ${end === 1 ? y[0] : `${y[0]}–${String(y[end - 1]).slice(2)}`}.`);
+  } else if (top.length) {
+    const h = top[0];
+    out.push(`<b>Your window opens in ${y[h]}:</b> ${r.map((x, i) => `${ordn(x)} in ${y[i]}`).join(', ')}.`);
+  } else if (r[0] > T - CONTEND && lo > T / 2) {
+    out.push(`<b>Rebuild:</b> ${ordn(r[0])} in ${y[0]} and no better than ${ordn(lo)} in any season through ${y[y.length - 1]}.`);
+  } else {
+    out.push(`<b>In the middle:</b> between ${ordn(lo)} and ${ordn(hi)} every season through ${y[y.length - 1]}, short of the top four.`);
+  }
+  const by = W.v.map((x, i) => [x[0], i]).sort((a, b) => b[0] - a[0]);
+  if (r[0] > CONTEND) {
+    const [v4, t4] = by[CONTEND - 1];
+    out.push(`To reach the top four in ${y[0]}, ${t === L.me ? 'your' : 'this'} lineup needs ${f1(v4 - W.v[t][0])} more points of ${y[0]} title odds (4th is ${esc(L.teams[t4])} at ${f1(v4)}; the trade box's ${y[0]} column shows what a trade adds).`);
+  } else {
+    const [v5] = by[CONTEND];
+    out.push(`Your margin over 5th in ${y[0]}: ${f1(W.v[t][0] - v5)} points of ${y[0]} title odds.`);
+  }
+  return out.join(' ');
+}
+function renderWindow(L) {
+  const t = S.as[L.key], H = L.years.length;
+  const W = windowRows(L, ti => L.players.filter(p => p.o === ti));
+  // the trade in the box, unless it's the page's example or a past trade (rosters have moved on since)
+  const X = sides(L), inBox = (X.give.length || X.get.length) && !S.loaded[L.key] && !S.example[L.key];
+  let A = null;
+  if (inBox) {                                        // the team you trade as, after the trade in the box
+    const gone = new Set(X.give.map(p => p.id));
+    const mine = L.players.filter(p => p.o === t && !gone.has(p.id)).concat(X.get);
+    const parts = new Set(X.get.map(p => p.o));
+    const getIds = new Set(X.get.map(p => p.id));
+    A = windowRows(L, ti => ti === t ? mine : (parts.has(ti) ? L.players.filter(p => p.o === ti && !getIds.has(p.id)).concat(X.give.filter(() => parts.size === 1)) : L.players.filter(p => p.o === ti)));
+  }
+  $('winS').textContent = `${L.teams[t]}${t === L.me ? ' (you)' : ''} · ${L.name} · lineup title odds and rank each season`;
+  const M = L.maxpf_next, mr = M && M.rows ? Object.fromEntries(M.rows.map(r => [r.i, r])) : null;
+  let v = verdict(L, W, t);
+  if (A) {
+    const ra = A.rank[t], rb = W.rank[t];
+    if (ra.some((x, h) => x !== rb[h])) v += ` <b>With the trade in the box:</b> ${ra.map((x, h) => `${ordn(x)} in ${L.years[h]}${x !== rb[h] ? ` (was ${ordn(rb[h])})` : ''}`).join(', ')}.`;
+    else v += ' The trade in the box leaves your rank the same every season.';
+  }
+  if (mr && mr[t]) {
+    const r = mr[t];
+    v += ` MaxPF's simulation of ${M.season} as rosters stand: playoffs ${Math.round(100 * r.playoffs)}%${r.title != null ? `, title ${(100 * r.title).toFixed(1)}%` : ''}, and ${t === L.me ? 'your' : 'its'} own ${M.season + 1} pick lands at ${r.exp_pick.toFixed(1)} on average. Whether a tank pays: <a href="https://colinpating.github.io/vibe-projects-hub/maxpf/">the MaxPF page</a>.`;
+  }
+  $('winV').innerHTML = v;
+  const order = L.teams.map((_, i) => i).sort((a, b) => W.v[b][0] - W.v[a][0]);
+  const cell = (val, rk) => `<td class="${rk <= CONTEND ? 'c' : ''}">${ordn(rk)}<small>${f1(val)}</small></td>`;
+  const head = `<thead><tr><th class="pl">Team</th>${L.years.map(y => `<th>${y}</th>`).join('')}${mr ? `<th>Playoffs ${M.season}</th><th>Title ${M.season}</th><th>${M.season + 1} pick</th>` : ''}</tr></thead>`;
+  const mcols = i => mr && mr[i] ? `<td>${Math.round(100 * mr[i].playoffs)}%</td><td>${mr[i].title != null ? (100 * mr[i].title).toFixed(1) + '%' : '—'}</td><td>${mr[i].exp_pick.toFixed(1)}</td>` : (mr ? '<td></td><td></td><td></td>' : '');
+  const rows = order.map(i => {
+    const tr = `<tr class="${i === t ? 'me' : ''}"><td class="pl">${esc(L.teams[i])}${i === L.me ? ' (you)' : ''}</td>${L.years.map((_, h) => cell(W.v[i][h], W.rank[i][h])).join('')}${mcols(i)}</tr>`;
+    return i === t && A ? tr + `<tr class="after"><td class="pl">after the trade</td>${L.years.map((_, h) => cell(A.v[i][h], A.rank[i][h])).join('')}${mr ? '<td></td><td></td><td></td>' : ''}</tr>` : tr;
+  }).join('');
+  $('winT').innerHTML = head + '<tbody>' + rows + '</tbody>';
+  $('winN').textContent = `Each season's number is the team's lineup title odds the way the trade box scores a trade: the best lineup its players and picks make, backups at a quarter (later seasons counted 8% less a year, so read across a row by rank). Shaded: the top four, where the replays found the contender edge. Rosters as they stand: 2029 and later picks aren't valued yet and nobody's future rookies are in, so later seasons favor teams with young players and 2027–28 picks.${mr ? ` The last three columns are MaxPF's next-season simulation (${M.asof ? 'run ' + M.asof : 'the latest run'}).` : ''}`;
+}
+
+// Needs (Dec 12, 2026; Colin: "what needs are and how team could be improved"): for the team you trade as, each
+// position's rank in the league (the lineup title odds its players supply, flex spots included), and what adding a
+// typical starter there would add to its lineup each season (the median starter at that position's own slots across the
+// league, put through teamValue, so a hole shows up wherever the lineup would use him). Depth you could trade from:
+// players whose own title odds are well above what the lineup loses without them.
+const NEED_POS = ['QB', 'RB', 'WR', 'TE'];
+function renderNeeds(L) {
+  const t = S.as[L.key], H = L.years.length, T = L.teams.length, lu = L.lineup;
+  const R = L.teams.map((_, i) => L.players.filter(p => p.o === i));
+  const v = (p, h) => (p.t ? p.t[h] || 0 : 0);
+  // the median starter at each position's own slots, each season
+  const typ = {};
+  for (const pos of NEED_POS) typ[pos] = L.years.map((_, h) => {
+    const xs = [];
+    for (const r of R) xs.push(...r.filter(p => p.p === pos).map(p => v(p, h)).sort((a, b) => b - a).slice(0, lu[pos]));
+    xs.sort((a, b) => a - b);
+    const k = xs.length >> 1;
+    return xs.length ? (xs.length % 2 ? xs[k] : (xs[k - 1] + xs[k]) / 2) : 0;
+  });
+  const base = L.years.map((_, h) => teamValue(L, R[t], h));
+  const parts = R.map(r => L.years.map((_, h) => teamParts(L, r, p => v(p, h))));
+  const rows = NEED_POS.map(pos => {
+    const x = {p: pos, n: 'typical ' + pos, t: typ[pos]};
+    const add = L.years.map((_, h) => teamValue(L, R[t].concat([x]), h) - base[h]);
+    const rank = L.years.map((_, h) => 1 + parts.filter((P, i) => i !== t && P[h][pos] > parts[t][h][pos]).length);
+    return {pos, add, add5: add.reduce((a, b) => a + b, 0), rank};
+  }).sort((a, b) => b.add5 - a.add5);
+  $('needS').textContent = `${L.teams[t]}${t === L.me ? ' (you)' : ''} · ${L.name} · by position`;
+  const need = rows[0], strong = rows.slice().sort((a, b) => a.rank[0] - b.rank[0])[0];
+  let txt = `<b>Biggest need: ${need.pos}</b>, ${ordn(need.rank[0])} in the league in ${L.years[0]}: a typical starting ${need.pos} would add ${f1(need.add[0])} to ${t === L.me ? 'your' : 'its'} ${L.years[0]} lineup and ${f1(need.add5)} over ${L.years[0]}–${String(L.years[H - 1]).slice(2)}.`;
+  if (rows[1] && rows[1].add5 > 0.6 * need.add5) txt += ` Next: ${rows[1].pos} (${f1(rows[1].add5)}).`;
+  if (strong && strong.pos !== need.pos && strong.rank[0] <= 3) txt += ` Strength: ${strong.pos}, ${ordn(strong.rank[0])} in ${L.years[0]}, where a typical starter would add only ${f1(strong.add5)} over ${L.years[0]}–${String(L.years[H - 1]).slice(2)}.`;
+  $('needV').innerHTML = txt;
+  $('needT').innerHTML = `<thead><tr><th class="pl">Position</th>${L.years.map(y => `<th>Rank ${y}</th>`).join('')}<th>A typical starter adds, ${L.years[0]}</th><th>${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th></th></tr></thead><tbody>`
+    + rows.map((r, i) => `<tr class="${i === 0 ? 'me' : ''}"><td class="pl">${r.pos}</td>${r.rank.map((k, h) => `<td>${ordn(k)}<small>${f1(parts[t][h][r.pos])}</small></td>`).join('')}<td>${sg(r.add[0])}</td><td><b>${sg(r.add5)}</b></td>`
+      + `<td>${L.curve ? `<button type="button" data-need="${r.pos}">Find ${r.pos} deals</button>` : ''}</td></tr>`).join('') + '</tbody>';
+  // depth: what the lineup loses without each player, against his own title odds
+  const sur = R[t].filter(p => p.p !== 'PICK' && p.t5 != null && p.t5 >= 1).map(p => {
+    const without = R[t].filter(q => q !== p);
+    const loss = L.years.reduce((a, _, h) => a + base[h] - teamValue(L, without, h), 0);
+    return {p, loss, spare: p.t5 - loss};
+  }).filter(z => z.loss <= 0.6 * z.p.t5).sort((a, b) => b.spare - a.spare).slice(0, 6);
+  const kc = !!L.curve;
+  $('surT').innerHTML = sur.length ? `<thead><tr><th class="pl">Player</th><th>Pos</th><th>Title odds, ${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th>Your lineup loses</th>${kc ? `<th>${esc(L.ktc)}</th><th>vs KTC</th>` : ''}</tr></thead><tbody>`
+    + sur.map(z => `<tr data-id="${esc(z.p.id)}"><td class="pl"><b>${esc(z.p.n)}</b></td><td>${esc(z.p.p)}</td><td>${f1(z.p.t5)}</td><td>${f1(z.loss)}</td>${kc ? `<td>${kf(z.p.k)}</td><td>${ks(z.p.gap)}</td>` : ''}</tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td class="pl dim">No player is worth much more than he adds to this lineup.</td></tr></tbody>';
+  $('needN').textContent = `Rank: where the title odds ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. A typical starter is the median starter at that position's own lineup spots across the league that season; adding one is put through the lineup like a trade, so a hole shows wherever he would play. Depth: players whose own title odds are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
+}
+
 // Three cards since Dec 8, 2026 (Colin: "Maybe 3 separate cards"): the player table, title odds by team, and the KTC
 // chart, all on the page at once, in place of one card switching between them. The table and the chart share the
 // Players filters; title odds by team follows the league and its season buttons.
@@ -825,6 +985,9 @@ function tfStart(L, key) {
   };
   setTimeout(step, 30);
 }
+// a deal brings back a position when a piece there is at least half the title odds of the best piece you get (not a
+// throw-in)
+const tfBrings = (d, pos) => { const top = Math.max(...d.get.map(p => p.t5 || 0)); return d.get.some(p => p.p === pos && (p.t5 || 0) >= 0.5 * top); };
 function renderFinder(L) {
   const kc = !!L.curve;
   $('tfWrap').hidden = !kc;
@@ -840,7 +1003,9 @@ function renderFinder(L) {
     return;
   }
   const seen = new Map(), used = new Map(), per = new Map(), big = a => a.reduce((x, p) => (p.k > x.k ? p : x)).id;
-  const rows = TF[key].filter(d => (S.tfTeam === 'all' || d.t === +S.tfTeam) && (S.tfShape === 'all' || d.sh === S.tfShape) && (!S.tfBoth || d.them > 0.05))
+  $('tfPos').value = S.tfPos;
+  const rows = TF[key].filter(d => (S.tfTeam === 'all' || d.t === +S.tfTeam) && (S.tfShape === 'all' || d.sh === S.tfShape) && (!S.tfBoth || d.them > 0.05)
+      && (S.tfPos === 'all' || tfBrings(d, S.tfPos)))
     .filter(d => {                       // variety: at most two deals for the same piece you'd get, three for the same piece you'd give,
       const k = big(d.get), g = big(d.give), n = seen.get(k) || 0, m = used.get(g) || 0, q = per.get(d.t) || 0;
       if (n >= 2 || m >= 3 || (S.tfTeam === 'all' && q >= 3)) return false;      // and three with each team when it's any team
@@ -850,7 +1015,7 @@ function renderFinder(L) {
   const nm = p => esc(p.n) + ` <span>${f1(p.t5)}</span>`;
   $('tfS').textContent = rows.length
     ? `${rows.length} deal${rows.length === 1 ? '' : 's'} for ${L.teams[me]}, best first. Tap one to load it in the trade box.`
-    : `No deal KTC's calculator calls fair adds to ${L.teams[me]}'s lineup${S.tfBoth ? ' and theirs' : ''} with these settings.`;
+    : `No deal KTC's calculator calls fair adds to ${L.teams[me]}'s lineup${S.tfBoth ? ' and theirs' : ''}${S.tfPos !== 'all' ? ` bringing back ${S.tfPos === 'PICK' ? 'a pick' : 'a ' + S.tfPos}` : ''} with these settings.`;
   $('tfList').innerHTML = rows.slice(0, n).map((d, i) => {
     const kt = d.even ? 'even by KTC\'s calculator' : `KTC's calculator: ${ks(d.kn)} for them`;
     return `<button type="button" class="rtb" data-tf="${TF[key].indexOf(d)}"><span class="d">${{'11': '1 for 1', '21': '2 for 1', '12': '1 for 2'}[d.sh]} with ${esc(L.teams[d.t])}</span>`
@@ -865,7 +1030,7 @@ function loadDeal(L, i) {
   if (!d) return;
   S.trade[L.key] = d.give.concat(d.get).map(p => p.id);
   S.over[L.key] = {}; S.loaded[L.key] = null; S.example[L.key] = false;
-  renderTrade(L); renderList(L); saveLocal();
+  renderTrade(L); renderList(L); renderWindow(L); saveLocal();
   $('trade').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 
@@ -906,7 +1071,7 @@ function render() {
   const L = LG[S.lg];
   $('lgs').innerHTML = KEYS.map(k => `<button type="button" data-lg="${k}" aria-pressed="${k === S.lg}">${esc(LG[k].name)}</button>`).join('');
   $('as').innerHTML = L.teams.map((t, i) => `<option value="${i}"${i === S.as[S.lg] ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
-  renderTrade(L); renderList(L); renderTeams(L); renderFinder(L); saveLocal();
+  renderTrade(L); renderList(L); renderWindow(L); renderNeeds(L); renderTeams(L); renderFinder(L); saveLocal();
 }
 
 function upSticky() {
@@ -919,7 +1084,7 @@ function toggle(id, refocus) {
   if (i >= 0) t.splice(i, 1); else t.push(id);
   S.example[S.lg] = false;
   const L = LG[S.lg];
-  renderTrade(L); renderList(L); saveLocal();
+  renderTrade(L); renderList(L); renderWindow(L); saveLocal();
   if (refocus) { const b = $('lbd').querySelector(`tr[data-id="${CSS.escape(id)}"] button`); if (b) b.focus({preventScroll: true}); }
 }
 
@@ -934,6 +1099,13 @@ function wire() {
   $('tfTeam').addEventListener('change', e => { S.tfTeam = e.target.value; S.tfN = TF_STEP; renderFinder(LG[S.lg]); });
   $('tfShape').addEventListener('click', e => { const b = e.target.closest('button[data-sh]'); if (!b) return; S.tfShape = b.dataset.sh; S.tfN = TF_STEP; renderFinder(LG[S.lg]); });
   $('tfBoth').addEventListener('click', () => { S.tfBoth = !S.tfBoth; S.tfN = TF_STEP; renderFinder(LG[S.lg]); });
+  $('tfPos').addEventListener('change', e => { S.tfPos = e.target.value; S.tfN = TF_STEP; renderFinder(LG[S.lg]); });
+  $('needT').addEventListener('click', e => {
+    const b = e.target.closest('button[data-need]'); if (!b) return;
+    S.tfPos = b.dataset.need; S.tfTeam = 'all'; S.tfN = TF_STEP; renderFinder(LG[S.lg]);
+    $('tfWrap').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+  $('surT').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; if (!S.trade[S.lg].includes(tr.dataset.id)) toggle(tr.dataset.id, false); $('trade').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
   $('tfMore').addEventListener('click', () => { S.tfN += TF_STEP; renderFinder(LG[S.lg]); });
   $('tfList').addEventListener('click', e => { const b = e.target.closest('button[data-tf]'); if (b) loadDeal(LG[S.lg], +b.dataset.tf); });
   $('team').addEventListener('change', e => { S.team = e.target.value; renderList(LG[S.lg]); saveLocal(); });
@@ -964,7 +1136,7 @@ function wire() {
 function start(saved) {
   const s = saved && saved.trade ? saved : (loadLocal() || {});
   S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}, listAll: false, tvYr: typeof s.tvYr === 'string' ? s.tvYr : 'all',
-       over: {}, loaded: {}, rtAll: false, tfTeam: 'all', tfShape: 'all', tfBoth: true, tfN: TF_STEP};
+       over: {}, loaded: {}, rtAll: false, tfTeam: 'all', tfShape: 'all', tfBoth: true, tfN: TF_STEP, tfPos: 'all'};
   if (['t5', 't1', 'k', 'gap', 'n'].includes(s.sort)) { S.sort = s.sort; S.dir = s.dir === 1 ? 1 : -1; }
   for (const k of KEYS) {
     const L = LG[k];

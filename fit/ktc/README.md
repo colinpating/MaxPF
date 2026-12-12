@@ -837,6 +837,24 @@ side 0.9165 and 0.9164. A tie, which the rule set in advance gave to the QB, as 
 QBs 2.4 -> 4.1 and his total 81.3 -> 79.3 (8th -> 9th), since the picks it benches had counted for more; Jojigly 99.1
 -> 96.5, mohtani808 76.0 -> 74.6, tmunetake 65.3 -> 64.6; the rest unchanged.
 
+## Contend or rebuild, Needs, and the finder by position (Dec 12; Colin: "1-4 and 6" from ideas to make the dashboards more actionable)
+Two cards above the team view, both following the team picked as "you" in the trade box.
+- Contend or rebuild: your lineup's title odds each season 2027-31 the way the trade box scores a trade (`teamValue`),
+  your rank in the league, and the gap to 4th (or your margin over 5th): the top four is the contender line from the
+  replays (Contenders, below). A one-line verdict: contend now, your window opens in YEAR, rebuild, or in the middle.
+  With a trade in the box (not the example or a past trade), the same rows after it. Beside it, MaxPF's simulation of
+  next season as rosters stand (playoffs, title, expected 2028 pick; `maxpf_next` in roster_titles.json, from
+  MaxPF's latest.json, so it lags by up to a week). On Dec 12: Super Dynasty cpdodger 8th, 9th, 9th, 7th, 6th (in the
+  middle, 7.2 behind 4th in 2027); Die Nasty 5th, 3rd, 2nd, 1st, 2nd (window opens 2028, 0.8 behind 4th in 2027).
+- Needs: for each position, what a typical starter (the median of every team's starters there, `lu[pos]` deep) adds
+  to your lineup in 2027 and over five seasons, and your rank at the position (`teamParts`), with a button that filters
+  the trade finder to that position. Below, depth you could trade from: players whose loss costs your lineup at most
+  60% of their own five-season value, each counted on his own (selling two can cost more). On Dec 12: Super Dynasty's
+  need is QB (11th; a typical starter +2.8 in 2027, +9.9 over five), strength RB; Die Nasty's need RB (9th), strength WR.
+- The trade finder has a position filter ("Getting"): deals where you get a player at that position (or a pick) worth
+  at least half the five-season value of the best piece you get, so throw-ins don't count.
+Checked against a Python port of the page's lineup rule on both leagues, and in screenshots on desktop and phone.
+
 ## Three cards in place of the switch (Dec 8; Colin: "I think we can have a list view also available in team view ... Maybe 3 separate cards")
 The players table, title odds by team and the KTC chart are now three cards one after another under the trade, each with
 its own heading, instead of one card switching between them, so the player list and the team view are both on the page.

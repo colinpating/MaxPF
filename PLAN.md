@@ -150,6 +150,29 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   cpdodger lose 13/win 14 85% (hnlzack over kittkaneko 91% vs 72%, tmunetake over dysue 97% vs 79%), lose both 0%;
   the miss after a win is the points-for tiebreak.
 
+- Dec 12 2026 (Colin: "1-4 and 6" from a list of ways to make the dashboards more actionable): two new views, both in
+  latest.json and on the hub page.
+  - Tank sell list (`maxpf/tank.py`, `sell_list`): for each of your players, the same simulation with him off your roster
+    (level 0, gone every week; everyone else's draws stay the same, so differences are paired), and what that does to
+    your expected pick, your playoff and title odds, and the title odds your own picks are worth in that draft (KTC
+    Redux's `pick_values.json`, by slot). Net = pick value gained minus title odds lost, each with a standard error. Then a
+    cumulative ladder: sell the players who cost the fewest real points per MaxPF point first (bench and depth), re-simulated
+    after each sale, until pick 1 is 99%. Each row also shows the later-season title odds the sold players carry (KTC
+    Redux's per-season values), because the net assumes a sale returns that value; a full tank sells a lot of it. Also
+    "skip waivers" (your waiver floor set to nothing) as a lever. This season only before the trade deadline
+    (`trade_deadline` from Sleeper); next season always. Super Dynasty next season, 4000 sims: base pick 5.9, full ladder
+    1.03 after 21 sales for +6.0 ± 0.3 title odds in the 2028 pick, the first 14 (bench and depth) to 3.2 for +3.2; skipping waivers
+    +0.9. Die Nasty: base 6.9, full ladder +4.3, skipping waivers +0.2. One starter on his own is about even or worse.
+    The sim's title loss for a player is about half KTC Redux's first-season value for him (a weaker team uses him less),
+    so the two aren't mixed in the net.
+  - Board at your picks (`maxpf/board.py`, `at_my_picks`): the consensus board played pick by pick with the mock
+    noise `next_season.build` uses (rank + N(0, 1.5 + 0.2 x rank)), other teams taking the lowest noisy rank and you the
+    model's best title odds (prospect model, `board_titles`), over your expected slots. For each pick you own: who is
+    there how often, who you'd take, where each usually goes and the latest pick he's still there 80% of the time
+    (consensus only, so your own picks don't move it), with hints to trade back or up.
+  - latest.json rows (`rows_now`, `rows_next`) also carry `title` (share of sims a team wins the title); KTC Redux's
+    contend-or-rebuild card reads next season's playoff and title odds and pick from it (`roster_titles.py`, `maxpf_next`).
+
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
    `boards/dynasty_mocks_2027.json`, run `tools/export_rookies.py` and `tools/consensus_board.py` here and

@@ -241,8 +241,13 @@ def main():
         # the contender edge from the replays (fit/contender.py): title odds per point by preseason rank, against average
         cj = f"/home/claude/maxpf/fit/leagues/{'superflex' if sf else '1qb'}_contender.json"
         contend = json.load(open(cj))['multiplier'] if os.path.exists(cj) else None
+        # MaxPF's next-season simulation as rosters stand (tools/publish.py): each team's playoff and title odds and where
+        # its own pick in the draft after lands, for the page's contend-or-rebuild card
+        nx = L.get('next') or {}
+        mnext = {'season': L['season'] + 1, 'asof': (L.get('updated') or D['generated'])[:10],
+                 'rows': [{'i': r['i'], 'playoffs': r['playoffs'], 'title': r.get('title'), 'exp_pick': r['exp_pick']} for r in nx['rows']]} if nx.get('rows') else None
         res['leagues'].append({'key': 'sf' if sf else '1qb', 'name': L['name'], 'slots': L['slots'], 'lineup': lineup, 'me': L['me'],
-                               'contend': contend, 'ktc_picks': kpicks, 'trades': trades,
+                               'contend': contend, 'ktc_picks': kpicks, 'trades': trades, 'maxpf_next': mnext,
                                'teams': L['teams'], 'years': [int(c[1:]) for c in yrs], 'disc': recal.DISCOUNT, 'players': rows,
                                'ktc': 'KTC TE+' if sf else 'KTC 1QB',
                                'curve': {'x': [round(float(v), 3) for v in curve[0]], 'y': [int(round(v)) for v in curve[1]], 'n': len(G)}})
