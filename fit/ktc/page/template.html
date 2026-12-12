@@ -201,6 +201,13 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .wint td.c{background:color-mix(in srgb,var(--turf) 22%,transparent)}
 .wint td small,.needt td small{display:inline;color:var(--mute);font-size:13px;margin-left:4px}
 .needt button,.surt button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.pkt{margin-top:12px}
+.pkt th,.pkt td{text-align:right}
+.pkt th.pl,.pkt td.pl{text-align:left}
+.pkt td.get{font-weight:600}
+.pkt td:first-child{white-space:nowrap}
+.pkt td.dim{color:var(--mute)}
+.pkt tr.mine td{background:color-mix(in srgb,var(--turf) 14%,transparent)}
 .surt tbody tr{cursor:pointer}
 .surt tbody tr:hover td{background:var(--panel)}
 .nd-h{margin-top:18px}
@@ -302,6 +309,15 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <h3 class="rt-h nd-h">Depth you could trade from <span>· players worth more than they add to your lineup; tap one to put him in the trade</span></h3>
   <div class="scroll"><table class="list surt" id="surT"></table></div>
   <p class="ch-n" id="needN"></p>
+</div>
+</section>
+<section class="band card" id="pickCard" aria-labelledby="pkh2">
+<div class="wrap">
+  <div class="lhead"><h2 id="pkh2">2027 or 2028 picks</h2></div>
+  <p class="ch-s" id="pkS"></p>
+  <p class="win-v" id="pkV"></p>
+  <div class="scroll"><table class="list pkt" id="pkT"></table></div>
+  <p class="ch-n" id="pkN"></p>
 </div>
 </section>
 <section class="band card" id="teamsCard" aria-labelledby="tvh2">
@@ -886,6 +902,56 @@ function renderNeeds(L) {
   $('needN').textContent = `Rank: where the title odds ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. A typical starter is the median starter at that position's own lineup spots across the league that season; adding one is put through the lineup like a trade, so a hole shows wherever he would play. Depth: players whose own title odds are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
 }
 
+// 2027 or 2028 picks (Dec 12, 2026; Colin: yes to a 2027-vs-2028 comparison that corrects for 2027 picks being valued
+// before the NFL draft): each KTC tier's title odds in both years (pick_values.py; 2027 as the draft will go after April's
+// NFL draft) against KTC's prices for them. The rate: how many 2028 picks of the tier one 2027 pick is worth. Where the
+// title odds' rate and KTC's differ by more than 10%, the year to end up with.
+const PK_EDGE = 0.10;
+const pkRe = /^(\d{4}) (Early|Mid|Late) (\d)/;
+function renderPicks(L) {
+  const P = Object.fromEntries((L.ktc_picks || []).map(x => [x.n, x]));
+  const y0 = L.years[0], y1 = y0 + 1, t = S.as[L.key];
+  const ordn1 = r => ({1: '1st', 2: '2nd', 3: '3rd'})[r] || r + 'th';
+  // the team's own picks by year and tier, as the page names them ("2027 Mid 1st (Rb Factory)")
+  const own = {};
+  for (const p of L.players) if (p.p === 'PICK' && p.o === t) {
+    const m = pkRe.exec(p.n); if (m) { const k = `${m[1]} ${m[2]} ${m[3]}`; own[k] = (own[k] || 0) + 1; }
+  }
+  const rows = [];
+  for (let r = 1; r <= 5; r++) for (const tier of ['Early', 'Mid', 'Late']) {
+    const a = P[`${y0} ${tier} ${ordn1(r)}`], b = P[`${y1} ${tier} ${ordn1(r)}`];
+    if (!a || !b || !(a.t5 > 0) || !(b.t5 > 0)) continue;
+    const rt = a.t5 / b.t5, rk = a.k / b.k, e = rt / rk, ra = b.t5_all > 0 ? a.t5 / b.t5_all : null;
+    rows.push({r, tier, a, b, rt, rk, ra, get: e > 1 + PK_EDGE ? y0 : e < 1 - PK_EDGE ? y1 : null,
+               mine: [own[`${y0} ${tier} ${r}`] ? `${y0}${own[`${y0} ${tier} ${r}`] > 1 ? ' ×' + own[`${y0} ${tier} ${r}`] : ''}` : '',
+                      own[`${y1} ${tier} ${r}`] ? `${y1}${own[`${y1} ${tier} ${r}`] > 1 ? ' ×' + own[`${y1} ${tier} ${r}`] : ''}` : ''].filter(Boolean).join(', ')});
+  }
+  $('pickCard').hidden = !rows.length;
+  if (!rows.length) return;
+  $('pkS').textContent = `${L.name} · by KTC tier · title odds ${y0}–${String(L.years[L.years.length - 1]).slice(2)} against ${L.ktc}`;
+  const f2 = x => x.toFixed(2);
+  const span = xs => { const lo = Math.min(...xs), hi = Math.max(...xs); return f2(lo) === f2(hi) ? f2(lo) : `${f2(lo)}–${f2(hi)}`; };
+  const say = (rs, what) => {
+    if (!rs.length) return '';
+    const g0 = rs.filter(x => x.get === y0).length, g1 = rs.filter(x => x.get === y1).length;
+    const tail = g1 > rs.length / 2 ? `: trade ${y0} picks for ${y1} ones plus something.`
+      : g0 > rs.length / 2 ? `: get ${y0} picks for ${y1} ones.` : ': close to the title odds in most tiers (Get shows where they part).';
+    return `<b>${what}:</b> a ${y0} pick is worth ${span(rs.map(x => x.rt))} of a ${y1} pick of the same tier in title odds; KTC prices it at ${span(rs.map(x => x.rk))}${tail}`;
+  };
+  const r1a = rows.filter(x => x.r === 1 && x.ra != null);
+  const all = r1a.length ? ` Counting a ${y1} pick's fifth season too (${L.years[L.years.length - 1] + 1}, past the seasons this page counts), a ${y0} 1st is worth ${span(r1a.map(x => x.ra))} of a ${y1} one.` : '';
+  $('pkV').innerHTML = [say(rows.filter(x => x.r === 1), 'Round 1') + all, say(rows.filter(x => x.r > 1), `Rounds 2–${Math.max(...rows.map(x => x.r))}`)].filter(Boolean).join(' ');
+  $('pkT').innerHTML = `<thead><tr><th class="pl">Tier</th><th>${y0}</th><th>${y1}</th><th>${y0} in ${y1}s</th><th>With ${L.years[L.years.length - 1] + 1}</th><th>KTC ${y0}</th><th>KTC ${y1}</th><th>KTC's rate</th><th class="pl">Get</th><th class="pl">${t === L.me ? 'Yours' : 'Theirs'}</th></tr></thead><tbody>`
+    + rows.map(x => `<tr class="${x.mine ? 'mine' : ''}"><td class="pl">${x.tier} ${ordn1(x.r)}</td><td>${f1(x.a.t5)}</td><td>${f1(x.b.t5)}</td><td>${f2(x.rt)}</td><td class="dim">${x.ra != null ? f2(x.ra) : '—'}</td><td>${kf(x.a.k)}</td><td>${kf(x.b.k)}</td><td>${f2(x.rk)}</td>`
+      + `<td class="pl ${x.get ? 'get' : 'dim'}">${x.get || 'even'}</td><td class="pl">${x.mine}</td></tr>`).join('') + '</tbody>';
+  const r1 = rows.filter(x => x.r === 1 && x.a.t5_now != null);
+  const moved = r1.length ? ` In today's consensus order instead, the ${y0} 1st tiers would read ${r1.map(x => f1(x.a.t5_now)).join(', ')} (early, mid, late), against ${r1.map(x => f1(x.a.t5)).join(', ')}.` : '';
+  $('pkN').textContent = `Title odds over ${y0}–${String(L.years[L.years.length - 1]).slice(2)}, each season after ${y0} counting 8% less, for the four spots of the tier (Early 1–4, Mid 5–8, Late 9–12). `
+    + `${y0} picks: the prospect model's ${y0} class as the rookie draft will go after April's NFL draft, each prospect's NFL pick drawn around his big-board rank and his place in the draft moved by it, as past post-draft drafts moved; on past classes the NFL draft changed round-1 slot values little and later rounds more.${moved} `
+    + `${y1} picks: what past classes (2013–21) did at each spot, and only four of their seasons fall inside ${y0}–${String(L.years[L.years.length - 1]).slice(2)}, as every player's seasons after ${L.years[L.years.length - 1]} are left out. `
+    + `${y0} in ${y1}s: how many ${y1} picks of the tier one ${y0} pick is worth in title odds; with ${L.years[L.years.length - 1] + 1}: the same counting the ${y1} pick's fifth season; KTC's rate: the same from KTC's values. Get: the year to end up with when the two rates differ by more than 10%. Shaded: tiers where ${t === L.me ? 'you own' : 'this team owns'} a pick.`;
+}
+
 // Three cards since Dec 8, 2026 (Colin: "Maybe 3 separate cards"): the player table, title odds by team, and the KTC
 // chart, all on the page at once, in place of one card switching between them. The table and the chart share the
 // Players filters; title odds by team follows the league and its season buttons.
@@ -1071,7 +1137,7 @@ function render() {
   const L = LG[S.lg];
   $('lgs').innerHTML = KEYS.map(k => `<button type="button" data-lg="${k}" aria-pressed="${k === S.lg}">${esc(LG[k].name)}</button>`).join('');
   $('as').innerHTML = L.teams.map((t, i) => `<option value="${i}"${i === S.as[S.lg] ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
-  renderTrade(L); renderList(L); renderWindow(L); renderNeeds(L); renderTeams(L); renderFinder(L); saveLocal();
+  renderTrade(L); renderList(L); renderWindow(L); renderNeeds(L); renderPicks(L); renderTeams(L); renderFinder(L); saveLocal();
 }
 
 function upSticky() {
