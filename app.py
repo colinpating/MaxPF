@@ -45,12 +45,13 @@ def find_leagues(username, season):
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def run(league_id, n_sims, seed):
+def run(league_id, n_sims, seed, fifth_winner_first=True):
     games_csv = os.environ.get('MAXPF_GAMES_CSV')
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
     usage_dir = os.environ.get('MAXPF_USAGE_DIR')              # tests: local copies of the usage and players files
     fetch_bytes = (lambda url: open(os.path.join(usage_dir, os.path.basename(url)), 'rb').read()) if usage_dir else None
     L = lg.load(client(), league_id, fetch_csv=fetch_csv, fetch_bytes=fetch_bytes)
+    L.sim.fifth_winner_first = fifth_winner_first
     res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=n_sims, seed=seed)
     nxt = None
     try:
@@ -68,7 +69,8 @@ def run(league_id, n_sims, seed):
 
 
 st.title('MaxPF draft order')
-st.caption('Teams that miss the playoffs pick first, lowest MaxPF first; playoff teams pick after them by finish. '
+st.caption('Teams that miss the playoffs pick first, lowest MaxPF first; playoff teams pick after them by finish '
+           "(the 5th-place game's winner before its loser, unless you turn that off in Settings). "
            'Points already scored come straight from Sleeper; the rest of the season is simulated.')
 
 with st.container(border=True):
@@ -93,12 +95,15 @@ with st.container(border=True):
     with st.expander('Settings'):
         n_sims = st.select_slider('Simulated seasons', [1000, 3000, 5000, 10000], value=3000)
         seed = st.number_input('Random seed', value=1, step=1)
+        fifth_first = st.checkbox("5th-place game's winner picks before its loser", value=True,
+                                  help='Your leagues decide this each year. Off: playoff teams pick strictly by finish, '
+                                       'so 6th place picks right after the teams that missed the playoffs.')
     go = st.button('Project the draft order', type='primary', disabled=not league_id, width='stretch')
 
 if go and league_id:
     with st.spinner('Pulling the league from Sleeper and simulating the rest of the season...'):
         try:
-            st.session_state['out'] = run(league_id, int(n_sims), int(seed))
+            st.session_state['out'] = run(league_id, int(n_sims), int(seed), bool(fifth_first))
         except Exception as e:
             st.error(f'Something went wrong: {e}')
             st.session_state.pop('out', None)

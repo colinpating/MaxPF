@@ -1,5 +1,5 @@
-"""Where the league replay's MaxPF miss comes from: each rostered player's expected points over the weeks left (his level,
-Sleeper's next-game blend, his chance of playing each week and the mean of his game-scatter table) against what he
+"""Where the league replay's MaxPF miss comes from: each rostered player's expected points over the weeks left (level,
+Sleeper's next-game blend, chance of playing each week and the mean of the game-scatter table) against what they
 scored, for the same checkpoints and rosters as fit/replay.py.
 
 usage: python3 -I fit/replay_players.py <username> [weeks, e.g. 0,6]
@@ -18,17 +18,10 @@ from maxpf import model                                                         
 from maxpf.sim import _availability                                                    # noqa: E402
 
 
-USED = ('pass_att', 'rush_att', 'rec_tgt', 'rec', 'fga', 'xpa')
-
-
 def played(st, pos):
-    """A game he took part in the way the fit counts one (a row in nflverse's weekly stats: a throw, carry, target or
-    kick), not Sleeper's games-played flag, which special-teams snaps also set."""
-    if not st:
-        return False
-    if pos == 'DEF':
-        return sc.games(st) > 0
-    return any(float(st.get(k) or 0) > 0 for k in USED)
+    """A game played, as the app counts one for a level: Sleeper's games-played flag (any snap). nflverse's weekly
+    rows, which the fit counts, are close: both include games with only special-teams snaps or no touch."""
+    return bool(st) and sc.games(st) > 0
 
 
 def expected_points(Li, n=4000, seed=7):

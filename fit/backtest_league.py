@@ -7,7 +7,9 @@ lowest first; playoff teams by finish). Then project from preseason and after we
 projections against what happened. Also scores the old app's structure (same player levels, every week a fresh
 bell-curve draw around a fixed average, everyone always plays, no points banked).
 
-Model parameters come from maxpf/params.json, fitted on 2015-2025 targets, so this is mildly in-sample for them.
+Model parameters come from maxpf/params.json (or the file MAXPF_PARAMS names), fitted on 2015-2025 targets, so this is
+mildly in-sample for them. Since Dec 12, 2026 each checkpoint knows what the app would: reserve lists and the injury
+report for the next game, and which players are on no NFL team (nflverse weekly rosters and injury reports).
 
 usage: python3 -I fit/backtest_league.py <nflverse_data_dir> [n_sims]
 """
@@ -17,7 +19,7 @@ import pandas as pd
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from history import weekly, seasons, pool_means, team_games, POS
+from history import weekly, seasons, pool_means, team_games, injuries, roster_status, status_at, POS
 from maxpf import model
 from maxpf.lineup import parse_slots, count_vectors, best_and_started
 from maxpf.sim import Player, Team, Season, simulate
@@ -39,6 +41,22 @@ meta = pd.read_parquet(f'{DATA}/players.parquet')[['gsis_id', 'birth_date', 'roo
 meta = meta.drop_duplicates('gsis_id').set_index('gsis_id')
 meta['birth_date'] = pd.to_datetime(meta.birth_date, errors='coerce')
 S_IDX = s.set_index(['player_id', 'season'])
+# what the app knows at each checkpoint (since Dec 12, 2026): reserve lists and the injury report for the next game, and
+# who is on no NFL team at all
+RSTAT = roster_status(DATA, 2012, 2025)
+INJ = injuries(DATA, 2012, 2025)
+REPORT = {(a, b, c): x for a, b, c, x in zip(INJ.gsis_id, INJ.season, INJ.week, INJ.report_status)
+          if x in ('Out', 'Doubtful', 'Questionable')}
+
+
+def status_then(pid, S, week):
+    """(Sleeper-style injury tag or None, on an NFL team) for the game in `week`, as the app would see it."""
+    st = status_at(RSTAT, pid, S, week)
+    if st == 'reserve':
+        return 'IR', True
+    if st == 'off':
+        return None, False
+    return REPORT.get((pid, S, week)), True
 
 
 def round_robin(n, weeks, rng):
@@ -114,7 +132,7 @@ def team_lineups(R, pts_w, played_w, weeks):
     return MAX, ACT
 
 
-def actual_outcome(MAX, ACT, sched):
+def actual_outcome(MAX, ACT, sched, fifth_winner_first=True):
     wins, pf = np.zeros(NT), np.zeros(NT)
     for w in range(1, REG + 1):
         a = ACT[w - 1]; pf += a
@@ -128,6 +146,8 @@ def actual_outcome(MAX, ACT, sched):
     fin = _play_bracket(entries, PO, ACT[None, :, :], {w: w - 1 for w in range(1, 18)})[0]
     slot = np.zeros(NT, int)
     slot[fin] = NT - np.arange(len(fin))
+    if fifth_winner_first and len(fin) >= 6:          # as Season.fifth_winner_first: the 5th-place game's winner first
+        slot[fin[4]], slot[fin[5]] = slot[fin[5]], slot[fin[4]]
     rest = [t for t in np.argsort(maxpf) if t not in top]
     slot[rest] = np.arange(1, NT - NP + 1)
     return maxpf, slot, wins, pf
@@ -169,8 +189,10 @@ for S in range(2016, 2026):
         for i, r in R.iterrows():
             lvl, sd = r.pre, r.rel
             tier = model.tier_of(r.pos, lvl, r.M)
-            pf_, run0 = model.first_game(None, r.pos, tier)[0], 0
+            pf_, run0 = model.first_game(None, r.pos, tier, week1=k == 0)[0], 0
             lost = model.season_out(r.pos, tier, r.age) if k == 0 else 0.0
+            miss = None
+            tag, on_team = status_then(r.pid, S, k + 1)
             if k > 0:
                 g = ds[(ds.player_id == r.pid) & (ds.week <= k)]
                 games = list(zip(g.week, g.pts, g.xpts))
@@ -186,7 +208,15 @@ for S in range(2016, 2026):
                 pf_ = model.first_game(None, r.pos, tier)[0]
                 if run:
                     pf_, run0 = 1 - model.availability(r.pos, tier)['stay_out'][min(run, 5) - 1], run
-            players.append(Player(r.pid, r['name'], r.pos, r.nfl, int(r.owner), float(lvl), float(sd), tier, pf_, run0, lost))
+                miss = model.own_miss(r.pos, tier, [bool(played_w.get((r.pid, w))) for w in games])
+                if miss is not None and not run:
+                    pf_ = min(1.0, pf_ * (1 - miss) / (1 - model.availability(r.pos, tier)['miss_after_play']))
+            if tag:                                              # the app's injury tag for the next game
+                pf_, run0 = model.first_game(tag, r.pos, tier)
+                lost = model.season_out_reserve(r.pos, tier) if k == 0 and tag == 'IR' else 0.0
+                miss = None
+            players.append(Player(r.pid, r['name'], r.pos, r.nfl if on_team else '', int(r.owner), float(lvl), float(sd), tier,
+                                  pf_, run0, lost, miss=miss))
         teams = []
         for t in range(NT):
             wn = sum((ACT[w - 1, t] > ACT[w - 1, y]) for w in range(1, k + 1) for x, y in sched[w] if x == t) + \
@@ -194,7 +224,8 @@ for S in range(2016, 2026):
             teams.append(Team(t, f'T{t}', banked_maxpf=float(MAX[:k, t].sum()), wins=float(wn), losses=float(k - wn),
                               pf=float(ACT[:k, t].sum())))
         season = Season(weeks=list(range(k + 1, 18)), reg_weeks=list(range(k + 1, REG + 1)),
-                        schedule={w: sched[w] for w in range(k + 1, REG + 1)}, byes=byes, playoff_teams=NP, playoff_rounds=PO)
+                        schedule={w: sched[w] for w in range(k + 1, REG + 1)}, byes=byes, playoff_teams=NP, playoff_rounds=PO,
+                        final_week=max(max(w) for (y, _), w in tg.items() if y == S))
         res = simulate(players, teams, SLOTS, season, n_sims=N_SIMS, seed=S * 100 + k)
         lo, hi = np.percentile(res.maxpf, [10, 90], axis=0)
         sp = res.slot_probs()
@@ -206,7 +237,7 @@ for S in range(2016, 2026):
     print('done', S, flush=True)
 
 B = pd.DataFrame(rows)
-B.to_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'backtest_league.csv'), index=False)
+B.to_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get('BACKTEST_OUT', 'backtest_league.csv')), index=False)
 
 
 def summ(g):

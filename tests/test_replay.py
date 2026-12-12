@@ -58,9 +58,12 @@ def test_outcome_reads_the_bracket_and_the_draft_rule():
     o = outcome(c, c.league('L1'))
     assert o['playoffs'].tolist() == [True] * 6 + [False] * 2
     assert o['place'].tolist() == [2, 3, 4, 5, 1, 6, 0, 0]
-    # non-playoff teams by MaxPF, lowest first (7 then 8); then 6th place, 5th, ..., champion last
-    assert o['slot'].tolist() == [7, 6, 5, 4, 8, 3, 1, 2]
+    # non-playoff teams by MaxPF, lowest first (7 then 8); then the 5th-place game's winner (4), its loser (6), 4th
+    # place, ..., champion last
+    assert o['slot'].tolist() == [7, 6, 5, 3, 8, 4, 1, 2]
     assert np.isclose(o['maxpf'][0], 2000.5)
+    strict = outcome(c, c.league('L1'), fifth_winner_first=False)      # strictly by finish: 6th place first
+    assert strict['slot'].tolist() == [7, 6, 5, 4, 8, 3, 1, 2]
 
 
 def test_as_of_week_one():
@@ -82,3 +85,24 @@ def test_as_of_preseason():
     rs = {r['roster_id']: r for r in c.rosters('L1')}
     assert rs[3]['players'] == ['p3-1'] and rs[3]['settings']['wins'] == 0
     assert c.state()['season_type'] == 'pre'
+
+
+def test_simulator_fifth_place_order():
+    """The simulator's draft order: 6 playoff teams of 8, the 5th-place game's winner picking before its loser or not."""
+    from maxpf.lineup import parse_slots
+    from maxpf.sim import Player, Season, Team, simulate
+    slots = parse_slots(['QB'])
+    # one QB each; team i scores 10 * (i + 1) every week, so higher index always wins
+    players = [Player(f'q{i}', f'Q{i}', 'QB', 'AAA', i, 10.0, 0.0, 1, 1.0, fixed={w: 10.0 * (i + 1) for w in (15, 16, 17)})
+               for i in range(8)]
+    teams = [Team(i + 1, f'T{i}', wins=float(i), losses=float(7 - i), pf=float(i)) for i in range(8)]
+
+    def season(flag):
+        return Season(weeks=[15, 16, 17], reg_weeks=[], schedule={}, byes={}, playoff_teams=6,
+                      playoff_rounds=[[15], [16], [17]], fifth_winner_first=flag)
+    for flag, want in ((True, {3: 3, 2: 4}), (False, {2: 3, 3: 4})):   # team: draft slot (two teams miss: slots 1-2)
+        res = simulate(players, teams, slots, season(flag), n_sims=50, seed=1)
+        # seeds 1-6 are teams 7..2; round 1: 3 v 6 (teams 5, 2) and 4 v 5 (teams 4, 3): teams 2 and 3 lose and play
+        # for 5th, which team 3 wins
+        assert (res.place[:, 3] == 5).all() and (res.place[:, 2] == 6).all()
+        assert all((res.slot[:, t] == s_).all() for t, s_ in want.items())

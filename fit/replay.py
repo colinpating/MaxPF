@@ -73,7 +73,7 @@ OUT_CODES = {'R04': 'PUP'}           # reserve lists: PUP; every other reserve l
 
 def nfl_then(season, week, gsis):
     """{Sleeper player id: (NFL team, injury tag, years in the NFL)} on the eve of `week` of `season`, from nflverse's
-    weekly rosters and injury reports for that week's games: the team he was on ('' if cut, retired or unsigned), IR/PUP
+    weekly rosters and injury reports for that week's games: the team the player was on ('' if cut, retired or unsigned), IR/PUP
     for players on a reserve list, else the final injury report's Out/Doubtful/Questionable. A team on its bye has no roster that week, so
     the latest roster before it stands. Players not on any of the season's weekly rosters are left out (the caller keeps
     Sleeper's entry for them)."""
@@ -96,7 +96,7 @@ def nfl_then(season, week, gsis):
     yexp = ro.groupby('pid').years_exp.first().to_dict()
     out = {pid: ('', None, yexp.get(pid)) for pid in ro.pid}
     # each player's latest weekly roster up to this week: a team on its bye has no roster that week, so its players
-    # keep the one before; a player first signed later has none yet (no team), one cut keeps his CUT row (no team)
+    # keep the one before; a player first signed later has none yet (no team), one cut keeps the CUT row (no team)
     last = ro[ro.week <= week].sort_values('week').groupby('pid').tail(1)
     for pid, g, team, st, abbr, wk in zip(last.pid, last.gsis_id, last.team, last.status, last.status_description_abbr, last.week):
         if st in ('CUT', 'RET'):
@@ -208,8 +208,9 @@ def roster_maxpf(client, Li, weeks):
     return tot
 
 
-def outcome(client, L):
-    """What happened in a completed league-season: per roster index, MaxPF, playoffs, finish and draft slot."""
+def outcome(client, L, fifth_winner_first=True):
+    """What happened in a completed league-season: per roster index, MaxPF, playoffs, finish and the draft slot the
+    league rule gives (fifth_winner_first: the 5th-place game's winner picks before its loser, as Season has it)."""
     lid = L['league_id']
     rs = sorted(client.rosters(lid), key=lambda r: r['roster_id'])
     idx = {r['roster_id']: i for i, r in enumerate(rs)}
@@ -226,6 +227,9 @@ def outcome(client, L):
     po = np.array([r['roster_id'] in field_ for r in rs])
     slot = np.zeros(T, int)
     slot[po] = T + 1 - place[po]
+    if fifth_winner_first and (place == 5).any() and (place == 6).any():
+        i5, i6 = np.where(place == 5)[0][0], np.where(place == 6)[0][0]
+        slot[i5], slot[i6] = slot[i6], slot[i5]
     outside = np.where(~po)[0]
     slot[outside[np.argsort(maxpf[outside])]] = np.arange(1, T - P + 1)
     return {'maxpf': maxpf, 'playoffs': po, 'place': place, 'slot': slot,

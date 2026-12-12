@@ -240,7 +240,8 @@ def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
             ps.append(q)
         season = Season(weeks=weeks, reg_weeks=weeks_reg, schedule=sched, byes=byes, playoff_teams=L.playoff_teams,
                         playoff_rounds=po, median_win=getattr(L.sim, 'median_win', False),
-                        division=getattr(L.sim, 'division', None))          # same divisions next season
+                        division=getattr(L.sim, 'division', None),          # same divisions next season
+                        fifth_winner_first=getattr(L.sim, 'fifth_winner_first', True))
         parts.append(simulate(ps, [Team(t.rid, t.name) for t in L.teams], L.slots, season, n_sims=b1 - b0, seed=seed * 7919 + b))
     cat = lambda f: np.concatenate([getattr(r, f) for r in parts], 0)
     wk = np.average(np.stack([r.week_maxpf for r in parts]), axis=0, weights=np.diff(edges))

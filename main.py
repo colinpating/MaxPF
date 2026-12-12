@@ -29,6 +29,8 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--csv', help='write the pick-odds table here')
     ap.add_argument('--next', action='store_true', help='also project next season and the draft after it')
+    ap.add_argument('--fifth-loser-first', action='store_true',
+                    help="the 5th-place game's loser picks before its winner (default: the winner picks first)")
     a = ap.parse_args()
     c = Sleeper()
     lid = a.league_id
@@ -42,6 +44,7 @@ def main():
             print(f'[{i + 1}] {x.get("name")} ({x["league_id"]})')
         lid = leagues[0]['league_id'] if len(leagues) == 1 else leagues[int(input('League number: ')) - 1]['league_id']
     L = lg.load(c, lid, progress=lambda m: print('...', m))
+    L.sim.fifth_winner_first = not a.fifth_loser_first
     res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=a.sims, seed=a.seed)
     pd.set_option('display.width', 200)
     print(f'\n{L.name}: {L.season + 1} rookie draft. Banked through week {L.last_scored}; {a.sims:,} simulated seasons.')

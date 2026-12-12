@@ -4,8 +4,12 @@ run, so the page can show how the odds moved). A league that fails keeps its pre
 
 usage: python3 -I tools/publish.py <config.json> <out_dir> [--mock <dir>] [--games-csv <file>] [--usage-dir <dir>]
 
-config.json: {"username": "sleeper name", "leagues": ["optional league ids"], "sims": 4000, "seed": 1}
+config.json: {"username": "sleeper name", "leagues": ["optional league ids"], "sims": 4000, "seed": 1,
+              "fifth_place_winner_first": true}
 Without "leagues", every dynasty league the user has this season is used (all of them if none is marked dynasty).
+"fifth_place_winner_first" (default true): the 5th-place game's winner picks before its loser in the next rookie draft;
+false: playoff teams pick strictly by finish. The leagues decide it each year; a {"league id or name": true/false}
+object sets it per league.
 """
 import argparse
 import datetime as dt
@@ -78,9 +82,22 @@ def local_files(d):
     return None if not d else (lambda url: open(os.path.join(d, os.path.basename(url)), 'rb').read())
 
 
-def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
+def fifth_rule(setting, lid, name):
+    """The config's fifth_place_winner_first for one league: a bool for every league, or {league id or name: bool}."""
+    if isinstance(setting, dict):
+        v = setting.get(lid, setting.get(name, True))
+        return bool(True if v is None else v)
+    return True if setting is None else bool(setting)
+
+
+def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=None):
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
     L = lg.load(c, lid, fetch_csv=fetch_csv, fetch_bytes=local_files(usage_dir))
+    L.sim.fifth_winner_first = fifth_rule(fifth, lid, L.name)
+    if L.playoff_teams >= 6:
+        L.notes.insert(0, 'Draft order: the 5th-place game’s winner picks before its loser.' if L.sim.fifth_winner_first
+                       else 'Draft order: playoff teams strictly by finish, so the 5th-place game’s loser picks before '
+                            'its winner.')
     res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed)
     me = None
     for i, r in enumerate(sorted(c.rosters(lid), key=lambda r: r.get('roster_id', 0))):
@@ -91,7 +108,7 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None):
            'reg_left': list(L.sim.reg_weeks), 'playoff_teams': L.playoff_teams, 'slots': L.slots.label(), 'notes': L.notes,
            'me': me, 'teams': [t.name for t in L.teams], 'sims': sims,
            'now': {'rows': now_rows, 'probs': now_probs, 'mine': my_picks(L, res.slot, L.season + 1, me)},
-           'draft_rounds': L.draft_rounds}
+           'draft_rounds': L.draft_rounds, 'fifth_winner_first': L.sim.fifth_winner_first}
     # how many QBs, RBs, WRs and TEs each team holds (taxi and IR as the model counts them), for fit/calibrate_levels.py
     cnt = [{p: 0 for p in ('QB', 'RB', 'WR', 'TE')} for _ in L.teams]
     for r in L.raw:
@@ -236,7 +253,7 @@ def main():
     for lid in leagues:
         print('league', lid, flush=True)
         try:
-            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir)
+            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir, cfg.get('fifth_place_winner_first'))
             d['updated'] = at
             d['error'] = None
             h = hist.setdefault(lid, [])
