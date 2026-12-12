@@ -37,11 +37,14 @@ for pos in ('qb', 'rb', 'wr', 'te'):
     for r in d.itertuples():
         v0 = float(r.model_value3)
         v = g(r.player, 'capcar_value3_m', v0) if pos != 'qb' else v0
+        vsf = g(r.player, 'value_superflex', float(getattr(r, 'value_superflex', v))) if pos == 'qb' else v
+        # a QB's value depends on the league: value_sf and value_1qb; value and value_tep repeat the superflex one (until
+        # Dec 12, 2026 they held the model's fit-scale value, about twice as big, which no code read but a sort on value would)
         rows.append({'player': r.player, 'pos': pos.upper(), 'college': r.college, 'proj_pick': float(r.consensus_rank),
-                     'value': v,
-                     'value_sf': g(r.player, 'value_superflex', float(getattr(r, 'value_superflex', v))) if pos == 'qb' else v,
+                     'value': vsf,
+                     'value_sf': vsf,
                      'value_1qb': g(r.player, 'value_1qb', float(getattr(r, 'value_1qb', v))) if pos == 'qb' else v,
-                     'value_tep': g(r.player, 'value_tep_m', float(getattr(r, 'value_tep', v))) if pos == 'te' else v,
+                     'value_tep': g(r.player, 'value_tep_m', float(getattr(r, 'value_tep', v))) if pos == 'te' else vsf,
                      # title odds added to an average team over his first five seasons, each after the first counting 8%
                      # less (three until Dec 7, 2026), by league (TEs with and without the TE premium), from the model's
                      # title_ fields (since Nov 29, 2026)
