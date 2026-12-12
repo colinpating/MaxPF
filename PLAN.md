@@ -67,7 +67,10 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 - First real run (cpdodger's two leagues, through week 11): rebuilding Max PF from Sleeper's weekly player points
   matched Sleeper exactly for 22 of 24 teams; the other two were 1.7 and 5.9 points short over 11 weeks. Projections
   start from Sleeper's own Max PF, so those gaps don't move the numbers.
-- Divisions: division winners make the playoffs and take the top seeds, as Sleeper does.
+- Divisions: division winners make the playoffs and take the top seeds, as Sleeper does. Fixed Dec 12, 2026: in season
+  the loop over Sleeper's weekly projections reused the league settings' variable, so every run from Nov 29 to Dec 9
+  loaded with no divisions, no median game and 4 rookie rounds (Die Nasty has 2 divisions; both leagues draft 5 rounds).
+  tests/test_league_settings.py checks it; KTC Redux's pick values now take the rounds from latest.json too.
 - Refined Nov 27 2026 (fit/README.md): in season, usage-based expected points (nflverse ffopportunity), recent games
   weighted up, the preseason level counting for less when it rests on little history, a mark-down for players who
   haven't played yet; level uncertainty by tier, with the in-season narrowing matched to real spreads; rookies start
