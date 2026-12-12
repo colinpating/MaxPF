@@ -27,6 +27,8 @@ from maxpf import league as lg
 from maxpf import nextseason as ns
 from maxpf.report import playoff_scenarios, standings, week_grid
 from maxpf.sim import simulate
+from maxpf.board import at_my_picks
+from maxpf.tank import sell_list
 from maxpf.sleeper import Sleeper, BASE
 
 KEEP_HISTORY = 400
@@ -53,7 +55,7 @@ def rows_now(L, res):
         mp = res.maxpf[:, i]
         owner = L.picks.get((L.season + 1, 1, i))
         out.append({'i': i, 'team': t.name, 'exp_pick': r3(res.slot[:, i].mean()), 'p1': r3(sp[i, 0]), 'top3': r3(sp[i, :3].sum()),
-                    'playoffs': r3(res.playoffs[:, i].mean()), 'proj': round(float(mp.mean()), 1),
+                    'playoffs': r3(res.playoffs[:, i].mean()), 'title': r3((res.place[:, i] == 1).mean()), 'proj': round(float(mp.mean()), 1),
                     'lo': round(float(np.percentile(mp, 10)), 1), 'hi': round(float(np.percentile(mp, 90)), 1),
                     'banked': round(t.banked_maxpf, 1),
                     'record': f"{int(t.wins)}-{int(t.losses)}" + (f"-{int(t.ties)}" if t.ties else ''),
@@ -69,7 +71,7 @@ def rows_next(L, rn, res, nr):
         mp = rn.maxpf[:, i]
         owner = L.picks.get((L.season + 2, 1, i))
         out.append({'i': i, 'team': t.name, 'exp_pick': r3(rn.slot[:, i].mean()), 'p1': r3(sp[i, 0]), 'top3': r3(sp[i, :3].sum()),
-                    'playoffs': r3(rn.playoffs[:, i].mean()), 'proj': round(float(mp.mean()), 1),
+                    'playoffs': r3(rn.playoffs[:, i].mean()), 'title': r3((rn.place[:, i] == 1).mean()), 'proj': round(float(mp.mean()), 1),
                     'lo': round(float(np.percentile(mp, 10)), 1), 'hi': round(float(np.percentile(mp, 90)), 1),
                     'vs_league': round(float(mp.mean() - res.maxpf[:, i].mean() - change), 1),
                     'rookies': round(float(mp.mean() - nr.maxpf[:, i].mean()), 1) if nr is not None else None,
@@ -109,6 +111,20 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
            'me': me, 'teams': [t.name for t in L.teams], 'sims': sims,
            'now': {'rows': now_rows, 'probs': now_probs, 'mine': my_picks(L, res.slot, L.season + 1, me)},
            'draft_rounds': L.draft_rounds, 'fifth_winner_first': L.sim.fifth_winner_first}
+    # the tank sell list for this season's draft, while trades are still open (Sleeper's trade deadline is the last week
+    # a trade can go through); a failure leaves the rest alone
+    try:
+        deadline = int(((c.league(lid) or {}).get('settings') or {}).get('trade_deadline') or 0)
+    except Exception:
+        deadline = 0
+    out['trade_deadline'] = deadline or None
+    if me is not None and L.sim.reg_weeks and L.last_scored < deadline:
+        try:
+            tk = sell_list(L, L.players, me, lambda q: simulate(q, L.teams, L.slots, L.sim, n_sims=sims, seed=seed), L.season + 1)
+            out['now']['tank'] = with_ktc(tk, L.name, me)
+        except Exception as e:
+            out['now']['tank_error'] = f'{type(e).__name__}: {e}'
+            traceback.print_exc()
     # how many QBs, RBs, WRs and TEs each team holds (taxi and IR as the model counts them), for fit/calibrate_levels.py
     cnt = [{p: 0 for p in ('QB', 'RB', 'WR', 'TE')} for _ in L.teams]
     for r in L.raw:
@@ -156,6 +172,12 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         board = pd.read_csv(path) if os.path.exists(path) else None
         op = os.path.join(ROOT, 'data', f'prospect_model_{L.season + 1}.csv')
         own = pd.read_csv(op) if os.path.exists(op) else None           # your picks go down your own board
+        # who is likely there at each of your picks in the coming draft (maxpf/board.py)
+        try:
+            out['now']['board'] = at_my_picks(L, res.slot, board, own, me, seed=seed)
+        except Exception as e:
+            out['now']['board_error'] = f'{type(e).__name__}: {e}'
+            traceback.print_exc()
         players, info, note = ns.build(L, res.slot, board, seed=seed, me=me, own=own)
         rn = ns.simulate_next(L, players, sims, seed=seed)
         nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None else None
@@ -167,7 +189,49 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
     except Exception as e:
         out['next'] = {'error': f'{type(e).__name__}: {e}'}
         traceback.print_exc()
+        return out
+    # whether and how to tank next season: each player's sale on its own, then sold together (maxpf/tank.py)
+    if me is not None:
+        try:
+            tk = sell_list(L, players, me, lambda q: ns.simulate_next(L, q, sims, seed=seed), L.season + 2,
+                           waiver_ids={f'waiver.{me}.{p}' for p in ('QB', 'RB', 'WR', 'TE')})
+            out['next']['tank'] = with_ktc(tk, L.name, me)
+        except Exception as e:
+            out['next']['tank_error'] = f'{type(e).__name__}: {e}'
+            traceback.print_exc()
     return out
+
+
+KTC_REDUX = os.path.join(ROOT, 'fit', 'ktc', 'current', 'roster_titles.json')
+
+
+def with_ktc(tk, league_name, me, path=KTC_REDUX):
+    """The sell list with each player's KTC Redux values (fit/ktc/current/roster_titles.json, rebuilt every Wednesday):
+    his title odds over 2027-31 (t5) and the part after next season (later: the seasons a fair return has to cover), and
+    on the ladder the later seasons sold so far. Players it doesn't list, or a missing file, get none."""
+    try:
+        lg = next(x for x in json.load(open(path))['leagues'] if x['name'] == league_name)
+    except Exception:
+        return tk
+    first = tk['season'] - 1                                   # the season the sale makes him miss
+    yrs = lg['years']
+    vals = {}
+    for p in lg['players']:
+        if p['o'] == me and p['p'] != 'PICK' and p.get('t'):
+            vals[(p['n'], p['p'])] = {'t5': p.get('t5'), 'later': round(sum(v for y, v in zip(yrs, p['t']) if y > first), 2),
+                                      'k': p.get('k')}
+    sold = 0.0
+    by_name = {}
+    for z in tk.get('rows', []):
+        v = vals.get((z['player'], z['pos']))
+        if v:
+            z.update(v)
+        by_name[z['player']] = z
+    for s in tk.get('ladder', []):
+        sold += (by_name.get(s['add']) or {}).get('later') or 0.0
+        s['later_sold'] = round(sold, 1)
+    tk['ktc_asof'] = json.load(open(path)).get('built')
+    return tk
 
 
 def season_trades(c, lid, rounds=range(0, 19), keep=40):
