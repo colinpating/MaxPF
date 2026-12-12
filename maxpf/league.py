@@ -211,8 +211,10 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         M[pos] = float(np.mean(sorted(lv)[-12:])) if lv else (8.0 if pos == 'K' else 7.0)
 
     progress('Byes')
+    final_wk = None
     try:
         bye = nfl_schedule.byes(S, fetch_csv=fetch_csv)
+        final_wk = nfl_schedule.final_week(S, fetch_csv=fetch_csv)
     except Exception as e:  # schedule not reachable: no byes
         bye = {}
         notes.append(f'NFL schedule unavailable ({e}); bye weeks are ignored.')
@@ -304,11 +306,13 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                                              tier=model.tier_of(pos, pre, M[pos]), use_x=use_x)
             tier = model.tier_of(pos, level, M[pos])
             status = p.get('injury_status')
-            lost = 0.0
+            lost, miss = 0.0, None
             if status in LISTED:
                 pf, run0 = model.first_game(status, pos, tier)
+                if last == 0 and status in model.OUT_LONG:     # preseason, on a reserve list: some never play this season
+                    lost = model.season_out_reserve(pos, tier)
             else:
-                pf, run0 = model.first_game(None, pos, tier)
+                pf, run0 = model.first_game(None, pos, tier, week1=last == 0)
                 team_weeks = [w for w in level_weeks if team and w not in bye.get(team, set()) and counted(w, team)]
                 run = 0
                 for w in reversed(team_weeks):
@@ -319,7 +323,12 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     pf, run0 = 1 - model.availability(pos, tier)['stay_out'][min(run, 5) - 1], run
                 if last == 0:
                     lost = model.season_out(pos, tier, age)
-            players.append(Player(pid, name, pos, team, i, float(level), float(sd), tier, float(pf), int(run0), float(lost)))
+                else:                     # the player's own record this season: one who keeps playing misses less (fit/README.md)
+                    miss = model.own_miss(pos, tier, [w in gw for w in team_weeks])
+                    if miss is not None and not run:
+                        pf = min(1.0, pf * (1 - miss) / (1 - model.availability(pos, tier)['miss_after_play']))
+            players.append(Player(pid, name, pos, team, i, float(level), float(sd), tier, float(pf), int(run0), float(lost),
+                                  miss=miss))
             raw.append({'pid': pid, 'name': name, 'pos': pos, 'team': team, 'owner': i, 'age': age, 'yexp': yexp,
                         'hist': hist, 'n': n, 'c': float(c), 'status': status, 'gsis': gsis,
                         'ir': pid in reserve_ids, 'taxi': pid in (r.get('taxi') or [])})
@@ -436,7 +445,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     if int(st.get('divisions') or 0) > 1:
         division = [int((r.get('settings') or {}).get('division') or 0) for r in rosters]
     season = Season(weeks=weeks, reg_weeks=reg_left, schedule=schedule, byes=bye, playoff_teams=P, playoff_rounds=rounds,
-                    median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division, live=live)
+                    median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division, live=live,
+                    final_week=final_wk)
 
     picks = {}
     try:

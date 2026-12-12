@@ -2,7 +2,8 @@
 
 Projects where each team's next rookie-draft pick lands in a Sleeper dynasty league whose draft order is:
 - teams that miss the playoffs first, by regular-season MaxPF (max potential points), lowest first;
-- playoff teams after them, by playoff finish, champion last.
+- playoff teams after them, by playoff finish, champion last; the 5th-place game's winner picks before its loser
+  (the default; the leagues decide it each year, so it's a setting).
 
 Weeks already played come straight from Sleeper (Max PF, record, points for). The rest of the season, playoffs
 included, is simulated player by player: a data-driven level for every player, his availability week by week

@@ -38,6 +38,13 @@ def byes(season, last_week=18, fetch_csv=None):
     return {t: weeks - played for t, played in out.items()}
 
 
+def final_week(season, fetch_csv=None):
+    """The last week of the NFL regular season (18 since 2021), or None if the schedule isn't out."""
+    g = games(fetch_csv)
+    g = g[(g.season == season) & (g.game_type == 'REG')]
+    return int(g.week.max()) if len(g) else None
+
+
 def kickoffs(season, week, fetch_csv=None):
     """{Sleeper team abbreviation: kickoff (UTC datetime)} for one regular-season week; teams on bye are left out."""
     g = games(fetch_csv)

@@ -6,7 +6,8 @@
 
 ## League rules the tool follows (Colin, Nov 27 2026)
 - Teams that miss the playoffs pick first, ordered by regular-season MaxPF, lowest first.
-- Playoff teams pick after them, ordered by playoff finish (champion last).
+- Playoff teams pick after them, ordered by playoff finish (champion last), except that the 5th-place game's winner
+  picks before its loser. Colin, Dec 12 2026: usually so, but decided year by year, so it's a setting (default on).
 - Rosters are projected as they stand. No trades are modeled.
 - Taxi players count toward Max PF (Sleeper's rule). IR is checked by rebuilding past weeks and matching Sleeper's own Max PF.
 
@@ -18,7 +19,8 @@ Every player gets a **level**: league points per game when he plays.
   counting as a fixed number of games.
 - The level is uncertain. Each simulated season draws a true level once (narrower as games accrue).
 - **Availability:** byes from the NFL schedule. Next week from the injury report. After that, a chance of missing each
-  game and of coming back, by position, from past seasons.
+  game and of coming back, by position and tier, from past seasons, with the NFL's final week on its own (starters
+  rest) and, in season, each player's own record this season counting too.
 - **Weekly score:** level times a draw from how real games scatter around a player's level (boom weeks and duds), by
   position and level tier.
 
@@ -54,7 +56,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 - Player model: held-out seasons, one at a time; an input stays only if it beats the simpler baseline.
 - Whole engine: simulated leagues drafted from past seasons, projected preseason and at weeks 6, 9 and 11, against the
   MaxPF those rosters actually produced. Ranges should hold the outcome as often as they claim.
-- League replay from Sleeper history once it runs where Sleeper is reachable; save dated forecasts to score later.
+- League replay (since Dec 12 2026, `fit/replay.py`, fit/replay/README.md): the app's engine run on Colin's completed
+  league-seasons as it would have run during them, scored against what happened.
 
 ## Not used
 - Mike Clay / ESPN projections (removed).
@@ -146,6 +149,23 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   latest.json as `scenarios`, which the hub page shows with a team picker. Super Dynasty, week 13 under way:
   cpdodger lose 13/win 14 85% (hnlzack over kittkaneko 91% vs 72%, tmunetake over dysue 97% vs 79%), lose both 0%;
   the miss after a win is the points-for tiebreak.
+- Dec 12 2026 (PLAN item 2): league replay (`fit/replay.py`, `fit/replay_players.py`, fit/replay/README.md). Die Nasty
+  2023-2025 and Super Dynasty 2025 projected as the app would have run before week 1 and after weeks 4, 6, 9, 11 and 13
+  (rosters, record and banked MaxPF from Sleeper; NFL teams and injury tags from nflverse's weekly rosters and reports),
+  scored against what happened. Pick and playoff odds beat a blind guess from preseason on and look calibrated (draft
+  slot log score -2.12 preseason, -1.59 after week 6, -1.10 after week 13, blind -2.48; playoffs Brier 0.20 / 0.11 /
+  0.02 against 0.25). MaxPF ran low: the engine under-projected the rosters it was given by 113 points preseason and 56
+  after week 6 (moves after the checkpoint add 36 and 19), nearly all of it games that rostered players played beyond
+  what the availability chain expected. Fixed the same day (Colin: "Shouldn't we fix that part about missing games?";
+  fit/README.md, "Availability refit"): the chance of losing the season is fitted on players healthy at week 1 (it had
+  counted the already hurt twice), the NFL's final week has its own rates, and in season each player's own record
+  counts, shrunk toward the tier by 16 games. Held out by season: preseason games bias -0.46 to -0.14, squared miss
+  better in 9 of 11 seasons. Replay after: -70 and -36, the real total inside the 80% range 77% and 83% of the time (was
+  71% and 75%), odds unchanged within noise. Simulated leagues given the app's injury information: preseason bias -81 to
+  -29, 80% range 76% to 84%. Draft order: in all four real drafts the 5th-place game's winner picked 7th and its loser
+  8th; now the default and a setting (`Season.fifth_winner_first`, a checkbox in the app, `main.py --fifth-loser-first`,
+  the hub config's `fifth_place_winner_first`), and the hub page says which rule it used. Die Nasty's draft after 2023
+  went by record at picks 5-6.
 
 - Dec 12 2026 (Colin: "1-4 and 6" from a list of ways to make the dashboards more actionable): two new views, both in
   latest.json and on the hub page.
@@ -176,7 +196,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    `tools/export_mocks.py` there; since Nov 30, 2026 both projects read that one list with the same rule). After the NFL draft (late April): real
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
-2. League replay from Sleeper history (`previous_league_id`): project each past season from its weeks and score it.
+2. From the league replay (fit/replay/README.md): look for a signal for young bench players' breakouts (usage trend,
+   snap share) and test it on held-out seasons and the replay. Score 2026 once it's complete.
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
    passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game

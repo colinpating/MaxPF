@@ -1,5 +1,5 @@
-"""Download the nflverse files the fitting scripts use (weekly player stats, players, schedules, injury reports, snap counts,
-OverTheCap's contracts as nflverse keeps them, and ffopportunity's usage-based expected points).
+"""Download the nflverse files the fitting scripts use (weekly player stats, players, schedules, injury reports, weekly
+rosters, snap counts, OverTheCap's contracts as nflverse keeps them, and ffopportunity's usage-based expected points).
 
 Files already there are kept; --fresh downloads again the ones that change during a season (the players, schedule and
 contracts files and the last season's weekly files), as the trade check's weekly refresh does (fit/ktc/refresh.sh).
@@ -36,6 +36,9 @@ def main():
         now = fresh and y == last
         get(f'{REL}/stats_player/stats_player_week_{y}.parquet', f'{out}/stats_player_week_{y}.parquet', now)
         get(f'{EP}/ep_weekly_{y}.parquet', f'{out}/ep_weekly_{y}.parquet', now)
+        # weekly NFL rosters with each player's status (active, reserve lists, practice squad): who started the season
+        # healthy, for the chance of a whole season lost (Dec 12, 2026)
+        get(f'{REL}/weekly_rosters/roster_weekly_{y}.parquet', f'{out}/roster_weekly_{y}.parquet', now)
         try:
             get(f'{REL}/injuries/injuries_{y}.parquet', f'{out}/injuries_{y}.parquet', now)
         except Exception as e:  # the current season's file can lag

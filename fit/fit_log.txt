@@ -52,35 +52,70 @@ In-season narrowing of the level uncertainty (Ku games); predicted vs real sprea
   WR: Ku 2.9; 0.19 vs 0.18 | 0.17 vs 0.16 | 0.15 vs 0.18 | 0.14 vs 0.18
   TE: Ku 5.6; 0.25 vs 0.24 | 0.22 vs 0.20 | 0.20 vs 0.16 | 0.19 vs 0.24
 
-Availability by tier (0 = below 80% of the pool average, 1 = 80-120%, 2 = above): chance of missing the next game after playing; chance of still being out after 1, 2, 3, 4, 5+ missed games
-  QB tier 0: miss next 26.0%; still out 78%, 75%, 81%, 83%, 84%; long-run share ~47% (n=1226)
-  QB tier 1: miss next 5.9%; still out 71%, 79%, 76%, 87%, 90%; long-run share ~81% (n=2999)
-  QB tier 2: miss next 6.7%; still out 60%, 60%, 60%, 60%, 60%; long-run share ~86% (n=312)
-  RB tier 0: miss next 13.5%; still out 61%, 73%, 84%, 79%, 90%; long-run share ~71% (n=5379)
-  RB tier 1: miss next 8.1%; still out 69%, 72%, 71%, 81%, 93%; long-run share ~79% (n=2657)
-  RB tier 2: miss next 7.1%; still out 66%, 76%, 70%, 70%, 92%; long-run share ~80% (n=1218)
-  WR tier 0: miss next 12.9%; still out 54%, 66%, 76%, 85%, 88%; long-run share ~76% (n=7040)
-  WR tier 1: miss next 7.4%; still out 58%, 66%, 76%, 84%, 91%; long-run share ~84% (n=4462)
-  WR tier 2: miss next 4.8%; still out 65%, 65%, 65%, 65%, 86%; long-run share ~88% (n=1221)
-  TE tier 0: miss next 13.8%; still out 49%, 70%, 69%, 87%, 85%; long-run share ~75% (n=2802)
-  TE tier 1: miss next 8.6%; still out 54%, 79%, 83%, 81%, 91%; long-run share ~80% (n=1831)
-  TE tier 2: miss next 8.9%; still out 56%, 56%, 56%, 56%, 56%; long-run share ~83% (n=496)
+Availability, held out one season at a time (players a deep dynasty league would roster who were on a team at the checkpoint): games in weeks 1-14 (preseason) and 7-14 (after week 6), expected minus played
+  preseason:
+                   n  played  old: exp - played  new: exp - played  old: sq miss  new: sq miss
+start   tier                                                                                  
+healthy 0     1470.0   8.510             -0.628             -0.221        15.186        14.876
+        1      867.0  10.877             -0.786             -0.202         8.733         8.138
+        2      219.0  11.356             -0.326              0.085         6.735         6.564
+listed  0       80.0   8.312             -0.178             -0.145        10.587        10.581
+        1       51.0   8.451              0.393              0.617        15.184        15.413
+        2       15.0  10.200              0.018              0.175         8.985         9.155
+reserve 0      158.0   2.810              2.144              0.429        18.192        14.767
+        1       46.0   4.652             -0.052             -0.424        20.022        21.459
+        2       11.0   6.545             -0.095              0.148         6.298         6.540
+  all: bias old -0.458, new -0.140; squared miss new - old -0.500 +- 0.339 (2 se over seasons), better in 9 of 11 seasons
+  after week 6:
+                   n  played  old: exp - played  new: exp - played  old: sq miss  new: sq miss
+start   tier                                                                                  
+healthy 0     1305.0   4.848             -0.280             -0.275         3.852         3.844
+        1      748.0   6.251             -0.346             -0.270         2.618         2.562
+        2      195.0   6.574             -0.320             -0.215         1.880         1.846
+listed  0      166.0   4.187             -0.078             -0.071         3.715         3.709
+        1      133.0   4.632             -0.077              0.013         4.281         4.294
+        2       23.0   5.565             -0.777             -0.701         2.050         1.942
+reserve 0      215.0   1.228              0.776              0.800         4.363         4.394
+        1       81.0   1.444              0.385              0.512         4.754         4.890
+        2       26.0   2.731              0.177              0.393         6.079         6.520
+  all: bias old -0.181, new -0.140; squared miss new - old -0.010 +- 0.016 (2 se over seasons), better in 9 of 11 seasons
 
-No games all season (not retired), by tier and age:
-  QB tier 0: <=25 13%, 26-29 15%, 30+ 9%  tier 1: <=25 2%, 26-29 5%, 30+ 1%  tier 2: <=25 0%, 26-29 0%, 30+ 0%
-  RB tier 0: <=25 12%, 26-29 12%, 30+ 3%  tier 1: <=25 2%, 26-29 3%, 30+ 5%  tier 2: <=25 0%, 26-29 2%, 30+ 0%
-  WR tier 0: <=25 7%, 26-29 12%, 30+ 7%  tier 1: <=25 5%, 26-29 5%, 30+ 4%  tier 2: <=25 0%, 26-29 0%, 30+ 8%
-  TE tier 0: <=25 5%, 26-29 8%, 30+ 8%  tier 1: <=25 3%, 26-29 2%, 30+ 6%  tier 2: <=25 0%, 26-29 0%, 30+ 0%
+In season, own miss rate shrunk toward the tier by A games (held-out seasons; healthy players on a team after weeks 3, 6, 9; n=7054): tier rate alone: bias -0.231 games, squared miss 3.649
+  A=4: bias -0.020, squared miss +0.0600 +- 0.1134 against the tier rate, better in 4 of 11 seasons
+  A=8: bias -0.098, squared miss -0.0490 +- 0.0692 against the tier rate, better in 6 of 11 seasons
+  A=16: bias -0.154, squared miss -0.0674 +- 0.0392 against the tier rate, better in 10 of 11 seasons
+  A=32: bias -0.189, squared miss -0.0510 +- 0.0211 against the tier rate, better in 11 of 11 seasons
+  A=64: bias -0.209, squared miss -0.0312 +- 0.0110 against the tier rate, better in 11 of 11 seasons
+  used: A = 16
 
-Chance of playing given the injury report:
+Availability by tier (0 = below 80% of the pool average, 1 = 80-120%, 2 = above), weeks before the final NFL week: chance of missing the next game after playing; chance of still being out after 1, 2, 3, 4, 5+ missed games
+  QB tier 0: miss next 25.8%; still out 77%, 76%, 82%, 82%, 84%; long-run share ~47% (n=1154)
+  QB tier 1: miss next 5.4%; still out 71%, 80%, 75%, 86%, 90%; long-run share ~82% (n=2824)
+  QB tier 2: miss next 5.1%; still out 60%, 60%, 60%, 60%, 60%; long-run share ~89% (n=297)
+  RB tier 0: miss next 13.3%; still out 62%, 73%, 84%, 79%, 91%; long-run share ~71% (n=5052)
+  RB tier 1: miss next 7.4%; still out 69%, 72%, 71%, 80%, 92%; long-run share ~80% (n=2506)
+  RB tier 2: miss next 6.2%; still out 66%, 75%, 69%, 69%, 91%; long-run share ~83% (n=1140)
+  WR tier 0: miss next 12.6%; still out 55%, 66%, 76%, 84%, 88%; long-run share ~76% (n=6622)
+  WR tier 1: miss next 6.9%; still out 57%, 65%, 74%, 82%, 90%; long-run share ~85% (n=4195)
+  WR tier 2: miss next 4.3%; still out 63%, 63%, 63%, 63%, 85%; long-run share ~90% (n=1145)
+  TE tier 0: miss next 13.7%; still out 49%, 69%, 71%, 86%, 84%; long-run share ~75% (n=2629)
+  TE tier 1: miss next 8.2%; still out 53%, 78%, 80%, 82%, 89%; long-run share ~81% (n=1727)
+  TE tier 2: miss next 7.7%; still out 55%, 55%, 55%, 55%, 55%; long-run share ~85% (n=468)
+Final NFL week: miss after playing x [1.279, 2.24, 3.531] (tiers 0-2); still out 58%, 71%, 79%, 91%, 89%
+
+Started the season healthy: no games all season (not retired), positions pooled, by tier and age: tier 0: <=25 4.7%, 26-29 3.4%, 30+ 1.3%  tier 1: <=25 1.1%, 26-29 0.3%, 30+ 0.0%  tier 2: <=25 0.0%, 26-29 0.0%, 30+ 0.0%
+  ... chance of playing week 1 if not lost: [0.7859, 0.9826, 0.9954] | started it on a reserve list: no games all season, by tier: {0: 0.437, 1: 0.326, 2: 0.091} ; beyond the chain: [0.3391, 0.1309, 0.0]
+  counts: {'Doubtful': {0: 5, 1: 3, 2: 1}, 'Out': {0: 23, 1: 13, 2: 2}, 'Questionable': {0: 52, 1: 35, 2: 12}, 'healthy': {0: 1470, 1: 867, 2: 219}, 'no team': {0: 139, 1: 29, 2: 5}, 'reserve': {0: 158, 1: 46, 2: 11}}
+
+Chance of playing given the injury report (weeks before the final one):
                 mean  size
 report_status             
-Doubtful       0.011   374
+Doubtful       0.012   332
 Note           1.000     1
-Out            0.000  2023
-Probable       0.951   511
-Questionable   0.671  2822
-not listed (and played one of the last two games), by tier: 0.853 (n=14321), 0.950 (n=8840), 0.961 (n=2325)
+Out            0.001  1888
+Probable       0.947   472
+Questionable   0.680  2636
+not listed (and played one of the last two games), by tier: [0.8538, 0.9538, 0.9676]
 
 Next season: chance of no games at all (retirement included), rosterable players, by tier and age:
   QB tier 0: <=25 16%, 26-29 18%, 30-32 16%, 33+ 42%  tier 1: <=25 2%, 26-29 5%, 30-32 7%, 33+ 9%  tier 2: <=25 2%, 26-29 2%, 30-32 2%, 33+ 2%
@@ -88,4 +123,4 @@ Next season: chance of no games at all (retirement included), rosterable players
   WR tier 0: <=25 9%, 26-29 21%, 30-32 36%, 33+ 57%  tier 1: <=25 5%, 26-29 5%, 30-32 8%, 33+ 8%  tier 2: <=25 0%, 26-29 0%, 30-32 0%, 33+ 0%
   TE tier 0: <=25 7%, 26-29 17%, 30-32 32%, 33+ 53%  tier 1: <=25 3%, 26-29 2%, 30-32 6%, 33+ 17%  tier 2: <=25 3%, 26-29 0%, 30-32 0%, 33+ 0%
 
-wrote /tmp/nfl/work/params_new.json
+wrote params_new.json (Dec 12, 2026: its availability keys, status_play and own_miss_prior merged into maxpf/params.json; see fit/README.md)
