@@ -48,6 +48,11 @@ def spot_values(path, fmt, season):
     return np.array([sum(r[h] * (1 + DISCOUNT) ** -(h + lag) for h in range(len(r)) if 0 <= h + lag < 5) for r in spots])
 
 
+def _valued_rounds(L, vals):
+    """Rounds of the draft that KTC Redux values (its pick values can cover fewer rounds than the league drafts)."""
+    return 0 if vals is None else min(L.draft_rounds, len(vals) // len(L.teams))
+
+
 def owned_value(L, slot, me, season, vals):
     """(n_sims,) title odds of the picks `me` owns in `season`'s draft, at the slots their original teams drew."""
     T = len(L.teams)
@@ -55,9 +60,7 @@ def owned_value(L, slot, me, season, vals):
     v = np.zeros(slot.shape[0])
     if vals is None:
         return v
-    for rd in range(1, L.draft_rounds + 1):
-        if len(vals) < rd * T:
-            break
+    for rd in range(1, _valued_rounds(L, vals) + 1):
         for o in range(T):
             if L.picks.get((season, rd, o), o) == me:
                 x = T + 1 - slot[:, o] if snake and rd % 2 == 0 else slot[:, o]
@@ -130,9 +133,10 @@ def sell_list(L, players, me, run, season, pick_values=PICK_VALUES, ladder=24, w
         steps.append({'add': z['player'], 'pos': z['pos'], **_state(m), 'maxpf_cut': d['maxpf'], 'pf_cut': d['pf'],
                       **{k: d[k] for k in ('gain', 'gain_se', 'lost', 'lost_se', 'net', 'net_se')}})
     T = len(L.teams)
-    owned = [{'round': rd, 'from': L.teams[o].name, 'own': o == me} for rd in range(1, L.draft_rounds + 1) for o in range(T)
+    rounds = _valued_rounds(L, vals)
+    owned = [{'round': rd, 'from': L.teams[o].name, 'own': o == me} for rd in range(1, rounds + 1) for o in range(T)
              if L.picks.get((season, rd, o), o) == me]
-    away = [{'round': rd, 'owner': L.teams[L.picks.get((season, rd, me), me)].name} for rd in range(1, L.draft_rounds + 1)
+    away = [{'round': rd, 'owner': L.teams[L.picks.get((season, rd, me), me)].name} for rd in range(1, rounds + 1)
             if L.picks.get((season, rd, me), me) != me]
     return {'season': season, 'valued': vals is not None, 'base': _state(m0), 'rows': rows, 'ladder': steps,
             'skip_waivers': skip, 'owned': owned, 'own_elsewhere': away}

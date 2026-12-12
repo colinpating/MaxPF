@@ -49,3 +49,11 @@ def test_gone_keeps_the_column():
     g = gone(p)
     assert g.level == 0.0 and g.p_lost == 1.0 and g.draws.shape == (4,) and not g.draws.any()
     assert p.level == 12.0 and p.draws.all()               # the original is untouched
+
+
+def test_rounds_past_the_values_dont_count():
+    T = 3
+    vals = np.arange(1, 2 * T + 1, dtype=float)                 # KTC Redux values two rounds; the league drafts three
+    L = NS(teams=[0, 1, 2], draft_rounds=3, picks={})
+    slot = np.array([[1, 2, 3]])
+    assert np.allclose(owned_value(L, slot, 0, 2028, vals), [1 + 4])
