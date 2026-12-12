@@ -1,0 +1,90 @@
+"""League settings survive a season in progress: divisions, the league-median game and rookie rounds come through load()
+whatever else it fetches. Until Dec 12, 2026 the loop over Sleeper's weekly projections reused the settings' variable
+name, so in season every league loaded with no divisions, no median game and 4 rookie rounds (Die Nasty has 2 divisions
+and both leagues draft 5 rounds). A made-up 12-team league, no network.
+
+  python -m pytest tests/test_league_settings.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+from maxpf import league as lg
+
+POS = ('QB', 'RB', 'WR', 'TE')
+LAST = 13                                         # weeks 1-13 scored, week 14 the last regular-season week
+
+
+def offline(*args, **kwargs):                     # nflverse files and the NFL schedule: unreachable, as load allows
+    raise OSError('offline')
+
+
+class FakeSleeper:
+    """Answers load()'s calls like Sleeper would for a 12-team league after week 13."""
+
+    def __init__(self, settings):
+        self.settings = settings
+        self.db = {f'{q}{t}': {'position': q, 'team': 'KC', 'full_name': f'{q} {t}', 'birth_date': '2000-01-01',
+                               'years_exp': 3} for t in range(12) for q in POS}
+
+    def league(self, lid):
+        return {'league_id': lid, 'name': 'Fake', 'season': '2026', 'status': 'in_season',
+                'settings': dict(self.settings, last_scored_leg=LAST, playoff_week_start=15, playoff_teams=6),
+                'roster_positions': ['QB', 'RB', 'WR', 'TE', 'FLEX', 'BN'],
+                'scoring_settings': {'pass_yd': 0.04, 'pass_td': 4, 'rush_yd': 0.1, 'rec': 0.5, 'rec_yd': 0.1}}
+
+    def state(self):
+        return {'season': '2026', 'season_type': 'regular', 'week': LAST + 1}
+
+    def rosters(self, lid):
+        return [{'roster_id': t + 1, 'owner_id': str(t), 'players': [f'{q}{t}' for q in POS],
+                 'settings': {'division': 1 + t % 2, 'wins': 6, 'losses': 7, 'fpts': 1300, 'ppts': 1500}}
+                for t in range(12)]
+
+    def users(self, lid):
+        return [{'user_id': str(t), 'display_name': f'Team {t}'} for t in range(12)]
+
+    def players(self):
+        return self.db
+
+    def season_stats(self, season, final=True):
+        return {pid: {'gp': 16, 'rush_yd': 900, 'rec': 40, 'rec_yd': 400} for pid in self.db} if season == 2025 else {}
+
+    def week_stats(self, season, week, final=True):
+        return {pid: {'gp': 1, 'rush_yd': 60, 'rec': 3, 'rec_yd': 30} for pid in self.db}
+
+    def matchups(self, lid, week, final=False):
+        if week > 14:
+            return []
+        return [{'roster_id': t + 1, 'matchup_id': 1 + t // 2, 'points': 100.0} for t in range(12)] if week > LAST else []
+
+    def week_projections(self, season, week):
+        # the stat lines the old loop left in the settings' place: no divisions, no median, no draft_rounds in them
+        return {pid: {'stats': {'rush_yd': 50, 'rec': 3, 'rec_yd': 25}} for pid in self.db}
+
+    def traded_picks(self, lid):
+        return []
+
+
+def load(settings):
+    return lg.load(FakeSleeper(settings), 'fake', fetch_csv=offline, fetch_bytes=offline)
+
+
+def test_divisions_median_and_rounds_survive_the_projection_loop():
+    L = load({'divisions': 2, 'league_average_match': 1, 'draft_rounds': 5})
+    assert L.sim.division == [1 + t % 2 for t in range(12)]
+    assert L.sim.median_win is True
+    assert L.draft_rounds == 5
+    assert any('Division winners' in n for n in L.notes)
+    assert any("Sleeper's projections for week 14" in n for n in L.notes)    # the projection loop did run
+
+
+def test_league_without_divisions():
+    L = load({'draft_rounds': 4})
+    assert L.sim.division is None and L.sim.median_win is False and L.draft_rounds == 4
+
+
+if __name__ == '__main__':
+    test_divisions_median_and_rounds_survive_the_projection_loop()
+    test_league_without_divisions()
+    print('ok')

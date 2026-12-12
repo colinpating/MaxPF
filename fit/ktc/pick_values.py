@@ -24,7 +24,8 @@ the superflex dynasty rankings for Super Dynasty). Values by spot are averaged o
 neighbouring spots (locally linear, so the first spots aren't pulled toward the middle).
 
 Each pick's spot follows the MaxPF page's odds of each team's draft slot (both leagues draft in the same order every
-round).
+round). Every round the league drafts is valued, as many as Sleeper's settings say (latest.json's draft_rounds: 5 in both
+leagues; a fixed 4 before Dec 12, 2026); the season shares and measured ratios above still come from the first four rounds.
 
 usage: python3 pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt]
 """
@@ -43,8 +44,8 @@ DATA = '/home/claude/maxpf/data'
 LEAGUES = {'sf': dict(LV=dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075), K=0.0757, TE_BONUS=0.75, rank='sf'),
            '1qb': dict(LV=dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325), K=0.094, TE_BONUS=0.0, rank='1qb')}
 CLASSES = list(range(2013, 2022))
-H, TEAMS, ROUNDS = 5, 12, 4
-N = ROUNDS * TEAMS
+H, TEAMS = 5, 12
+CAL_N = 4 * TEAMS                # past rookies' season shares and measured ratios come from the first four rounds' spots
 UDFA = 300.0                     # undrafted: valued like the latest picks, as MaxPF does
 CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
@@ -94,7 +95,7 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
     # over the drafted rookies' seasons the replays cover (2015-2025)
     if not CURVE:
         m = pd.read_csv(f'/home/claude/maxpf/fit/ktc/replay_title_odds_{lgkey}.csv').set_index(['pid', 'season']).d_title * 100
-        top = R[R.spot <= N]
+        top = R[R.spot <= CAL_N]
         num, den = {}, {}
         for _, x in top.iterrows():
             for h in range(1, H + 1):
@@ -110,14 +111,15 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
     return R
 
 
-def history_spots(R):
+def history_spots(R, N):
+    """(N, H) title odds a season for each of the first N spots of a rookie draft, from the rebuilt past drafts."""
     raw = R[R.spot <= N].groupby('spot')[YS].mean().reindex(range(1, N + 1)).fillna(0.0)
     spots = np.arange(1, N + 1)
     V = np.column_stack([np.minimum.accumulate(np.maximum(0.0, loclin(spots, raw[c].values, spots, 2.5))) for c in YS])
     return V, raw
 
 
-def model_spots(R, key, lg, sims=4000, seed=1):
+def model_spots(R, key, lg, N, sims=4000, seed=1):
     """(N, H) title odds a season for each spot of the 2027 rookie draft, from the prospect model and the consensus order;
     also who goes at each spot most often."""
     rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
@@ -135,7 +137,7 @@ def model_spots(R, key, lg, sims=4000, seed=1):
     x['fallback'] = miss
     # each of seasons 1-5 against the five together, discounted, by position, from rookies taken in the first four rounds of
     # rebuilt drafts: a player's seasons (undiscounted, as the page wants them) add back up to his five-season number
-    top = R[R.spot <= N]
+    top = R[R.spot <= CAL_N]
     sh = top.groupby('position')[YS].sum()
     share = sh.div(sh[YS].values @ DISC, axis=0)
     T = np.array([x.v5.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H), percentage points
@@ -191,13 +193,16 @@ def main():
     for L in D['leagues']:
         key = 'sf' if 'superflex' in L['slots'] else '1qb'
         lg = LEAGUES[key]
+        # every round the league drafts (5 in both since 2026), from Sleeper's settings as the MaxPF page read them
+        rounds = int(L.get('draft_rounds') or max(po['round'] for po in L['pick_owners']))
+        N = rounds * TEAMS
         R = rebuilt_drafts(d, P, lg, FR[FR.league == key], key)
-        Vh, raw = history_spots(R)
-        Vm, who, share = model_spots(R, key, lg)
+        Vh, raw = history_spots(R, N)
+        Vm, who, share = model_spots(R, key, lg, N)
         print(f"{L['name']}: seasons 1-5 against the five together (discounted), past rookies by position:",
               {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
         print('  five-season title odds by spot      past classes | 2027 class by the prospect model')
-        for r in range(ROUNDS):
+        for r in range(rounds):
             sl = slice(r * TEAMS, (r + 1) * TEAMS)
             print(f'  round {r + 1}', ' '.join(f'{v:4.1f}' for v in Vh[sl].sum(axis=1)), '|', ' '.join(f'{v:4.1f}' for v in Vm[sl].sum(axis=1)))
         if ex:

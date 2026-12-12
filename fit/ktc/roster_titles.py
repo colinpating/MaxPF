@@ -60,7 +60,7 @@ def league_values(suf):
     return recal.discount(O)
 
 
-ORD = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}
+ORD = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th'}
 PICKS = None
 
 

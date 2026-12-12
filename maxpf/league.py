@@ -258,9 +258,9 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     proj_next, SP = {}, model.params().get('sleeper_next') or {}
     if last >= 1 and SP:
         try:
-            for pid, st in (client.week_projections(S, last + 1) or {}).items():
-                if isinstance(st, dict):
-                    proj_next[pid] = sc.league_points(st.get('stats', st), scoring)
+            for pid, pj in (client.week_projections(S, last + 1) or {}).items():   # not `st`: that holds the league's settings
+                if isinstance(pj, dict):
+                    proj_next[pid] = sc.league_points(pj.get('stats', pj), scoring)
         except Exception as e:
             notes.append(f"Sleeper's projections unavailable ({type(e).__name__}); levels use games played alone.")
 
