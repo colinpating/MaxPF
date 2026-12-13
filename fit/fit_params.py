@@ -425,7 +425,7 @@ def held_out(z, pos, keys, use_f0):
     return pred
 
 
-ins, ins_nx = {}, {}
+ins, ins_nx, ins_pred = {}, {}, {}
 print('In season: held-out R2 for the rest of the season (weeks k+1 to 14), checkpoints 1-13 together and at 3/6/9/11')
 for pos in POS:
     ze = Z_eq[Z_eq.position == pos].reset_index(drop=True)
@@ -440,6 +440,7 @@ for pos in POS:
         print(f'  {pos} {name:36s} R2 {r2(z.y, pred):.3f} [{wk}]  ' + ', '.join(f'{k} {v:.2f}' for k, v in par.items()))
         if name == 'new':
             ins[pos] = {**{k: round(float(v), 4) for k, v in par.items()}, 'half_life': HALF_LIFE}
+            ins_pred[pos] = z.assign(lv=pred)
         elif name.startswith('no usage'):
             ins_nx[pos] = {**{k: round(float(v), 4) for k, v in par.items()}, 'half_life': HALF_LIFE}
 
@@ -484,6 +485,45 @@ for pos in POS:
             print(f'  {pos}: Ku {Ku:.1f}; ' + ' | '.join(cells))
 P['inseason'] = ins
 P['inseason_no_x'] = ins_nx
+
+# ---------------------------------------------------------------- season-wide swing in scoring (Dec 13, 2026)
+# Some seasons score more than others across the whole NFL (rule changes, offense trends, weather, injuries to passers):
+# held out, points a game played / level by season ran from 0.95 to 1.13 preseason. Every team in a league moves
+# together, so the draft order doesn't care, but a team's MaxPF range does. Measured as each season's ratio of points
+# scored to projected (projected points a game x games played) over the players a lineup might use, the spread of its
+# log across seasons less what sampling the players alone gives (bootstrap within a season): before week 1 (the
+# preseason level, weeks 1-14) and after weeks 3, 6, 9 and 11 (the in-season level, the weeks left). The in-season
+# level learns part of the season from its games, so the swing left shrinks: sd_k = sd0 * K / (K + k).
+def swing_sd(parts, rng_):
+    """parts: [(season, scored, projected) arrays per player] -> (sd across seasons, sampling sd, sd net of sampling)."""
+    logs, samp = [], []
+    for y_, p_ in parts:
+        logs.append(np.log(y_.sum() / p_.sum()))
+        ix = rng_.integers(0, len(y_), (300, len(y_)))
+        samp.append(np.var(np.log(y_[ix].sum(1) / p_[ix].sum(1))))
+    between, within = np.var(logs, ddof=1), np.mean(samp)
+    return np.sqrt(between), np.sqrt(within), np.sqrt(max(between - within, 0.0)), logs
+
+
+rng_sw = np.random.default_rng(13)
+x0 = R14[R14.g14 > 0]
+sw_rows = {0: swing_sd([(g.t14.values, (g.pred * g.g14).values) for _, g in x0.groupby('season')], rng_sw)}
+SWZ = pd.concat(ins_pred.values(), ignore_index=True)
+SWZ = SWZ[SWZ.lv >= 0.5 * M1_of(SWZ)]
+for k in (3, 6, 9, 11):
+    zk = SWZ[SWZ.k == k]
+    sw_rows[k] = swing_sd([(( g.y * g.ny).values, (g.lv * g.ny).values) for _, g in zk.groupby('season')], rng_sw)
+ks = np.array(sorted(sw_rows)); sds = np.array([sw_rows[k][2] for k in ks])
+sd0 = sw_rows[0][2]
+Ksw = minimize(lambda v: ((sds[1:] - sd0 * v[0] / (v[0] + ks[1:])) ** 2).sum(), [6.0], bounds=[(0.5, 200.0)]).x[0]
+print('\nSeason-wide swing in scoring, held out (log of points scored / projected, players a lineup might use): sd across '
+      'seasons, of which sampling, net; by checkpoint')
+for k in ks:
+    a_, b_, c_, logs_ = sw_rows[k]
+    print(f'  {"preseason" if k == 0 else f"after week {k}"}: {a_:.3f}, sampling {b_:.3f}, net {c_:.3f} (fitted '
+          f'{sd0 * Ksw / (Ksw + k):.3f}); by season ' + ' '.join(f'{np.exp(v):.2f}' for v in logs_))
+print(f'  sd_k = {sd0:.3f} x K / (K + k), K = {Ksw:.1f} weeks')
+P['season_swing'] = {'sd0': round(float(sd0), 4), 'K': round(float(Ksw), 3)}
 
 # ---------------------------------------------------------------- availability
 # Players a deep dynasty league would roster (top N by preseason level, not just the starter-level pool), with the

@@ -139,3 +139,24 @@ def test_level_fit_weights_player_seasons_by_games():
     assert m_player == pytest.approx(0.70, abs=0.01)
     Z = pd.concat([X, X.iloc[:4].assign(gy=0.0, y=30.0)], ignore_index=True)   # no games this season: left out
     assert L.fit(Z, 'WR', per_game=True)[2] == pytest.approx(m_game, abs=1e-6)
+
+
+# ---------------------------------------------------------------- season-wide swing in scoring
+
+def test_season_swing_widens_maxpf_not_its_mean():
+    """One factor a simulated season on every QB, RB, WR and TE: MaxPF spreads more, its mean stays (lognormal with
+    mean 1), and the sd left shrinks with weeks played."""
+    from maxpf.lineup import parse_slots
+    from maxpf.sim import Team, simulate
+    assert model.season_swing(0) > model.season_swing(6) > model.season_swing(12) > 0
+    slots = parse_slots(['QB', 'RB', 'WR', 'TE', 'FLEX'])
+    ps = [Player(pid=f'{q}{t}{i}', name=q, pos=q, nfl_team='KC', owner=t, level=12.0, rel_sd=0.0, tier=1, p_first=1.0,
+                 miss=0.0, miss_n=0) for t in range(2) for i, q in enumerate(('QB', 'RB', 'WR', 'TE', 'WR'))]
+    out = {}
+    for sw in (0.0, 0.08):
+        season = Season(weeks=list(range(1, 16)), reg_weeks=list(range(1, 15)), schedule={w: [(0, 1)] for w in range(1, 15)},
+                        byes={}, playoff_teams=2, playoff_rounds=[[15]], swing_sd=sw)
+        r = simulate(ps, [Team(0, 'A'), Team(1, 'B')], slots, season, n_sims=4000, seed=3)
+        out[sw] = r.maxpf[:, 0]
+    assert abs(out[0.08].mean() / out[0.0].mean() - 1) < 0.01
+    assert out[0.08].std() > 1.3 * out[0.0].std()

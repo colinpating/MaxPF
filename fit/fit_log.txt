@@ -49,7 +49,7 @@ Rookie year by NFL draft pick: level as a share of the pool average (those who p
 In season, not played yet once the season is under way: they score 0.67 (tier 0, n=295), 0.76 (tier 1, n=72), 0.94 (tier 2, n=16) of their preseason level when they play
 In season: held-out R2 for the rest of the season (weeks k+1 to 14), checkpoints 1-13 together and at 3/6/9/11
   QB before: preseason level as K1 games  R2 0.329 [3: 0.385 6: 0.364 9: 0.328 11: 0.207]  K1 7.30
-  QB no usage data (fallback)             R2 0.376 [3: 0.448 6: 0.424 9: 0.371 11: 0.237]  K1 9.05, Kr 7.09, W0 0.50
+  QB no usage data (fallback)             R2 0.376 [3: 0.448 6: 0.424 9: 0.371 11: 0.237]  K1 9.05, Kr 7.10, W0 0.50
   QB new                                  R2 0.383 [3: 0.459 6: 0.435 9: 0.372 11: 0.247]  K1 6.55, Kr 5.75, W0 0.50, alpha 0.50
   RB before: preseason level as K1 games  R2 0.505 [3: 0.527 6: 0.542 9: 0.495 11: 0.421]  K1 4.14
   RB no usage data (fallback)             R2 0.522 [3: 0.554 6: 0.559 9: 0.510 11: 0.435]  K1 4.88, Kr 4.01, W0 15.88
@@ -58,8 +58,8 @@ In season: held-out R2 for the rest of the season (weeks k+1 to 14), checkpoints
   WR no usage data (fallback)             R2 0.505 [3: 0.569 6: 0.547 9: 0.481 11: 0.423]  K1 7.85, Kr 3.55, W0 14.02
   WR new                                  R2 0.508 [3: 0.575 6: 0.551 9: 0.483 11: 0.419]  K1 5.68, Kr 2.59, W0 15.57, alpha 0.61
   TE before: preseason level as K1 games  R2 0.426 [3: 0.488 6: 0.446 9: 0.428 11: 0.369]  K1 6.21
-  TE no usage data (fallback)             R2 0.431 [3: 0.500 6: 0.448 9: 0.429 11: 0.369]  K1 7.03, Kr 6.02, W0 33.38
-  TE new                                  R2 0.441 [3: 0.516 6: 0.466 9: 0.434 11: 0.375]  K1 4.58, Kr 3.74, W0 34.62, alpha 0.36
+  TE no usage data (fallback)             R2 0.431 [3: 0.500 6: 0.448 9: 0.429 11: 0.369]  K1 7.03, Kr 6.02, W0 33.36
+  TE new                                  R2 0.441 [3: 0.516 6: 0.466 9: 0.434 11: 0.375]  K1 4.58, Kr 3.74, W0 34.67, alpha 0.36
 
 Rookie level uncertainty with the NFL draft slot known: QB 0.30, RB 0.54, WR 0.59, TE 0.39
 In-season narrowing of the level uncertainty (Ku games); predicted vs real spread at weeks 3 / 6 / 9 / 11, tiers 1-2:
@@ -67,6 +67,14 @@ In-season narrowing of the level uncertainty (Ku games); predicted vs real sprea
   RB: Ku 2.2; 0.23 vs 0.24 | 0.20 vs 0.21 | 0.18 vs 0.23 | 0.16 vs 0.18
   WR: Ku 3.2; 0.20 vs 0.18 | 0.18 vs 0.16 | 0.16 vs 0.19 | 0.15 vs 0.21
   TE: Ku 5.9; 0.26 vs 0.24 | 0.23 vs 0.21 | 0.21 vs 0.17 | 0.20 vs 0.26
+
+Season-wide swing in scoring, held out (log of points scored / projected, players a lineup might use): sd across seasons, of which sampling, net; by checkpoint
+  preseason: 0.050, sampling 0.023, net 0.044 (fitted 0.044); by season 1.03 1.03 0.95 1.13 1.03 1.03 0.98 0.97 0.95 1.02 0.99
+  after week 3: 0.034, sampling 0.023, net 0.025 (fitted 0.021); by season 1.02 1.02 0.97 1.09 1.02 1.02 0.99 0.98 0.98 1.06 1.03
+  after week 6: 0.027, sampling 0.024, net 0.012 (fitted 0.014); by season 1.01 1.00 0.98 1.02 1.01 1.00 0.94 0.97 1.02 1.03 1.00
+  after week 9: 0.028, sampling 0.029, net 0.000 (fitted 0.011); by season 0.99 0.99 0.99 1.00 0.99 0.99 0.94 0.97 1.02 1.03 0.94
+  after week 11: 0.040, sampling 0.034, net 0.021 (fitted 0.009); by season 1.05 0.96 1.00 1.00 0.97 1.02 1.00 0.97 1.05 1.07 0.94
+  sd_k = 0.044 x K / (K + k), K = 2.8 weeks
 
 Seasons whose weekly rosters list 95%+ of week-1 players as on a team (used for roster status): 2016-2025; left out 2015 (78%)
 

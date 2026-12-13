@@ -243,7 +243,8 @@ def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
                         playoff_rounds=po, median_win=getattr(L.sim, 'median_win', False),
                         division=getattr(L.sim, 'division', None),          # same divisions next season
                         fifth_winner_first=getattr(L.sim, 'fifth_winner_first', True),
-                        pool={q: L.M_now.get(q, L.M[q]) for q in CORE})          # next season's levels are on M_now
+                        pool={q: L.M_now.get(q, L.M[q]) for q in CORE},          # next season's levels are on M_now
+                        swing_sd=model.season_swing(0))                          # a whole season's swing in scoring
         parts.append(simulate(ps, [Team(t.rid, t.name) for t in L.teams], L.slots, season, n_sims=b1 - b0, seed=seed * 7919 + b))
     cat = lambda f: np.concatenate([getattr(r, f) for r in parts], 0)
     wk = np.average(np.stack([r.week_maxpf for r in parts]), axis=0, weights=np.diff(edges))

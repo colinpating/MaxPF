@@ -239,6 +239,17 @@ def miss_spread():
     return params().get('own_miss_prior')
 
 
+def season_swing(weeks_played):
+    """The sd of the season-wide swing in scoring left for the weeks still to simulate, after weeks_played (0: before the
+    season, or next season): sd0 x K / (K + weeks_played), fitted held out in fit/fit_params.py (Dec 13, 2026). Some
+    seasons score more than others across the whole NFL; the in-season level learns part of it from the games played.
+    0 without the fitted values."""
+    sw = params().get('season_swing')
+    if not sw:
+        return 0.0
+    return float(sw['sd0'] * sw['K'] / (sw['K'] + max(weeks_played, 0)))
+
+
 def miss_nodes(h, strength, k=24):
     """The miss rates a player with mean rate h and `strength` games' worth behind it might have, as k equally likely
     values (quantiles of the Beta), for expected games that match the simulator's draws. [h] if strength is None or 0."""

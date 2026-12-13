@@ -3,6 +3,7 @@ then everything scored against the current model (squared error, 90% ranges over
 
 usage: python3 -I fit/next_fair_stage2.py <out_dir> [full|w12|w0|w3|w6|w9|w15]      (after next_fair.py run)
 """
+import os
 import numpy as np, pandas as pd, sys
 OUT = sys.argv[1]
 t = sys.argv[2] if len(sys.argv) > 2 else 'full'
@@ -23,10 +24,15 @@ def by_season(fit, apply, base):
     return out
 
 # blends of the current model and the boosted model: one weight for all, or one per position, chosen on the other seasons
+PER_GAME = os.environ.get('NEXT_PER_GAME', '1') != '0'      # as next_fair.py: blend weights per game played (Dec 13, 2026)
+
+
 def fit_w(D, a='inc', b='gbm', per_pos=False):
-    D = D[ppg_rows(D)]
+    D = D[D.roster & (D.gy >= 1) & D.y.notna()] if PER_GAME else D[ppg_rows(D)]
     grid = np.linspace(0, 1, 21)
-    def best(E): return grid[np.argmin([((E.y - ((1 - w) * E[a] + w * E[b])) ** 2).sum() for w in grid])]
+    def best(E):
+        g = np.minimum(E.gy, 17.0) if PER_GAME else 1.0
+        return grid[np.argmin([(g * (E.y - ((1 - w) * E[a] + w * E[b])) ** 2).sum() for w in grid])]
     return {p: best(D[D.position == p]) for p in POS} if per_pos else best(D)
 def app_w(D, w, a='inc', b='gbm'):
     ww = D.position.map(w).values if isinstance(w, dict) else w

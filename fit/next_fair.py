@@ -39,6 +39,17 @@ FIRST_T, LAST_T = 2015, 2025
 CUT = {'full': 99, 'w12': 12, 'w0': 0, 'w3': 3, 'w6': 6, 'w9': 9, 'w15': 15}
 ROSTERABLE = {'QB': 48, 'RB': 108, 'WR': 120, 'TE': 48}
 NF, SEED = 10, 2026
+# The level next season is fitted per game played (Dec 13, 2026), as MaxPF's preseason level is (fit/levels.py): every
+# player-season with a game, weighted by its games (capped at 17). The simulator multiplies the level by the games a
+# player plays, and those who play more score more, so a level fitted to the player-season average (4+ games, each
+# once) came up 2-5% short per game played next season, held out. NEXT_PER_GAME=0 fits the version before.
+PER_GAME = os.environ.get('NEXT_PER_GAME', '1') != '0'
+
+
+def level_rows(X):
+    """The rows a level is fitted on and each one's weight (games next season, capped at 17; 1 before Dec 13)."""
+    ok = X.y.notna() & (X.gy >= (1 if PER_GAME else MIN_G))
+    return ok, (np.minimum(X.gy, 17.0) if PER_GAME else pd.Series(1.0, index=X.index))
 
 
 def td_luck(raw, first, last):
@@ -226,11 +237,13 @@ def lev_fit(X, pos, td=False):
     """MaxPF's preseason level (levels.py), optionally with touchdowns over expectation taken off each season's points a game
     at a fitted weight (the trade check's touchdowns at usage)."""
     from scipy.optimize import least_squares
-    X = X[X.y.notna() & (X.gy >= MIN_G)]
+    ok, g = level_rows(X)
+    X, g = X[ok], g[ok].values
+    w = np.sqrt(g / g.mean())                                # squared misses weighted by games, scaled to average 1
     n_age = 1 + len(L.KNOTS[pos])
     th0 = np.r_[np.log(0.5), np.log(6.0), 0.8, np.zeros(n_age), [0.5] if td else []]
     def res(th):
-        r = lev_pred(X, th, pos, td) - X.y.values / X.M.values
+        r = (lev_pred(X, th, pos, td) - X.y.values / X.M.values) * w
         return np.r_[r, L.RIDGE * np.asarray(th[4:3 + n_age])]
     lo = np.r_[np.log(0.05), np.log(0.5), 0.1, -np.inf * np.ones(n_age), [0.0] if td else []]
     hi = np.r_[np.log(1.5), np.log(40.0), 1.0, np.inf * np.ones(n_age), [1.0] if td else []]
@@ -279,11 +292,13 @@ def run(out, timing):
                 R.loc[mte, 'inc_full'] = lev_pred(R[mte], th3, pos)
         # the in-fold level as a feature (rows outside this fold's training get it from the fold's fit)
         X = R.assign(lvl=lvl)
-        ok = tr & X.y.notna() & (X.gy >= MIN_G)
+        ok, gw = level_rows(X)
+        ok = tr & ok
         for name, obj in (('gbm', 'regression'), ('gbm_t', 'tweedie')):
             st = dict(SET, objective=obj, **({'tweedie_variance_power': 1.3} if obj == 'tweedie' else {}))
             yy = X.loc[ok, 'y'] / X.loc[ok, 'M']
-            mdl = lgb.LGBMRegressor(verbose=-1, n_jobs=2, random_state=7, **st).fit(X.loc[ok, FEATS], yy.clip(lower=0) if obj == 'tweedie' else yy)
+            mdl = lgb.LGBMRegressor(verbose=-1, n_jobs=2, random_state=7, **st).fit(
+                X.loc[ok, FEATS], yy.clip(lower=0) if obj == 'tweedie' else yy, sample_weight=gw[ok].values)
             R.loc[te, name] = np.maximum(0, mdl.predict(X.loc[te, FEATS]))
         # games: the current structure (position x tier x age band: no games at all; share of the team's games otherwise),
         # with the player's own availability (logistic and linear by position), and a boosted model on the share

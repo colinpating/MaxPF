@@ -113,6 +113,15 @@ players a 12-team dynasty league would roster (top 48 QB / 108 RB / 120 WR / 48 
   Dec 13; Sleeper's games-played flag also counts special-teams-only games, 18% more games for QBs, RBs, WRs and TEs
   in 2020–2025 (40% for TEs), nearly all of them deep-bench players.
 
+**Season-wide swing in scoring** (Dec 13 2026, fit_params.py, same run): some seasons score more than others across
+the whole NFL (points a game played ÷ level, held out, 0.95 in 2017 and 2023, 1.13 in 2018), which moves every team
+together. Measured on players a lineup might use (level at least half the position average) as the spread across
+seasons of log(points scored ÷ projected), less the spread the players' own luck gives (bootstrap within each season):
+4.4% preseason, 2.5% after week 3, 1.2% after week 6, 0 after week 9, 2.1% after week 11 (noisy). Fitted as
+sd0 × K / (K + weeks played): sd0 0.044, K 2.8 weeks. Each simulated season draws one factor with mean 1 on every QB,
+RB, WR and TE's level (`Season.swing_sd`, `model.season_swing`; next season uses sd0), so it widens the MaxPF ranges
+without moving their middle or the pick odds.
+
 **Next season** (fit_params.py, same run):
 - Chance of no games next season, retirement included, by position, tier and age. Deep bench (tier 0) at 33+: QB 42%,
   RB 52%, WR 57%, TE 53%. Starters: 0–17%.
@@ -143,23 +152,22 @@ Per league, the squared miss fell by 5,399 ± 5,870 preseason (8 of 10 seasons),
 123 ± 352 after week 9 (7 of 10) and 26 ± 116 after week 11 (4 of 10); ± two standard errors.
 
 Dec 13 2026: the adding-up and deep-bench games fix (games by stat line, scatter tables by level that average 1 as
-drawn, levels per game played, each player's own injury rate drawn per season; replay/README.md). The same leagues
-projected by both models (`backtest_pair.py`, 1,000 simulations each):
+drawn, levels per game played, each player's own injury rate drawn per season, the season-wide swing; replay/README.md).
+The same leagues projected by both models (`backtest_pair.py`, 1,000 simulations each):
 
 | | Preseason | After wk 6 | After wk 9 | After wk 11 |
 | --- | --- | --- | --- | --- |
-| Bias in final MaxPF | −30 → −28 | −12 → −23 | 0 → −10 | 0 → −7 |
-| Typical miss | 196 → 194 | 101 → 104 | 69.9 → 70.5 | 47.3 → 47.2 |
-| Squared miss, new − old | −806 ± 1,696 | +520 ± 474 | +81 ± 172 | −14 ± 109 |
-| Real result inside the 80% range | 83% → 76% | 83% → 73% | 84% → 75% | 88% → 77% |
-| Draft-slot log score | −2.419 → −2.422 | −1.831 → −1.834 | −1.689 → −1.687 | −1.491 → −1.478 |
+| Bias in final MaxPF | −30 → −26 | −12 → −23 | 0 → −9 | 0 → −7 |
+| Typical miss | 196 → 194 | 101 → 104 | 69.9 → 69.9 | 47.3 → 47.3 |
+| Squared miss, new − old | −911 ± 2,080 | +464 ± 533 | +2 ± 187 | −7 ± 140 |
+| Real result inside the 80% range | 83% → 79% | 83% → 77% | 84% → 78% | 88% → 78% |
+| Draft-slot log score | −2.419 → −2.425 | −1.831 → −1.812 | −1.689 → −1.691 | −1.491 → −1.493 |
 
 The Dec 12 numbers rested on offsetting errors: scatter tables that averaged above 1 as drawn (+82 a team preseason,
 +42 after week 6) against too few games and too low a level. Now each piece is right held out and the ranges match
 the spread within a season (implied sd 0.099 / 0.053 / 0.037 / 0.026 of MaxPF against a real 0.098 / 0.054 / 0.039 /
-0.026); what they leave out is a season-wide swing in scoring that moves every team together (about 4% of MaxPF
-preseason, 1.4% after week 6), which is why they hold 73-77% instead of 80%. Pick and playoff odds didn't move: the
-draft ranks teams against each other. In season MaxPF still runs short on games (about −24 a team after week 6; these
+0.026), and with the season-wide swing above they hold 77-79% (73-77% without it). Pick and playoff odds didn't
+move: the draft ranks teams against each other. In season MaxPF still runs short on games (about −24 a team after week 6; these
 leagues have no Sleeper projections, so their deep bench runs on tiers alone). The preseason ranking
 can't be judged here, because a snake draft makes the teams nearly equal. The pick and playoff odds are close to
 calibrated: in `compare_models.py`'s 50 leagues after week 9, teams given about 60% or 80% for a top-3 pick got one 59%
@@ -583,6 +591,38 @@ leagues and seeds as above, held-out inputs, end of season):
 
 Per league, final against current (mean +- 2 se): squared MaxPF miss -2,624 +- 1,379, rank correlation +0.024 +- 0.036,
 slot log score +0.021 +- 0.018, top-3 Brier -0.0040 +- 0.0044.
+
+**Fitted per game played (Dec 13, 2026; `next_pergame_check.py`, `next_pergame_check.txt`).** The simulator multiplies
+next season's level by the games a player plays, as it does in season, so the level is now fitted the way the in-season
+one is (`levels.py`): every player-season with a game the season after, weighted by its games (capped at 17), for the
+form (`next_fair.lev_fit`), the boosted level, and the blend weights (`next_fair_stage2.fit_w`, `fit_next.py`), at every
+cut. `NEXT_PER_GAME=0` fits the version before. Fitted on the player-season average (4+ games, each once), the level ran
+short in the games that count, because the players who play more score more a game. Held out, after the season, roster
+rows:
+
+| | All | QB | RB | WR | TE |
+| --- | --- | --- | --- | --- | --- |
+| Points a game played ÷ level | 1.031 → 1.009 | 1.031 → 1.006 | 1.043 → 1.012 | 1.021 → 1.005 | 1.038 → 1.022 |
+| Season points (level × expected games) ÷ scored | 0.962 → 0.984 | 0.955 → 0.980 | 0.955 → 0.985 | 0.976 → 0.992 | 0.952 → 0.967 |
+
+At the in-season cuts (before week 1, after weeks 3 to 15) points a game played ÷ level is now 1.004-1.016. The
+typical miss in a player's season points is the same (60.8 → 60.9; squared miss +11 ± 22 by season). This mattered
+once the scatter tables were fixed (Dec 13, "Whole-engine check" below): the old tables added 2-6% to everyone, which had
+covered for it. The whole engine (`backtest_next_fair.py`, version `final`, the same 90 leagues, held-out inputs):
+
+| Version | Bias | MaxPF miss | Inside 80% range | Rank corr in league | Draft slot log score | Top-3 Brier |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dec 12 engine | -29.0 | 198.2 | 80.5% | 0.432 | -2.402 | 0.1675 |
+| Dec 13 engine, the level as before | -71.1 | 209.0 | 77.4% | 0.412 | -2.410 | 0.1641 |
+| Dec 13 engine, the level per game played | -43.0 | 200.9 | 80.0% | 0.416 | -2.409 | 0.1650 |
+
+On the same rosters, per game played against before: bias +28.2 ± 0.6, squared miss -3,302 ± 1,138, inside the 80%
+range +2.6 ± 1.5 points, rank correlation, slot log score and top-3 Brier the same (+0.004 ± 0.013, +0.001 ± 0.007,
++0.001 ± 0.001). Against the Dec 12 engine (each engine drafts its own leagues, so paired by season and seed only): bias
+-14 ± 4, everything else within noise (squared miss +1,093 ± 3,862). What's left of the bias is the top of each
+position: season points ÷ scored 0.985 for each position's top 12 by projection (they play 1.6% more games than
+expected, QBs 4%) and 0.958 for ranks 13-24, against 0.994-1.002 below; season to season those ratios vary by 0.08-0.12,
+so it isn't corrected here (PLAN.md, Next).
 
 **Run time** (`maxpf/nextmodel.py`): the same nflverse files (weekly stats, ffopportunity expected points, the schedule,
 the players file; CSV) for this season so far and the two before, and OverTheCap contracts (parquet only, so pyarrow).

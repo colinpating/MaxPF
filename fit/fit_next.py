@@ -95,9 +95,11 @@ def fit_cut(rows_dir, cut):
                     'td': float(t[3 + n_age]) if td else 0.0}
         out['level'][pos] = {'plain': as_dict(th, False), 'td': as_dict(th_td, True)}
     X = R.assign(lvl=lvl)
-    # the boosted level model, on every player-season with 4+ games the season after (next_fair.run's `gbm`)
-    ok = X.y.notna() & (X.gy >= MIN_G)
-    gl = lgb.LGBMRegressor(verbose=-1, n_jobs=2, random_state=7, **N.SET).fit(X.loc[ok, N.FEATS], X.loc[ok, 'y'] / X.loc[ok, 'M'])
+    # the boosted level model (next_fair.run's `gbm`): every player-season with a game the season after, weighted by its
+    # games (per game played, since Dec 13, 2026; before, 4+ games, each once)
+    ok, gw = N.level_rows(X)
+    gl = lgb.LGBMRegressor(verbose=-1, n_jobs=2, random_state=7, **N.SET).fit(X.loc[ok, N.FEATS], X.loc[ok, 'y'] / X.loc[ok, 'M'],
+                                                                               sample_weight=gw[ok].values)
     # games, on the roster rows (next_fair.run's g_dur and g_gbm)
     X['tier'] = np.digitize(X.lvl, TIERS)
     X['band'] = pd.cut(X.age.fillna(27), BANDS, labels=False)
@@ -119,8 +121,9 @@ def fit_cut(rows_dir, cut):
     # blend weights, from the held-out predictions at this cut (all seasons)
     P = pd.read_parquet(os.path.join(rows_dir, f'stage2_{cut}.parquet'))
     grid = np.linspace(0, 1, 21)
-    A = P[P.roster & (P.gy >= MIN_G)]
-    out['w_level'] = float(grid[np.argmin([((A.y - ((1 - w) * A.td + w * A.gbm)) ** 2).sum() for w in grid])])
+    ok, gw = N.level_rows(P)
+    A, aw = P[P.roster & ok], gw[P.roster & ok]
+    out['w_level'] = float(grid[np.argmin([(aw * (A.y - ((1 - w) * A.td + w * A.gbm)) ** 2).sum() for w in grid])])
     V = pd.read_parquet(os.path.join(rows_dir, f'avail_{cut}.parquet'))
     C = V[V.roster]
     eps = 1e-6

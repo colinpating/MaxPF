@@ -18,7 +18,8 @@ Every player gets a **level**: league points per game when he plays.
   Fitted per game played (since Dec 13 2026), since the simulator multiplies it by the games he plays.
 - **In-season level:** the preseason level blended with this season's points per game, with the preseason level
   counting as a fixed number of games.
-- The level is uncertain. Each simulated season draws a true level once (narrower as games accrue).
+- The level is uncertain. Each simulated season draws a true level once (narrower as games accrue), and one
+  season-wide swing in scoring on every QB, RB, WR and TE (some seasons score more across the NFL; Dec 13 2026).
 - **Availability:** byes from the NFL schedule. Next week from the injury report. After that, a chance of missing each
   game and of coming back, by position and tier, from past seasons, with the NFL's final week on its own (starters
   rest) and, in season, each player's own record this season counting too. Each simulated season draws a player's own
@@ -44,7 +45,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 
 ## Next season (stage 2)
 - Level (since Dec 1 2026, `maxpf/nextmodel.py`): half the preseason form with touchdowns at usage, half a boosted model
-  (usage, team scoring, draft slot, contract), fitted for the week the app runs at.
+  (usage, team scoring, draft slot, contract), fitted for the week the app runs at. Fitted per game played since
+  Dec 13 2026, as the preseason level is.
 - Retirement and attrition: chance a player is gone next season and his games otherwise, from his own availability,
   draft slot and NFL years mixed with boosted models (by position, tier and age for players nflverse doesn't have).
 - Rookies: each team's picks, in the draft order the simulation produces, become rookies in the order of a consensus
@@ -215,10 +217,14 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   RB/WR/TE roles from Sleeper's projection before week 1 and in season (`depth_role_pre`, `depth_role_in`), the
   preseason level fitted per game played (`fit/levels.py`; every other fitted value rerun on it), each player's own
   miss rate drawn per simulated season (`Player.miss_n`, `model.miss_spread`; next season keeps fixed rates), and 2015
-  left out of the roster-status fits (incomplete nflverse rosters). Replay kept-roster bias -48 / -33 to -13 / -21
-  (preseason / after week 6), miss and slot log score better at every checkpoint. Simulated leagues, paired: typical
-  miss within noise, after week 6 bias -12 to -23, odds unchanged, 80% ranges hold 73-77% (they now match the
-  within-season spread; a season-wide scoring swing is left out). fit/replay/README.md has the details.
+  left out of the roster-status fits (incomplete nflverse rosters), a season-wide swing in scoring in every simulated
+  season (`Season.swing_sd`, `model.season_swing`: sd 4.4% preseason, shrinking as weeks are played), and next
+  season's level fitted per game played as well (`next_fair.level_rows`, refit at every cut into next_params.json and
+  next_trees.json.gz; it ran 2-5% short per game played, which the old tables had covered). Replay kept-roster bias
+  -48 / -33 to -12 / -22 (preseason / after week 6), miss better at every checkpoint, odds within noise. Simulated
+  leagues, paired: typical miss within noise, after week 6 bias -12 to -23, odds unchanged, 80% ranges hold 77-79%.
+  Next season a year ahead: bias -43 (Dec 12 engine -29; -71 before the per-game refit), squared miss within noise of
+  Dec 12, ranges 80%. fit/replay/README.md and fit/README.md have the details.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
@@ -226,11 +232,12 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    `tools/export_mocks.py` there; since Nov 30, 2026 both projects read that one list with the same rule). After the NFL draft (late April): real
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
-2. From the league replay (fit/replay/README.md, "Next"): season-wide scoring swings in the MaxPF ranges (they hold
-   73-77% of 80% since Dec 13; the pick odds don't need it); in-season games for healthy players and tier-0 players
-   near the starter line (about −24 a team after week 6); reserve-list starts projected 0.5-0.9 games high; QB roles in
-   season against the level with Sleeper's in-season blend; score 2026 once it's complete. Done Dec 13: deep-bench
-   games counted as the fit counts them and the adding-up's upward bias, fixed together.
+2. From the league replay (fit/replay/README.md, "Next"): in-season games for healthy players and tier-0 players
+   near the starter line (about −24 a team after week 6); next season's top 24 at each position score 1.5-4% more than
+   projected (most of the −43 left a season ahead; within noise season to season); reserve-list starts projected
+   0.5-0.9 games high; QB roles in season against the level with Sleeper's in-season blend; score 2026 once it's
+   complete. Done Dec 13: deep-bench games counted as the fit counts them and the adding-up's upward bias, fixed
+   together; season-wide swings in the ranges; next season's level per game played.
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
    passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game

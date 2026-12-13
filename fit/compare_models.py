@@ -154,7 +154,8 @@ for S in SEASONS:
                                       pf=float(ACT[:k, t].sum())))
                 season = Season(weeks=list(range(k + 1, 18)), reg_weeks=list(range(k + 1, REG + 1)),
                                 schedule={w: sched[w] for w in range(k + 1, REG + 1)}, byes=byes, playoff_teams=NP, playoff_rounds=PO,
-                                pool={q: float(v) for q, v in R.groupby('pos').M.first().items()})
+                                pool={q: float(v) for q, v in R.groupby('pos').M.first().items()},
+                                swing_sd=model.season_swing(k))
                 res = simulate(players, teams, SLOTS, season, n_sims=N, seed=S * 100 + rep * 10 + k)
                 lo, hi = np.percentile(res.maxpf, [10, 90], axis=0)
                 sp = res.slot_probs()

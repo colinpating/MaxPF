@@ -197,7 +197,7 @@ the model with seasons drawn from it, is counted with points a game, not scatter
 
 Colin approved fixing the adding-up together with the deep-bench games, tested on held-out seasons first (fixing the
 scatter tables alone would have dropped MaxPF further: −29 → −78 a team preseason in the simulated leagues, because the
-tables' extra had been covering for a player-side shortfall). Six changes, each checked held out (fit/README.md):
+tables' extra had been covering for a player-side shortfall). Eight changes, each checked held out (fit/README.md):
 
 1. **Games counted the way the fit counts them.** The player model is fitted on nflverse, which has a row only when a
    player did something; Sleeper's games-played flag also counts special-teams-only snaps (18% more games for QBs, RBs,
@@ -218,20 +218,32 @@ tables' extra had been covering for a player-side shortfall). Six changes, each 
    healthy. Held out, after week 6: bias −0.11 → −0.06 games a player, squared miss better in 9 of 10 seasons.
 6. **2015's weekly rosters left out** of the pieces that read roster status (start of season, the held-out checks):
    nflverse lists only 78% of that season's week-1 players as on a team (99-100% from 2016).
+7. **A season-wide swing in scoring** (`Season.swing_sd`, `model.season_swing`): each simulated season draws one factor
+   on every QB, RB, WR and TE's level, sd 4.4% before the season and sd0 × K / (K + weeks played) after (K = 2.8 weeks:
+   2.1% after week 3, 1.4% after week 6, 0.9% after week 11), fitted held out in `fit_params.py` (between-season spread
+   of points scored ÷ projected, less what the players' own luck explains). Mean 1, so MaxPF's average doesn't move.
+8. **Next season's level per game played too** (fit/README.md, "Fitted per game played"): next season's level ran
+   2-5% short per game played held out, for the same reason as item 4, and the old tables' extra had been covering for
+   it. Refitted at every cut: points a game played ÷ level 1.031 → 1.009, season points ÷ scored 0.962 → 0.984; on the
+   simulated leagues projected a season ahead, bias −71 with the old level → −43 (the Dec 12 engine: −29), squared miss
+   better (−3,302 ± 1,138), odds the same.
 
 The replay, Dec 12 model → this one (`scores.txt`; kept roster = the rosters at the checkpoint, kept to the end):
 
 | Checkpoint | Preseason | After wk 4 | After wk 6 | After wk 9 | After wk 11 | After wk 13 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Kept-roster bias | −48 → −13 | −39 → −25 | −33 → −21 | −6 → 0 | −7 → −4 | −2 → 0 |
-| Kept-roster miss (mean abs) | 115.5 → 111.9 | 84.8 → 79.8 | 57.3 → 54.9 | 42.6 → 42.1 | 27.8 → 27.4 | 15.9 → 15.7 |
-| MaxPF bias, later moves included | −85 → −49 | −63 → −48 | −52 → −40 | −12 → −7 | −10 → −7 | −3 → −1 |
-| Real MaxPF inside the 10-90% range | 81% → 81% | 79% → 77% | 83% → 81% | 85% → 81% | 90% → 83% | 90% → 85% |
-| Draft-slot log score | −2.117 → −2.095 | −1.767 → −1.735 | −1.594 → −1.557 | −1.440 → −1.437 | −1.341 → −1.321 | −1.092 → −1.084 |
+| Kept-roster bias | −48 → −12 | −39 → −25 | −33 → −22 | −6 → 0 | −7 → −4 | −2 → 0 |
+| Kept-roster miss (mean abs) | 115.5 → 112.2 | 84.8 → 80.4 | 57.3 → 54.8 | 42.6 → 42.7 | 27.8 → 27.5 | 15.9 → 15.8 |
+| MaxPF bias, later moves included | −85 → −49 | −63 → −48 | −52 → −41 | −12 → −6 | −10 → −6 | −3 → −1 |
+| Real MaxPF inside the 10-90% range | 81% → 85% | 79% → 77% | 83% → 79% | 85% → 81% | 90% → 85% | 90% → 88% |
+| Draft-slot log score | −2.117 → −2.125 | −1.767 → −1.737 | −1.594 → −1.571 | −1.440 → −1.427 | −1.341 → −1.329 | −1.092 → −1.079 |
+
+(With the season-wide swing below. The slot log score moves about ±0.015 preseason with the simulation's seed alone:
+−2.095 to −2.126 over three seeds without the swing, −2.101 to −2.125 with it, so the swing leaves the odds alone.)
 
 Split by source as above (`split.txt`): the scatter tables' term is now 0 at every checkpoint (was +17 to +1); player
-projections −20 / −31 / −28 / −6 / −8 / −4 (were −93 / −69 / −61 / −23 / −17 / −8), of which games −53 / −30 / −34 /
-−21 / −13 / −4 and points a game +33 / −1 / +6 / +15 / +5 / 0; the week-to-week scatter +7 / +6 / +7 / +6 / +4 / +3
+projections −18 / −33 / −29 / −6 / −8 / −4 (were −93 / −69 / −61 / −23 / −17 / −8), of which games −53 / −31 / −34 /
+−21 / −13 / −4 and points a game +35 / −2 / +6 / +15 / +5 / 0; the week-to-week scatter +6 / +7 / +7 / +6 / +4 / +3
 (was +28 to +4); moves unchanged. Real rosters still play more games than projected, now partly offset preseason by
 points a game (2023 was a low-scoring season: points a game played ÷ level 0.95 for every NFL roster, held out).
 
@@ -239,11 +251,11 @@ The simulated leagues (fit/README.md, "Whole-engine check"), paired: the same le
 
 | | Preseason | After wk 6 | After wk 9 | After wk 11 |
 | --- | --- | --- | --- | --- |
-| Bias | −30 → −28 | −12 → −23 | 0 → −10 | 0 → −7 |
-| Typical miss | 196 → 194 | 101 → 104 | 69.9 → 70.5 | 47.3 → 47.2 |
-| Squared miss, new − old (2 se over seasons) | −806 ± 1,696 | +520 ± 474 | +81 ± 172 | −14 ± 109 |
-| Real MaxPF inside the 80% range | 83% → 76% | 83% → 73% | 84% → 75% | 88% → 77% |
-| Slot log score, top-3 and playoff Brier | same within ±0.004 | | | |
+| Bias | −30 → −26 | −12 → −23 | 0 → −9 | 0 → −7 |
+| Typical miss | 196 → 194 | 101 → 104 | 69.9 → 69.9 | 47.3 → 47.3 |
+| Squared miss, new − old (2 se over seasons) | −911 ± 2,080 | +464 ± 533 | +2 ± 187 | −7 ± 140 |
+| Real MaxPF inside the 80% range | 83% → 79% | 83% → 77% | 84% → 78% | 88% → 78% |
+| Slot log score, top-3 and playoff Brier | same within noise (slot log score −0.006 ± 0.032, +0.019 ± 0.037, −0.002 ± 0.029, −0.001 ± 0.032) | | | |
 
 - **Every piece is now right on its own, held out**: games (preseason, healthy players +0.06 games a player, stars +0.3;
   after week 6 −0.06), points a game played (÷ level 0.998 to 1.016 by position), and the adding-up (exact). The Dec 12
@@ -254,13 +266,15 @@ The simulated leagues (fit/README.md, "Whole-engine check"), paired: the same le
   healthy players still project 0.15-0.25 games short over weeks 7-14 against the tier rates, 0.08 against their own
   record, and tier-0 players near the starter line (0.6-0.8 of the position average) play 7-10% more than projected.
   The simulated leagues can't use Sleeper's projections (none before 2020), so their deep bench runs on tiers alone.
-- **The ranges now match the spread within a season, and miss the spread between seasons.** Implied sd against the
-  real miss within a season, share of MaxPF: 0.099 vs 0.098 preseason, 0.053 vs 0.054 after week 6, 0.037 vs 0.039
-  after week 9, 0.026 vs 0.026 after week 11 (the Dec 12 ranges were 10-20% wider). Missing is a season-wide swing in
-  scoring that moves every team together: points a game played ÷ level by season 0.95 (2017, 2023) to 1.13 (2018),
-  about 4% of MaxPF preseason and 1.4% after week 6 once 12 teams' luck is taken out, nothing measurable after week 9.
-  It doesn't change the draft order (non-playoff teams are ranked against each other), which is why the pick odds
-  didn't move, but it does move a team's MaxPF against its range.
+- **The ranges match the spread within a season, and now the spread between seasons too.** Without the swing (item
+  7), implied sd against the real miss within a season, share of MaxPF: 0.099 vs 0.098 preseason, 0.053 vs 0.054 after
+  week 6, 0.037 vs 0.039 after week 9, 0.026 vs 0.026 after week 11 (the Dec 12 ranges were 10-20% wider), and the
+  ranges held 76% / 73% / 75% / 77%. What they missed is a season-wide swing in scoring that moves every team
+  together: points a game played ÷ level by season 0.95 (2017, 2023) to 1.13 (2018), 4.4% preseason once the players'
+  own luck is taken out, 2.5% after week 3, about 1% after week 6 and nothing measurable after week 9. It doesn't
+  change the draft order (non-playoff teams are ranked against each other), so the pick odds don't move, but it moves
+  a team's MaxPF against its range. With it the ranges hold 79% / 77% / 78% / 78%; what keeps them under 80% in season
+  is the games bias above.
 
 ## Draft order
 
@@ -278,16 +292,18 @@ The simulated leagues (fit/README.md, "Whole-engine check"), paired: the same le
 
 ## Next
 
-1. Season-wide scoring swings in the MaxPF ranges: one factor a simulated season on everyone's level (about 4% preseason,
-   1.4% of MaxPF after week 6; above), so the 80% ranges hold 80% again. The pick odds don't need it.
-2. In-season games: healthy players and tier-0 players near the starter line still play more than projected (about −24
+1. In-season games: healthy players and tier-0 players near the starter line still play more than projected (about −24
    a team after week 6 in the simulated leagues, above).
+2. Next season, the top of each position: each position's top 24 by projection score 1.5-4% more than projected a
+   season ahead (top-12 QBs play about 4% more games than expected), which is most of the −43 left there. Season to
+   season it's within noise, so check it on more seasons before correcting it.
 3. Players who start the season on a reserve list are projected 0.5-0.9 games high (held out 2016-2025).
 4. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
    against a level without it).
 5. Score 2026 here once it's complete.
 
-Done Dec 13: the adding-up's upward bias and the deep bench's games (above). Done Dec 12: young bench players'
+Done Dec 13: the adding-up's upward bias and the deep bench's games, season-wide swings in the ranges, and next
+season's level per game played (above). Done Dec 12: young bench players'
 breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and snap shares weren't needed for
 the preseason gap: what the replay missed were role changes, which Sleeper's depth charts know before any snap is
 played.

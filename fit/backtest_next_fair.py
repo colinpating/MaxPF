@@ -16,6 +16,7 @@ with real points, the Y+1 rookies added in draft order (three rounds), rosters f
 and scored against what those rosters really did (as backtest_next.py).
 
 usage: python3 -I fit/backtest_next_fair.py <nflverse_dir> <stage2_full.parquet> [leagues_per_season] [n_sims]
+       (BNF_VERS=final,current,... picks the versions; each run writes fit/backtest_next_fair.csv)
 """
 import os, sys, types
 import numpy as np
@@ -186,8 +187,9 @@ for Y in YEARS:
                 p = Player(r.pid, r.name, r.pos, 'ROOKIE', int(r.owner), float(r.pre), float(model.params()['rookie'][r.pos]['rel_sd']),
                            tier, model.first_game(None, r.pos, tier)[0], 0, float(r.nog))
                 players.append(p)
+            Mp = {q: float(pm[(Y, q)]) for q in model.CORE}       # the pool averages the levels are on (the scatter tables read level / M)
             Lg = types.SimpleNamespace(teams=[Team(t, f'T{t}') for t in range(NT)], slots=SLOTS, reg_end=REG, playoff_teams=NP,
-                                       sim=types.SimpleNamespace(playoff_rounds=PO))
+                                       sim=types.SimpleNamespace(playoff_rounds=PO), M=Mp, M_now=Mp)
             res[ver] = ns.simulate_next(Lg, players, N_SIMS, seed=1000 * Y + rep)
         if os.environ.get('BNF_DEBUG'):
             for v, rr in res.items():
@@ -216,7 +218,7 @@ for ver in VERS:
                 'slot log score': np.log(np.maximum(B[f'pslot_{ver}'], 1e-3)).mean(), 'top-3 Brier': ((B[f'ptop3_{ver}'] - B.top3) ** 2).mean()}
 print(pd.DataFrame(out).round(4).to_string())
 # paired differences by league (each version minus current), mean and two standard errors
-for ver in [v for v in VERS if v != 'current']:
+for ver in [v for v in VERS if v != 'current' and 'current' in VERS]:      # (two separate runs: next_pergame_check.py leagues)
     dif = pd.DataFrame({
         'squared miss': lg.apply(lambda x: ((x[f'proj_{ver}'] - x.act) ** 2).mean() - ((x.proj_current - x.act) ** 2).mean(), include_groups=False),
         'rank corr': per_league(f'proj_{ver}') - per_league('proj_current'),

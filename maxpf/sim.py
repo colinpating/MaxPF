@@ -66,6 +66,8 @@ class Season:
                                       # done this, but decide it each year; False: strictly by finish, 6th place first)
     pool: dict = None                 # position averages (the league's M): each QB, RB, WR and TE's game scatter is read
                                       # at his level / average (model.scatter_table); None: by tier
+    swing_sd: float = 0.0             # season-wide swing in scoring: each simulated season multiplies every QB, RB, WR
+                                      # and TE's level by one lognormal factor with this sd (model.season_swing)
 
 
 @dataclass
@@ -224,10 +226,15 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
                 WM[wk_index[w], i] = m
     FX = [(wk_index[w], i, np.float32(v)) for i, p in enumerate(players) for w, v in (p.fixed or {}).items() if w in wk_index]
     live = {wk_index[w]: v for w, v in season.live.items() if w in wk_index}
+    CORE_COLS = np.array([p.pos in model.CORE for p in players], bool)
     for s0 in range(0, n_sims, chunk):
         n = min(chunk, n_sims - s0)
         base = _base_levels(players, s0, n)
         true = _true_levels(players, base, rng).astype(np.float32)
+        if season.swing_sd:                      # some seasons score more than others across the whole NFL
+            sw = season.swing_sd
+            f = np.exp(sw * rng.standard_normal(n) - sw * sw / 2).astype(np.float32)
+            true[:, CORE_COLS] *= f[:, None]
         act = _availability(players, season, rng, n)
         scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored

@@ -562,7 +562,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         division = [int((r.get('settings') or {}).get('division') or 0) for r in rosters]
     season = Season(weeks=weeks, reg_weeks=reg_left, schedule=schedule, byes=bye, playoff_teams=P, playoff_rounds=rounds,
                     median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division, live=live,
-                    final_week=final_wk, pool={q: M[q] for q in CORE})
+                    final_week=final_wk, pool={q: M[q] for q in CORE}, swing_sd=model.season_swing(last))
 
     picks = {}
     try:

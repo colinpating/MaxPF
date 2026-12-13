@@ -48,6 +48,10 @@ Sleeper's total shows how closely they add up. Weeks still to play are the avera
     the players Sleeper projects.
 - The level is uncertain, so each simulated season draws a true level once. Stars' levels are steadier than depth
   players', so the range depends on how good he is, and it narrows as games accrue.
+- Some seasons score more than others across the whole NFL (2018 about 13% above what the levels said, 2017 and 2023
+  about 5% below). Each simulated season draws one such swing for every QB, RB, WR and TE together: about 4% before the
+  season, shrinking as weeks are played, since the levels learn part of it from the games. It widens the MaxPF range
+  without moving its middle or the draft order (Dec 13 2026).
 
 **Availability.** Byes come from the NFL schedule. The injury report sets the next game: Out 0%, Doubtful about 1%,
 Questionable about 68%. After that, each player has a chance of missing a game and of coming back, by position and by
@@ -82,11 +86,11 @@ and the draft order.
   51% (WR) and 44% (TE) of the differences between players in held-out seasons. Before the Nov 27 2026 refinement it
   was 35%, 51%, 50% and 43%.
 - On simulated 12-team leagues drafted from each of 2016–2025, each checkpoint knowing the injury report and reserve
-  lists as the app does, the 80% MaxPF range held the real result 76% of the time from the preseason and 73–77% during
-  the season (Dec 13 2026). The ranges match how much a team's MaxPF varies within a season; what they leave out is a
-  swing in scoring across the whole NFL from one season to the next (about 4% of MaxPF preseason, 1.4% after week 6),
-  which moves every team together and so doesn't change the draft order. Before Dec 13 they held 83–88%, being wider
-  than the within-season spread by about as much. The old version of this app, with a fresh bell-curve draw every week
+  lists as the app does, the 80% MaxPF range held the real result 79% of the time from the preseason and 77–78% during
+  the season (Dec 13 2026). The ranges match how much a team's MaxPF varies within a season, plus a swing in scoring
+  across the whole NFL from one season to the next (each simulated season draws one: about 4% preseason, 1.4% after
+  week 6), which moves every team together and so doesn't change the draft order. Before Dec 13 they held 83–88%,
+  being wider than the within-season spread. The old version of this app, with a fresh bell-curve draw every week
   and no injuries, held it 28% of the time.
 - The chance of a top-3 pick scored 0.09 after week 6 and 0.06 after week 11 (Brier score, lower is better), against
   0.19 for a blind guess.
@@ -110,7 +114,8 @@ and the draft order.
   two before, weighted by games (older seasons count less), pulled toward the position average and adjusted for age,
   with part of any touchdowns above what his usage usually produces taken off. The boosted model also sees his usage
   (targets, carries, air yards, throws), his team's scoring, his draft slot and his contract. Both are fitted for the
-  point of the season the app runs at, from before week 1 to after the season.
+  point of the season the app runs at, from before week 1 to after the season, and per game played, like the level
+  this season (since Dec 13 2026; before, they came up 2-5% short in the games that count).
 - Each player also gets a chance of playing no games next season (retired, released or hurt all year) and his
   expected games otherwise, from his own record (his games over his teams' games, last three seasons), his draft slot
   and NFL years, each mixed with a boosted model. Players nflverse doesn't have get the form alone and a chance of
@@ -142,5 +147,7 @@ for ignoring aging and retirements, and the ranking matched better (0.34 against
 very uncertain: the chance of a top-3 pick scored 0.17, against 0.19 for a blind guess. The December 2026 version
 (levels and availability above), on 90 leagues projected from the end of each of 2016–2024 with inputs fitted without
 that season or those players: typical miss 196 against 202 for the version before, ranking 0.43 against 0.41, and
-better pick odds. Player by player, its error in points a game is 3% lower after the season and 5–14% lower during it
+better pick odds. With the Dec 13 2026 engine (scatter that adds up exactly, levels per game played): typical miss
+201, about 43 points a team low on average (29 before), the real result inside the 80% range 80% of the time, pick
+odds the same within noise. Player by player, its error in points a game is 3% lower after the season and 5–14% lower during it
 (the old one used settings fitted on whole seasons), and in games played 16–25% lower.

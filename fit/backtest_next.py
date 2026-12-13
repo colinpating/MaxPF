@@ -101,8 +101,9 @@ for Y in range(2016, 2024):
         tier = model.tier_of(r.pos, r.pre, r.M)
         players.append(Player(r.pid, r.name, r.pos, 'ROOKIE', int(r.owner), float(r.pre), float(model.params()['rookie'][r.pos]['rel_sd']),
                               tier, model.first_game(None, r.pos, tier)[0], 0, float(r.nog)))
+    Mp = {q: float(pm[(Y, q)]) for q in model.CORE}             # the pool averages the levels are on (the scatter tables read level / M)
     L = types.SimpleNamespace(teams=[Team(t, f'T{t}') for t in range(NT)], slots=SLOTS, reg_end=REG, playoff_teams=NP,
-                              sim=types.SimpleNamespace(playoff_rounds=PO))
+                              sim=types.SimpleNamespace(playoff_rounds=PO), M=Mp, M_now=Mp)
     res = ns.simulate_next(L, players, N_SIMS, seed=Y)
     lo, hi = np.percentile(res.maxpf, [10, 90], axis=0)
     sp = res.slot_probs()
