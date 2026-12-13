@@ -96,8 +96,10 @@ def variants(Li, pts, play, n):
         g = max(play[rows, i].sum(), 1)
         ppg = float(pts[rows, i].sum() / g)
         tier = model.tier_of(p.pos, ppg, Li.M.get(p.pos))     # the scatter table his real average would get
+        # games stay as projected: the availability chain keeps the tier it had (avail_tier), only the scatter moves
         real_lvl.append(Player(**{**p.__dict__, 'level': ppg / table_mean(p.pos, tier), 'tier': tier, 'rel_sd': 0.0,
-                                  'week_mult': None, 'draws': None, 'avail_tier': None}))
+                                  'week_mult': None, 'draws': None,
+                                  'avail_tier': p.tier if p.avail_tier is None else p.avail_tier}))
     out['P'] = run(Li, real_lvl, n=n)
     out['GP'] = run(Li, real_lvl, play, n=n)
     out['R'] = run(Li, fixed_at(Li.players, pts, Li.sim.weeks), play, n=10)

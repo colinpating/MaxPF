@@ -173,6 +173,12 @@ gap; their sum is solid. A level built from the same season's points carries tha
 points a game sits above its own season by construction (15-20 points a team before week 9); that part, measured inside
 the model with seasons drawn from it, is counted with points a game, not scatter.
 
+Correction (the evening of Dec 13, a review check in HANDOFF.md): the run with real points a game also moved each
+player's availability chain to the tier his real average would get, so its games weren't quite as projected. It now
+keeps the tier he had. Rerun on the evening's engine, that moves the games term +2 a team preseason and −1 to −2 in
+season (at most 20 for one team), with points a game the other way; the totals, the adding-up and moves don't change.
+The tables in this section and the next were run before the correction; the last section's split is after it.
+
 - **Nearly all the error is the players' projections and roster moves.** Of the squared miss, player projections carry
   78% preseason (games 36%, points a game 42%), 99% after week 6 and 84% after week 9, and moves 35%, 20% and 20%. The
   adding-up's share is slightly negative (−13%, −19%, −3%): it runs the other way.
@@ -308,8 +314,9 @@ The replay, before → now (`scores.txt`; kept roster = the rosters at the check
 
 By league-season after week 6, kept roster: −15 / −13 / −32 / −27 → −9 / −6 / −27 / −17 (Die Nasty 2023-2025, Super
 Dynasty 2025). Preseason is unchanged. The ranges' share moves by one to three teams of 48 either way. Split
-by source (`split.txt`): the games term after weeks 4 / 6 / 9 / 11 went −31 / −34 / −21 / −13 → −28 / −27 / −14 / −8, its
-RMS 54 / 48 / 28 / 17 → 49 / 40 / 22 / 14; points a game and the adding-up didn't move.
+by source (`split.txt`): the games term after weeks 4 / 6 / 9 / 11 went −33 / −36 / −22 / −13 → −30 / −28 / −14 / −8, its
+RMS 54 / 48 / 29 / 17 → 49 / 41 / 22 / 14 (both runs with the corrected split above); points a game and the
+adding-up didn't move.
 
 The simulated leagues, 40 of them this time (each season's league plus three drafted with managers disagreeing, since
 the ten alone gave a slot log score after week 9 of −0.040 ± 0.016 that the other 30 didn't bear out: 0.000 ± 0.017
