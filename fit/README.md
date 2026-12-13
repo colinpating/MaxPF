@@ -619,10 +619,22 @@ covered for it. The whole engine (`backtest_next_fair.py`, version `final`, the 
 On the same rosters, per game played against before: bias +28.2 ± 0.6, squared miss -3,302 ± 1,138, inside the 80%
 range +2.6 ± 1.5 points, rank correlation, slot log score and top-3 Brier the same (+0.004 ± 0.013, +0.001 ± 0.007,
 +0.001 ± 0.001). Against the Dec 12 engine (each engine drafts its own leagues, so paired by season and seed only): bias
--14 ± 4, everything else within noise (squared miss +1,093 ± 3,862). What's left of the bias is the top of each
-position: season points ÷ scored 0.985 for each position's top 12 by projection (they play 1.6% more games than
-expected, QBs 4%) and 0.958 for ranks 13-24, against 0.994-1.002 below; season to season those ratios vary by 0.08-0.12,
-so it isn't corrected here (PLAN.md, Next).
+-14 ± 4, everything else within noise (squared miss +1,093 ± 3,862).
+
+**Where the -43 comes from** (Dec 13; oracle versions of `backtest_next_fair.py`, `next_pergame_check.txt`). By the
+season projected it runs +49 to -251: 2018 alone is -251 (real MaxPF 14% above the projection; it's the season that
+scored 13% above the levels across the NFL, "Season-wide swing" above), and the other eight average -17 (about 1%).
+Over the nine seasons that's -43 ± 63 (two standard errors), so it isn't a bias the data can tell from zero (the Dec 12
+engine: -29 ± 65). Putting next season's truth in, piece by piece: each veteran's real points a game and real games
+-6 (the adding-up then misses by 6, and by 2 with the rookies' real seasons too); real points a game alone -52, real
+games alone -38; for each position's top 24 alone -18, QBs alone -36, everyone but QBs -13. Neither piece alone closes
+it because players who score above their projection also play more games: among top-24 players by projection with 4+
+games, log(points a game ÷ level) rises 2.8% for each game played above expectation (the simulation, drawing the level
+and the games independently, gives 0.3%). Tying the two together in the simulation (each season's share of games moved
+with the level draw, the level per game played kept) left the average where it was (+0.8), the odds the same and the
+80% range over-covering (82.6%), so it isn't used. Recalibrating expected games by position on the other seasons
+(isotonic or linear) made the games miss worse in 9 of 11 seasons, so top-24 QBs' games running 3.4% short (every cut)
+isn't corrected either.
 
 **Run time** (`maxpf/nextmodel.py`): the same nflverse files (weekly stats, ffopportunity expected points, the schedule,
 the players file; CSV) for this season so far and the two before, and OverTheCap contracts (parquet only, so pyarrow).

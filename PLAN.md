@@ -224,7 +224,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   -48 / -33 to -12 / -22 (preseason / after week 6), miss better at every checkpoint, odds within noise. Simulated
   leagues, paired: typical miss within noise, after week 6 bias -12 to -23, odds unchanged, 80% ranges hold 77-79%.
   Next season a year ahead: bias -43 (Dec 12 engine -29; -71 before the per-game refit), squared miss within noise of
-  Dec 12, ranges 80%. fit/replay/README.md and fit/README.md have the details.
+  Dec 12, ranges 80%; the -43 is mostly 2018 (-251; the other eight seasons -17). fit/replay/README.md and
+  fit/README.md have the details.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
@@ -233,11 +234,11 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
 2. From the league replay (fit/replay/README.md, "Next"): in-season games for healthy players and tier-0 players
-   near the starter line (about −24 a team after week 6); next season's top 24 at each position score 1.5-4% more than
-   projected (most of the −43 left a season ahead; within noise season to season); reserve-list starts projected
-   0.5-0.9 games high; QB roles in season against the level with Sleeper's in-season blend; score 2026 once it's
-   complete. Done Dec 13: deep-bench games counted as the fit counts them and the adding-up's upward bias, fixed
-   together; season-wide swings in the ranges; next season's level per game played.
+   near the starter line (about −24 a team after week 6); reserve-list starts projected 0.5-0.9 games high; QB roles
+   in season against the level with Sleeper's in-season blend; score 2026 once it's complete (also a tenth season for
+   the next-season check). Done Dec 13: deep-bench games counted as the fit counts them and the adding-up's upward
+   bias, fixed together; season-wide swings in the ranges; next season's level per game played; next season's
+   remaining −43 a team checked (mostly 2018's scoring surge, −43 ± 63 over nine seasons; fit/README.md).
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
    passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game

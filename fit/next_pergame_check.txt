@@ -56,3 +56,41 @@ Dec 13 engine, per game played minus Dec 12 engine, levels before, per league (9
   rank corr          -0.0166 +- 0.0785
   slot log score     -0.0074 +- 0.0403
   top-3 Brier        -0.0025 +- 0.0110
+
+# Where next season's bias comes from (Dec 13, 2026): backtest_next_fair.py oracle versions, the same 90 leagues
+## BNF_VERS=final,o_level,o_level0,o_games,o_both0,o_all0
+                        final   o_level  o_level0   o_games  o_both0   o_all0
+bias                 -42.9533  -52.1295  -61.8294  -38.2840  -6.1549  -2.4425
+typical miss         200.9432  134.9116  139.3001  163.2040  73.6291  49.1200
+inside 80% range       0.8000    0.9574    0.8991    0.8602   0.9824   1.0000
+rank corr in league    0.4159    0.7173    0.7130    0.6699   0.8855   0.9481
+slot log score        -2.4094   -2.2095   -2.1941   -2.2358  -1.9885  -1.8813
+top-3 Brier            0.1650    0.1248    0.1224    0.1280   0.0865   0.0666
+## BNF_VERS=final,o_qb0,o_rest0,o_top0
+                        final     o_qb0   o_rest0    o_top0
+bias                 -42.9533  -35.8087  -13.2001  -18.3341
+typical miss         200.9432  172.2863  116.7780  142.1700
+inside 80% range       0.8000    0.8250    0.9222    0.8796
+rank corr in league    0.4159    0.5611    0.7584    0.6820
+slot log score        -2.4094   -2.3243   -2.1525   -2.2094
+top-3 Brier            0.1650    0.1471    0.1181    0.1282
+
+## the per-game-played version's bias by season projected (Y = base season; Y+1 is scored), share of real MaxPF
+  2017:   +38.6  (1.035)
+  2018:  -250.9  (0.876)
+  2019:   -72.9  (0.968)
+  2020:   -94.9  (0.956)
+  2021:   +49.4  (1.036)
+  2022:   +33.5  (1.027)
+  2023:   +13.3  (1.019)
+  2024:   -71.1  (0.967)
+  2025:   -31.5  (0.995)
+  mean -43.0 +- 63.2 (2 se over the 9 seasons); without 2018 -17.0
+
+## level-games correlation in the simulation (prototype, not kept): gamma 1.7 against the per-game-played version, same rosters
+  bias               +0.8328 +- 0.1619
+  squared miss       -2.0424 +- 62.0118
+  inside 80%         +0.0259 +- 0.0086
+  rank corr          +0.0021 +- 0.0044
+  slot log score     +0.0062 +- 0.0092
+  top-3 Brier        -0.0001 +- 0.0007

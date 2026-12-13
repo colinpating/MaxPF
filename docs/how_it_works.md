@@ -148,6 +148,7 @@ very uncertain: the chance of a top-3 pick scored 0.17, against 0.19 for a blind
 (levels and availability above), on 90 leagues projected from the end of each of 2016–2024 with inputs fitted without
 that season or those players: typical miss 196 against 202 for the version before, ranking 0.43 against 0.41, and
 better pick odds. With the Dec 13 2026 engine (scatter that adds up exactly, levels per game played): typical miss
-201, about 43 points a team low on average (29 before), the real result inside the 80% range 80% of the time, pick
-odds the same within noise. Player by player, its error in points a game is 3% lower after the season and 5–14% lower during it
+201, about 43 points a team low on average (29 before), nearly all of it one season (2018, when scoring jumped across
+the NFL; the other eight seasons average 17 low), the real result inside the 80% range 80% of the time, pick odds the
+same within noise. Player by player, its error in points a game is 3% lower after the season and 5–14% lower during it
 (the old one used settings fitted on whole seasons), and in games played 16–25% lower.

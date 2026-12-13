@@ -116,7 +116,36 @@ rng = np.random.default_rng(11)
 cover = {'level': 0, 'all': 0}
 YEARS = [int(y) for y in os.environ.get('BNF_YEARS', '').split(',') if y] or list(range(2016, 2025))
 VERS = os.environ.get('BNF_VERS', 'current,new').split(',')     # also: level (new level, current availability), avail (the reverse),
-# dur (current level, availability from the player's own history alone), new_dur (new level with that)
+# dur (current level, availability from the player's own history alone), new_dur (new level with that).
+# Oracle versions (Dec 13, 2026), `final` with parts of next season's truth put in, to split its miss:
+#   o_level   each veteran's level = his real points a game played next season (weeks 1-17), level uncertainty kept
+#   o_level0  the same with no level uncertainty
+#   o_games   each veteran's chance of no games and expected games = what he really played (share of his team's games)
+#   o_both0   o_level0 and o_games;  o_all0  that for the rookies too (what's left is the adding-up)
+#   o_qb0 / o_rest0 / o_top0   o_both0 for QBs only / everyone else / each position's top 24 by projection (level x games)
+# Players with no games next season keep the model's level (they score nothing either way under o_games).
+# (fit/next_pergame_check.txt, Dec 13: final -43, o_both0 -6, o_all0 -2; the -43 is mostly 2018.)
+ORACLE = {'o_level': (True, False, False, True), 'o_level0': (True, False, False, False), 'o_games': (False, True, False, True),
+          'o_both0': (True, True, False, False), 'o_all0': (True, True, True, False),
+          'o_qb0': (True, True, False, False), 'o_rest0': (True, True, False, False), 'o_top0': (True, True, False, False)}
+ORACLE_WHO = {'o_qb0': lambda pos, top: pos == 'QB', 'o_rest0': lambda pos, top: pos != 'QB', 'o_top0': lambda pos, top: top}
+_pr = PRED[PRED.roster].assign(sp=lambda x: x.mix_td * x.g_mix2) if 'g_mix2' in PRED else None
+TOP24 = set(_pr[_pr.groupby(['season', 'position']).sp.rank(ascending=False) <= 24].index) if _pr is not None else set()
+_wk = d[(d.week <= 17)]
+REAL = {k: (float(g.pts.sum()) / len(g), len(g)) for k, g in _wk.groupby(['player_id', 'season'])}   # (ppg, games), weeks 1-17
+TEAM_G = {k: len([w for w in v if w <= 17]) for k, v in tg.items()}
+
+
+def oracle_avail(pos, tier, pid, team, S):
+    """(chance of no games, miss rate h) giving the games he really played next season in weeks 1-17, in expectation."""
+    g = REAL.get((pid, S), (0.0, 0))[1]
+    tgm = TEAM_G.get((S, team), 16) or 16
+    if g == 0:
+        return 1.0, None
+    share = min(g / tgm, 1.0)
+    if share < 0.2:                         # the chain can't go below a fifth of the games: the rest as no games at all
+        return 1 - share / 0.5, float(h_for(pos, tier, 0.5))
+    return 0.0, float(h_for(pos, tier, share))
 for Y in YEARS:
     P0 = build_pool(Y)
     for rep in range(REPS):
@@ -164,18 +193,26 @@ for Y in YEARS:
                 lost = model.next_season_out(r.pos, tier, age)
                 h = None
                 key = (r.pid, Y + 1)
+                bv = 'final' if ver in ORACLE else ver
                 if key in PRED.index:
                     q = PRED.loc[key]
                     cover['level'] += ver == VERS[-1]
-                    lv = float(q.mix_td) if ver == 'final' else float(q.mix) if ver in ('new', 'level', 'new_dur') else float(q.inc)
+                    lv = float(q.mix_td) if bv == 'final' else float(q.mix) if bv in ('new', 'level', 'new_dur') else float(q.inc)
                     tier = model.tier_of(r.pos, lv, M)
-                    if ver in ('new', 'avail', 'dur', 'new_dur', 'final'):
-                        g = q.g_mix2 if ver == 'final' else q.g_dur if ver in ('dur', 'new_dur') else q.g_mix   # dur: own availability alone
-                        lost = float(np.clip(q.p0_mix if ver == 'final' else q.p0_dur, 0.0, 0.98))
+                    if bv in ('new', 'avail', 'dur', 'new_dur', 'final'):
+                        g = q.g_mix2 if bv == 'final' else q.g_dur if bv in ('dur', 'new_dur') else q.g_mix   # dur: own availability alone
+                        lost = float(np.clip(q.p0_mix if bv == 'final' else q.p0_dur, 0.0, 0.98))
                         share = float(np.clip(g / max((1 - lost) * q.tg_y, 1e-6), 0.2, 0.995))
                         h = float(h_for(r.pos, tier, share))
                     else:
                         lost = float(q.p0_inc)
+                if ver in ORACLE and ORACLE_WHO.get(ver, lambda pos, top: True)(r.pos, key in TOP24):
+                    o_lv, o_g, _, keep_sd = ORACLE[ver]      # the model's tier kept, so only the level or the games change
+                    real = REAL.get(key)
+                    if o_lv and real:
+                        lv, sd = real[0], (sd if keep_sd else 0.0)
+                    if o_g:
+                        lost, h = oracle_avail(r.pos, tier, r.pid, tN.get(r.pid, tY.get(r.pid, '')), Y + 1)
                 cover['all'] += ver == VERS[-1]
                 p = Player(r.pid, r.name, r.pos, tY.get(r.pid, '') or 'FA', int(r.owner), float(lv), float(sd), tier,
                            model.first_game(None, r.pos, tier)[0], 0, float(lost))
@@ -184,8 +221,15 @@ for Y in YEARS:
                 players.append(p)
             for r in RK.itertuples():
                 tier = model.tier_of(r.pos, r.pre, r.M)
-                p = Player(r.pid, r.name, r.pos, 'ROOKIE', int(r.owner), float(r.pre), float(model.params()['rookie'][r.pos]['rel_sd']),
-                           tier, model.first_game(None, r.pos, tier)[0], 0, float(r.nog))
+                lv, sd, nog = float(r.pre), float(model.params()['rookie'][r.pos]['rel_sd']), float(r.nog)
+                if ver in ORACLE and ORACLE[ver][2]:
+                    real = REAL.get((r.pid, Y + 1))
+                    if real:
+                        lv, sd = real[0], 0.0
+                    nog, h = oracle_avail(r.pos, tier, r.pid, tN.get(r.pid, ''), Y + 1)
+                    if h is not None:
+                        H[r.pid] = h
+                p = Player(r.pid, r.name, r.pos, 'ROOKIE', int(r.owner), lv, sd, tier, model.first_game(None, r.pos, tier)[0], 0, nog)
                 players.append(p)
             Mp = {q: float(pm[(Y, q)]) for q in model.CORE}       # the pool averages the levels are on (the scatter tables read level / M)
             Lg = types.SimpleNamespace(teams=[Team(t, f'T{t}') for t in range(NT)], slots=SLOTS, reg_end=REG, playoff_teams=NP,

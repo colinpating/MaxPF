@@ -226,7 +226,9 @@ tables' extra had been covering for a player-side shortfall). Eight changes, eac
    2-5% short per game played held out, for the same reason as item 4, and the old tables' extra had been covering for
    it. Refitted at every cut: points a game played ÷ level 1.031 → 1.009, season points ÷ scored 0.962 → 0.984; on the
    simulated leagues projected a season ahead, bias −71 with the old level → −43 (the Dec 12 engine: −29), squared miss
-   better (−3,302 ± 1,138), odds the same.
+   better (−3,302 ± 1,138), odds the same. The −43 is mostly one season: 2018, the NFL's high-scoring year, is −251;
+   the other eight average −17, and over nine seasons it's −43 ± 63, not distinguishable from zero (fit/README.md,
+   "Where the −43 comes from").
 
 The replay, Dec 12 model → this one (`scores.txt`; kept roster = the rosters at the checkpoint, kept to the end):
 
@@ -294,16 +296,15 @@ The simulated leagues (fit/README.md, "Whole-engine check"), paired: the same le
 
 1. In-season games: healthy players and tier-0 players near the starter line still play more than projected (about −24
    a team after week 6 in the simulated leagues, above).
-2. Next season, the top of each position: each position's top 24 by projection score 1.5-4% more than projected a
-   season ahead (top-12 QBs play about 4% more games than expected), which is most of the −43 left there. Season to
-   season it's within noise, so check it on more seasons before correcting it.
-3. Players who start the season on a reserve list are projected 0.5-0.9 games high (held out 2016-2025).
-4. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
+2. Players who start the season on a reserve list are projected 0.5-0.9 games high (held out 2016-2025).
+3. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
    against a level without it).
-5. Score 2026 here once it's complete.
+4. Score 2026 here once it's complete; with 2026 the next-season check gets a tenth season, which would show whether
+   top-24 QBs' games (3.4% short a season ahead at every cut, not correctable on the seasons so far) hold up.
 
 Done Dec 13: the adding-up's upward bias and the deep bench's games, season-wide swings in the ranges, and next
-season's level per game played (above). Done Dec 12: young bench players'
-breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and snap shares weren't needed for
-the preseason gap: what the replay missed were role changes, which Sleeper's depth charts know before any snap is
-played.
+season's level per game played (above); next season's remaining −43 checked and found to be mostly 2018. Tested and
+not used: tying a player's games to his level draw (real, but it leaves MaxPF's average and the odds where they are).
+Done Dec 12: young bench players' breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and
+snap shares weren't needed for the preseason gap: what the replay missed were role changes, which Sleeper's depth
+charts know before any snap is played.
