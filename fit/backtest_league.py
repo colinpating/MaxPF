@@ -206,14 +206,15 @@ for S in range(2016, 2026):
                     run += 1
                 tier = model.tier_of(r.pos, lvl, r.M)
                 pf_ = model.first_game(None, r.pos, tier)[0]
-                if run:
-                    pf_, run0 = 1 - model.availability(r.pos, tier)['stay_out'][min(run, 5) - 1], run
+                if run:                                          # no tag now: cleared, mostly (model.back_game)
+                    pf_, run0 = model.back_game(r.pos, tier, run, ever=any(played_w.get((r.pid, w)) for w in games)), run
                 miss, miss_n = model.own_miss(r.pos, tier, [bool(played_w.get((r.pid, w))) for w in games], strength=True)
                 if miss is not None and not run:
                     pf_ = min(1.0, pf_ * (1 - miss) / (1 - model.availability(r.pos, tier)['miss_after_play']))
             if tag:                                              # the app's injury tag for the next game
                 pf_, run0 = model.first_game(tag, r.pos, tier)
-                lost = model.season_out_reserve(r.pos, tier) if k == 0 and tag == 'IR' else 0.0
+                lost = ((model.season_out_reserve(r.pos, tier) if k == 0 else model.reserve_out_now(r.pos, tier))
+                        if tag == 'IR' else 0.0)
                 miss, miss_n = None, None
             players.append(Player(r.pid, r['name'], r.pos, r.nfl if on_team else '', int(r.owner), float(lvl), float(sd), tier,
                                   pf_, run0, lost, miss=miss, miss_n=miss_n))

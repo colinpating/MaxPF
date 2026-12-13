@@ -8,6 +8,8 @@ usage: VERSIONS='{"old": ["before.json", false], "new": ["maxpf/params.json", tr
 
 VERSIONS: {name: [params file, draw each player's own miss rate (false: one fixed rate, as before Dec 13)]}; the first
 is the baseline the others are compared with, and the leagues are drafted with it (DRAFT_WITH=<name> for another).
+REPS=<n> (default 1): leagues per season; the first is drafted on the preseason values as they are, each other one on
+values with managers disagreeing (a lognormal 0.25 on each, as backtest_next_fair.py), for more paired leagues.
 The code is today's either way: a params file without the Dec 13 tables runs on the tier tables. Prints, by checkpoint
 and version: bias, typical miss, share inside the 80% range, slot log score, top-3 and playoff Brier; then each
 version minus the first, per season (mean +- 2 se).
@@ -18,6 +20,7 @@ sys.path.insert(0, os.path.join(HERE, os.pardir)); sys.path.insert(0, HERE)
 _argv = sys.argv
 VERS = json.loads(os.environ['VERSIONS'])
 N_S = int(_argv[2]) if len(_argv) > 2 else 1000
+REPS = int(os.environ.get('REPS', '1'))
 OUT = _argv[3] if len(_argv) > 3 else None
 sys.argv = [_argv[0], _argv[1], '1']
 src = open(os.path.join(HERE, 'backtest_league.py')).read()
@@ -34,9 +37,12 @@ def use(p):
 
 rows = []
 rng = np.random.default_rng(7)
-for S in range(2016, 2026):
+for S, rep in [(S, r_) for S in range(2016, 2026) for r_ in range(REPS)]:
     use(PAR[DRAFT_WITH])
     P = build_pool(S)
+    if rep:
+        P['value'] = P.value * np.exp(rng.normal(0, 0.25, len(P)))
+        P = P.sort_values(['value', 'pid'], ascending=[False, True]).reset_index(drop=True)
     R = draft(P).reset_index(drop=True)
     ds = d[d.season == S]
     pts_w = {(a, b): c for a, b, c in zip(ds.player_id, ds.week, ds.pts)}
@@ -82,14 +88,15 @@ for S in range(2016, 2026):
                         run += 1
                     tier = model.tier_of(r.pos, lvl, r.M)
                     pf_ = model.first_game(None, r.pos, tier)[0]
-                    if run:
-                        pf_, run0 = 1 - model.availability(r.pos, tier)['stay_out'][min(run, 5) - 1], run
+                    if run:                                      # no tag now: cleared, mostly (model.back_game)
+                        pf_, run0 = model.back_game(r.pos, tier, run, ever=any(played_w.get((r.pid, w)) for w in games)), run
                     miss, miss_n = model.own_miss(r.pos, tier, [bool(played_w.get((r.pid, w))) for w in games], strength=True)
                     if miss is not None and not run:
                         pf_ = min(1.0, pf_ * (1 - miss) / (1 - model.availability(r.pos, tier)['miss_after_play']))
                 if tag:
                     pf_, run0 = model.first_game(tag, r.pos, tier)
-                    lost = model.season_out_reserve(r.pos, tier) if k == 0 and tag == 'IR' else 0.0
+                    lost = ((model.season_out_reserve(r.pos, tier) if k == 0 else model.reserve_out_now(r.pos, tier))
+                            if tag == 'IR' else 0.0)
                     miss, miss_n = None, None
                 players.append(Player(r.pid, r.name, r.pos, r.nfl if on_team else '', int(r.owner), float(lvl), float(sd), tier,
                                       pf_, run0, lost, miss=miss, miss_n=(miss_n if draws else 0)))
@@ -104,14 +111,14 @@ for S in range(2016, 2026):
                             final_week=max(max(w) for (y, _), w in tg.items() if y == S),
                             pool={q: float(v) for q, v in R.groupby('pos').M.first().items()},
                             swing_sd=model.season_swing(k))
-            res = simulate(players, teams, SLOTS, season, n_sims=N_S, seed=S * 100 + k)
+            res = simulate(players, teams, SLOTS, season, n_sims=N_S, seed=S * 100 + k + 100000 * rep)
             lo, hi = np.percentile(res.maxpf, [10, 90], axis=0)
             sp = res.slot_probs()
             for t in range(NT):
-                rows.append({'version': vname, 'season': S, 'k': k, 'team': t, 'act': maxpf_act[t], 'proj': res.maxpf[:, t].mean(),
+                rows.append({'version': vname, 'season': S, 'rep': rep, 'k': k, 'team': t, 'act': maxpf_act[t], 'proj': res.maxpf[:, t].mean(),
                              'lo': lo[t], 'hi': hi[t], 'p_slot': sp[t, slot_act[t] - 1], 'p_top3': sp[t, :3].sum(),
                              'top3': slot_act[t] <= 3, 'p_playoff': res.playoffs[:, t].mean(), 'playoff': slot_act[t] > NT - NP})
-    print('done', S, flush=True)
+    print('done', S, rep, flush=True)
 B = pd.DataFrame(rows)
 if OUT:
     B.to_csv(OUT, index=False)
@@ -130,8 +137,8 @@ names = list(VERS)
 for v in names[1:]:
     print(f'\n{v} minus {names[0]}, per season (mean, 2 se):')
     for k in CHECKS:
-        a = B[(B.k == k) & (B.version == v)].set_index(['season', 'team'])
-        b = B[(B.k == k) & (B.version == names[0])].set_index(['season', 'team'])
+        a = B[(B.k == k) & (B.version == v)].set_index(['season', 'rep', 'team'])
+        b = B[(B.k == k) & (B.version == names[0])].set_index(['season', 'rep', 'team'])
         per = pd.DataFrame({'sq': (a.proj - a.act) ** 2 - (b.proj - b.act) ** 2,
                             'log': np.log(np.maximum(a.p_slot, 1e-3)) - np.log(np.maximum(b.p_slot, 1e-3)),
                             'top3': (a.p_top3 - a.top3) ** 2 - (b.p_top3 - b.top3) ** 2,

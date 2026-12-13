@@ -211,21 +211,50 @@ def first_game(status, pos='WR', tier=1, week1=False):
     if pos in SOLO:
         return 0.99, 0
     h = sp.get('healthy_week1') if week1 and sp.get('healthy_week1') else sp.get('healthy', 0.95)
-    return (h[tier] if isinstance(h, list) else h), 0
+    if isinstance(h, dict):                   # by position since Dec 13, 2026 (QBs below starter level play less often)
+        h = h.get(pos, h.get('WR'))
+    return (h[min(int(tier), 2)] if isinstance(h, list) else h), 0
+
+
+def back_game(pos, tier, run, ever=True):
+    """In season, a player on an NFL team with no injury tag who missed his team's last `run` games: the chance he plays
+    the next one. The weekly chain's chance of staying out after a miss is fitted on every player who missed a game, most
+    of them hurt and on the injury report; one with no tag has been cleared and comes back far more often (tier 1, back
+    from one game missed: receivers and tight ends play the next about 90% of the time, backs 68%, QBs 49%, where the
+    chain said 28-47%: fit/fit_params.py, Dec 13, 2026). ever: he has played a game this season (one who hasn't, a
+    back-up kept inactive, comes back less). Without the fitted table: the chain's 1 - chance of staying out."""
+    tab = params().get('return_play')
+    if pos in SOLO or not tab or pos not in tab:
+        return 1 - availability(pos, tier)['stay_out'][min(run, 5) - 1]
+    return float(tab[pos]['played' if ever else 'none'][min(int(tier), 2)][min(int(run), 3) - 1])
+
+
+def reserve_out_now(pos, tier):
+    """In season, a player on a reserve list (IR, PUP, ...): the chance he plays no more games this season beyond what
+    the weekly chain already gives a player out long (most stay out the season: fit/fit_params.py, Dec 13, 2026; the
+    chain alone had them playing about twice the games they did). 0 without the fitted table."""
+    if pos in SOLO:
+        return 0.0
+    v = params().get('reserve_out_now')
+    return float(v[min(int(tier), 2)]) if v else 0.0
 
 
 def own_miss(pos, tier, seq, prior=None, strength=False):
     """In season: the chance of missing a game after playing one, from the player's own record this season (seq: played
     or not, the team's games so far, in order) shrunk toward the tier's (or prior's, e.g. a deep-bench role's) by
-    own_miss_prior games' worth. None for K, DEF, or without the fitted prior (then the tier's rate stands).
-    strength: (rate, games' worth behind it: own_miss_prior plus his own games played followed by another), the
-    spread of his own rate that the simulator draws (miss_draws)."""
+    own_miss_prior games' worth. Each miss after a game played counts own_miss_weight for his tier (since Dec 13, 2026:
+    a deep-bench player's misses are lost roles that last and count whole; a starter's are injuries that heal and don't
+    count, as a starter who had missed a game went on to miss at the tier's rate held out: fit/fit_params.py). None for
+    K, DEF, or without the fitted prior (then the tier's rate stands). strength: (rate, games' worth behind it: own_miss_prior plus his own games played followed
+    by another and his weighted misses), the spread of his own rate that the simulator draws (miss_draws)."""
     A = params().get('own_miss_prior')
     if not A or pos not in CORE or len(seq) < 2:
         return (None, None) if strength else None
     pp = sum(1 for a, b in zip(seq, seq[1:]) if a and b)
     pm = sum(1 for a, b in zip(seq, seq[1:]) if a and not b)
     h0 = availability(pos, tier)['miss_after_play'] if prior is None else prior
+    c = (params().get('own_miss_weight') or [1.0] * 3)[min(int(tier), 2)]
+    pm = c * pm                    # since Dec 13, 2026 a starter's misses don't count: the injury heals (own_miss_weight)
     h = (A * h0 + pm) / (A + pp + pm)
     return (h, float(A + pp + pm)) if strength else h
 

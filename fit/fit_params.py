@@ -715,6 +715,81 @@ def status_and_healthy(keep):
     return out
 
 
+# Players on a team with no injury tag, week by week (Dec 13, 2026). The tier chain's chance of staying out after a miss is
+# fitted on every player who missed a game, most of them hurt and on the injury report; the app uses it for one with no
+# tag too, who has been cleared. And the healthy chance of playing the next game (status_and_healthy) counted players
+# moved to a reserve list or cut as not listed. In season after week 6 that left the engine's games short for healthy
+# players (MaxPF about 24 a team low in the simulated leagues, 8 of 10 seasons; the replay 13-32 low in all four).
+# Every team game before the final NFL week (from the team's second on) of a rosterable player in a season whose
+# weekly rosters are complete, on a team then and not on the injury report: the team games missed in a row just before
+# it (0: played the last one), whether he had played earlier that season, and whether he played it.
+WS = []
+for pid, y, pos, t in zip(alive.player_id, alive.season, alive.position, alive.tier):
+    wk = tg.get((y, team_any.get((pid, y))), [])
+    run, ever = None, False
+    for i, w in enumerate(wk):
+        if w == final_wk[y]:
+            break
+        if i and status_at(rstat, pid, y, w) == 'team' and not report.get((pid, y, w)):
+            WS.append((y, pos, t, run, ever, (pid, y, w) in played))
+        p_ = (pid, y, w) in played
+        run = 0 if p_ else (run or 0) + 1
+        ever = ever or p_
+WS = pd.DataFrame(WS, columns=['season', 'position', 'tier', 'run', 'ever', 'play'])
+WS['band'] = WS.run.clip(upper=3)
+# on a reserve list in season (from week 2 on): the team's games left in the fantasy regular season and how many he played
+RS = []
+for pid, y, pos, t in zip(alive.player_id, alive.season, alive.position, alive.tier):
+    wk = tg.get((y, team_any.get((pid, y))), [])
+    for i, w in enumerate(wk):
+        if i and w <= REG_WEEKS and status_at(rstat, pid, y, w) == 'reserve':
+            left = [x for x in wk if w <= x <= REG_WEEKS]
+            RS.append((y, pos, t, len(left), sum((pid, y, x) in played for x in left)))
+RS = pd.DataFrame(RS, columns=['season', 'position', 'tier', 'n', 'act'])
+MIN_CELL = 30
+
+
+def cleared(keep, av):
+    """From seasons `keep`: (healthy, back, reserve). healthy: {pos: [by tier]} the chance a player on a team with no tag
+    who played his team's last game plays the next. back: {pos: {'played': [[after 1, 2, 3+ team games missed] by tier],
+    'none': [...]}} the same after missing the team's last games, for one who had played that season or not. Thin cells
+    (under 30) take the position's tier pooled over runs, then all positions' cell, then the tier below. reserve: [by
+    tier] the chance a player on a reserve list in season plays no more games beyond what the chain (av, out three games
+    already, as the app starts him) gives, set so the two together give the games they played."""
+    w = WS[WS.season.isin(keep)]
+    h0 = w[w.run == 0]
+    healthy = {pos: [round(float(h0[(h0.position == pos) & (h0.tier == t)].play.mean()), 4) for t in range(3)] for pos in POS}
+    r = w[w.run > 0]
+
+    def cell(x):
+        return float(x.play.mean()) if len(x) >= MIN_CELL else None
+    back = {}
+    for pos in POS:
+        back[pos] = {}
+        for e, lab in ((True, 'played'), (False, 'none')):
+            rows_ = []
+            for t in range(3):
+                mine = r[(r.position == pos) & (r.tier == t) & (r.ever == e)]
+                allp = r[(r.tier == t) & (r.ever == e)]
+                row = []
+                for b in (1, 2, 3):
+                    v = cell(mine[mine.band == b])
+                    v = cell(mine) if v is None else v
+                    v = cell(allp[allp.band == b]) if v is None else v
+                    v = cell(allp) if v is None else v
+                    row.append(v)
+                rows_.append(row)
+            for t in range(3):
+                for j in range(3):
+                    if rows_[t][j] is None:
+                        rows_[t][j] = rows_[t - 1][j] if t else 0.5
+            back[pos][lab] = [[round(v, 4) for v in row] for row in rows_]
+    x = RS[RS.season.isin(keep)]
+    ch = np.array([exp_games(n, 0.0, 3, av[q][t]['miss_after_play'], av[q][t]['stay_out']) for q, t, n in zip(x.position, x.tier, x.n)])
+    reserve = [round(float(max(0.0, 1 - x.act[(x.tier == t).values].sum() / ch[(x.tier == t).values].sum())), 4) for t in range(3)]
+    return healthy, back, reserve
+
+
 def exp_games(n, pf, run0, h, stay, lost=0.0, strength=None):
     """Expected games played out of the player's team's next n games under the weekly chain, as the simulator plays it: the
     first game with chance pf (run0 games already missed), then the miss rate after a game played and the chance of
@@ -739,10 +814,11 @@ def exp_games(n, pf, run0, h, stay, lost=0.0, strength=None):
 STATUS = {'Out': 'Out', 'Doubtful': 'Doubtful', 'Questionable': 'Questionable'}
 
 
-def predict(x, k, new, av, sp, so=None, wk1=None, res=None, strength=None):
+def predict(x, k, new, av, sp, so=None, wk1=None, res=None, strength=None, clr=None):
     """Expected games in weeks k+1..14 for player-seasons x, as the app would project them after week k (k = 0:
     preseason), from the status that week (reserve list: out long, else the injury report) and, in season, the run of
-    games just missed. strength: each player's own miss rate drawn around the tier's (exp_games)."""
+    games just missed. strength: each player's own miss rate drawn around the tier's (exp_games). clr: in season, the
+    cleared tables (healthy, back, reserve: see cleared), since the evening of Dec 13, 2026."""
     out = []
     for pid, y, pos, t, age_b in zip(x.player_id, x.season, x.position, x.tier, x.age_band):
         weeks = [w for w in tg.get((y, team_any.get((pid, y))), []) if k < w <= REG_WEEKS]
@@ -754,6 +830,8 @@ def predict(x, k, new, av, sp, so=None, wk1=None, res=None, strength=None):
             pf, run0 = 0.0, 3
             if new and k == 0:
                 lost = res[t]
+            elif clr and k > 0:
+                lost = clr[2][t]
         elif rep:
             pf = {'Out': 0.0, 'Doubtful': sp.get('Doubtful', 0.01), 'Questionable': sp.get('Questionable', 0.61)}[rep]
         else:
@@ -769,7 +847,12 @@ def predict(x, k, new, av, sp, so=None, wk1=None, res=None, strength=None):
                     if (pid, y, w) in played:
                         break
                     run += 1
-                if run:
+                if clr:
+                    pf = clr[0][pos][t]
+                if run and clr:
+                    ever = any((pid, y, w) in played for w in past)
+                    pf, run0 = clr[1][pos]['played' if ever else 'none'][t][min(run, 3) - 1], run
+                elif run:
                     pf, run0 = 1 - a['stay_out'][min(run, 5) - 1], run
         out.append(exp_games(len(weeks), pf, run0, a['miss_after_play'], a['stay_out'], lost, strength))
     return np.array(out)
@@ -780,10 +863,13 @@ def predict(x, k, new, av, sp, so=None, wk1=None, res=None, strength=None):
 # (A x tier rate + misses after a game played) / (A + games played followed by another team game), for the chain and
 # for the next game. A from held-out seasons, healthy players on a team after weeks 3, 6 and 9 (Dec 12, 2026).
 own = []
+CLEARED = {}                                                      # held-out tables by season (see cleared)
 for S in RSTAT_OK:
     keep = set(SEASONS) - {S}
     av_ = chain(transitions(keep), 0)
     sp_ = status_and_healthy(keep)[False][0]
+    CLEARED[S] = cleared(keep, av_)
+    hc, bc, _ = CLEARED[S]
     x = alive[alive.season == S]
     for k in (3, 6, 9):
         for pid, y, pos, t in zip(x.player_id, x.season, x.position, x.tier):
@@ -801,19 +887,28 @@ for S in RSTAT_OK:
                         'pp': sum(seq[i] and seq[i + 1] for i in range(len(seq) - 1)),
                         'pm': sum(seq[i] and not seq[i + 1] for i in range(len(seq) - 1)),
                         'pf': 1 - a['stay_out'][min(run, 5) - 1] if run else sp_['healthy'][t],
+                        'pf_new': bc[pos]['played' if any(seq) else 'none'][t][min(run, 3) - 1] if run else hc[pos][t],
                         'n': sum(k < w <= REG_WEEKS for w in wk),
                         'act': sum((pid, y, w) in played for w in wk if k < w <= REG_WEEKS)})
 OWN = pd.DataFrame(own)
+OWN['grp'] = np.where(OWN.run > 0, 'on a run of misses', np.where(OWN.pm > 0, 'missed earlier', 'no misses'))
 
 
-def own_pred(A, spread=False):
+def own_pred(A, spread=False, weight=None):
     """spread: the player's own rate drawn around the shrunk one, as a Beta with A games' worth plus his own record behind
-    it (the simulator since Dec 13, 2026); else that rate for every simulated season."""
+    it (the simulator since Dec 13, 2026); else that rate for every simulated season. weight: [by tier] what a miss after
+    a game played counts for, with the cleared tables (the next game for a player with no tag, on a run of misses or not:
+    see cleared), the version since the evening of Dec 13, 2026; None: before (a miss counts one, the tier chain's
+    chance of coming back, the healthy rate that counted players moved to a reserve list)."""
     out = []
     for r in OWN.itertuples():
-        h = r.h if A is None else (A * r.h + r.pm) / (A + r.pp + r.pm)
-        pf = r.pf if r.run else r.pf * (1 - h) / (1 - r.h)
-        out.append(exp_games(r.n, pf, r.run, h, r.stay, strength=(A + r.pp + r.pm) if spread and A else None))
+        c = 1.0 if weight is None else weight[r.tier]
+        h = r.h if A is None else (A * r.h + c * r.pm) / (A + r.pp + c * r.pm)
+        if weight is None:
+            pf = r.pf if r.run else r.pf * (1 - h) / (1 - r.h)
+        else:
+            pf = r.pf_new if r.run else min(1.0, r.pf_new * (1 - h) / (1 - r.h))
+        out.append(exp_games(r.n, pf, r.run, h, r.stay, strength=(A + r.pp + c * r.pm) if spread and A else None))
     return np.array(out)
 
 
@@ -836,13 +931,51 @@ for A in (4, 8, 16, 32, 64):
 OWN_A = best[0]
 print('  used: A =', OWN_A, '(drawn)')
 
+# Since the evening of Dec 13, 2026, with the cleared tables: the next game for a player with no tag comes from players on
+# a team (cleared), on a run of misses or not; and a miss after a game played counts a weight by tier in his record, as
+# deep-bench players' misses (roles lost) last and starters' (injuries) heal: in held-out seasons a tier-1 player who had
+# missed a game after playing one went on to miss at the tier's rate, not the higher rate his record gave him. One weight
+# for the deep bench (tier 0) and one for starters (tiers 1-2), each from held-out squared miss on its own rows, at A above.
+cur_ = own_pred(OWN_A, True)
+WEIGHTS = (0.0, 0.25, 0.5, 1.0)
+print(f'\nIn season, the next game for players with no tag from players on a team (cleared), and a miss in the own record '
+      f'counting a weight (A = {OWN_A}, drawn), against the version above (A = {OWN_A}, drawn: before the evening of '
+      'Dec 13, 2026). Held-out seasons, same players; games over the weeks left to 14, expected minus played, by group')
+OWN_W = [None] * 3
+cand = {c: own_pred(OWN_A, True, [c] * 3) for c in WEIGHTS}
+for tiers, lab in (((0,), 'deep bench (tier 0)'), ((1, 2), 'starters (tiers 1-2)')):
+    m = OWN.tier.isin(tiers).to_numpy()
+    best_ = (None, np.inf)
+    for c in WEIGHTS:
+        e, e0 = cand[c][m] - OWN.act.to_numpy()[m], cur_[m] - OWN.act.to_numpy()[m]
+        per = pd.Series(e ** 2 - e0 ** 2).groupby(OWN.season.to_numpy()[m]).mean()
+        grp = ', '.join(f'{g} {e[OWN.grp.to_numpy()[m] == g].mean():+.2f} (was {e0[OWN.grp.to_numpy()[m] == g].mean():+.2f})'
+                        for g in ('no misses', 'missed earlier', 'on a run of misses'))
+        print(f'  {lab}, weight {c}: bias {e.mean():+.3f} (was {e0.mean():+.3f}), squared miss {per.mean():+.4f} +- '
+              f'{2 * per.std() / np.sqrt(len(per)):.4f} ({(per < 0).sum()} of {len(per)} seasons better); {grp}')
+        if (e ** 2).mean() < best_[1]:
+            best_ = (c, (e ** 2).mean())
+    for t in tiers:
+        OWN_W[t] = best_[0]
+own_new = own_pred(OWN_A, True, OWN_W)
+for t in range(3):
+    m = (OWN.tier == t).to_numpy()
+    print(f'  used, tier {t}: bias {(own_new[m] - OWN.act[m]).mean():+.3f} (was {(cur_[m] - OWN.act[m]).mean():+.3f}); ' + ', '.join(
+        f'{g} {(own_new[m] - OWN.act[m])[OWN.grp[m] == g].mean():+.2f}' for g in ('no misses', 'missed earlier', 'on a run of misses')))
+per = pd.Series((own_new - OWN.act) ** 2 - (cur_ - OWN.act) ** 2).groupby(OWN.season.values).mean()
+print(f'  used: weight by tier {OWN_W}; all: bias {(own_new - OWN.act).mean():+.3f} (was {(cur_ - OWN.act).mean():+.3f}), '
+      f'squared miss {per.mean():+.4f} +- {2 * per.std() / np.sqrt(len(per)):.4f} ({(per < 0).sum()} of {len(per)} seasons better)')
+
 # held out one season at a time: games in the fantasy regular season (weeks 1-14) as the app projects them, preseason
 # (rookies aren't in this population: no NFL history) and after week 6: the fit until Dec 12, 2026 (old), the Dec 12
-# fit with one fixed rate (new), and the same with each player's own rate drawn around it (drawn, used since Dec 13)
+# fit with one fixed rate (new), the same with each player's own rate drawn around it (drawn, Dec 13), and that with the
+# cleared tables (cleared, since the evening of Dec 13: in season only)
 print('\nAvailability, held out one season at a time (players a deep dynasty league would roster who were on a team at '
       'the checkpoint): games in weeks 1-14 (preseason) and 7-14 (after week 6, tier rates: no own record), expected minus '
       'played. old: until Dec 12, 2026; new: Dec 12, one rate for all; drawn: Dec 13, each simulated season draws the '
-      f'player\'s own rate around it ({OWN_A} games\' worth)')
+      f'player\'s own rate around it ({OWN_A} games\' worth); cleared: the evening of Dec 13, the next game for players with '
+      'no tag from players on a team, and a reserve list\'s players out for the season more often (the same as drawn '
+      'preseason)')
 hold = []
 for S in RSTAT_OK:                                                # 2015's roster status is incomplete (see RSTAT_OK)
     keep = set(SEASONS) - {S}
@@ -860,21 +993,22 @@ for S in RSTAT_OK:                                                # 2015's roste
         po = predict(xk, k, False, old_av, sh[True][0], so_old)
         pn = predict(xk, k, True, new_av, sh[False][0], so_new, wk1_new, res_new)
         pd_ = predict(xk, k, True, new_av, sh[False][0], so_new, wk1_new, res_new, strength=OWN_A)
+        pc_ = predict(xk, k, True, new_av, sh[False][0], so_new, wk1_new, res_new, strength=OWN_A, clr=CLEARED[S])
         hold.append(pd.DataFrame({'season': S, 'k': k, 'pos': xk.position.values, 'tier': xk.tier.values,
                                   'start': xk.start.values if k == 0 else
                                   np.where([status_at(rstat, a, b, k + 1) == 'reserve' for a, b in zip(xk.player_id, xk.season)], 'reserve',
                                            np.where([report.get((a, b, k + 1), '') != '' for a, b in zip(xk.player_id, xk.season)],
                                                     'listed', 'healthy')),
-                                  'actual': actual, 'old': po, 'new': pn, 'drawn': pd_}))
+                                  'actual': actual, 'old': po, 'new': pn, 'drawn': pd_, 'cleared': pc_}))
 H = pd.concat(hold, ignore_index=True)
 H['start'] = H.start.replace({'Out': 'listed', 'Doubtful': 'listed', 'Questionable': 'listed'})
 
 
 def hsum(g):
     out = {'n': len(g), 'played': g.actual.mean()}
-    for c in ('old', 'new', 'drawn'):
+    for c in ('old', 'new', 'drawn', 'cleared'):
         out[f'{c}: exp - played'] = (g[c] - g.actual).mean()
-    for c in ('old', 'new', 'drawn'):
+    for c in ('old', 'new', 'drawn', 'cleared'):
         out[f'{c}: sq miss'] = ((g[c] - g.actual) ** 2).mean()
     return pd.Series(out)
 
@@ -883,7 +1017,7 @@ for k in (0, 6):
     print(f'  {"preseason" if k == 0 else "after week 6"}:')
     print(H[H.k == k].groupby(['start', 'tier']).apply(hsum, include_groups=False).round(3).to_string())
     g_ = H[H.k == k]
-    for a_, b_ in (('new', 'old'), ('drawn', 'new')):
+    for a_, b_ in (('new', 'old'), ('drawn', 'new')) + ((('cleared', 'drawn'),) if k else ()):
         per = g_.groupby('season').apply(lambda z: ((z[a_] - z.actual) ** 2).mean() - ((z[b_] - z.actual) ** 2).mean(),
                                          include_groups=False)
         print(f'  all: bias {b_} {(g_[b_] - g_.actual).mean():+.3f}, {a_} {(g_[a_] - g_.actual).mean():+.3f}; squared miss {a_} - {b_} '
@@ -897,6 +1031,7 @@ avail = chain(tr, 0)
 avail_final = final_week(tr, avail)
 sh = status_and_healthy(set(SEASONS))
 season_out, wk1_play, reserve_out = start_of_season(alive, avail)
+healthy_now, return_play, reserve_now = cleared(set(SEASONS), avail)
 print('\nAvailability by tier (0 = below 80% of the pool average, 1 = 80-120%, 2 = above), weeks before the final NFL '
       'week: chance of missing the next game after playing; chance of still being out after 1, 2, 3, 4, 5+ missed games')
 for pos in POS:
@@ -916,8 +1051,21 @@ print('  counts:', alive.groupby(['start', 'tier']).size().unstack().to_dict('in
 st = sh[False][1]
 print('\nChance of playing given the injury report (weeks before the final one):')
 print(st.round(3).to_string())
-print('not listed (and played one of the last two games), by tier:', sh[False][0]['healthy'])
+print('not listed (and played one of the last two games), by tier, until Dec 13, 2026:', sh[False][0]['healthy'])
+print('since the evening of Dec 13: on a team, not listed, played the team\'s last game, by position and tier:', healthy_now)
+print('Not listed, on a team, after missing the team\'s last 1, 2, 3+ games (by tier: had played that season / had not):')
+for pos in POS:
+    print(f'  {pos}: ' + '  '.join(f'tier {t}: ' + ', '.join(f'{v:.2f}' for v in return_play[pos]['played'][t]) + ' / '
+                                   + ', '.join(f'{v:.2f}' for v in return_play[pos]['none'][t]) for t in range(3)))
+print('  the chain\'s 1 - still out after 1, 2, 3 misses, for comparison: ' + '  '.join(
+    f'{pos} ' + '/'.join(', '.join(f'{1 - v:.2f}' for v in avail[pos][t]['stay_out'][:3]) for t in range(3)) for pos in POS))
+print('In season, on a reserve list: no more games this season beyond the chain, by tier:', reserve_now,
+      f'(n={RS.groupby("tier").size().to_dict()}); own record: a miss after a game played counts, by tier:', OWN_W)
 P['status_play'] = dict(sh[False][0], healthy_week1=wk1_play)
+P['status_play']['healthy'] = healthy_now
+P['return_play'] = return_play
+P['reserve_out_now'] = reserve_now
+P['own_miss_weight'] = OWN_W
 P['availability'] = avail
 P['availability_final'] = avail_final
 P['season_out'] = season_out

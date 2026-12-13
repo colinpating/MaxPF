@@ -386,8 +386,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             lost, miss, avail_tier, miss_n = 0.0, None, None, None
             if status in LISTED:
                 pf, run0 = model.first_game(status, pos, tier)
-                if last == 0 and status in model.OUT_LONG:     # preseason, on a reserve list: some never play this season
-                    lost = model.season_out_reserve(pos, tier)
+                if status in model.OUT_LONG:                   # on a reserve list: many never play again this season
+                    lost = model.season_out_reserve(pos, tier) if last == 0 else model.reserve_out_now(pos, tier)
             else:
                 pf, run0 = model.first_game(None, pos, tier, week1=last == 0)
                 team_weeks = [w for w in level_weeks if team and w not in bye.get(team, set()) and counted(w, team)]
@@ -396,8 +396,8 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     if w in gw:
                         break
                     run += 1
-                if run and team_weeks:
-                    pf, run0 = 1 - model.availability(pos, tier)['stay_out'][min(run, 5) - 1], run
+                if run and team_weeks:            # missed his team's last games but has no tag now: cleared, mostly
+                    pf, run0 = model.back_game(pos, tier, run, ever=any(w in gw for w in team_weeks)), run
                 if last == 0:
                     lost = model.season_out(pos, tier, age)
                     if QR and pos == 'QB' and pid in proj_att:

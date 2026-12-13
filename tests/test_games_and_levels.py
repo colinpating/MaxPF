@@ -91,9 +91,10 @@ def test_simulated_games_match_the_fit_and_beat_a_fixed_rate():
 
 def test_own_miss_reports_its_games_worth():
     A = model.params()['own_miss_prior']
+    w = (model.params().get('own_miss_weight') or [1.0] * 3)[1]   # what a starter's miss counts (Dec 13 evening)
     h0 = model.availability('WR', 1)['miss_after_play']
     seq = [True] * 6 + [False, True, True]                    # 6 games played, a miss, 2 more
-    pp, pm = 6, 1                                             # played then played; played then missed
+    pp, pm = 6, w * 1                                         # played then played; played then missed (weighted)
     h, c = model.own_miss('WR', 1, seq, strength=True)
     assert h == pytest.approx((A * h0 + pm) / (A + pp + pm))
     assert c == pytest.approx(A + pp + pm)

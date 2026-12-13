@@ -59,8 +59,11 @@ how good the player is. Deep-bench players miss far more games than starters. In
 more often (rest, shutdowns). Players differ in how often they get hurt, so each simulated season draws a player's own
 chance of missing around his group's: across seasons a healthy player keeps playing more than one average rate says.
 Once the season is under way, a player's own record counts too: one who keeps playing misses less than others at the
-same level, one who has been in and out misses more. A game counts when the player records a stat (a throw, carry,
-target, return or tackle), as in the data the model is fitted on; a special-teams snap alone doesn't. Preseason, a
+same level; a deep-bench player who has been in and out misses more (a lost role lasts), while a starter's past
+injuries don't count against him once he's back. A player with no injury tag who missed his team's last games has
+been cleared and usually plays the next one (starting receivers and tight ends about 90% of the time, backs 68%, by
+position and level), and one on a reserve list during the season often doesn't play again that season. A game counts
+when the player records a stat (a throw, carry, target, return or tackle), as in the data the model is fitted on; a special-teams snap alone doesn't. Preseason, a
 player who starts
 healthy has a small chance of a season lost to injury (deep bench up to about 5%, starters about 1% or less); one who
 starts on a reserve list stays out until coming back, with an extra chance of never playing that season. Before week 1,
@@ -85,9 +88,10 @@ and the draft order.
 - In season, for points per game over the rest of the fantasy regular season, the level explains 38% (QB), 53% (RB),
   51% (WR) and 44% (TE) of the differences between players in held-out seasons. Before the Nov 27 2026 refinement it
   was 35%, 51%, 50% and 43%.
-- On simulated 12-team leagues drafted from each of 2016–2025, each checkpoint knowing the injury report and reserve
-  lists as the app does, the 80% MaxPF range held the real result 79% of the time from the preseason and 77–78% during
-  the season (Dec 13 2026). The ranges match how much a team's MaxPF varies within a season, plus a swing in scoring
+- On 40 simulated 12-team leagues drafted from 2016–2025 (four a season, managers disagreeing a little in three), each
+  checkpoint knowing the injury report and reserve lists as the app does, the 80% MaxPF range held the real result 82%
+  of the time from the preseason and 76–82% during the season (Dec 13 2026). The ranges match how much a team's MaxPF
+  varies within a season, plus a swing in scoring
   across the whole NFL from one season to the next (each simulated season draws one: about 4% preseason, 1.4% after
   week 6), which moves every team together and so doesn't change the draft order. Before Dec 13 they held 83–88%,
   being wider than the within-season spread. The old version of this app, with a fresh bell-curve draw every week
@@ -99,9 +103,10 @@ and the draft order.
   they came true. Real rosters outplayed the projection early (about 70 points preseason, from deep-bench players and
   young players' breakouts), and moves after the projection added about 36 more. With Sleeper's week-1 projection and
   QB roles (Dec 12 2026), the preseason gap fell to about 48 points. Against the rosters as they stood at each
-  checkpoint it is about 13 points preseason and 21 after week 6 since Dec 13 2026 (games counted as the model counts
-  them, scatter that adds up exactly, deep-bench roles, levels per game played, each player's own injury rate), down
-  from 48 and 33; what's left is mostly games that rostered players play beyond the projection.
+  checkpoint it is about 12 points preseason and 15 after week 6 since Dec 13 2026 (games counted as the model counts
+  them, scatter that adds up exactly, deep-bench roles, levels per game played, each player's own injury rate, and
+  players with no injury tag coming back from a miss), down from 48 and 33; what's left after week 6 is mostly games
+  that rostered players play beyond the projection.
 - Sleeper's week-1 projection and QB roles, for 2020–2025 before week 1: the squared miss of a rosterable player's
   points over weeks 1–14 fell 13% (QBs 28%), better in every held-out season.
 - Sleeper's projection for the next game raised that accuracy further for 2020–2025: for the rest of the season, QB

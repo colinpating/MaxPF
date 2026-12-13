@@ -226,6 +226,17 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   Next season a year ahead: bias -43 (Dec 12 engine -29; -71 before the per-game refit), squared miss within noise of
   Dec 12, ranges 80%; the -43 is mostly 2018 (-251; the other eight seasons -17). fit/replay/README.md and
   fit/README.md have the details.
+- Dec 13 2026, evening (Colin: "isn't that still consistently low"): next season isn't (low in 5 of 9 seasons, and a
+  held-out correction didn't help), but in season after week 6 it was (-24 a team, 8 of 10 simulated seasons, all four
+  replayed). Cause: games of players with no injury tag. A player with no tag back from a miss now gets a fitted chance
+  of playing the next game (`model.back_game`, `return_play`: by position, tier, games missed and whether he has played
+  that season; the chain had given 28-47% where tier-1 receivers came back 90%), the healthy rate comes from players on
+  a team (`status_play.healthy` by position; it had counted players moved to a reserve list), a starter's past misses
+  no longer raise his miss rate (`own_miss_weight` [1, 0, 0]), and a player on a reserve list in season gets a chance of
+  no more games (`model.reserve_out_now`). Held out: games' squared miss down in 9-10 of 10 seasons. 40 simulated
+  leagues (`backtest_pair.py REPS=4`): after week 6 -23 -> -12 (squared miss -547 +- 385), week 9 -10 -> +3, week 11
+  -7 -> +2, odds and ranges unchanged within noise. Replay kept-roster after week 6 -22 -> -15 (all four
+  league-seasons less low), slot log score the same within noise.
 
 ## Next
 1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
@@ -233,12 +244,15 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    `tools/export_mocks.py` there; since Nov 30, 2026 both projects read that one list with the same rule). After the NFL draft (late April): real
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
-2. From the league replay (fit/replay/README.md, "Next"): in-season games for healthy players and tier-0 players
-   near the starter line (about −24 a team after week 6); reserve-list starts projected 0.5-0.9 games high; QB roles
-   in season against the level with Sleeper's in-season blend; score 2026 once it's complete (also a tenth season for
-   the next-season check). Done Dec 13: deep-bench games counted as the fit counts them and the adding-up's upward
-   bias, fixed together; season-wide swings in the ranges; next season's level per game played; next season's
-   remaining −43 a team checked (mostly 2018's scoring surge, −43 ± 63 over nine seasons; fit/README.md).
+2. From the league replay (fit/replay/README.md, "Next"): in season after week 6 MaxPF still leans low (−12 a team in
+   the simulated leagues, 7 of 10 seasons, not distinguishable from zero; -15 in the replay): rookies' games
+   (rookies aren't in the availability fit) and the deep bench where there are no Sleeper roles; reserve-list starts
+   projected 0.5-0.9 games high preseason; QB roles in season against the level with Sleeper's in-season blend; score
+   2026 once it's complete (also a tenth season for the next-season check). Done Dec 13: deep-bench games counted as
+   the fit counts them and the adding-up's upward bias, fixed together; season-wide swings in the ranges; next season's
+   level per game played; next season's remaining −43 a team checked (mostly 2018's scoring surge, −43 ± 63 over nine
+   seasons; fit/README.md); in-season games of players with no injury tag (players coming back from a miss, the
+   healthy rate, starters' miss record, reserve lists in season: fit/README.md, "Players on a team with no injury tag").
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
    passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game

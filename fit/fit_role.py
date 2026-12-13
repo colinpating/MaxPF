@@ -210,6 +210,7 @@ def play_probs(n, pf, run0, h, stay, strength=None):
 
 
 A_OWN = model.miss_spread() or 16          # games' worth behind a tier's or role's miss rate (fit/fit_params.py)
+W_OWN = model.params().get('own_miss_weight') or [1.0] * 3      # what a miss counts in the own record, by tier
 
 
 def expected(df, lvl1, lvll, tier, pf_over=None, h_over=None):
@@ -320,12 +321,13 @@ def qb_expect(r, rates=None, floor_tier=False, hybrid=False):
     h_prior = a['miss_after_play'] if rates is None else rates[r.role][1]
     A = model.params().get('own_miss_prior')
     if r.k > 0 and A and len(r.seq) >= 2:
-        pp = sum(x and y for x, y in zip(r.seq, r.seq[1:])); pm = sum(x and not y for x, y in zip(r.seq, r.seq[1:]))
+        w = (model.params().get('own_miss_weight') or [1.0] * 3)[min(t, 2)]       # as model.own_miss
+        pp = sum(x and y for x, y in zip(r.seq, r.seq[1:])); pm = w * sum(x and not y for x, y in zip(r.seq, r.seq[1:]))
         h, c = (A * h_prior + pm) / (A + pp + pm), A + pp + pm
     else:
         h, c = h_prior, A
-    if r.run:
-        pf, run0 = 1 - a['stay_out'][min(r.run, 5) - 1], r.run
+    if r.run:                                          # no tag (these rows): cleared, mostly, as the app (model.back_game)
+        pf, run0 = model.back_game('QB', t, r.run, ever=any(r.seq)), r.run
     else:
         pf = model.first_game(None, 'QB', t, week1=r.k == 0)[0] if rates is None else rates[r.role][0]
         pf, run0 = (min(1.0, pf * (1 - h) / (1 - h_prior)) if r.k > 0 else pf), 0
@@ -421,10 +423,10 @@ def depth_expect(r, h_prior, pf_base):
     """Expected games over the weeks left, as the app's in-season chain makes them (stay-out rates by tier)."""
     a = model.availability(r.pos, r.tier)
     pp = sum(x and y for x, y in zip(r.seq, r.seq[1:]))
-    pm = sum(x and not y for x, y in zip(r.seq, r.seq[1:]))
+    pm = W_OWN[min(r.tier, 2)] * sum(x and not y for x, y in zip(r.seq, r.seq[1:]))          # as model.own_miss
     h, c = ((A_OWN * h_prior + pm) / (A_OWN + pp + pm), A_OWN + pp + pm) if len(r.seq) >= 2 else (h_prior, A_OWN)
-    if r.run:
-        pf, run0 = 1 - a['stay_out'][min(r.run, 5) - 1], r.run
+    if r.run:                                          # no tag (these rows): cleared, mostly, as the app (model.back_game)
+        pf, run0 = model.back_game(r.pos, r.tier, r.run, ever=any(r.seq)), r.run
     else:
         pf, run0 = min(1.0, pf_base * (1 - h) / (1 - h_prior)), 0
     return play_probs(r.n_left, pf, run0, h, a['stay_out'], c).sum()
