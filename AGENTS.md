@@ -1,0 +1,27 @@
+# MaxPF work instructions
+
+## Start or resume
+
+- Read [HANDOFF.md](HANDOFF.md) and the relevant section of [PLAN.md](PLAN.md). Check the requested PR's **current** head, checks, open review threads and local changes. A dated note may be stale.
+- Pick up from the latest pushed work on that branch. If the same task is still running elsewhere, review read-only until the other writer stops. Use separate branches for independent work. Preserve unrelated changes.
+- For a review, examine the actual diff against the base. Try to disprove the main claim with a small counterexample or a test. Report the impact, evidence and a concrete fix. Keep edits separate from review unless asked to make them.
+
+## Leave the next session ready
+
+- Use a focused branch and PR against `master` for development. Push a useful checkpoint early and after meaningful milestones, including before switching agents. Use the PR description for the current goal, completed work, tests and next step.
+- Update [HANDOFF.md](HANDOFF.md) when work spans sessions or leaves a decision open. Replace stale status for the same task and keep unrelated entries. Record lasting evidence and rejected alternatives in [EXPERIMENTS.md](EXPERIMENTS.md) with a source link. Skip empty bookkeeping.
+- When monitoring a PR, check new review comments and failed checks against the latest commit. Fix verified problems, rerun the relevant checks and push together. Stop if feedback repeats or requires a decision. Leave merging to the owner unless requested.
+- Give a short mobile update with the result, old → new numbers if relevant, what ran, what remains unverified and the PR link. Keep credentials and private session links out of commits and PR text.
+
+## Checks
+
+- Run `python -m pytest tests` for engine changes. For a quick lineup check use `python -I tests/test_lineup.py`. See [README.md](README.md) for mock leagues and [fit/README.md](fit/README.md) for backtests. Record unavailable inputs and skipped runs.
+- If the change affects a hub page or its numbers, prepare the matching update in `vibe-projects-hub` in the same session per the README. Link related PRs and say which should land first. A scheduled run uses the merged engine. Check the generated data before calling the page current.
+- For rookie lists, edit the source in the prospect model. Run the README's export and consensus steps here, then compare both formats with the prospect model's `tools/check_maxpf_board.py` when available. Keep only intended public exports here.
+
+## Code Review Rules
+
+- Trace a team from banked weeks through the playoff bracket and draft order. Check byes, IR, taxi, flex eligibility, traded picks and the configurable fifth-place rule. Reconcile known weekly scores to the kept-roster MaxPF before evaluating predictions.
+- Match the baseline and challenger on seasons, rosters, scoring, cutoffs and random draws where possible. Check held-out error, signed bias, interval coverage and pick probabilities separately. Distinguish improvements from seed variation.
+- Check for future information entering a forecast. In an experiment replacing one input, verify other inputs really stay fixed, including availability when changing points per game.
+- Verify that a rookie pick, NFL draft slot, player value and title probability retain their own units. Check both league formats, TE premium and the different time horizons.
