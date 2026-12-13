@@ -1,0 +1,23 @@
+MaxPF, projected minus real, per team (points). Bias = mean; RMS = root mean square over the 48 team-seasons
+      bias                                            RMS                                           
+     total table players games   ppg scatter moves  total table players  games    ppg scatter  moves
+week                                                                                                
+0    -84.5  16.7   -92.8 -89.7  -3.1    27.7 -36.1  173.4  17.4   168.6  112.0  116.8    42.3  111.5
+4    -62.5  11.6   -69.3 -52.2 -17.1    18.3 -23.1  127.1  12.1   115.9   68.0   79.3    25.8   59.3
+6    -52.2   8.9   -60.5 -49.5 -11.0    18.5 -19.0   87.4   9.4    93.7   59.5   65.9    26.4   36.8
+9    -12.5   4.9   -23.4 -28.0   4.7    12.4  -6.4   59.7   5.1    56.6   33.8   48.1    17.3   25.2
+11    -9.7   3.2   -17.2 -17.9   0.8     6.6  -2.3   36.9   3.4    38.9   21.9   30.6    10.4   11.7
+13    -2.7   1.1    -7.7  -5.3  -2.4     4.4  -0.4   20.9   1.2    21.9    6.9   20.1     5.5    3.4
+
+check, R against the replay's kept-roster MaxPF: largest gap 0.000
+GP above its own season by construction (moved from scatter to points a game), mean per team: week 0 19.5, week 4 19.3, week 6 17.6, week 9 16.2, week 11 14.1, week 13 6.4
+
+Draft slot, log score of the real slot (blind -2.48), by run:
+          A     A0     G0      P     GP  R: share in real slot
+week                                                          
+0    -2.117 -2.107 -2.063 -2.005 -1.995                  0.271
+4    -1.767 -1.765 -1.743 -1.704 -1.603                  0.396
+6    -1.594 -1.588 -1.582 -1.653 -1.535                  0.521
+9    -1.440 -1.434 -1.437 -1.480 -1.445                  0.583
+11   -1.341 -1.342 -1.261 -1.287 -1.245                  0.625
+13   -1.092 -1.093 -1.074 -1.063 -1.010                  0.583

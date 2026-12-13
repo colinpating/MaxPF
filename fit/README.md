@@ -131,6 +131,10 @@ the time (71% and 75% before), with the odds unchanged within noise. Real drafts
 year, so it's a setting in the app, `main.py` and the hub's config). Then Sleeper before week 1 and QB roles (below):
 preseason −70 → −48 (−51 with the role values fitted on 2020-2022 only, before any replayed season), the real total
 inside the 80% range 77% → 81%.
+Split by source (Dec 13, `replay_split.py`): fed every player's real weekly points, the engine's adding-up equals the
+kept-roster MaxPF exactly; nearly all the squared miss is the players' projections (games and points a game) and roster
+moves; the adding-up runs about 3 points a team-week high (scatter tables that average 2-6% above 1 for deep-bench
+players as drawn, and simulated weeks that scatter more than real ones), offsetting part of the games shortfall.
 
 ## Availability refit (Dec 12 2026; `fit_params.py`, `availability_heldout.csv.gz`)
 The replay traced the shortfall to three things in the availability fit:

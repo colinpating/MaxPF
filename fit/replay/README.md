@@ -2,11 +2,13 @@
 
 PLAN.md "Next" item 2: run the app's own engine on past seasons of Colin's real leagues, as it would have run during
 those seasons, and score what it said against what happened. `fit/replay.py` does it; `fit/replay_players.py` traces
-where the MaxPF miss comes from. Tests: `tests/test_replay.py`.
+where the MaxPF miss comes from player by player, and `fit/replay_split.py` splits each team's miss between the players'
+projections and the adding-up. Tests: `tests/test_replay.py`.
 
     python3 -I fit/replay.py cpdodger 2000          # every completed season, checkpoints 0,4,6,9,11,13,14 (~1 min cached)
     python3 -I fit/replay.py --score                # the tables again from the saved files
     python3 -I fit/replay_players.py cpdodger 0,6   # player by player: expected against scored
+    python3 -I fit/replay_split.py cpdodger 2000    # team miss split: player projections, adding up, moves (~5 min)
 
 Seasons: every completed season reachable through `previous_league_id` from the user's current leagues: Die Nasty 2023,
 2024 and 2025, Super Dynasty 2025 (its first season). 48 team-seasons. 2026 joins after this season ends. Files:
@@ -102,18 +104,24 @@ Reading it:
 
 ## Where the MaxPF shortfall comes from (`replay_players.py`)
 
-Each rostered player's expected points over the weeks left (level, chance of playing each week, scatter table) against
-what they scored, a game counted the way the app counts one for a level (Sleeper's games-played flag). Per team, all
-rostered players, scored minus expected:
+Each rostered player's expected points over the weeks left (level, chance of playing each week, and what the
+scatter table's draws average) against what they scored, a game counted the way the app counts one for a level
+(Sleeper's games-played flag). Per team, all rostered players, scored minus expected:
 
-| | Preseason: first | refit | now | After wk 6: first | refit | now |
-| --- | --- | --- | --- | --- | --- | --- |
-| All | +224 | +144 | +120 | +102 | +65 | +62 |
-| ... from games | +223 | +144 | +145 | +105 | +69 | +69 |
-| Starters (tiers 1-2: 80% of the position average and up), from games | +84 | +20 | +29 | +53 | +28 | +28 |
-| ... games − expected, each | +0.71 | +0.20 | +0.28 | +0.39 | +0.21 | +0.21 |
-| Deep bench (tier 0), from games | +142 | +127 | +119 | +56 | +45 | +45 |
-| Young deep bench (NFL years 2-3), from points a game | +39 | +39 | +8 | +7 | +7 | +6 |
+| | Preseason: refit | now | After wk 6: refit | now |
+| --- | --- | --- | --- | --- |
+| All | +191 | +168 | +91 | +88 |
+| ... from games | +137 | +139 | +66 | +66 |
+| Starters (tiers 1-2: 80% of the position average and up), from games | +19 | +29 | +27 | +27 |
+| ... games − expected, each | +0.20 | +0.28 | +0.21 | +0.21 |
+| Deep bench (tier 0), from games | +120 | +113 | +42 | +43 |
+| Young deep bench (NFL years 2-3), from points a game | +51 | +22 | +14 | +13 |
+
+Corrected Dec 13: until then the trace took the plain mean of each scatter table's 201 numbers as what a game
+averages, but the simulator draws along straight lines between them, which averages less for deep-bench players (the
+plain mean is 1-15% higher for tier 0). That overstated their expected points, so the "points a game" figures above
+read about 30-55 points a team lower before the correction. The first version's figures (before the availability refit)
+used the plain mean and aren't comparable; its games gap was +223 preseason and +105 after week 6.
 
 Before the refit nearly all of the gap was games: rostered players, starters especially, played more often than the
 availability chain expected. Three causes, all in the fit (`fit_params.py`), all fixed on Dec 12:
@@ -124,12 +132,12 @@ availability chain expected. Three causes, all in the fit (`fit_params.py`), all
    of the time against about 7%. That spread the last week's sitting over every fantasy week.
 3. Every player in a tier shared one miss rate; a player who keeps playing misses less than one who has been in and out.
 
-After the refit, what was left preseason was the deep bench (tier 0): young players who broke out (+39 a team in
-points a game for tier-0 players in NFL years 2-3), backup QBs named the starter (tier-0 QBs +21 a team), and bench
-rookies, who came in 47 points a team under on points a game though they played 0.8 games more each than expected.
+After the refit, what was left preseason was the deep bench (tier 0): young players who broke out (+51 a team in
+points a game for tier-0 players in NFL years 2-3), backup QBs named the starter (tier-0 QBs +24 a team), and bench
+rookies, who came in 34 points a team under on points a game though they played 0.8 games more each than expected.
 Most of those were role changes that Sleeper's week-1 projection knows and past seasons can't, so since Dec 12 the
 preseason level blends it in and QBs get a role from Sleeper's projected throws (fit/README.md, "Sleeper before week 1
-and QB roles"). Now: young deep bench +8, tier-0 QBs 0, bench rookies −22. Starters' games went the other way (+20 to
+and QB roles"). Now: young deep bench +22, tier-0 QBs +5, bench rookies −11. Starters' games went the other way (+20 to
 +29) without getting worse: QBs whose past put them at tier 1 but who were backups in week 1 (Anthony Richardson
 2025, Michael Penix 2024, Kirk Cousins 2025) had been projected for about 11 games and played 2-6, which offset other
 starters' extra games; now they're projected for about 3.5. Rookie Drake Maye (2024) went the other way: 3.5 projected
@@ -140,6 +148,50 @@ teams-only games, which the fit's nflverse stat lines mostly don't (for 2023-202
 more games for tier 0, at most 2% more for tiers 1-2), so a deep-bench player's games run high here and their points a
 game low; the two mostly cancel in their points. The rest is managers keeping the backups who get on the field.
 Kickers and defenses ran 0-7 points a team high.
+
+## Player projections or adding up? (Dec 13, `replay_split.py`)
+
+Colin: "Can we separate error from player vs error from the way it's aggregating up to team level?" The same simulator,
+run on the same rosters six ways (`split.txt`, `split.csv.gz`): as projected; with the game-scatter tables corrected to
+average exactly 1 (below); with each player's real games instead of the chance of playing; with each player's real
+points a game in the weeks left instead of his level; with both (only the week-to-week scatter left to chance); and with
+every player's real weekly points (no chance at all). The last one equals the kept-roster MaxPF above to the point for
+every team at every checkpoint: the lineup rules and the adding-up are exact. MaxPF, projected minus real, per team:
+
+| Checkpoint | Preseason | After wk 4 | After wk 6 | After wk 9 | After wk 11 | After wk 13 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Total, bias (RMS) | −85 (173) | −63 (127) | −52 (87) | −12 (60) | −10 (37) | −3 (21) |
+| Player projections: games | −90 (112) | −52 (68) | −50 (60) | −28 (34) | −18 (22) | −5 (7) |
+| ... points a game | −3 (117) | −17 (79) | −11 (66) | +5 (48) | +1 (31) | −2 (20) |
+| Adding up: scatter tables' mean | +17 (17) | +12 (12) | +9 (9) | +5 (5) | +3 (3) | +1 (1) |
+| ... week-to-week scatter and the best-lineup max | +28 (42) | +18 (26) | +19 (26) | +12 (17) | +7 (10) | +4 (6) |
+| Roster moves after the checkpoint | −36 (112) | −23 (59) | −19 (37) | −6 (25) | −2 (12) | 0 (3) |
+
+Games and points a game are split by averaging the two orders of swapping them in. Sleeper's games include
+special-teams-only games (deep bench, see above), which counts some of the games gap here that is really a points-a-game
+gap; their sum is solid. A level built from the same season's points carries that season's luck, so the run with real
+points a game sits above its own season by construction (15-20 points a team before week 9); that part, measured inside
+the model with seasons drawn from it, is counted with points a game, not scatter.
+
+- **Nearly all the error is the players' projections and roster moves.** Of the squared miss, player projections carry
+  78% preseason (games 36%, points a game 42%), 99% after week 6 and 84% after week 9, and moves 35%, 20% and 20%. The
+  adding-up's share is slightly negative (−13%, −19%, −3%): it runs the other way.
+- **The adding-up has a small upward bias, about 3 points a team for every week left, in all four league-seasons.** Two
+  parts. (1) The scatter tables are 201 quantiles from the smallest to the largest game on record, and the simulator
+  draws along straight lines between them, so the top step reaches the single biggest game: draws average 2-6% above
+  the level for deep-bench players (tier 0), 0.5-1% for tier-1 backs and receivers, nothing for the rest. (2) Given each
+  player's real games and real average, the simulated weeks still produce a higher MaxPF than the real season did, by
+  about 2 points a team-week (+23 to +40 preseason, +17 to +23 after week 6, by league-season): the simulated weeks
+  scatter more, or more independently across a roster, than real ones, and the best-lineup max picks up booms. Together
+  they offset part of the games shortfall, so fixing them alone would make MaxPF run lower (about −130 preseason).
+- **What luck leaves.** With every player's real games and average known, a team's MaxPF would still miss by about 42
+  (RMS) preseason, 26 after week 6 and 17 after week 9: week-to-week scatter. The engine's miss against the kept roster is
+  145, 77 and 53.
+- **Pick odds.** Knowing every player's real games and average (kept rosters) moves the slot log score from −2.12 to −2.00
+  preseason, −1.59 to −1.54 after week 6, not at all after week 9, and −1.09 to −1.01 after week 13. Even with every
+  real weekly point, the run puts non-playoff teams (picks 1-6, by MaxPF) in their real slot 33% of the time preseason
+  (moves change rosters), 71% after week 6, 83% after week 9 and 92% after week 13, but playoff teams (picks 7-12, by
+  finish) only 21-46%: their slots turn on playoff matchups decided by the lineups managers start, close to coin flips.
 
 ## Draft order
 
@@ -157,10 +209,13 @@ Kickers and defenses ran 0-7 points a team high.
 
 ## Next
 
-1. Count deep-bench games the same way in the fit and the app (special-teams-only games), if it matters for MaxPF.
-2. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
+1. The adding-up's upward bias (about 3 points a team-week, `replay_split.py`): scatter tables that average 1 as drawn,
+   and simulated weeks that scatter no more than real ones; together with the deep bench's games (item 2), since
+   fixing it alone would make MaxPF run lower.
+2. Count deep-bench games the same way in the fit and the app (special-teams-only games), if it matters for MaxPF.
+3. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
    against a level without it).
-3. Score 2026 here once it's complete.
+4. Score 2026 here once it's complete.
 
 Done Dec 12: young bench players' breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and
 snap shares weren't needed for the preseason gap: what the replay missed were role changes, which Sleeper's depth

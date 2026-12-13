@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from replay import (AsOf, OUT, Sleeper, cached, chain_for, then_db, usage, lg, sc)   # noqa: E402
+from replay import (AsOf, OUT, Sleeper, cached, chain_for, then_db, usage, lg, sc, table_mean)   # noqa: E402
 from maxpf import model                                                                # noqa: E402
 from maxpf.sim import _availability                                                    # noqa: E402
 
@@ -30,7 +30,7 @@ def expected_points(Li, n=4000, seed=7):
     act = _availability(Li.players, Li.sim, rng, n).mean(0)               # (weeks, players)
     reg = [k for k, w in enumerate(Li.sim.weeks) if w in Li.sim.reg_weeks]
     act = act[reg]
-    mean_q = np.array([float(np.mean(model.noise_table(p.pos, p.tier))) for p in Li.players])
+    mean_q = np.array([table_mean(p.pos, p.tier) for p in Li.players])     # what the simulator's draws average
     wm = np.array([[(p.week_mult or {}).get(w, 1.0) for p in Li.players] for w in Li.sim.reg_weeks])
     lvl = np.array([p.level for p in Li.players])
     return (act * wm * lvl[None, :] * mean_q[None, :]).T, act.T

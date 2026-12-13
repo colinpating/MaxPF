@@ -41,6 +41,7 @@ import pandas as pd
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, ROOT)
 from maxpf import league as lg
+from maxpf import model
 from maxpf import schedule as nfl_schedule
 from maxpf import scoring as sc
 from maxpf import usage
@@ -58,6 +59,14 @@ def cached(url):
     if url not in _memo:
         _memo[url] = http_fetch(url, 24 * 30)
     return _memo[url]
+
+
+def table_mean(pos, tier):
+    """What the simulator's draws from a game-scatter table average: it draws by straight lines between the table's
+    201 quantiles (smallest to largest game), so the trapezoid rule, not the plain mean of the 201 numbers. Above 1 for
+    deep-bench players (2-6%), whose top step reaches the single biggest game on record."""
+    q = np.asarray(model.noise_table(pos, tier), float)
+    return float((q[0] / 2 + q[1:-1].sum() + q[-1] / 2) / (len(q) - 1))
 
 
 def _f(x):

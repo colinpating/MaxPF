@@ -213,7 +213,9 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
 2. From the league replay (fit/replay/README.md): score 2026 once it's complete; test QB roles in season against the
-   level with Sleeper's in-season blend; count deep-bench games the same way in the fit and the app.
+   level with Sleeper's in-season blend; count deep-bench games the same way in the fit and the app; and, with that,
+   the adding-up's upward bias (about 3 points a team-week: scatter tables averaging above 1 as drawn for deep-bench
+   players, simulated weeks scattering more than real ones; `fit/replay_split.py`, Dec 13).
 3. Challengers to test on held-out seasons: a hurt teammate's touches going to his backup, in-season waiver pickups
    for next season, route data (Fantasy Points Data exports; no API) for next season's WR/TE levels, and his team's
    passer next season (Dec 4, 2026, in the trade check: backs and receivers whose team starts a passer a point a game
