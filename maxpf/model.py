@@ -8,7 +8,7 @@ import os
 from functools import lru_cache
 
 import numpy as np
-from scipy.stats import gamma
+from scipy.stats import beta, gamma
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORE = ('QB', 'RB', 'WR', 'TE')
@@ -115,14 +115,50 @@ def inseason_level(pos, pre, pre_sd, games, W=0.0, rookie=False, started=True, t
     return level, pre_sd * np.sqrt(q['Ku'] / (q['Ku'] + n))
 
 
+def drawn_mean(q):
+    """A table's mean as the simulator draws from it: straight lines between the quantiles (the trapezoid rule)."""
+    q = np.asarray(q, float)
+    return float((q[0] / 2 + q[1:-1].sum() + q[-1] / 2) / (len(q) - 1))
+
+
 @lru_cache(maxsize=None)
 def noise_table(pos, tier):
-    """201 quantiles of points / level for one game he plays."""
+    """201 quantiles of points / level for one game he plays, by tier (mean 1 as drawn). The simulator uses
+    scatter_table for QBs, RBs, WRs and TEs when it knows the position's average; this by-tier table otherwise."""
     if pos in SOLO:
         cv = SOLO_CV[pos]
         q = gamma.ppf(np.linspace(0.0025, 0.9975, 201), a=1 / cv ** 2, scale=cv ** 2)
-        return q / q.mean()
+        return q / drawn_mean(q)
     return np.asarray(params()['noise'][pos]['q'][tier])
+
+
+@lru_cache(maxsize=None)
+def _scatter_at(pos, r100):
+    sc = params()['scatter'][pos]
+    rs, r = sc['r'], r100 / 100
+    j = int(np.searchsorted(rs, r))
+    if j == 0:
+        return np.asarray(sc['q'][0], float)
+    if j >= len(rs):
+        return np.asarray(sc['q'][-1], float)
+    a = (r - rs[j - 1]) / (rs[j] - rs[j - 1])
+    return (1 - a) * np.asarray(sc['q'][j - 1], float) + a * np.asarray(sc['q'][j], float)
+
+
+def scatter_table(pos, ratio):
+    """201 quantiles of points / level for one game he plays, at his level / the position's average (rounded to 0.01):
+    between the fitted bins' tables, the end bins' beyond them; mean 1 as drawn. A deep-bench player at 0.15 of the
+    average scatters about twice as much as one at 0.7 (fit/fit_params.py)."""
+    if pos not in CORE:
+        return noise_table(pos, 1)
+    return _scatter_at(pos, int(round(max(float(ratio), 0.0) * 100)))
+
+
+def clear_caches():
+    """After MAXPF_PARAMS changes (the backtests compare fits)."""
+    params.cache_clear()
+    noise_table.cache_clear()
+    _scatter_at.cache_clear()
 
 
 def tier_of(pos, level, M):
@@ -178,16 +214,37 @@ def first_game(status, pos='WR', tier=1, week1=False):
     return (h[tier] if isinstance(h, list) else h), 0
 
 
-def own_miss(pos, tier, seq):
+def own_miss(pos, tier, seq, prior=None, strength=False):
     """In season: the chance of missing a game after playing one, from the player's own record this season (seq: played
-    or not, the team's games so far, in order) shrunk toward the tier's by own_miss_prior games' worth. None for K, DEF, or
-    without the fitted prior (then the tier's rate stands)."""
+    or not, the team's games so far, in order) shrunk toward the tier's (or prior's, e.g. a deep-bench role's) by
+    own_miss_prior games' worth. None for K, DEF, or without the fitted prior (then the tier's rate stands).
+    strength: (rate, games' worth behind it: own_miss_prior plus his own games played followed by another), the
+    spread of his own rate that the simulator draws (miss_draws)."""
     A = params().get('own_miss_prior')
     if not A or pos not in CORE or len(seq) < 2:
-        return None
+        return (None, None) if strength else None
     pp = sum(1 for a, b in zip(seq, seq[1:]) if a and b)
     pm = sum(1 for a, b in zip(seq, seq[1:]) if a and not b)
-    return (A * availability(pos, tier)['miss_after_play'] + pm) / (A + pp + pm)
+    h0 = availability(pos, tier)['miss_after_play'] if prior is None else prior
+    h = (A * h0 + pm) / (A + pp + pm)
+    return (h, float(A + pp + pm)) if strength else h
+
+
+def miss_spread():
+    """Players differ in how often they get hurt: a player's own chance of missing a game after playing one sits around
+    his tier's (or role's) rate like a Beta with this many games' worth behind it, the own_miss_prior that shrinks his
+    record toward the rate (Dec 13, 2026). The simulator draws his rate once per simulated season, so a player healthy
+    now keeps playing more often than one fixed average rate says (held out in fit/fit_params.py: healthy players were
+    projected 0.2-0.3 games short over the rest of a season). None: without the fitted prior (a fixed rate)."""
+    return params().get('own_miss_prior')
+
+
+def miss_nodes(h, strength, k=24):
+    """The miss rates a player with mean rate h and `strength` games' worth behind it might have, as k equally likely
+    values (quantiles of the Beta), for expected games that match the simulator's draws. [h] if strength is None or 0."""
+    if not strength or h <= 0 or h >= 1:
+        return np.array([h])
+    return beta.ppf((np.arange(k) + 0.5) / k, h * strength, (1 - h) * strength)
 
 
 def final_week():

@@ -19,9 +19,10 @@ from maxpf.sim import _availability                                             
 
 
 def played(st, pos):
-    """A game played, as the app counts one for a level: Sleeper's games-played flag (any snap). nflverse's weekly
-    rows, which the fit counts, are close: both include games with only special-teams snaps or no touch."""
-    return bool(st) and sc.games(st) > 0
+    """A game played, as the fit and the app count one: a stat line (scoring.stat_line), not just a snap. K and DEF:
+    Sleeper's games-played flag. (Before Dec 13 2026 this was Sleeper's flag for everyone, which counts special-teams
+    snaps: 18% more games than the fit's count for QBs, RBs, WRs and TEs.)"""
+    return bool(st) and (sc.stat_line(st) if pos in ('QB', 'RB', 'WR', 'TE') else sc.games(st) > 0)
 
 
 def expected_points(Li, n=4000, seed=7):

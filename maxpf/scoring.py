@@ -38,3 +38,28 @@ def games(stats):
         except (TypeError, ValueError):
             return 0.0
     return 1.0 if any(float(stats.get(k) or 0) for k in ('pts_ppr', 'pts_std', 'pts_half_ppr')) else 0.0
+
+
+# Keys that only say a player was in the game: games active, played or started, snap counts, his team's snaps, ranks.
+# Sleeper counts a game played for any snap, special teams included; the player model is fitted on nflverse's weekly
+# stats, which have a row only when the player did something (a throw, carry, target, return, tackle or penalty).
+# Sleeper's count runs 18% higher for QBs, RBs, WRs and TEs in 2020-2025 and 40% higher for tight ends, nearly
+# all of it deep-bench players on special teams. Checked week by week against nflverse for 2020-2025: the two agree on
+# 98% of the games either one counts.
+_PRESENCE = {'gp', 'gms_active', 'gs', 'off_snp', 'def_snp', 'st_snp'}
+
+
+def stat_line(stats):
+    """True when one game's stats show the player doing something, not just taking snaps: a game played as the player
+    model counts games."""
+    if games(stats) <= 0:
+        return False
+    for k, v in stats.items():
+        if k in _PRESENCE or k.startswith(('tm_', 'pos_rank', 'rank')):
+            continue
+        try:
+            if float(v):
+                return True
+        except (TypeError, ValueError):
+            pass
+    return False

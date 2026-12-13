@@ -193,6 +193,75 @@ the model with seasons drawn from it, is counted with points a game, not scatter
   (moves change rosters), 71% after week 6, 83% after week 9 and 92% after week 13, but playoff teams (picks 7-12, by
   finish) only 21-46%: their slots turn on playoff matchups decided by the lineups managers start, close to coin flips.
 
+## Fixing the adding-up and deep-bench games (Dec 13)
+
+Colin approved fixing the adding-up together with the deep-bench games, tested on held-out seasons first (fixing the
+scatter tables alone would have dropped MaxPF further: −29 → −78 a team preseason in the simulated leagues, because the
+tables' extra had been covering for a player-side shortfall). Six changes, each checked held out (fit/README.md):
+
+1. **Games counted the way the fit counts them.** The player model is fitted on nflverse, which has a row only when a
+   player did something; Sleeper's games-played flag also counts special-teams-only snaps (18% more games for QBs, RBs,
+   WRs and TEs in 2020-2025, 40% for TEs, nearly all deep bench). The app now counts a game when Sleeper's weekly stats
+   show a stat line (`scoring.stat_line`), for this season's level and for past seasons' history.
+2. **Scatter tables that add up.** Each player's game scatter is read at his level ÷ the position average (5 bins for
+   QBs, 8 for the others, interpolated between them) instead of 3 tiers, with each player's own level taken from his
+   other games and that estimate's noise taken out; the end steps average what the sample's ends average, so a table
+   averages exactly 1 as the simulator draws it (`model.drawn_mean`).
+3. **Deep-bench roles.** Tier-0 backs, receivers and tight ends by Sleeper's projection (half-PPR bands at 0.5, 1.5, 3
+   and 4.5), before week 1 and after weeks 3, 6, 9 and 11 (`fit_role.py`): players Sleeper doesn't project play under a
+   third of their team's games, players with a job about 80%; the tier chain gave them all about 71%.
+4. **The level per game played** (`levels.py`): fitted with each player-season weighted by its games. The simulator
+   multiplies the level by the games a player plays, and the players who play more are the ones who score more, so per
+   player-season the level ran about 3% short in the games that count.
+5. **Each player's own injury rate**, drawn once per simulated season around his tier's or role's (16 games' worth,
+   plus his own record in season): with one rate for everyone the chain under-counts the games of players who stay
+   healthy. Held out, after week 6: bias −0.11 → −0.06 games a player, squared miss better in 9 of 10 seasons.
+6. **2015's weekly rosters left out** of the pieces that read roster status (start of season, the held-out checks):
+   nflverse lists only 78% of that season's week-1 players as on a team (99-100% from 2016).
+
+The replay, Dec 12 model → this one (`scores.txt`; kept roster = the rosters at the checkpoint, kept to the end):
+
+| Checkpoint | Preseason | After wk 4 | After wk 6 | After wk 9 | After wk 11 | After wk 13 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kept-roster bias | −48 → −13 | −39 → −25 | −33 → −21 | −6 → 0 | −7 → −4 | −2 → 0 |
+| Kept-roster miss (mean abs) | 115.5 → 111.9 | 84.8 → 79.8 | 57.3 → 54.9 | 42.6 → 42.1 | 27.8 → 27.4 | 15.9 → 15.7 |
+| MaxPF bias, later moves included | −85 → −49 | −63 → −48 | −52 → −40 | −12 → −7 | −10 → −7 | −3 → −1 |
+| Real MaxPF inside the 10-90% range | 81% → 81% | 79% → 77% | 83% → 81% | 85% → 81% | 90% → 83% | 90% → 85% |
+| Draft-slot log score | −2.117 → −2.095 | −1.767 → −1.735 | −1.594 → −1.557 | −1.440 → −1.437 | −1.341 → −1.321 | −1.092 → −1.084 |
+
+Split by source as above (`split.txt`): the scatter tables' term is now 0 at every checkpoint (was +17 to +1); player
+projections −20 / −31 / −28 / −6 / −8 / −4 (were −93 / −69 / −61 / −23 / −17 / −8), of which games −53 / −30 / −34 /
+−21 / −13 / −4 and points a game +33 / −1 / +6 / +15 / +5 / 0; the week-to-week scatter +7 / +6 / +7 / +6 / +4 / +3
+(was +28 to +4); moves unchanged. Real rosters still play more games than projected, now partly offset preseason by
+points a game (2023 was a low-scoring season: points a game played ÷ level 0.95 for every NFL roster, held out).
+
+The simulated leagues (fit/README.md, "Whole-engine check"), paired: the same leagues projected by both models:
+
+| | Preseason | After wk 6 | After wk 9 | After wk 11 |
+| --- | --- | --- | --- | --- |
+| Bias | −30 → −28 | −12 → −23 | 0 → −10 | 0 → −7 |
+| Typical miss | 196 → 194 | 101 → 104 | 69.9 → 70.5 | 47.3 → 47.2 |
+| Squared miss, new − old (2 se over seasons) | −806 ± 1,696 | +520 ± 474 | +81 ± 172 | −14 ± 109 |
+| Real MaxPF inside the 80% range | 83% → 76% | 83% → 73% | 84% → 75% | 88% → 77% |
+| Slot log score, top-3 and playoff Brier | same within ±0.004 | | | |
+
+- **Every piece is now right on its own, held out**: games (preseason, healthy players +0.06 games a player, stars +0.3;
+  after week 6 −0.06), points a game played (÷ level 0.998 to 1.016 by position), and the adding-up (exact). The Dec 12
+  model was close at team level in the simulated leagues because errors offset: tables that averaged above 1 (+82 a
+  team preseason, +42 after week 6) against too few games and too low a level (a one-off split of those leagues the
+  way `replay_split.py` splits the replay; the script wasn't kept).
+- **What's left in season is games**: about −24 a team after week 6 in the simulated leagues (−34 in the replay):
+  healthy players still project 0.15-0.25 games short over weeks 7-14 against the tier rates, 0.08 against their own
+  record, and tier-0 players near the starter line (0.6-0.8 of the position average) play 7-10% more than projected.
+  The simulated leagues can't use Sleeper's projections (none before 2020), so their deep bench runs on tiers alone.
+- **The ranges now match the spread within a season, and miss the spread between seasons.** Implied sd against the
+  real miss within a season, share of MaxPF: 0.099 vs 0.098 preseason, 0.053 vs 0.054 after week 6, 0.037 vs 0.039
+  after week 9, 0.026 vs 0.026 after week 11 (the Dec 12 ranges were 10-20% wider). Missing is a season-wide swing in
+  scoring that moves every team together: points a game played ÷ level by season 0.95 (2017, 2023) to 1.13 (2018),
+  about 4% of MaxPF preseason and 1.4% after week 6 once 12 teams' luck is taken out, nothing measurable after week 9.
+  It doesn't change the draft order (non-playoff teams are ranked against each other), which is why the pick odds
+  didn't move, but it does move a team's MaxPF against its range.
+
 ## Draft order
 
 - In all four drafts, the **winner of the 5th-place game picked 7th and the loser 8th**. Colin (Dec 12): that's how the
@@ -209,14 +278,16 @@ the model with seasons drawn from it, is counted with points a game, not scatter
 
 ## Next
 
-1. The adding-up's upward bias (about 3 points a team-week, `replay_split.py`): scatter tables that average 1 as drawn,
-   and simulated weeks that scatter no more than real ones; together with the deep bench's games (item 2), since
-   fixing it alone would make MaxPF run lower.
-2. Count deep-bench games the same way in the fit and the app (special-teams-only games), if it matters for MaxPF.
-3. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
+1. Season-wide scoring swings in the MaxPF ranges: one factor a simulated season on everyone's level (about 4% preseason,
+   1.4% of MaxPF after week 6; above), so the 80% ranges hold 80% again. The pick odds don't need it.
+2. In-season games: healthy players and tier-0 players near the starter line still play more than projected (about −24
+   a team after week 6 in the simulated leagues, above).
+3. Players who start the season on a reserve list are projected 0.5-0.9 games high (held out 2016-2025).
+4. QB roles in season: test them against the level with Sleeper's in-season blend (fit_role.py's in-season rows are
    against a level without it).
-4. Score 2026 here once it's complete.
+5. Score 2026 here once it's complete.
 
-Done Dec 12: young bench players' breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and
-snap shares weren't needed for the preseason gap: what the replay missed were role changes, which Sleeper's depth
-charts know before any snap is played.
+Done Dec 13: the adding-up's upward bias and the deep bench's games (above). Done Dec 12: young bench players'
+breakouts, through Sleeper's week-1 projection and QB roles (above). Usage trends and snap shares weren't needed for
+the preseason gap: what the replay missed were role changes, which Sleeper's depth charts know before any snap is
+played.

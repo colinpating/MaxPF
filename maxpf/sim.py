@@ -32,6 +32,9 @@ class Player:
                              # from his own availability (nextmodel)
     fixed: dict = None       # optional {week: points}: what he already scored in a week under way (his game is final)
     avail_tier: int = None   # optional tier for the availability chain (else tier), e.g. a QB Sleeper projects to start
+    miss_n: float = None     # games' worth behind his miss rate: each simulated season draws his own rate around it
+                             # (model.miss_spread; None: the fitted prior's worth, e.g. own_miss's with his record
+                             # added; 0: a fixed rate, e.g. next season's, which nextmodel fits to a share of games)
 
 
 @dataclass
@@ -61,6 +64,8 @@ class Season:
     final_week: int = None            # the NFL's final regular-season week (starters rest): its own availability
     fifth_winner_first: bool = True   # the 5th-place game's winner picks before its loser (Colin's leagues have usually
                                       # done this, but decide it each year; False: strictly by finish, 6th place first)
+    pool: dict = None                 # position averages (the league's M): each QB, RB, WR and TE's game scatter is read
+                                      # at his level / average (model.scatter_table); None: by tier
 
 
 @dataclass
@@ -113,13 +118,14 @@ def _availability(players, season, rng, n):
     first = np.ones((n, npl), bool)
     at = [p.tier if p.avail_tier is None else p.avail_tier for p in players]
     h = np.array([p.miss if p.miss is not None else model.availability(p.pos, t)['miss_after_play'] for p, t in zip(players, at)])
+    h = _miss_draws(players, h, rng, n)                                                              # (n, npl)
     stay = np.array([model.availability(p.pos, t)['stay_out'] for p, t in zip(players, at)])        # (npl, 5)
     pf = np.array([p.p_first for p in players])
     lost = rng.random((n, npl)) < np.array([p.p_lost for p in players])[None, :]
     fin = model.final_week() if season.final_week in season.weeks else None
     if fin:
         mult = np.array([fin['miss_mult'][min(t, 2)] if p.pos in model.CORE else 1.0 for p, t in zip(players, at)])
-        h_fin = np.clip(h * mult, 0.0, 0.95)
+        h_fin = np.clip(h * mult[None, :], 0.0, 0.95)
         stay_fin = np.array([fin['stay_out'] if p.pos in model.CORE else model.availability(p.pos, t)['stay_out']
                              for p, t in zip(players, at)])
     for t, w in enumerate(season.weeks):
@@ -127,7 +133,7 @@ def _availability(players, season, rng, n):
         if not game.any():
             continue
         h_w, stay_w = (h_fin, stay_fin) if fin and w == season.final_week else (h, stay)
-        p_miss_next = np.where(run == 0, h_w[None, :], stay_w[np.arange(npl)[None, :], np.clip(run - 1, 0, 4)])
+        p_miss_next = np.where(run == 0, h_w, stay_w[np.arange(npl)[None, :], np.clip(run - 1, 0, 4)])
         p_play = np.where(first, pf[None, :], 1 - p_miss_next)
         plays = (rng.random((n, npl)) < p_play) & game[None, :] & ~lost
         act[:, t, :] = plays
@@ -136,16 +142,34 @@ def _availability(players, season, rng, n):
     return act
 
 
-def _scatter(players, rng, shape):
-    """Points / level for each game, drawn from the position-and-tier quantile tables. Each player column gets its own
-    uniform draws, so adding or swapping one player leaves everyone else's games unchanged (common random numbers)."""
+def _miss_draws(players, h, rng, n):
+    """(n, npl) each player's own miss rate after a game played in each simulated season: a Beta around his rate h with
+    miss_n games' worth behind it (None: model.miss_spread(); 0, K, DEF, or no fitted spread: h itself). Each player
+    column draws from a stream of its own (a Beta draw uses a varying count of uniforms), so runs that differ only in
+    some players' rates keep everyone else's draws the same (common random numbers, as tank.gone relies on)."""
+    A = model.miss_spread()
+    c = np.array([0.0 if (p.pos not in model.CORE or not A) else (A if p.miss_n is None else p.miss_n) for p in players])
+    out = np.tile(h, (n, 1))
+    seeds = rng.integers(2 ** 63, size=len(players))
+    for j in np.where((c > 0) & (h > 0) & (h < 1))[0]:
+        out[:, j] = np.random.default_rng(seeds[j]).beta(h[j] * c[j], (1 - h[j]) * c[j], size=n)
+    return out
+
+
+def _scatter(players, rng, shape, pool=None):
+    """Points / level for each game, drawn from quantile tables: at the player's level / his position's average
+    (pool, the league's M) for QBs, RBs, WRs and TEs, else by position and tier. Each player column gets its own uniform
+    draws, so adding or swapping one player leaves everyone else's games unchanged (common random numbers)."""
     out = np.empty(shape, np.float32)
     u_all = rng.random(shape, np.float32)
     groups = {}
+    by_r = pool and 'scatter' in model.params()
     for i, p in enumerate(players):
-        groups.setdefault((p.pos, p.tier), []).append(i)
-    for (pos, tier), cols in groups.items():
-        q = model.noise_table(pos, tier)
+        m = pool.get(p.pos) if by_r and p.pos in model.CORE else None
+        key = (p.pos, 'r', int(round(max(p.level / m, 0.0) * 100))) if m and m > 0 else (p.pos, 't', p.tier)
+        groups.setdefault(key, []).append(i)
+    for (pos, kind, v), cols in groups.items():
+        q = model.scatter_table(pos, v / 100) if kind == 'r' else model.noise_table(pos, v)
         u = u_all[..., cols] * np.float32(len(q) - 1)
         lo = np.floor(u).astype(int)
         fr = u - lo
@@ -205,7 +229,7 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         base = _base_levels(players, s0, n)
         true = _true_levels(players, base, rng).astype(np.float32)
         act = _availability(players, season, rng, n)
-        scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players))) * act
+        scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored
             scores[:, k, i] = v
         expected = base[:, None, :] * WM[None] * act

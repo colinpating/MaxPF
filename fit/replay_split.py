@@ -41,14 +41,20 @@ from replay import (AsOf, OUT, Sleeper, cached, chain_for, then_db, usage, lg, s
 import maxpf.sim as simmod                                                                  # noqa: E402
 from maxpf import model                                                                     # noqa: E402
 from maxpf.sim import Player                                                                # noqa: E402
+from replay_players import played                                                           # noqa: E402
 
 RUNS = ('A', 'A0', 'G0', 'P', 'GP', 'R')
-_table = model.noise_table
+_table, _scat = model.noise_table, model.scatter_table
 
 
 def unit_table(pos, tier):
     q = np.asarray(_table(pos, tier), float)
-    return q / ((q[0] / 2 + q[1:-1].sum() + q[-1] / 2) / (len(q) - 1))        # table_mean(), on the unpatched table
+    return q / model.drawn_mean(q)                                     # table_mean(), on the unpatched table
+
+
+def unit_scatter(pos, ratio):
+    q = np.asarray(_scat(pos, ratio), float)
+    return q / model.drawn_mean(q)
 
 
 def real_season(c, Li):
@@ -60,7 +66,7 @@ def real_season(c, Li):
         for i, p in enumerate(Li.players):
             x = st.get(p.pid) or {}
             pts[k, i] = sc.league_points(x, Li.scoring)
-            play[k, i] = sc.games(x) > 0 or (p.pos in ('K', 'DEF') and bool(x) and p.nfl_team != '')
+            play[k, i] = played(x, p.pos) or (p.pos in ('K', 'DEF') and bool(x) and p.nfl_team != '')
     return pts, play
 
 
@@ -71,12 +77,12 @@ def run(Li, players, act=None, n=2000, unit=False):
     if act is not None:
         simmod._availability = lambda pl, season, rng, m: np.broadcast_to(act, (m,) + act.shape).copy()
     if unit:
-        model.noise_table = unit_table
+        model.noise_table, model.scatter_table = unit_table, unit_scatter
     try:
         return simmod.simulate(players, Li.teams, Li.slots, Li.sim, n_sims=n, seed=1)
     finally:
         simmod._availability = orig
-        model.noise_table = _table
+        model.noise_table, model.scatter_table = _table, _scat
 
 
 def variants(Li, pts, play, n):
@@ -114,7 +120,7 @@ def conditioning(Li, real_lvl, play, k_draws=24, n=400, seed=11):
     mq = np.array([table_mean(p.pos, p.tier) for p in real_lvl])
     gaps = []
     for _ in range(k_draws):
-        y = lvl[None, :] * simmod._scatter(real_lvl, rng, (1, W, len(real_lvl)))[0] * play
+        y = lvl[None, :] * simmod._scatter(real_lvl, rng, (1, W, len(real_lvl)), Li.sim.pool)[0] * play
         R = run(Li, fixed_at(real_lvl, y, Li.sim.weeks), play, n=10).maxpf.mean(0)
         syn = []
         for i, p in enumerate(real_lvl):

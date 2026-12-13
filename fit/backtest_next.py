@@ -41,6 +41,7 @@ PROJ_PARAMS = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else DRAFT_PARAM
 def use(p):
     model.params = lambda p=p: p
     model.noise_table.cache_clear()
+    model._scatter_at.cache_clear()
 
 ROOKIE_ROUNDS = 3
 allr = meta[(meta.position.isin(POS))].copy()

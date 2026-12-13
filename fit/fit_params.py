@@ -19,6 +19,8 @@ import pandas as pd
 from scipy.optimize import least_squares, minimize, brentq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+from maxpf.model import miss_nodes                  # pure: reads no fitted file
 from history import (weekly, seasons, pool_means, team_games, injuries, roster_status, roster_teams, status_at, POS,
                      POOL_N, MIN_G)
 import levels as L
@@ -43,7 +45,7 @@ def r2(y, p):
 # ---------------------------------------------------------------- preseason level
 X = pd.concat([L.design(s, pm, S) for S in range(2015, LAST + 1)], ignore_index=True)
 X = X[X.position.isin(POS)].reset_index(drop=True)
-X['pred'] = np.nan
+X['pred'], X['pred_pp'] = np.nan, np.nan
 pre = {}
 THETA = {}
 rows = []
@@ -54,6 +56,8 @@ for pos in POS:
         te = Xp.index[Xp.season == S]
         th = L.fit(Xp[Xp.season != S], pos, use_age)
         X.loc[te, 'pred'] = L.predict(X.loc[te], th, pos, use_age)
+        th = L.fit(Xp[Xp.season != S], pos, use_age, per_game=False)          # the version used until Dec 13, 2026
+        X.loc[te, 'pred_pp'] = L.predict(X.loc[te], th, pos, use_age)
     th = L.fit(Xp, pos, use_age)
     THETA[pos] = th
     dd, K0, m, table = L.describe(th, pos)
@@ -95,35 +99,156 @@ print('Preseason level, held-out seasons 2015-2025 (players with 4+ games in the
 print(pd.DataFrame(rows).to_string(index=False))
 P['preseason'] = pre
 
+# Fitted per game played (since Dec 13, 2026) against per player-season (before): the simulator multiplies a level by
+# the games a player plays, so what has to come out right is points in the games played. Players a deep dynasty league
+# would roster (top 48 QB / 108 RB / 120 WR / 48 TE by the preseason level), fantasy weeks 1-14, held-out seasons.
+G14 = d[d.week <= REG_WEEKS].groupby(['player_id', 'season']).agg(g14=('pts', 'size'), t14=('pts', 'sum')).reset_index()
+R14 = X[X.pred.notna()].merge(G14, on=['player_id', 'season'], how='left').fillna({'g14': 0, 't14': 0.0})
+R14 = R14[R14.groupby(['season', 'position']).pred_pp.rank(ascending=False, method='first')
+          <= R14.position.map({'QB': 48, 'RB': 108, 'WR': 120, 'TE': 48})]
+
+
+def per_game_check(x, c):
+    m4 = x.g14 >= MIN_G
+    return {'points a game played / level': x.t14.sum() / (x.g14 * x[c]).sum(),
+            'squared miss a game played': ((x.t14 / np.maximum(x.g14, 1) - x[c]) ** 2 * x.g14).sum() / x.g14.sum(),
+            'R2 per player (4+ games)': r2(x.t14[m4] / x.g14[m4], x[c][m4])}
+
+
+print('\nPreseason level per game played (used) against per player-season (until Dec 13, 2026): rosterable players, weeks '
+      '1-14, held-out seasons')
+tab = {(pos, lab): per_game_check(R14[R14.position == pos], c) for pos in POS for lab, c in (('per player', 'pred_pp'), ('per game', 'pred'))}
+print(pd.DataFrame(tab).T.round(3).to_string())
+per = R14.groupby('season').apply(lambda x: per_game_check(x, 'pred')['squared miss a game played']
+                                  - per_game_check(x, 'pred_pp')['squared miss a game played'], include_groups=False)
+print(f'  squared miss a game played, per game - per player: {per.mean():+.3f} +- {2 * per.std() / np.sqrt(len(per)):.3f} '
+      f'(2 se over seasons), better in {(per < 0).sum()} of {len(per)} seasons; points a game played / level by season '
+      f'(per player -> per game): ' + ', '.join(f'{S} {per_game_check(x, "pred_pp")["points a game played / level"]:.2f}->'
+                                                 f'{per_game_check(x, "pred")["points a game played / level"]:.2f}'
+                                                 for S, x in R14.groupby('season')))
+
 # ---------------------------------------------------------------- weekly scatter around a player's level
+# Tables of points / level for one game, which the simulator reads as 201 quantiles joined by straight lines. Since
+# Dec 13 2026 (the league replay's split of the miss, fit/replay/README.md), three fixes to the plain quantiles:
+#  - End steps. The top step ran up to the single biggest game on record, so deep-bench tables drew 2-6% above their
+#    mean. Each end step now averages what that end's share of the games averages; the mean as drawn is 1.
+#  - The leave-one-out average a game is divided by is itself noisy, which widens the table (the sqrt((n-1)/n) shrink
+#    takes care of the spread, not of the long top tail the division adds). Each table is the one that, put through the
+#    same construction on seasons of the same lengths and averages, gives back the observed table.
+#  - By level, not three tiers. A deep-bench receiver at 0.15 of the position average scatters about twice as much as
+#    one at 0.7 (sd 1.6 vs 0.8), and tier 0 pooled them, weighted to the former; the replay's rosters ran about 20 points
+#    a team-season above their real MaxPF on that alone. The simulator reads the table at each player's level / average,
+#    between the bins' tables ('scatter'); the tier tables ('noise', 'weekly_cv') stay for K/DEF-free fallbacks and for
+#    the game-noise share in the uncertainty fits below.
 w = d.merge(s[['player_id', 'season', 'g']], on=['player_id', 'season'])
 w = w[w.g >= 8].copy()
 grp = w.groupby(['player_id', 'season'])
 tot, n = grp.pts.transform('sum'), grp.pts.transform('size')
 w['loo'] = (tot - w.pts) / (n - 1)                                   # level from his other games that season
 w['lvl'] = tot / n
+ps = w.groupby(['player_id', 'season', 'position'], as_index=False).agg(L=('pts', 'mean'), n=('pts', 'size'))
+ps['M'] = [pm.get((a, b), np.nan) for a, b in zip(ps.season, ps.position)]
+ps['r'] = ps.L / ps.M
+ps['tier'] = np.digitize(ps.r, TIERS)
 w = w[w.loo > 0.5]
 w['M'] = [pm.get((a, b), np.nan) for a, b in zip(w.season, w.position)]
 w['tier'] = np.digitize(w.lvl / w.M, TIERS)
 shrink = np.sqrt((n.loc[w.index] - 1) / n.loc[w.index])             # the other games' mean is itself noisy
 w['eps'] = np.maximum(1 + (w.pts / w.loo - 1) * shrink, 0)
-noise, cv = {}, {}
 qs = np.linspace(0, 1, NQ)
-print('\nWeekly scatter (points / level) by position and tier: share of near-zero games, 90th percentile, sd')
+SCATTER_EDGES = {'QB': [0.6, 0.8, 1.0, 1.2], 'RB': [0.3, 0.45, 0.6, 0.75, 0.9, 1.1, 1.35],
+                 'WR': [0.3, 0.45, 0.6, 0.75, 0.9, 1.1, 1.35], 'TE': [0.3, 0.45, 0.6, 0.75, 0.9, 1.1, 1.35]}
+
+
+def trap(q):
+    """The mean of a table as the simulator draws it (straight lines between the quantiles)."""
+    return float((q[0] / 2 + q[1:-1].sum() + q[-1] / 2) / (len(q) - 1))
+
+
+def scatter_table(e):
+    """Quantiles of points / level from a sample: end steps averaging what the sample's ends average, mean 1 as drawn."""
+    e = np.sort(np.asarray(e, float))
+    m = e.mean()
+    q = np.quantile(e, qs) / m
+    k = max(int(round(len(e) / (NQ - 1))), 1)                        # games in one end step
+    q[-1] = max(2 * e[-k:].mean() / m - q[-2], q[-2])
+    q[0] = max(min(2 * e[:k].mean() / m - q[1], q[1]), 0.0)
+    return q / trap(q)
+
+
+def draw_table(q, u):
+    u = u * (len(q) - 1)
+    lo = np.floor(u).astype(int)
+    return q[lo] + (u - lo) * (q[np.minimum(lo + 1, len(q) - 1)] - q[lo])
+
+
+def sd_of(q):
+    return float(draw_table(q, (np.arange(100000) + 0.5) / 100000).std())
+
+
+def rebuilt(T, L, n, rng, reps=6):
+    """The table this construction gives from seasons drawn with true table T (L, n: each player-season's average and
+    games): leave-one-out ratio, shrink, the loo > 0.5 cut."""
+    mx = n.max()
+    mask = np.arange(mx)[None, :] < n[:, None]
+    out = []
+    for _ in range(reps):
+        pts = L[:, None] * draw_table(T, rng.random((len(n), mx))) * mask
+        loo = (pts.sum(1, keepdims=True) - pts) / (n[:, None] - 1)
+        ok = mask & (loo > 0.5)
+        e = np.maximum(1 + (pts / np.where(ok, loo, 1.0) - 1) * np.sqrt((n[:, None] - 1) / n[:, None]), 0)[ok]
+        out.append(scatter_table(e))
+    return np.mean(out, 0)
+
+
+def deconvolved(e, g, rng):
+    """The table the construction turns into the observed one: 8 rounds of correcting each quantile by observed /
+    rebuilt. The observed table if that doesn't settle (rebuilt sd more than 5% off; a handful of player-seasons)."""
+    Qo = scatter_table(e)
+    L, n = g.L.values.astype(float), g.n.values.astype(int)
+    T = Qo.copy()
+    for _ in range(8):
+        R = rebuilt(T, L, n, rng)
+        T = np.where(R > 0.05, T * np.clip(Qo / np.maximum(R, 1e-9), 0.5, 2.0), T + (Qo - R))
+        T = np.maximum.accumulate(np.maximum(T, 0.0))
+        T = T / trap(T)
+    ok = abs(sd_of(rebuilt(T, L, n, rng)) / sd_of(Qo) - 1) <= 0.05
+    return (T if ok else Qo), Qo, ok
+
+
+rng_sc = np.random.default_rng(13)
+noise, cv, scat = {}, {}, {}
+print('\nWeekly scatter (points / level), sd as the simulator draws it: plain quantiles -> end steps fixed -> '
+      'leave-one-out noise out; by tier, then by level / position average (r)')
 for pos in POS:
     noise[pos] = {'tiers': TIERS, 'q': []}
-    x = w[w.position == pos]
     cv[pos] = []
+    x, g_ = w[w.position == pos], ps[ps.position == pos]
     line = []
     for t in range(len(TIERS) + 1):
         e = x[x.tier == t].eps.values
-        cv[pos].append(round(float(e.std() / e.mean()), 4))
-        q = np.quantile(e, qs) / e.mean()                          # level = expected points when he plays
-        noise[pos]['q'].append([round(float(v), 4) for v in q])
-        line.append(f'tier {t}: n={len(e)} zero {np.mean(e < 0.1):.0%} p90 {np.quantile(e, .9):.2f} sd {e.std():.2f} mean {e.mean():.2f}')
+        T, Qo, ok = deconvolved(e, g_[g_.tier == t], rng_sc)
+        noise[pos]['q'].append([round(float(v), 4) for v in T])
+        cv[pos].append(round(sd_of(T), 4))
+        plain = np.quantile(e, qs) / e.mean()
+        line.append(f'tier {t}: n={len(e)} sd {sd_of(plain):.2f} -> {sd_of(Qo):.2f} -> {sd_of(T):.2f}{"" if ok else " (kept)"}')
     print(' ', pos, ' | '.join(line))
+    edges = SCATTER_EDGES[pos]
+    scat[pos] = {'edges': edges, 'r': [], 'q': []}
+    wb, pb = np.digitize(x.lvl / x.M, edges), np.digitize(g_.r, edges)
+    line = []
+    for b in range(len(edges) + 1):
+        e, gb = x.eps.values[wb == b], g_[pb == b]
+        T, Qo, ok = deconvolved(e, gb, rng_sc)
+        rc = float(np.average(gb.r, weights=gb.n))                   # the bin's level / average, weighted by games
+        scat[pos]['r'].append(round(rc, 4))
+        scat[pos]['q'].append([round(float(v), 4) for v in T])
+        line.append(f'r {rc:.2f}: n={len(e)} sd {sd_of(T):.2f} zero {np.mean(draw_table(T, (np.arange(20000) + .5) / 20000) < 0.1):.0%}'
+                    f'{"" if ok else " (kept)"}')
+    print('   ', ' | '.join(line))
 P['noise'] = noise
 P['weekly_cv'] = cv                  # sd of points / level, per tier
+P['scatter'] = scat
 
 # ---------------------------------------------------------------- uncertainty of the preseason level, by tier
 # How far a player's true level can sit from the projection, as a share of it: the spread of (actual / projected - 1)
@@ -478,7 +603,17 @@ C['rep1'] = [report.get((a, b, 1), '') for a, b in zip(C.player_id, C.season)]
 C['start'] = np.where(C.wk1 == 'reserve', 'reserve', np.where(C.wk1 == 'off', 'no team',
                       np.where(C.rep1 != '', C.rep1, 'healthy')))
 C['played1'] = [(a, b, 1) in played for a, b in zip(C.player_id, C.season)]
-alive = C[C.last_season.fillna(0) >= C.season]
+# nflverse's weekly rosters list nearly every player who played in week 1 as on a team from 2016 on (99-100%), but only
+# 78-87% in 2012-2015 (2015: 330 players, 79%), which put dozens of healthy 2015 players on reserve lists or on no
+# team (Dec 13, 2026). The pieces that read a player's roster status (start of season, the held-out checks, the own
+# record's check) use the seasons whose rosters are complete; the weekly chain reads only games played and keeps all.
+w1_ok = {y: np.mean([status_at(rstat, a, y, 1) == 'team' for a in set(d[(d.season == y) & (d.week == 1)].player_id)])
+         for y in SEASONS}
+RSTAT_OK = [y for y in SEASONS if w1_ok[y] >= 0.95]
+print('\nSeasons whose weekly rosters list 95%+ of week-1 players as on a team (used for roster status): '
+      f'{RSTAT_OK[0]}-{RSTAT_OK[-1]}; left out ' + ', '.join(f'{y} ({w1_ok[y]:.0%})' for y in SEASONS if y not in RSTAT_OK))
+alive_all = C[C.last_season.fillna(0) >= C.season]                # the version until Dec 12 fit on every season
+alive = alive_all[alive_all.season.isin(RSTAT_OK)]
 BANDS = ['<=25', '26-29', '30+']
 
 
@@ -540,32 +675,34 @@ def status_and_healthy(keep):
     return out
 
 
-def exp_games(n, pf, run0, h, stay, lost=0.0):
+def exp_games(n, pf, run0, h, stay, lost=0.0, strength=None):
     """Expected games played out of the player's team's next n games under the weekly chain, as the simulator plays it: the
     first game with chance pf (run0 games already missed), then the miss rate after a game played and the chance of
-    staying out after 1, 2, ... 5+ misses; times the chance of not being lost for the season."""
+    staying out after 1, 2, ... 5+ misses; times the chance of not being lost for the season. strength: his own miss
+    rate varies around h like a Beta with that many games' worth behind it, as the simulator draws it once a season
+    (model.miss_spread); None: h for everyone."""
     if n <= 0:
         return 0.0
-    pm = np.r_[h, np.asarray(stay, float)]
-    dist = np.zeros(6); dist[0] = pf; dist[min(run0 + 1, 5)] += 1 - pf
-    total = pf
+    hs = miss_nodes(h, strength)
+    pm = np.column_stack([hs, np.tile(np.asarray(stay, float), (len(hs), 1))])      # (nodes, run 0..5+)
+    dist = np.zeros((len(hs), 6)); dist[:, 0] = pf; dist[:, min(run0 + 1, 5)] += 1 - pf
+    total = np.full(len(hs), float(pf))
     for _ in range(n - 1):
-        now = float((dist * (1 - pm)).sum())
+        now = (dist * (1 - pm)).sum(1)
         total += now
         miss = dist * pm
-        dist = np.zeros(6); dist[0] = now
-        for r in range(6):
-            dist[min(r + 1, 5)] += miss[r]
-    return (1 - lost) * total
+        dist = np.zeros_like(dist); dist[:, 0] = now
+        dist[:, 1:] += miss[:, :5]; dist[:, 5] += miss[:, 5]
+    return (1 - lost) * float(total.mean())
 
 
 STATUS = {'Out': 'Out', 'Doubtful': 'Doubtful', 'Questionable': 'Questionable'}
 
 
-def predict(x, k, new, av, sp, so=None, wk1=None, res=None):
+def predict(x, k, new, av, sp, so=None, wk1=None, res=None, strength=None):
     """Expected games in weeks k+1..14 for player-seasons x, as the app would project them after week k (k = 0:
     preseason), from the status that week (reserve list: out long, else the injury report) and, in season, the run of
-    games just missed."""
+    games just missed. strength: each player's own miss rate drawn around the tier's (exp_games)."""
     out = []
     for pid, y, pos, t, age_b in zip(x.player_id, x.season, x.position, x.tier, x.age_band):
         weeks = [w for w in tg.get((y, team_any.get((pid, y))), []) if k < w <= REG_WEEKS]
@@ -594,62 +731,16 @@ def predict(x, k, new, av, sp, so=None, wk1=None, res=None):
                     run += 1
                 if run:
                     pf, run0 = 1 - a['stay_out'][min(run, 5) - 1], run
-        out.append(exp_games(len(weeks), pf, run0, a['miss_after_play'], a['stay_out'], lost))
+        out.append(exp_games(len(weeks), pf, run0, a['miss_after_play'], a['stay_out'], lost, strength))
     return np.array(out)
 
-
-# held out one season at a time: games in the fantasy regular season (weeks 1-14) as the app projects them, preseason
-# (rookies aren't in this population: no NFL history) and after week 6, the old fit against the new one
-print('\nAvailability, held out one season at a time (players a deep dynasty league would roster who were on a team at '
-      'the checkpoint): games in weeks 1-14 (preseason) and 7-14 (after week 6), expected minus played')
-hold = []
-for S in SEASONS:
-    keep = set(SEASONS) - {S}
-    tr = transitions(keep)
-    old_av, new_av = chain(tr, None), chain(tr, 0)
-    sh = status_and_healthy(keep)
-    a_keep = alive[alive.season.isin(keep)]
-    so_old = season_out_old(a_keep)
-    so_new, wk1_new, res_new = start_of_season(a_keep, new_av)
-    x = alive[(alive.season == S) & (alive.start != 'no team')]
-    for k in (0, 6):
-        xk = x if k == 0 else x[[status_at(rstat, a, b, k + 1) in ('team', 'reserve') for a, b in zip(x.player_id, x.season)]]
-        actual = np.array([sum((a, b, w) in played for w in tg.get((b, team_any.get((a, b))), []) if k < w <= REG_WEEKS)
-                           for a, b in zip(xk.player_id, xk.season)])
-        po = predict(xk, k, False, old_av, sh[True][0], so_old)
-        pn = predict(xk, k, True, new_av, sh[False][0], so_new, wk1_new, res_new)
-        hold.append(pd.DataFrame({'season': S, 'k': k, 'pos': xk.position.values, 'tier': xk.tier.values,
-                                  'start': xk.start.values if k == 0 else
-                                  np.where([status_at(rstat, a, b, k + 1) == 'reserve' for a, b in zip(xk.player_id, xk.season)], 'reserve',
-                                           np.where([report.get((a, b, k + 1), '') != '' for a, b in zip(xk.player_id, xk.season)],
-                                                    'listed', 'healthy')),
-                                  'actual': actual, 'old': po, 'new': pn}))
-H = pd.concat(hold, ignore_index=True)
-H['start'] = H.start.replace({'Out': 'listed', 'Doubtful': 'listed', 'Questionable': 'listed'})
-
-
-def hsum(g):
-    return pd.Series({'n': len(g), 'played': g.actual.mean(), 'old: exp - played': (g.old - g.actual).mean(),
-                      'new: exp - played': (g.new - g.actual).mean(),
-                      'old: sq miss': ((g.old - g.actual) ** 2).mean(), 'new: sq miss': ((g.new - g.actual) ** 2).mean()})
-
-
-for k in (0, 6):
-    print(f'  {"preseason" if k == 0 else "after week 6"}:')
-    print(H[H.k == k].groupby(['start', 'tier']).apply(hsum, include_groups=False).round(3).to_string())
-    g_ = H[H.k == k]
-    per = g_.groupby('season').apply(lambda z: ((z.new - z.actual) ** 2).mean() - ((z.old - z.actual) ** 2).mean(),
-                                     include_groups=False)
-    print(f'  all: bias old {(g_.old - g_.actual).mean():+.3f}, new {(g_.new - g_.actual).mean():+.3f}; squared miss new - old '
-          f'{per.mean():+.3f} +- {2 * per.std() / np.sqrt(len(per)):.3f} (2 se over seasons), better in {(per < 0).sum()} of {len(per)} seasons')
-H.to_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'availability_heldout.csv.gz'), index=False)
 
 # In season, the player's own record this season: one who keeps playing misses less than the tier, one who has been missing
 # games misses more. The player's miss rate after a game played, shrunk toward the tier's by A games' worth:
 # (A x tier rate + misses after a game played) / (A + games played followed by another team game), for the chain and
 # for the next game. A from held-out seasons, healthy players on a team after weeks 3, 6 and 9 (Dec 12, 2026).
 own = []
-for S in SEASONS:
+for S in RSTAT_OK:
     keep = set(SEASONS) - {S}
     av_ = chain(transitions(keep), 0)
     sp_ = status_and_healthy(keep)[False][0]
@@ -675,28 +766,90 @@ for S in SEASONS:
 OWN = pd.DataFrame(own)
 
 
-def own_pred(A):
+def own_pred(A, spread=False):
+    """spread: the player's own rate drawn around the shrunk one, as a Beta with A games' worth plus his own record behind
+    it (the simulator since Dec 13, 2026); else that rate for every simulated season."""
     out = []
     for r in OWN.itertuples():
         h = r.h if A is None else (A * r.h + r.pm) / (A + r.pp + r.pm)
         pf = r.pf if r.run else r.pf * (1 - h) / (1 - r.h)
-        out.append(exp_games(r.n, pf, r.run, h, r.stay))
+        out.append(exp_games(r.n, pf, r.run, h, r.stay, strength=(A + r.pp + r.pm) if spread and A else None))
     return np.array(out)
 
 
 base_ = own_pred(None)
 print('\nIn season, own miss rate shrunk toward the tier by A games (held-out seasons; healthy players on a team after weeks '
-      f'3, 6, 9; n={len(OWN)}): tier rate alone: bias {(base_ - OWN.act).mean():+.3f} games, squared miss {((base_ - OWN.act) ** 2).mean():.3f}')
+      f'3, 6, 9; n={len(OWN)}): tier rate alone: bias {(base_ - OWN.act).mean():+.3f} games, squared miss {((base_ - OWN.act) ** 2).mean():.3f}. '
+      'Fixed: that rate in every simulated season (until Dec 13, 2026); drawn: each season draws the player\'s own rate '
+      'around it, a Beta with A games\' worth plus his record behind it (players differ in how often they get hurt)')
 best = (None, 0.0)
 for A in (4, 8, 16, 32, 64):
-    p_ = own_pred(A)
-    per = pd.Series((p_ - OWN.act) ** 2 - (base_ - OWN.act) ** 2).groupby(OWN.season.values).mean()
-    print(f'  A={A}: bias {(p_ - OWN.act).mean():+.3f}, squared miss {per.mean():+.4f} +- {2 * per.std() / np.sqrt(len(per)):.4f} '
-          f'against the tier rate, better in {(per < 0).sum()} of {len(per)} seasons')
-    if per.mean() < best[1]:
-        best = (A, per.mean())
+    cells = []
+    for spread in (False, True):
+        p_ = own_pred(A, spread)
+        per = pd.Series((p_ - OWN.act) ** 2 - (base_ - OWN.act) ** 2).groupby(OWN.season.values).mean()
+        cells.append(f'{"drawn" if spread else "fixed"}: bias {(p_ - OWN.act).mean():+.3f}, squared miss {per.mean():+.4f} +- '
+                     f'{2 * per.std() / np.sqrt(len(per)):.4f} ({(per < 0).sum()} of {len(per)} seasons better)')
+        if spread and per.mean() < best[1]:
+            best = (A, per.mean())
+    print(f'  A={A}: ' + ' | '.join(cells))
 OWN_A = best[0]
-print('  used: A =', OWN_A)
+print('  used: A =', OWN_A, '(drawn)')
+
+# held out one season at a time: games in the fantasy regular season (weeks 1-14) as the app projects them, preseason
+# (rookies aren't in this population: no NFL history) and after week 6: the fit until Dec 12, 2026 (old), the Dec 12
+# fit with one fixed rate (new), and the same with each player's own rate drawn around it (drawn, used since Dec 13)
+print('\nAvailability, held out one season at a time (players a deep dynasty league would roster who were on a team at '
+      'the checkpoint): games in weeks 1-14 (preseason) and 7-14 (after week 6, tier rates: no own record), expected minus '
+      'played. old: until Dec 12, 2026; new: Dec 12, one rate for all; drawn: Dec 13, each simulated season draws the '
+      f'player\'s own rate around it ({OWN_A} games\' worth)')
+hold = []
+for S in RSTAT_OK:                                                # 2015's roster status is incomplete (see RSTAT_OK)
+    keep = set(SEASONS) - {S}
+    tr = transitions(keep)
+    old_av, new_av = chain(tr, None), chain(tr, 0)
+    sh = status_and_healthy(keep)
+    a_keep = alive[alive.season.isin(keep)]
+    so_old = season_out_old(alive_all[alive_all.season.isin(keep)])
+    so_new, wk1_new, res_new = start_of_season(a_keep, new_av)
+    x = alive[(alive.season == S) & (alive.start != 'no team')]
+    for k in (0, 6):
+        xk = x if k == 0 else x[[status_at(rstat, a, b, k + 1) in ('team', 'reserve') for a, b in zip(x.player_id, x.season)]]
+        actual = np.array([sum((a, b, w) in played for w in tg.get((b, team_any.get((a, b))), []) if k < w <= REG_WEEKS)
+                           for a, b in zip(xk.player_id, xk.season)])
+        po = predict(xk, k, False, old_av, sh[True][0], so_old)
+        pn = predict(xk, k, True, new_av, sh[False][0], so_new, wk1_new, res_new)
+        pd_ = predict(xk, k, True, new_av, sh[False][0], so_new, wk1_new, res_new, strength=OWN_A)
+        hold.append(pd.DataFrame({'season': S, 'k': k, 'pos': xk.position.values, 'tier': xk.tier.values,
+                                  'start': xk.start.values if k == 0 else
+                                  np.where([status_at(rstat, a, b, k + 1) == 'reserve' for a, b in zip(xk.player_id, xk.season)], 'reserve',
+                                           np.where([report.get((a, b, k + 1), '') != '' for a, b in zip(xk.player_id, xk.season)],
+                                                    'listed', 'healthy')),
+                                  'actual': actual, 'old': po, 'new': pn, 'drawn': pd_}))
+H = pd.concat(hold, ignore_index=True)
+H['start'] = H.start.replace({'Out': 'listed', 'Doubtful': 'listed', 'Questionable': 'listed'})
+
+
+def hsum(g):
+    out = {'n': len(g), 'played': g.actual.mean()}
+    for c in ('old', 'new', 'drawn'):
+        out[f'{c}: exp - played'] = (g[c] - g.actual).mean()
+    for c in ('old', 'new', 'drawn'):
+        out[f'{c}: sq miss'] = ((g[c] - g.actual) ** 2).mean()
+    return pd.Series(out)
+
+
+for k in (0, 6):
+    print(f'  {"preseason" if k == 0 else "after week 6"}:')
+    print(H[H.k == k].groupby(['start', 'tier']).apply(hsum, include_groups=False).round(3).to_string())
+    g_ = H[H.k == k]
+    for a_, b_ in (('new', 'old'), ('drawn', 'new')):
+        per = g_.groupby('season').apply(lambda z: ((z[a_] - z.actual) ** 2).mean() - ((z[b_] - z.actual) ** 2).mean(),
+                                         include_groups=False)
+        print(f'  all: bias {b_} {(g_[b_] - g_.actual).mean():+.3f}, {a_} {(g_[a_] - g_.actual).mean():+.3f}; squared miss {a_} - {b_} '
+              f'{per.mean():+.3f} +- {2 * per.std() / np.sqrt(len(per)):.3f} (2 se over seasons), better in {(per < 0).sum()} of {len(per)} seasons')
+H.to_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'availability_heldout.csv.gz'), index=False)
+
 
 # the fit, all seasons
 tr = transitions(set(SEASONS))
@@ -758,7 +911,7 @@ P['fitted'] = {'inputs_from': FIRST, 'targets': f'2015-{LAST}', 'scoring': 'half
 # already there
 if os.path.exists(OUT):
     prev = json.load(open(OUT))
-    for k in ('sleeper_next', 'sleeper_pre', 'qb_role_pre'):
+    for k in ('sleeper_next', 'sleeper_pre', 'qb_role_pre', 'depth_role_pre', 'depth_role_in'):
         if k in prev:
             P[k] = prev[k]
 json.dump(P, open(OUT, 'w'), indent=1)

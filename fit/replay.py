@@ -63,10 +63,10 @@ def cached(url):
 
 def table_mean(pos, tier):
     """What the simulator's draws from a game-scatter table average: it draws by straight lines between the table's
-    201 quantiles (smallest to largest game), so the trapezoid rule, not the plain mean of the 201 numbers. Above 1 for
-    deep-bench players (2-6%), whose top step reaches the single biggest game on record."""
-    q = np.asarray(model.noise_table(pos, tier), float)
-    return float((q[0] / 2 + q[1:-1].sum() + q[-1] / 2) / (len(q) - 1))
+    201 quantiles (smallest to largest game), so the trapezoid rule, not the plain mean of the 201 numbers. With params
+    from before Dec 13 2026, 2-6% above 1 for deep-bench players (the top step reached the single biggest game on
+    record); 1 since, for these by-tier tables and the by-level ones the simulator reads (fit_params.py)."""
+    return model.drawn_mean(model.noise_table(pos, tier))
 
 
 def _f(x):
