@@ -7,6 +7,14 @@ average by K0 "average games", times an age factor. Fitted by position on 2014-2
 p_j, g_j: points per game and games (capped at 17) j seasons back; M: last season's rostered-level pool average at
 the position; m: where an unknown player sits relative to that pool. Age curve: linear in age on a log scale, with
 bends for QBs.
+
+Target: the season's points per game, each player-season weighted by its games (capped at 17), every player with a
+game (since Dec 13, 2026). A level is what a player scores in the games he plays, and the simulator multiplies it by
+the games he plays: players who end up playing more score more (backups who take the job, starters who keep it), so
+points per game played run about 3% above the average player-season's (rosterable players, held out; see
+fit/fit_params.py), and a level fitted to the player-season average came up short in every game played. The rookie
+levels by draft slot and the Sleeper blend (fit/fit_role.py) were already fitted per game played. Until Dec 13 each
+player-season with 4+ games counted once (per_game=False).
 """
 import numpy as np
 import pandas as pd
@@ -66,13 +74,15 @@ def predict(X, theta, pos, with_age=True):
     return np.asarray(base) * np.exp(age_basis(X.age.fillna(AGE_C), pos) @ c)
 
 
-def fit(X, pos, with_age=True):
-    X = X[X.y.notna() & (X.gy >= MIN_G)]
+def fit(X, pos, with_age=True, per_game=True):
+    X = X[X.y.notna() & (X.gy >= (1 if per_game else MIN_G))]
+    g = np.minimum(X.gy.values, 17.0)
+    w = np.sqrt(g / g.mean()) if per_game else 1.0            # squared misses weighted by games, scaled to average 1
     n_age = 1 + len(KNOTS[pos])
     th0 = np.r_[np.log(0.5), np.log(6.0), 0.8, np.zeros(n_age if with_age else 0)]
 
     def res(th):
-        r = predict(X, th, pos, with_age) - X.y.values
+        r = (predict(X, th, pos, with_age) - X.y.values) * w
         if with_age:
             r = np.r_[r, RIDGE * np.asarray(th[4:])]          # smooth the age curve: penalize the bends, not the slope
         return r

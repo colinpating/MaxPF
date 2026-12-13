@@ -1,6 +1,7 @@
-"""Role before the season: Sleeper's week-1 projection and QB roles, fitted on 2020-2025 and held out by season (Dec 12,
-2026; the league replay's preseason MaxPF gap, fit/replay/README.md). Writes params['sleeper_pre'] and
-params['qb_role_pre'] into maxpf/params.json (or the file named third).
+"""Roles: Sleeper's week-1 projection, QB roles before the season, and deep-bench roles before and during it, fitted
+on 2020-2025 and held out by season (Dec 12-13, 2026; the league replay's MaxPF gaps, fit/replay/README.md). Writes
+params['sleeper_pre'], ['qb_role_pre'], ['depth_role_pre'] and ['depth_role_in'] into maxpf/params.json (or the file
+named third).
 
 The league replay found the engine under-projecting real rosters before the season, mostly through players whose role
 changed: backup QBs named the starter (Jordan Love 2023, Sam Darnold 2024, Bo Nix 2024 as a rookie), young backs and
@@ -19,19 +20,27 @@ seasons (and the draft slot for rookies); Sleeper's projections, which know dept
    and then: Tom Brady and Ben Roethlisberger in 2021, Philip Rivers in 2020), the tier chain as before.
    Tested and left out: tiers for RBs, WRs and TEs from Sleeper (no gain beyond the level blend), and QB roles in
    season (the check below is against a level without the in-season Sleeper blend, so it can't say).
+3. Deep bench (Dec 13): tier 0 (level under 0.8 of the position average) mixes backs, receivers and tight ends with a
+   job, who play about 80% of their team's games, with players Sleeper doesn't project at all, who play under a third;
+   the tier chain gave them all about 71%. By Sleeper's projection (half-PPR points; bands at 0.5, 1.5, 3 and 4.5), the
+   chance of playing the next game and the miss rate after a game played: before week 1 (depth_role_pre) and after
+   weeks 3, 6, 9 and 11 (depth_role_in, the rate the player's own record is then shrunk toward).
 
 Population: every QB, RB, WR and TE on an NFL roster (active or reserve) at week 1 with an NFL game in one of the three
 seasons before, plus drafted rookies; "rosterable" is the subset a 12-team dynasty league might hold: top 48 QB / 90
 RB / 120 WR / 42 TE by our preseason level, or in NFL years 1-3 with an NFL draft pick in the top 150. Target: half-PPR
 points in weeks 1-14. Expected points as the engine makes them: the chance of playing each team game from the chain
-(the week-1 chance by injury report and tier, then miss and stay-out rates by tier), times the level, times the chance
+(the week-1 chance by injury report and tier, then miss and stay-out rates by tier), each simulated season drawing the
+player's own miss rate around his tier's or role's (model.miss_spread, since Dec 13), times the level, times the chance
 the season isn't lost.
 
-Held out by season, squared miss of points in weeks 1-14 against the projection before (mean over 2020-2025, +- 2 se):
-rosterable players 2,202 -> 1,913 (-289 +- 132, better in all six seasons; bias +0.2 -> -0.5 points), QBs 4,660 ->
-3,360 (-1,308 +- 728, all six; bias +5.4 -> +0.1), years 2-3 -158 +- 85 (six), rookies -90 +- 60 (five), veterans
--80 +- 70 (five). Sleeper's offseason projections are rougher than the final week-1 ones fitted here (Sleeper keeps the
-last one before the game), so early in the summer the blend knows less than this says.
+Held out by season, squared miss of points in weeks 1-14 against the projection without Sleeper or roles (mean over
+2020-2025, +- 2 se; Dec 13 refit, levels per game played): rosterable players 2,256 -> 1,836 (-420 +- 139, better in
+all six seasons; bias +3.6 -> +2.1 points), QBs 4,776 -> 3,299 (-1,486 +- 658, all six; bias +13.9 -> +4.5), years
+2-3 -292 +- 138 (six), rookies -249 +- 86 (six), veterans -167 +- 67 (six). The deep-bench roles alone, against the
+Dec 12 projection: rosterable -98 +- 9 (six); in season, games over the weeks left after week 6 -0.67 +- 0.10 (six).
+Sleeper's offseason projections are rougher than the final week-1 ones fitted here (Sleeper keeps the last one before
+the game), so early in the summer the blend knows less than this says.
 
 usage: python3 -I fit/fit_role.py <nflverse_data_dir> <dir with sleeper_projections.csv.gz and sleeper_players.csv.gz>
        [params.json]
@@ -43,7 +52,7 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
+from scipy.optimize import brentq, minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, os.pardir))
@@ -135,6 +144,7 @@ pr = pr.dropna(subset=['gsis'])
 pr['sproj'] = sum(pd.to_numeric(pr[k], errors='coerce').fillna(0) * v for k, v in HALF.items())
 pr['satt'] = pd.to_numeric(pr.pass_att, errors='coerce').fillna(0)
 satt_wk = pr.groupby(['gsis', 'season', 'week']).satt.max().to_dict()          # in season (part 2)
+sproj_wk = pr.groupby(['gsis', 'season', 'week']).sproj.max().to_dict()        # in season (part 2c)
 # each player's NFL team that week (nflverse weekly rosters), for which teams have a starting QB in Sleeper's projections
 team_wk = {}
 for y in range(FIRST, LAST + 1):
@@ -175,24 +185,32 @@ print(f'{len(X)} player-seasons ({X.dyn.sum()} rosterable), {X.ok.mean():.0%} wi
 
 
 # ---- the engine's chance of playing each team game
-def play_probs(n, pf, run0, h, stay):
-    """Chance of playing each of n team games: first game pf, then the chain (h after a game played, stay-out by run)."""
+def play_probs(n, pf, run0, h, stay, strength=None):
+    """Chance of playing each of n team games: first game pf, then the chain (h after a game played, stay-out by run).
+    strength: the player's own miss rate varies around h like a Beta with that many games' worth behind it, as the
+    simulator draws it once a season (model.miss_spread, since Dec 13, 2026); None: h for everyone."""
     out = np.zeros(n)
     if n == 0:
         return out
-    dist = np.zeros(7)                      # run length 0..6 (6 = 6+) before the game
+    hs = model.miss_nodes(h, strength)[:, None]
+    dist = np.zeros((len(hs), 7))           # run length 0..6 (6 = 6+) before the game
     out[0] = pf
-    dist[0], dist[min(run0 + 1, 6)] = pf, 1 - pf
+    dist[:, 0], dist[:, min(run0 + 1, 6)] = pf, 1 - pf
+    so = np.array([stay[min(r, 5) - 1] for r in range(1, 7)])[None, :]
     for i in range(1, n):
-        p_play = dist[0] * (1 - h) + sum(dist[r] * (1 - stay[min(r, 5) - 1]) for r in range(1, 7))
-        out[i] = p_play
-        new = np.zeros(7)
-        new[0] = p_play
-        new[1] = dist[0] * h
-        for r in range(1, 7):
-            new[min(r + 1, 6)] += dist[r] * stay[min(r, 5) - 1]
+        p_play = dist[:, :1] * (1 - hs) + (dist[:, 1:] * (1 - so)).sum(1, keepdims=True)
+        out[i] = float(p_play.mean())
+        new = np.zeros_like(dist)
+        new[:, :1] = p_play
+        new[:, 1:2] = dist[:, :1] * hs
+        new[:, 2:] += dist[:, 1:6] * so[:, :5]
+        new[:, 6:] += dist[:, 6:] * so[:, 5:]
         dist = new
     return out
+
+
+A_OWN = model.miss_spread() or 16          # games' worth behind a tier's or role's miss rate (fit/fit_params.py)
+W_OWN = model.params().get('own_miss_weight') or [1.0] * 3      # what a miss counts in the own record, by tier
 
 
 def expected(df, lvl1, lvll, tier, pf_over=None, h_over=None):
@@ -207,7 +225,7 @@ def expected(df, lvl1, lvll, tier, pf_over=None, h_over=None):
         h = a['miss_after_play']
         if pf_over is not None and np.isfinite(pf_over[i]):
             pf, h = pf_over[i], h_over[i]
-        p = play_probs(len(r.weeks), pf, run0, h, a['stay_out']) * (1 - lost)
+        p = play_probs(len(r.weeks), pf, run0, h, a['stay_out'], A_OWN) * (1 - lost)
         lv = np.full(len(p), lvll[i])
         if len(p) and r.weeks[0] == 1:
             lv[0] = lvl1[i]
@@ -303,17 +321,18 @@ def qb_expect(r, rates=None, floor_tier=False, hybrid=False):
     h_prior = a['miss_after_play'] if rates is None else rates[r.role][1]
     A = model.params().get('own_miss_prior')
     if r.k > 0 and A and len(r.seq) >= 2:
-        pp = sum(x and y for x, y in zip(r.seq, r.seq[1:])); pm = sum(x and not y for x, y in zip(r.seq, r.seq[1:]))
-        h = (A * h_prior + pm) / (A + pp + pm)
+        w = (model.params().get('own_miss_weight') or [1.0] * 3)[min(t, 2)]       # as model.own_miss
+        pp = sum(x and y for x, y in zip(r.seq, r.seq[1:])); pm = w * sum(x and not y for x, y in zip(r.seq, r.seq[1:]))
+        h, c = (A * h_prior + pm) / (A + pp + pm), A + pp + pm
     else:
-        h = h_prior
-    if r.run:
-        pf, run0 = 1 - a['stay_out'][min(r.run, 5) - 1], r.run
+        h, c = h_prior, A
+    if r.run:                                          # no tag (these rows): cleared, mostly, as the app (model.back_game)
+        pf, run0 = model.back_game('QB', t, r.run, ever=any(r.seq)), r.run
     else:
         pf = model.first_game(None, 'QB', t, week1=r.k == 0)[0] if rates is None else rates[r.role][0]
         pf, run0 = (min(1.0, pf * (1 - h) / (1 - h_prior)) if r.k > 0 else pf), 0
     lost = model.season_out('QB', t, r.age) if r.k == 0 else 0.0
-    p = play_probs(r.n_left, pf, run0, h, a['stay_out']) * (1 - lost)
+    p = play_probs(r.n_left, pf, run0, h, a['stay_out'], c) * (1 - lost)
     return p.sum(), p.sum() * r.level
 
 
@@ -350,6 +369,132 @@ print('Used before week 1 only, as the hybrid (starters on the tier chain at tie
       'without Sleeper\'s next-game blend, which the app applies and which already lowers a backup\'s level, so they do not '
       'say whether roles would add to it in season.')
 
+# ---- 2b. Deep-bench backs, receivers and tight ends by role (Dec 13, 2026). Tier 0 (level below 0.8 of the position
+# average) mixes players with a job, who play about 80% of their team's games, with players Sleeper doesn't project at
+# all, who play under a third; the tier chain gave them all about 71%. Sleeper's week-1 projection (half-PPR points)
+# says which: by band, the chance of playing week 1 and the miss rate after a game played, fitted so the chain (tier-0
+# stay-out rates, the season-lost chance on top) gives each band's real games over weeks 1-14. Players with an injury
+# tag keep the tag's chance. Before week 1 only, like the QB roles.
+DEPTH_POS, DEPTH_CUTS = ('RB', 'WR', 'TE'), [0.5, 1.5, 3.0, 4.5]
+X['first'] = [float(len(wk) > 0 and (pid, y, wk[0]) in played) for pid, y, wk in zip(X.pid, X.season, X.weeks)]
+X['band'] = np.digitize(np.where(X.has_proj, X.sproj, 0.0), DEPTH_CUTS, right=True)    # 0: none or 0.5 or less
+t0 = tier_of(X.ours, X.M)
+depth = (X.pos.isin(DEPTH_POS) & (t0 == 0) & X.tag.isna() & (X.weeks.str.len() > 0)).values
+lost0 = np.array([model.season_out(p, 0, a) for p, a in zip(X.pos, X.age)])
+
+
+def depth_rates(m):
+    """{band: (chance of playing week 1, miss rate after a game played, n)} from rows m."""
+    out = {}
+    for b in range(len(DEPTH_CUTS) + 1):
+        mb = m & depth & (X.band.values == b)
+        g, lo = X[mb], lost0[mb]
+        pf = float(np.clip(g['first'].mean() / (1 - lo.mean()), 0.01, 1.0))
+
+        def gap(h):
+            return sum(play_probs(len(r.weeks), pf, 0, h, model.availability(r.pos, 0)['stay_out'], A_OWN).sum() * (1 - l_)
+                       for r, l_ in zip(g.itertuples(), lo)) - g.g.sum()
+        h = brentq(gap, 0.0, 0.95) if gap(0.0) > 0 > gap(0.95) else (0.0 if gap(0.0) <= 0 else 0.95)
+        out[b] = (pf, float(h), int(mb.sum()))
+    return out
+
+
+pf_d, h_d = np.full(len(X), np.nan), np.full(len(X), np.nan)
+for S in range(FIRST, LAST + 1):
+    rt = depth_rates((X.season != S).values)
+    m = depth & (X.season == S).values
+    pf_d[m] = [rt[b][0] for b in X.band.values[m]]
+    h_d[m] = [rt[b][1] for b in X.band.values[m]]
+DEPTH = depth_rates(X.season.isin(FIT_S).values)
+labels = ['none or <=0.5'] + [f'{a}-{b}' for a, b in zip(DEPTH_CUTS, DEPTH_CUTS[1:])] + [f'over {DEPTH_CUTS[-1]}']
+print(f'\nTier-0 RBs, WRs and TEs with no injury tag, by Sleeper\'s week-1 projection (half-PPR), seasons {FIT_S[0]}-{FIT_S[-1]}: '
+      'chance of playing week 1 / miss rate after a game played / share of team games played (n); tier chain now: '
+      + ', '.join(f'{q} {model.first_game(None, q, 0, week1=True)[0]:.2f} / {model.availability(q, 0)["miss_after_play"]:.3f}' for q in DEPTH_POS))
+for b, lab in enumerate(labels):
+    g = X[depth & (X.band.values == b) & X.season.isin(FIT_S).values]
+    print(f'  {lab:>14s}: {DEPTH[b][0]:.2f} / {DEPTH[b][1]:.3f} / {g.g.sum() / g.weeks.str.len().sum():.2f} (n={DEPTH[b][2]})')
+
+# ---- 2c. The same in season. After weeks 3, 6, 9 and 11, a tier-0 back, receiver or tight end with no injury tag, by
+# Sleeper's projection for the next week (skipped when his team is on its bye then: Sleeper projects nothing for him):
+# the band's chance of playing the next game and its miss rate after a game played replace the tier's as the starting
+# point the player's own record is shrunk toward (own_miss_prior games' worth), fitted so the engine's chain gives each
+# band's real games over the weeks left to 14.
+def depth_expect(r, h_prior, pf_base):
+    """Expected games over the weeks left, as the app's in-season chain makes them (stay-out rates by tier)."""
+    a = model.availability(r.pos, r.tier)
+    pp = sum(x and y for x, y in zip(r.seq, r.seq[1:]))
+    pm = W_OWN[min(r.tier, 2)] * sum(x and not y for x, y in zip(r.seq, r.seq[1:]))          # as model.own_miss
+    h, c = ((A_OWN * h_prior + pm) / (A_OWN + pp + pm), A_OWN + pp + pm) if len(r.seq) >= 2 else (h_prior, A_OWN)
+    if r.run:                                          # no tag (these rows): cleared, mostly, as the app (model.back_game)
+        pf, run0 = model.back_game(r.pos, r.tier, r.run, ever=any(r.seq)), r.run
+    else:
+        pf, run0 = min(1.0, pf_base * (1 - h) / (1 - h_prior)), 0
+    return play_probs(r.n_left, pf, run0, h, a['stay_out'], c).sum()
+
+
+rows = []
+for r in X[X.pos.isin(DEPTH_POS)].itertuples():
+    team = team_of.get((r.pid, r.season)) or rteam.get((r.pid, r.season))
+    wk_all = [w for w in tg.get((r.season, team), []) if w <= REG]
+    g_ = gl.get((r.pid, r.season))
+    for k in (3, 6, 9, 11):
+        if status_at(rstat, r.pid, r.season, k + 1) != 'team' or report.get((r.pid, r.season, k + 1)):
+            continue
+        past, left = [w for w in wk_all if w <= k], [w for w in wk_all if w > k]
+        if not left or not past or left[0] != k + 1:          # on his bye next week: the tier chain, as now
+            continue
+        games = [] if g_ is None else [(w, p, x) for w, p, x in zip(g_.week, g_.pts, g_.xpts) if w <= k]
+        lvl, _ = model.inseason_level(r.pos, r.ours, 0.3, games, W=r.W, rookie=r.W == 0 and r.yexp == 0, started=k >= 2,
+                                      tier=model.tier_of(r.pos, r.ours, r.M))
+        tier = model.tier_of(r.pos, lvl, r.M)
+        if tier != 0:
+            continue
+        seq = [(r.pid, r.season, w) in played for w in past]
+        run = 0
+        for v in reversed(seq):
+            if v:
+                break
+            run += 1
+        fut = [(r.pid, r.season, w) in played for w in left]
+        rows.append({'season': r.season, 'k': k, 'pid': r.pid, 'pos': r.pos, 'dyn': r.dyn, 'tier': tier, 'seq': seq,
+                     'run': run, 'n_left': len(left), 'first': float(fut[0]), 'g': sum(fut),
+                     'band': int(np.digitize(sproj_wk.get((r.pid, r.season, k + 1), 0.0), DEPTH_CUTS, right=True))})
+DI = pd.DataFrame(rows)
+
+
+def depth_rates_in(q):
+    """{band: (chance of playing the next game when not in a run of misses, prior miss rate after a game played)}"""
+    out = {}
+    for b, g in q.groupby('band'):
+        pf = float(g[g.run == 0]['first'].mean())
+        gap = lambda h: sum(depth_expect(r, h, pf) for r in g.itertuples()) - g.g.sum()
+        h = brentq(gap, 0.005, 0.9) if gap(0.005) > 0 > gap(0.9) else (0.005 if gap(0.005) <= 0 else 0.9)
+        out[b] = (pf, float(h), len(g))
+    return out
+
+
+DI['eg_now'] = [depth_expect(r, model.availability(r.pos, 0)['miss_after_play'], model.first_game(None, r.pos, 0)[0])
+                for r in DI.itertuples()]
+DI['eg_role'] = np.nan
+for S in range(FIRST, LAST + 1):
+    rt = depth_rates_in(DI[DI.season != S])
+    m = DI.season == S
+    DI.loc[m, 'eg_role'] = [depth_expect(r, rt[r.band][1], rt[r.band][0]) for r in DI[m].itertuples()]
+DEPTH_IN = depth_rates_in(DI[DI.season.isin(FIT_S)])
+print(f'\nIn season (after weeks 3, 6, 9, 11), tier-0 RBs, WRs and TEs with no injury tag and a game next week, by Sleeper\'s '
+      f'projection for it, seasons {FIT_S[0]}-{FIT_S[-1]}: chance of playing it (not in a run of misses) / prior miss rate '
+      'after a game played (n); tier chain now: ' + ', '.join(f'{q} {model.first_game(None, q, 0)[0]:.2f} / '
+                                                       f'{model.availability(q, 0)["miss_after_play"]:.3f}' for q in DEPTH_POS))
+for b, lab in enumerate(labels):
+    print(f'  {lab:>14s}: {DEPTH_IN[b][0]:.2f} / {DEPTH_IN[b][1]:.3f} (n={DEPTH_IN[b][2]})')
+print('  expected minus played games over the weeks left, held out by season (now -> by role), and squared miss against now:')
+for lab, m in (('all', np.ones(len(DI), bool)), ('rosterable', DI.dyn.values)):
+    for k, g in DI[m].groupby('k'):
+        per = (((g.eg_role - g.g) ** 2) - ((g.eg_now - g.g) ** 2)).groupby(g.season).mean()
+        bias = ' '.join(f'b{b} {(x.eg_now - x.g).mean():+.2f}->{(x.eg_role - x.g).mean():+.2f}' for b, x in g.groupby('band'))
+        print(f'  {lab:>10s} k={k:2d} n={len(g):4d} | {bias} | sq miss {per.mean():+.3f} +- {2 * per.std() / np.sqrt(len(per)):.3f} '
+              f'({(per < 0).sum()} of {len(per)} seasons better)')
+
 # ---- 3. the candidates against the projection as it is now, before week 1
 t_ours, t_blend, t_S = tier_of(X.ours, X.M), tier_of(X.BL, X.M), tier_of(X.S, X.M)
 ARMS = {
@@ -370,7 +515,10 @@ for S in range(FIRST, LAST + 1):
     rt = role_rates(Q[Q.season != S])
     m = has_role & ~starter & (X.season == S).values
     pf_o[m], h_o[m] = rt['other'][0], rt['other'][1]
-ARMS['used: blend level, QBs by role'] = (X.B1, X.BL, np.where(starter, np.maximum(t_ours, 1), t_ours), pf_o, h_o)
+ARMS['blend level, QBs by role (Dec 12)'] = (X.B1, X.BL, np.where(starter, np.maximum(t_ours, 1), t_ours), pf_o, h_o)
+pf_u, h_u = pf_o.copy(), h_o.copy()
+pf_u[depth], h_u[depth] = pf_d[depth], h_d[depth]
+ARMS['used: blend level, QBs and deep bench by role'] = (X.B1, X.BL, np.where(starter, np.maximum(t_ours, 1), t_ours), pf_u, h_u)
 res = {}
 for name, arm in ARMS.items():
     l1, ll, t = arm[:3]
@@ -396,6 +544,15 @@ summary(X.dyn.values, 'Rosterable players')
 summary(np.ones(len(X), bool), 'All players')
 for grp in ('QB', 'rookie', 'yr 2-3', 'vet'):
     summary((X.dyn & (X.grp == grp)).values, f'Rosterable, {grp}')
+summary((X.dyn.values & depth), 'Rosterable tier-0 RBs, WRs and TEs, no injury tag')
+for b, lab in enumerate(labels):
+    summary((X.dyn.values & depth & (X.band.values == b)), f'  ... Sleeper week 1 {lab}')
+dd = ((res['used: blend level, QBs and deep bench by role'][0] - X.pts.values) ** 2
+      - (res['blend level, QBs by role (Dec 12)'][0] - X.pts.values) ** 2)
+for lab, m in (('rosterable', X.dyn.values), ('all', np.ones(len(X), bool))):
+    per = pd.Series(dd[m]).groupby(X.season.values[m]).mean()
+    print(f'Deep bench by role against the Dec 12 projection, {lab} players: squared miss {per.mean():+.1f} +- '
+          f'{2 * per.std() / np.sqrt(len(per)):.1f} (better in {(per < 0).sum()} of {len(per)} seasons)')
 
 X['exp_now'] = res['now: our level and tier'][0]
 for name in list(res)[1:]:
@@ -409,5 +566,9 @@ P = json.load(open(OUT))
 P['sleeper_pre'] = {q: {'w_next': W_ALL[q][0], 'w_later': W_ALL[q][1], 'scale_n': DYN_N[q]} for q in POS}
 P['qb_role_pre'] = {'start_att': QB_START, 'other': {'p_first': round(RATES['other'][0], 4),
                                                      'miss_after_play': round(RATES['other'][1], 4)}}
+P['depth_role_pre'] = {'pos': list(DEPTH_POS), 'cuts': DEPTH_CUTS, 'p_first': [round(DEPTH[b][0], 4) for b in sorted(DEPTH)],
+                       'miss_after_play': [round(DEPTH[b][1], 4) for b in sorted(DEPTH)]}
+P['depth_role_in'] = {'pos': list(DEPTH_POS), 'cuts': DEPTH_CUTS, 'p_next': [round(DEPTH_IN[b][0], 4) for b in sorted(DEPTH_IN)],
+                      'miss_prior': [round(DEPTH_IN[b][1], 4) for b in sorted(DEPTH_IN)]}
 json.dump(P, open(OUT, 'w'), indent=1)
-print('wrote sleeper_pre and qb_role_pre to', OUT)
+print('wrote sleeper_pre, qb_role_pre, depth_role_pre and depth_role_in to', OUT)

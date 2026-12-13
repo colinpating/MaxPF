@@ -191,7 +191,7 @@ for S in range(2016, 2026):
             tier = model.tier_of(r.pos, lvl, r.M)
             pf_, run0 = model.first_game(None, r.pos, tier, week1=k == 0)[0], 0
             lost = model.season_out(r.pos, tier, r.age) if k == 0 else 0.0
-            miss = None
+            miss, miss_n = None, None
             tag, on_team = status_then(r.pid, S, k + 1)
             if k > 0:
                 g = ds[(ds.player_id == r.pid) & (ds.week <= k)]
@@ -206,17 +206,18 @@ for S in range(2016, 2026):
                     run += 1
                 tier = model.tier_of(r.pos, lvl, r.M)
                 pf_ = model.first_game(None, r.pos, tier)[0]
-                if run:
-                    pf_, run0 = 1 - model.availability(r.pos, tier)['stay_out'][min(run, 5) - 1], run
-                miss = model.own_miss(r.pos, tier, [bool(played_w.get((r.pid, w))) for w in games])
+                if run:                                          # no tag now: cleared, mostly (model.back_game)
+                    pf_, run0 = model.back_game(r.pos, tier, run, ever=any(played_w.get((r.pid, w)) for w in games)), run
+                miss, miss_n = model.own_miss(r.pos, tier, [bool(played_w.get((r.pid, w))) for w in games], strength=True)
                 if miss is not None and not run:
                     pf_ = min(1.0, pf_ * (1 - miss) / (1 - model.availability(r.pos, tier)['miss_after_play']))
             if tag:                                              # the app's injury tag for the next game
                 pf_, run0 = model.first_game(tag, r.pos, tier)
-                lost = model.season_out_reserve(r.pos, tier) if k == 0 and tag == 'IR' else 0.0
-                miss = None
+                lost = ((model.season_out_reserve(r.pos, tier) if k == 0 else model.reserve_out_now(r.pos, tier))
+                        if tag == 'IR' else 0.0)
+                miss, miss_n = None, None
             players.append(Player(r.pid, r['name'], r.pos, r.nfl if on_team else '', int(r.owner), float(lvl), float(sd), tier,
-                                  pf_, run0, lost, miss=miss))
+                                  pf_, run0, lost, miss=miss, miss_n=miss_n))
         teams = []
         for t in range(NT):
             wn = sum((ACT[w - 1, t] > ACT[w - 1, y]) for w in range(1, k + 1) for x, y in sched[w] if x == t) + \
@@ -225,7 +226,9 @@ for S in range(2016, 2026):
                               pf=float(ACT[:k, t].sum())))
         season = Season(weeks=list(range(k + 1, 18)), reg_weeks=list(range(k + 1, REG + 1)),
                         schedule={w: sched[w] for w in range(k + 1, REG + 1)}, byes=byes, playoff_teams=NP, playoff_rounds=PO,
-                        final_week=max(max(w) for (y, _), w in tg.items() if y == S))
+                        final_week=max(max(w) for (y, _), w in tg.items() if y == S),
+                        pool={q: float(v) for q, v in R.groupby('pos').M.first().items()},
+                        swing_sd=model.season_swing(k))
         res = simulate(players, teams, SLOTS, season, n_sims=N_SIMS, seed=S * 100 + k)
         lo, hi = np.percentile(res.maxpf, [10, 90], axis=0)
         sp = res.slot_probs()

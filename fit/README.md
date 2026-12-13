@@ -11,35 +11,47 @@ python -I fit/backtest_league.py <data_dir> 2000
 python -I fit/backtest_next.py <data_dir> 1500
 git show 8402f93:maxpf/params.json > before.json        # the Nov 27 2026 model, for a paired comparison
 python -I fit/compare_models.py <data_dir> before.json 5 1500
+VERSIONS='{"old": ["before.json", false], "new": ["maxpf/params.json", true]}' python -I fit/backtest_pair.py <data_dir> 1000
+python -I fit/fit_sleeper.py <data_dir> <sleeper_dir> && python -I fit/fit_role.py <data_dir> <sleeper_dir>   # after fit_params
 ```
 
-## What was fitted (refined Nov 27 2026, availability Dec 12 2026; full output in fit_log.txt)
-**Preseason level** = recent seasons weighted by games (each older season counts about 0.33–0.53 as much), pulled
+## What was fitted (refined Nov 27 2026, availability Dec 12 2026, refit Dec 13 2026; full output in fit_log.txt)
+**Preseason level** = recent seasons weighted by games (each older season counts about 0.31–0.55 as much), pulled
 toward a low target by K0 "games", times an age factor. Held-out seasons, players with 4+ games:
 
 | | Last season's pts/game alone | Model | Typical miss (pts/g) |
 | --- | --- | --- | --- |
-| QB | 0.17 | 0.39 | 3.9 |
-| RB | 0.24 | 0.44 | 3.7 |
+| QB | 0.17 | 0.38 | 4.0 |
+| RB | 0.24 | 0.43 | 3.7 |
 | WR | 0.24 | 0.47 | 3.0 |
 | TE | 0.20 | 0.38 | 2.6 |
+
+- Fitted per game played since Dec 13 2026 (each player-season weighted by its games, every player with a game; before,
+  each player-season with 4+ games counted once). The simulator multiplies the level by the games a player plays, and
+  players who end up playing more score more (backups who take the job, starters who keep it), so per player-season
+  the level came up about 3% short in the games that count. Rosterable players, held out, points a game played ÷ level:
+  QB 1.032 → 1.007, RB 1.029 → 0.998, WR 1.030 → 1.016, TE 1.023 → 1.007; squared miss a game played −0.09 ± 0.17
+  (8 of 11 seasons better). The unweighted R² above dips by up to 0.015. The no-history target m rose (QB 0.26 → 0.44,
+  RB 0.28 → 0.40, TE 0.28 → 0.43): players with little history who get games are the ones who earned them. The
+  pull and decay barely moved, so in-season weights, uncertainty and the rest were refit on the new levels in the same
+  run (all within a few percent of before; fit_log.txt).
 
 - Pulling toward the position average with the strength that game-to-game noise implies did worse (WR 0.47 → 0.41)
   and overrated players with few recent games by 1.7–4.2 pts/g; the fitted pull is unbiased for them.
 - Age: a steady % change per year beat curves with 1–4 bends for RBs, WRs and TEs; QBs keep bends at 25 and 33.
-  Versus age 26: RB 0.93 at 28, 0.86 at 30, 0.79 at 32; WR 0.94 / 0.88 / 0.82; TE 0.97 / 0.94 / 0.91;
-  QB 1.37 at 22, 1.11 at 24, about 0.95–0.99 from 28 on.
+  Versus age 26: RB 0.93 at 28, 0.86 at 30, 0.79 at 32; WR 0.93 / 0.87 / 0.82; TE 0.97 / 0.94 / 0.92;
+  QB 1.25 at 22, 1.08 at 24, about 0.97–0.99 from 28 on.
 
 **In season** (refined Nov 27 2026). The level blends the preseason level with this season's games:
 `(n × this season + K × preseason level) / (n + K)`.
 - This season's rate leans partly on usage-based expected points (what a player's targets, carries and throws usually
-  produce, from ffopportunity), so touchdown luck counts for less. Weight on usage: QB 51%, RB 43%, WR 38%, TE 63%.
+  produce, from ffopportunity), so touchdown luck counts for less. Weight on usage: QB 50%, RB 44%, WR 39%, TE 64%.
 - Recent games count more: a game six games back counts half as much.
 - The preseason level counts as K games, fewer when it rests on little history: K = K1 × (W + W0) / (two full seasons
-  + W0), W = games behind it with older seasons discounted. K1: QB 6.7, RB 3.6, WR 5.8, TE 4.5; for QBs K is
+  + W0), W = games behind it with older seasons discounted. K1: QB 6.6, RB 3.4, WR 5.7, TE 4.6; for QBs K is
   proportional to history (a backup's preseason level counts for little). Rookies, whose preseason level comes from
-  their NFL draft slot, have their own K: QB 5.7, RB 2.9, WR 2.6, TE 3.7.
-- Not played yet once the season is under way: such players score 69% (tier 0), 78% (tier 1) and 96% (tier 2) of their
+  their NFL draft slot, have their own K: QB 5.8, RB 2.9, WR 2.6, TE 3.7.
+- Not played yet once the season is under way: such players score 67% (tier 0), 76% (tier 1) and 94% (tier 2) of their
   preseason level when they do play, so the level is marked down by that much.
 
 Held-out R² for points per game over the rest of the fantasy regular season (checkpoints after weeks 1–13 together;
@@ -52,6 +64,9 @@ in brackets after weeks 3 / 6 / 9 / 11):
 | WR | 0.499 [0.56 / 0.55 / 0.48 / 0.41] | 0.507 | 0.510 [0.58 / 0.55 / 0.48 / 0.42] |
 | TE | 0.427 [0.49 / 0.45 / 0.43 / 0.37] | 0.432 | 0.442 [0.52 / 0.47 / 0.44 / 0.38] |
 
+Refit Dec 13 2026 on the per-game-played preseason levels: QB 0.383, RB 0.528, WR 0.508, TE 0.441 (within 0.007 of
+the refined column; fit_log.txt).
+
 "Without usage data" is the fallback the app uses when the expected-points file can't be downloaded. Sleeper lists
 nflverse (GSIS) ids for only about a quarter of fantasy-relevant players, so the app matches players by GSIS id, then
 ESPN id, then name and birth date (`maxpf/usage.py`, Matcher): all 514 players with a 3+ point Sleeper projection in
@@ -63,30 +78,60 @@ Tested and not used: usage-based expected points in the preseason and next-seaso
 a half-life of 4 games instead of 6 (about the same).
 
 **Uncertainty** of a player's true level (sd, as a share of it), by tier, because stars' levels are steadier than
-depth players': QB 0.33 / 0.17 / 0.11, RB 0.37 / 0.31 / 0.20, WR 0.22 / 0.23 / 0.17, TE 0.29 / 0.29 / 0.18 (tiers
-0 / 1 / 2; one value per position before: 0.22, 0.33, 0.22, 0.28). Wider with less history. A rookie's level with his
-NFL draft slot known: QB 0.28, RB 0.52, WR 0.57, TE 0.35. In season the sd narrows as `sqrt(Ku / (Ku + n))`, with Ku
-(QB 8.5, RB 2.0, WR 2.9, TE 5.6) set so the predicted spread of rest-of-season points per game matches the real
-spread for starters (weeks 3 / 6 / 9 / 11, e.g. WR 0.19 / 0.17 / 0.15 / 0.14 predicted vs 0.18 / 0.16 / 0.18 / 0.18
+depth players': QB 0.29 / 0.17 / 0.13, RB 0.38 / 0.31 / 0.20, WR 0.25 / 0.23 / 0.17, TE 0.32 / 0.29 / 0.17 (tiers
+0 / 1 / 2, Dec 13 refit; one value per position before Nov 27: 0.22, 0.33, 0.22, 0.28). Wider with less history. A rookie's level with his
+NFL draft slot known: QB 0.30, RB 0.54, WR 0.59, TE 0.39. In season the sd narrows as `sqrt(Ku / (Ku + n))`, with Ku
+(QB 8.7, RB 2.2, WR 3.2, TE 5.9) set so the predicted spread of rest-of-season points per game matches the real
+spread for starters (weeks 3 / 6 / 9 / 11, e.g. WR 0.20 / 0.18 / 0.16 / 0.15 predicted vs 0.18 / 0.16 / 0.19 / 0.21
 real).
 
 **Availability** (refit Dec 12 2026, after the league replay showed rostered starters playing more games than the
 app expected; see "Availability refit" below), by position and tier (level vs the position average). Fitted on
 players a 12-team dynasty league would roster (top 48 QB / 108 RB / 120 WR / 48 TE).
-- Weekly chain: deep-bench players (tier 0) miss the next game 13–26% of the time after playing, starters 4–8%, in
+- Weekly chain: deep-bench players (tier 0) miss the next game 13–27% of the time after playing, starters 4–8%, in
   every week but the NFL's last. The last week is fitted on its own, because starters rest and the hurt are shut down:
-  the miss rate after a game played is 1.3× (tier 0), 2.2× (tier 1) and 3.5× (tier 2) the usual one, and a player
+  the miss rate after a game played is 1.2× (tier 0), 2.2× (tier 1) and 3.4× (tier 2) the usual one, and a player
   already out stays out 58–91% of the time.
-- Injury report: Out 0%, Doubtful 1%, Questionable 68%, not listed 85% (tier 0) to 97%. In week 1, not listed: 79%,
-  98% and 99.5% (deep-bench players are more often inactive then).
+- Players differ in how often they get hurt (Dec 13 2026): each simulated season draws a player's own miss rate after
+  a game played around his tier's (a Beta with 16 games' worth behind it, `model.miss_spread`). With one rate for
+  everyone, the chain under-counts the games of players who stay healthy (expected games fall off more slowly than
+  the rate rises), and healthy rostered players were projected 0.15–0.25 games short over the rest of a season.
+  Next season's projection keeps one fixed rate, because nextmodel's share of games is fitted to that.
+- Injury report: Out 0%, Doubtful 1%, Questionable 68%. Not listed, on a team and having played the team's last game
+  (since the evening of Dec 13 2026, by position): tier 0 90-93% (QBs 78%: backups), tier 1 98-99%, tier 2 99-100%.
+  Before, that rate counted players moved to a reserve list or cut as not listed: 85% (tier 0) to 97%. In week 1, not
+  listed: 78%, 97% and 99.5% (deep-bench players are more often inactive then).
 - Whole season lost (not retired), preseason, for players who start it healthy (on a team, no injury tag), positions
-  pooled: tier 0 1.3–4.7% by age, tier 1 0–1.1%, tier 2 0 (none of 219). Players who start it on a reserve list (IR,
-  PUP, suspended) get an extra chance on top of what the chain gives a player out long: 34%, 13% and 0 by tier.
-- In season, each player's own record: the miss rate after a game played is (16 × the tier's rate + misses after a
-  game played) / (16 + games played followed by another team game), so a player who keeps playing misses less than
-  the tier and one who has been in and out misses more. A game is a game with an nflverse stat line here and Sleeper's
-  games-played flag in the app; for starters the two agree within 2%, while Sleeper counts about 9% more games for
-  deep-bench players (special-teams snaps).
+  pooled: tier 0 1.6–5.9% by age, tier 1 0–1.1%, tier 2 0. Players who start it on a reserve list (IR, PUP,
+  suspended) get an extra chance on top of what the chain gives a player out long: 44%, 26% and 0 by tier. Both from
+  2016–2025 since Dec 13: nflverse's weekly rosters list only 78–87% of the players who played in week 1 as on a team
+  in 2012–2015 (99–100% from 2016), which put dozens of healthy 2015 players on reserve lists or on no team. The weekly
+  chain reads only games played and keeps every season.
+- In season, each player's own record: the miss rate after a game played is (16 × the tier's rate + w × misses after
+  a game played) / (16 + games played followed by another team game + w × those misses), so a player who keeps
+  playing misses less than the tier; each simulated season then draws his rate around that, with that many games'
+  worth behind it. w is 1 for the deep bench, whose misses are lost roles that last, and 0 for starters (tiers 1-2),
+  whose misses are injuries that heal: held out, a starter who had missed a game after playing one went on to miss at
+  the tier's rate, not the higher one w = 1 gave him (since the evening of Dec 13 2026; before, w = 1 for everyone).
+- In season, a player with no injury tag who missed his team's last games (the evening of Dec 13 2026, "Players on a
+  team with no injury tag" below): his chance of playing the next one is fitted on such players, by position, tier, 1,
+  2 or 3+ games missed and whether he has played that season (`model.back_game`, `return_play`). Tier 1 back from one
+  game: receivers and tight ends 90-93%, backs 68%, QBs 49%; tier 2 about 97%. The chain's chance of coming back,
+  fitted on everyone who missed a game (most of them hurt and listed), said 28-47%. And a player on a reserve list in
+  season plays no more games that season, beyond what the chain gives a player out long, 53% / 38% / 24% of the time by
+  tier (`model.reserve_out_now`); the chain alone had them playing about twice the games they did.
+- A game is a game with a stat line (a throw, carry, target, return, tackle or penalty), in the fit (nflverse) and in
+  the app (`scoring.stat_line` on Sleeper's weekly stats) since Dec 13; Sleeper's games-played flag also counts special-teams-only games, 18% more games for QBs, RBs, WRs and TEs
+  in 2020–2025 (40% for TEs), nearly all of them deep-bench players.
+
+**Season-wide swing in scoring** (Dec 13 2026, fit_params.py, same run): some seasons score more than others across
+the whole NFL (points a game played ÷ level, held out, 0.95 in 2017 and 2023, 1.13 in 2018), which moves every team
+together. Measured on players a lineup might use (level at least half the position average) as the spread across
+seasons of log(points scored ÷ projected), less the spread the players' own luck gives (bootstrap within each season):
+4.4% preseason, 2.5% after week 3, 1.2% after week 6, 0 after week 9, 2.1% after week 11 (noisy). Fitted as
+sd0 × K / (K + weeks played): sd0 0.044, K 2.8 weeks. Each simulated season draws one factor with mean 1 on every QB,
+RB, WR and TE's level (`Season.swing_sd`, `model.season_swing`; next season uses sd0), so it widens the MaxPF ranges
+without moving their middle or the pick odds.
 
 **Next season** (fit_params.py, same run):
 - Chance of no games next season, retirement included, by position, tier and age. Deep bench (tier 0) at 33+: QB 42%,
@@ -115,7 +160,26 @@ and after the refit, both with the app's information:
 | Old app's structure: inside its 80% range | 28% | | | |
 
 Per league, the squared miss fell by 5,399 ± 5,870 preseason (8 of 10 seasons), 821 ± 1,180 after week 6 (9 of 10),
-123 ± 352 after week 9 (7 of 10) and 26 ± 116 after week 11 (4 of 10); ± two standard errors. The preseason ranking
+123 ± 352 after week 9 (7 of 10) and 26 ± 116 after week 11 (4 of 10); ± two standard errors.
+
+Dec 13 2026: the adding-up and deep-bench games fix (games by stat line, scatter tables by level that average 1 as
+drawn, levels per game played, each player's own injury rate drawn per season, the season-wide swing; replay/README.md).
+The same leagues projected by both models (`backtest_pair.py`, 1,000 simulations each):
+
+| | Preseason | After wk 6 | After wk 9 | After wk 11 |
+| --- | --- | --- | --- | --- |
+| Bias in final MaxPF | −30 → −26 | −12 → −23 | 0 → −9 | 0 → −7 |
+| Typical miss | 196 → 194 | 101 → 104 | 69.9 → 69.9 | 47.3 → 47.3 |
+| Squared miss, new − old | −911 ± 2,080 | +464 ± 533 | +2 ± 187 | −7 ± 140 |
+| Real result inside the 80% range | 83% → 79% | 83% → 77% | 84% → 78% | 88% → 78% |
+| Draft-slot log score | −2.419 → −2.425 | −1.831 → −1.812 | −1.689 → −1.691 | −1.491 → −1.493 |
+
+The Dec 12 numbers rested on offsetting errors: scatter tables that averaged above 1 as drawn (+82 a team preseason,
++42 after week 6) against too few games and too low a level. Now each piece is right held out and the ranges match
+the spread within a season (implied sd 0.099 / 0.053 / 0.037 / 0.026 of MaxPF against a real 0.098 / 0.054 / 0.039 /
+0.026), and with the season-wide swing above they hold 77-79% (73-77% without it). Pick and playoff odds didn't
+move: the draft ranks teams against each other. In season MaxPF still ran short on games (about −24 a team after week 6),
+which the next fix takes most of; see "Players on a team with no injury tag" below. The preseason ranking
 can't be judged here, because a snake draft makes the teams nearly equal. The pick and playoff odds are close to
 calibrated: in `compare_models.py`'s 50 leagues after week 9, teams given about 60% or 80% for a top-3 pick got one 59%
 and 83% of the time, and teams given about 40% or 60% for the playoffs made it 42% and 64% (Nov 27 model).
@@ -131,6 +195,13 @@ the time (71% and 75% before), with the odds unchanged within noise. Real drafts
 year, so it's a setting in the app, `main.py` and the hub's config). Then Sleeper before week 1 and QB roles (below):
 preseason −70 → −48 (−51 with the role values fitted on 2020-2022 only, before any replayed season), the real total
 inside the 80% range 77% → 81%.
+Split by source (Dec 13, `replay_split.py`): fed every player's real weekly points, the engine's adding-up equals the
+kept-roster MaxPF exactly; nearly all the squared miss is the players' projections (games and points a game) and roster
+moves; the adding-up runs about 3 points a team-week high (scatter tables that average 2-6% above 1 for deep-bench
+players as drawn, and simulated weeks that scatter more than real ones), offsetting part of the games shortfall.
+Then the adding-up and deep-bench games fix (Dec 13, above and replay/README.md): kept-roster bias −48 → −13
+preseason, −33 → −21 after week 6, 0 after week 9; mean absolute miss and slot log score better at every checkpoint;
+the real total inside the 80% range 81% preseason and 77-85% in season.
 
 ## Availability refit (Dec 12 2026; `fit_params.py`, `availability_heldout.csv.gz`)
 The replay traced the shortfall to three things in the availability fit:
@@ -154,9 +225,63 @@ Held out one season at a time (2015-2025, every player in the fit's population w
 
 Every group in the preseason table moved toward zero except two small ones: tier-1 players listed on the week-1 report
 (n = 51, +0.39 → +0.62 games) and tier-1 players on a reserve list (n = 46, −0.05 → −0.42). The other fitted numbers
-are unchanged: a full rerun on Dec 12 moved them only in the third or fourth digit (newer nflverse files), so
-params.json keeps the Nov 27 values for them and fit_log.txt keeps that run's output above its availability part. The
-backtest and the replay above show the refit in the whole engine.
+were unchanged then: a full rerun on Dec 12 moved them only in the third or fourth digit (newer nflverse files), so
+params.json kept the Nov 27 values for them. Since Dec 13 everything comes from one full run (fit_log.txt), because
+the level is now fitted per game played and the in-season weights rest on it. The backtest and the replay above show
+the refit in the whole engine.
+
+## Players on a team with no injury tag (the evening of Dec 13 2026; `fit_params.py`, `availability_heldout.csv.gz`)
+Colin asked whether in season MaxPF was still consistently low. After week 6 it was: −24 a team, low in 8 of 10
+simulated seasons and in all four replayed ones. Real games swapped in for one group of players at a time (on the
+same simulated seasons) put it on games of players with no injury tag: those who had missed their team's last games
+(+7 a team), those who had missed one earlier and played since (+7), and those who never missed (+13, noisy), with
+players on a reserve list the other way (−7: projected to play about twice the games they did). Three causes:
+1. **A player with no tag coming back from a miss was given the chain's chance of coming back**, which is fitted on
+   everyone who missed a game, most of them hurt and on the injury report. One with no tag has been cleared: tier-1
+   receivers and tight ends back from one game missed played the next 90-93% of the time, backs 68%, QBs 49% (benched
+   starters), tier 2 about 97%, where the chain gave 28-47%. Now `return_play` gives the chance by position, tier, 1, 2
+   or 3+ games missed and whether he has played that season (one who hasn't is mostly a backup kept inactive: 12-44%).
+   Cells under 30 take the position's tier over all runs, then all positions, then the tier below.
+2. **The healthy chance of playing the next game counted players moved to a reserve list or cut as not listed** (the
+   injury report doesn't list them; the app gives them a tag). Fitted on players on a team who played the team's last
+   game, by position: tier 0 90-93% (QBs 78%), tier 1 98-99%, tier 2 99-100%, where it was 85% / 95% / 97%.
+3. **The own record counted every miss after a game played.** In 2016-2025, a starter who had missed a game after
+   playing one went on to miss at the tier's rate (tier 1, no tag, the rest of the season: 5.6% of games after a game
+   played with one miss behind him, 5.7% with none), while a deep-bench player's misses last (lost roles: 16% against
+   10%). A miss now counts 0 for starters and 1 for the deep bench (chosen
+   from 0, 0.25, 0.5 and 1 on held-out squared miss, one weight for tier 0 and one for tiers 1-2).
+And the other way: **a player on a reserve list in season** gets a chance of no more games that season beyond what the
+chain gives one out long, 53% / 38% / 24% by tier (`reserve_out_now`), set so the two together give the games such
+players played (2016-2025, from week 2 on), as the preseason one does.
+
+Held out one season at a time (fit_log.txt), games over the weeks left to 14, expected minus played:
+
+| | Before → now | Squared miss, now − before | Seasons better |
+| --- | --- | --- | --- |
+| After week 6, tier rates (healthy / reserve list) | −0.06 overall; healthy −0.21 / −0.16 / −0.23 → −0.03 / +0.01 / −0.05 by tier; reserve +0.98 / +0.91 / +0.60 → −0.09 / +0.16 / +0.02 | −0.187 ± 0.064 | 9 of 10 |
+| Own record after weeks 3, 6, 9 (no tag) | −0.08 → +0.10; missed earlier −0.13 / −0.46 → −0.02 / +0.10 (deep bench / starters), on a run of misses +0.27 / −1.38 → +0.45 / −0.02 | −0.150 ± 0.056 | 10 of 10 |
+
+The deep bench on a run of misses runs +0.45 games high: mostly players who haven't played all season (backups kept
+inactive), whom the chain brings back after the first game too readily. They rarely make a lineup.
+
+The whole engine on 40 simulated leagues (`backtest_pair.py` with `REPS=4`: each season's league as above plus three
+drafted with managers disagreeing, 1,000 simulations each), the same leagues projected by both:
+
+| | Preseason | After wk 6 | After wk 9 | After wk 11 |
+| --- | --- | --- | --- | --- |
+| Bias in final MaxPF | −25 → −25 | −23 → −12 | −10 → +3 | −7 → +2 |
+| Seasons low (of 10) | | 8 → 7 | 7 → 4 | 6 → 4 |
+| Typical miss | 194 → 194 | 108 → 106 | 67.6 → 67.0 | 45.2 → 44.9 |
+| Squared miss, now − before (2 se over seasons) | 0 | −547 ± 385 | −91 ± 289 | −25 ± 145 |
+| Real result inside the 80% range | 82% | 75% → 76% | 79% → 78% | 83% → 82% |
+| Draft-slot log score, now − before | 0 | −0.011 ± 0.015 | 0.000 ± 0.017 | 0.000 ± 0.012 |
+| Top-3 pick Brier / playoff Brier, now − before | 0 | +0.0023 ± 0.0024 / −0.0017 ± 0.0019 | −0.0005 / +0.0005 | +0.0015 ± 0.0013 / −0.0010 ± 0.0013 |
+
+On the ten leagues alone (one per season) the slot log score after week 9 came out −0.040 ± 0.016, which is why the
+other 30 were added: with them it is 0.000. What's left after week 6 (−12, 7 of 10 seasons low, not distinguishable
+from zero): rookies' games (about +5 a team with their real games in; rookies aren't in the availability fit, which
+needs an NFL past) and deep-bench players who never miss (these leagues have no Sleeper projections, so their deep
+bench runs on tiers alone; the app gives tier-0 backs, receivers and tight ends Sleeper's role).
 
 ## Before and after the Nov 27 2026 refinement (`compare_models.py`)
 The same 50 simulated leagues (five per season, 2016–2025, managers disagreeing a little in the draft), projected by
@@ -530,6 +655,50 @@ leagues and seeds as above, held-out inputs, end of season):
 
 Per league, final against current (mean +- 2 se): squared MaxPF miss -2,624 +- 1,379, rank correlation +0.024 +- 0.036,
 slot log score +0.021 +- 0.018, top-3 Brier -0.0040 +- 0.0044.
+
+**Fitted per game played (Dec 13, 2026; `next_pergame_check.py`, `next_pergame_check.txt`).** The simulator multiplies
+next season's level by the games a player plays, as it does in season, so the level is now fitted the way the in-season
+one is (`levels.py`): every player-season with a game the season after, weighted by its games (capped at 17), for the
+form (`next_fair.lev_fit`), the boosted level, and the blend weights (`next_fair_stage2.fit_w`, `fit_next.py`), at every
+cut. `NEXT_PER_GAME=0` fits the version before. Fitted on the player-season average (4+ games, each once), the level ran
+short in the games that count, because the players who play more score more a game. Held out, after the season, roster
+rows:
+
+| | All | QB | RB | WR | TE |
+| --- | --- | --- | --- | --- | --- |
+| Points a game played ÷ level | 1.031 → 1.009 | 1.031 → 1.006 | 1.043 → 1.012 | 1.021 → 1.005 | 1.038 → 1.022 |
+| Season points (level × expected games) ÷ scored | 0.962 → 0.984 | 0.955 → 0.980 | 0.955 → 0.985 | 0.976 → 0.992 | 0.952 → 0.967 |
+
+At the in-season cuts (before week 1, after weeks 3 to 15) points a game played ÷ level is now 1.004-1.016. The
+typical miss in a player's season points is the same (60.8 → 60.9; squared miss +11 ± 22 by season). This mattered
+once the scatter tables were fixed (Dec 13, "Whole-engine check" below): the old tables added 2-6% to everyone, which had
+covered for it. The whole engine (`backtest_next_fair.py`, version `final`, the same 90 leagues, held-out inputs):
+
+| Version | Bias | MaxPF miss | Inside 80% range | Rank corr in league | Draft slot log score | Top-3 Brier |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dec 12 engine | -29.0 | 198.2 | 80.5% | 0.432 | -2.402 | 0.1675 |
+| Dec 13 engine, the level as before | -71.1 | 209.0 | 77.4% | 0.412 | -2.410 | 0.1641 |
+| Dec 13 engine, the level per game played | -43.0 | 200.9 | 80.0% | 0.416 | -2.409 | 0.1650 |
+
+On the same rosters, per game played against before: bias +28.2 ± 0.6, squared miss -3,302 ± 1,138, inside the 80%
+range +2.6 ± 1.5 points, rank correlation, slot log score and top-3 Brier the same (+0.004 ± 0.013, +0.001 ± 0.007,
++0.001 ± 0.001). Against the Dec 12 engine (each engine drafts its own leagues, so paired by season and seed only): bias
+-14 ± 4, everything else within noise (squared miss +1,093 ± 3,862).
+
+**Where the -43 comes from** (Dec 13; oracle versions of `backtest_next_fair.py`, `next_pergame_check.txt`). By the
+season projected it runs +49 to -251: 2018 alone is -251 (real MaxPF 14% above the projection; it's the season that
+scored 13% above the levels across the NFL, "Season-wide swing" above), and the other eight average -17 (about 1%).
+Over the nine seasons that's -43 ± 63 (two standard errors), so it isn't a bias the data can tell from zero (the Dec 12
+engine: -29 ± 65). Putting next season's truth in, piece by piece: each veteran's real points a game and real games
+-6 (the adding-up then misses by 6, and by 2 with the rookies' real seasons too); real points a game alone -52, real
+games alone -38; for each position's top 24 alone -18, QBs alone -36, everyone but QBs -13. Neither piece alone closes
+it because players who score above their projection also play more games: among top-24 players by projection with 4+
+games, log(points a game ÷ level) rises 2.8% for each game played above expectation (the simulation, drawing the level
+and the games independently, gives 0.3%). Tying the two together in the simulation (each season's share of games moved
+with the level draw, the level per game played kept) left the average where it was (+0.8), the odds the same and the
+80% range over-covering (82.6%), so it isn't used. Recalibrating expected games by position on the other seasons
+(isotonic or linear) made the games miss worse in 9 of 11 seasons, so top-24 QBs' games running 3.4% short (every cut)
+isn't corrected either.
 
 **Run time** (`maxpf/nextmodel.py`): the same nflverse files (weekly stats, ffopportunity expected points, the schedule,
 the players file; CSV) for this season so far and the two before, and OverTheCap contracts (parquet only, so pyarrow).

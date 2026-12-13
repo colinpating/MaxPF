@@ -1,22 +1,38 @@
-Second-year factor (held-out seasons): QB 1.054 (year-2 R2 -0.65 -> -0.60; all R2 0.393 -> 0.394), RB 1.003 (year-2 R2 0.42 -> 0.39; all R2 0.439 -> 0.433), WR 1.048 (year-2 R2 0.34 -> 0.32; all R2 0.467 -> 0.466), TE 1.064 (year-2 R2 0.06 -> 0.03; all R2 0.379 -> 0.376)
+Second-year factor (held-out seasons): QB 1.037 (year-2 R2 -0.38 -> -0.37; all R2 0.376 -> 0.377), RB 0.972 (year-2 R2 0.41 -> 0.38; all R2 0.434 -> 0.430), WR 1.029 (year-2 R2 0.34 -> 0.32; all R2 0.465 -> 0.463), TE 1.047 (year-2 R2 0.07 -> 0.03; all R2 0.378 -> 0.374)
 Preseason level, held-out seasons 2015-2025 (players with 4+ games in the target season)
 pos   n  R2 last season  R2 model  typical miss      d  K0    m
- QB 328           0.173     0.393          3.91 0.5293 9.9 0.26
- RB 592           0.238     0.439          3.72 0.3748 4.5 0.28
- WR 744           0.237     0.467          3.00 0.5271 2.6 0.10
- TE 325           0.202     0.379          2.56 0.3328 2.6 0.28
+ QB 328           0.173     0.376          3.97 0.5504 9.3 0.44
+ RB 592           0.238     0.434          3.73 0.3857 4.4 0.40
+ WR 744           0.237     0.465          3.01 0.5426 2.3 0.10
+ TE 325           0.202     0.378          2.56 0.3084 2.9 0.43
 
-Weekly scatter (points / level) by position and tier: share of near-zero games, 90th percentile, sd
-  QB tier 0: n=1663 zero 9% p90 1.97 sd 1.04 mean 1.07 | tier 1: n=4089 zero 1% p90 1.60 sd 0.45 mean 1.01 | tier 2: n=1021 zero 0% p90 1.48 sd 0.37 mean 1.01
-  RB tier 0: n=10432 zero 17% p90 2.56 sd 1.42 mean 1.10 | tier 1: n=3886 zero 2% p90 1.99 sd 0.72 mean 1.04 | tier 2: n=3163 zero 1% p90 1.75 sd 0.54 mean 1.02
-  WR tier 0: n=17235 zero 22% p90 2.54 sd 1.43 mean 1.09 | tier 1: n=6698 zero 3% p90 1.96 sd 0.71 mean 1.03 | tier 2: n=3384 zero 1% p90 1.81 sd 0.59 mean 1.02
-  TE tier 0: n=9259 zero 22% p90 2.57 sd 1.44 mean 1.10 | tier 1: n=2779 zero 3% p90 2.08 sd 0.78 mean 1.04 | tier 2: n=1373 zero 2% p90 1.93 sd 0.66 mean 1.03
+Preseason level per game played (used) against per player-season (until Dec 13, 2026): rosterable players, weeks 1-14, held-out seasons
+               points a game played / level  squared miss a game played  R2 per player (4+ games)
+QB per player                         1.032                      14.662                     0.339
+   per game                           1.007                      14.249                     0.343
+RB per player                         1.029                      14.791                     0.440
+   per game                           0.998                      14.764                     0.435
+WR per player                         1.030                       9.387                     0.445
+   per game                           1.016                       9.342                     0.445
+TE per player                         1.023                       6.726                     0.378
+   per game                           1.007                       6.730                     0.376
+  squared miss a game played, per game - per player: -0.092 +- 0.167 (2 se over seasons), better in 8 of 11 seasons; points a game played / level by season (per player -> per game): 2015 1.05->1.03, 2016 1.05->1.03, 2017 0.96->0.95, 2018 1.16->1.13, 2019 1.05->1.03, 2020 1.05->1.03, 2021 1.00->0.98, 2022 0.98->0.97, 2023 0.97->0.95, 2024 1.04->1.02, 2025 1.01->0.99
+
+Weekly scatter (points / level), sd as the simulator draws it: plain quantiles -> end steps fixed -> leave-one-out noise out; by tier, then by level / position average (r)
+  QB tier 0: n=1663 sd 1.21 -> 0.90 -> 0.90 (kept) | tier 1: n=4089 sd 0.44 -> 0.44 -> 0.44 | tier 2: n=1021 sd 0.37 -> 0.37 -> 0.37
+    r 0.41: n=420 sd 1.54 zero 23% (kept) | r 0.71: n=1243 sd 0.59 zero 6% | r 0.90: n=2068 sd 0.45 zero 2% | r 1.08: n=2021 sd 0.43 zero 1% | r 1.32: n=1021 sd 0.37 zero 0%
+  RB tier 0: n=10432 sd 1.45 -> 1.28 -> 1.20 | tier 1: n=3886 sd 0.77 -> 0.69 -> 0.69 | tier 2: n=3163 sd 0.54 -> 0.53 -> 0.53
+    r 0.16: n=3494 sd 1.49 zero 32% | r 0.37: n=2029 sd 1.17 zero 16% | r 0.52: n=2218 sd 1.01 zero 12% | r 0.68: n=2087 sd 0.79 zero 7% | r 0.82: n=1662 sd 0.77 zero 5% | r 1.00: n=1913 sd 0.66 zero 3% | r 1.21: n=2091 sd 0.57 zero 2% | r 1.64: n=1987 sd 0.51 zero 1%
+  WR tier 0: n=17235 sd 1.58 -> 1.29 -> 1.21 | tier 1: n=6698 sd 0.72 -> 0.69 -> 0.67 | tier 2: n=3384 sd 0.58 -> 0.57 -> 0.57
+    r 0.15: n=5341 sd 1.57 zero 44% | r 0.37: n=3938 sd 1.12 zero 20% | r 0.52: n=4002 sd 0.91 zero 10% | r 0.67: n=3090 sd 0.82 zero 7% | r 0.83: n=2973 sd 0.72 zero 5% | r 1.00: n=3362 sd 0.67 zero 3% | r 1.22: n=2924 sd 0.59 zero 3% | r 1.56: n=1687 sd 0.54 zero 1%
+  TE tier 0: n=9259 sd 1.96 -> 1.27 -> 1.19 | tier 1: n=2779 sd 0.75 -> 0.75 -> 0.73 | tier 2: n=1373 sd 0.64 -> 0.64 -> 0.62
+    r 0.18: n=2782 sd 1.46 zero 41% | r 0.38: n=2470 sd 1.24 zero 20% | r 0.52: n=1871 sd 0.94 zero 13% | r 0.68: n=1725 sd 0.94 zero 8% | r 0.82: n=1189 sd 0.84 zero 5% (kept) | r 1.00: n=1553 sd 0.71 zero 4% | r 1.20: n=879 sd 0.68 zero 4% | r 1.57: n=942 sd 0.62 zero 2%
 
 Preseason level uncertainty (sd as a share of the level), after game-to-game noise, by tier 0 / 1 / 2:
-  QB: 0.33 / 0.17 / 0.11  (one value for all tiers: 0.22; n = 82 / 222 / 24)
-  RB: 0.37 / 0.31 / 0.20  (one value for all tiers: 0.33; n = 292 / 211 / 89)
-  WR: 0.22 / 0.23 / 0.17  (one value for all tiers: 0.22; n = 312 / 344 / 88)
-  TE: 0.29 / 0.29 / 0.18  (one value for all tiers: 0.28; n = 144 / 143 / 38)
+  QB: 0.29 / 0.17 / 0.13  (one value for all tiers: 0.21; n = 68 / 235 / 25)
+  RB: 0.38 / 0.31 / 0.20  (one value for all tiers: 0.33; n = 269 / 222 / 101)
+  WR: 0.25 / 0.23 / 0.17  (one value for all tiers: 0.23; n = 304 / 337 / 103)
+  TE: 0.32 / 0.29 / 0.17  (one value for all tiers: 0.29; n = 139 / 144 / 42)
 
 Rookie level (rounds 1-3) as a share of the pool average: mean, sd, n
   QB: 0.71, sd 0.32, n 59
@@ -27,100 +43,135 @@ Rookie level (rounds 1-3) as a share of the pool average: mean, sd, n
 Rookie year by NFL draft pick: level as a share of the pool average (those who played), and chance of no games
   QB 1-10: 0.86, no games 4% (n=28)  11-32: 0.80, no games 8% (n=13)  33-64: 0.68, no games 20% (n=10)  65-100: 0.53, no games 28% (n=18)  101-150: 0.53, no games 38% (n=26)  151-299: 0.50, no games 69% (n=52)
   RB 1-10: 1.50, no games 3% (n=7)  11-32: 1.06, no games 3% (n=10)  33-64: 0.94, no games 3% (n=32)  65-100: 0.70, no games 3% (n=37)  101-150: 0.50, no games 8% (n=72)  151-299: 0.36, no games 21% (n=127)
-  WR 1-10: 0.95, no games 3% (n=17)  11-32: 0.84, no games 3% (n=37)  33-64: 0.64, no games 3% (n=62)  65-100: 0.48, no games 6% (n=54)  101-150: 0.35, no games 7% (n=70)  151-299: 0.31, no games 33% (n=165)
-  TE 1-10: 0.91, no games 0% (n=4)  11-32: 0.91, no games 0% (n=10)  33-64: 0.61, no games 4% (n=28)  65-100: 0.50, no games 11% (n=28)  101-150: 0.46, no games 12% (n=49)  151-299: 0.39, no games 42% (n=74)
+  WR 1-10: 0.95, no games 3% (n=17)  11-32: 0.84, no games 3% (n=37)  33-64: 0.64, no games 3% (n=62)  65-100: 0.48, no games 6% (n=54)  101-150: 0.35, no games 8% (n=71)  151-299: 0.31, no games 34% (n=166)
+  TE 1-10: 0.91, no games 0% (n=4)  11-32: 0.91, no games 0% (n=10)  33-64: 0.61, no games 4% (n=28)  65-100: 0.50, no games 11% (n=28)  101-150: 0.46, no games 11% (n=48)  151-299: 0.39, no games 42% (n=74)
 
-In season, not played yet once the season is under way: they score 0.69 (tier 0, n=304), 0.78 (tier 1, n=64), 0.96 (tier 2, n=15) of their preseason level when they play
+In season, not played yet once the season is under way: they score 0.67 (tier 0, n=295), 0.76 (tier 1, n=72), 0.94 (tier 2, n=16) of their preseason level when they play
 In season: held-out R2 for the rest of the season (weeks k+1 to 14), checkpoints 1-13 together and at 3/6/9/11
-  QB before: preseason level as K1 games  R2 0.345 [3: 0.405 6: 0.379 9: 0.346 11: 0.219]  K1 7.15
-  QB no usage data (fallback)             R2 0.383 [3: 0.449 6: 0.428 9: 0.381 11: 0.247]  K1 9.10, Kr 7.10, W0 0.50
-  QB new                                  R2 0.390 [3: 0.462 6: 0.440 9: 0.382 11: 0.256]  K1 6.68, Kr 5.74, W0 0.50, alpha 0.49
-  RB before: preseason level as K1 games  R2 0.508 [3: 0.530 6: 0.546 9: 0.498 11: 0.423]  K1 4.19
-  RB no usage data (fallback)             R2 0.524 [3: 0.554 6: 0.561 9: 0.512 11: 0.436]  K1 5.02, Kr 4.01, W0 13.26
-  RB new                                  R2 0.530 [3: 0.563 6: 0.567 9: 0.516 11: 0.442]  K1 3.56, Kr 2.86, W0 12.74, alpha 0.57
-  WR before: preseason level as K1 games  R2 0.499 [3: 0.558 6: 0.546 9: 0.479 11: 0.413]  K1 6.07
-  WR no usage data (fallback)             R2 0.507 [3: 0.571 6: 0.550 9: 0.482 11: 0.423]  K1 7.92, Kr 3.55, W0 12.33
-  WR new                                  R2 0.510 [3: 0.577 6: 0.553 9: 0.483 11: 0.420]  K1 5.78, Kr 2.59, W0 13.28, alpha 0.62
-  TE before: preseason level as K1 games  R2 0.427 [3: 0.489 6: 0.448 9: 0.429 11: 0.368]  K1 6.22
-  TE no usage data (fallback)             R2 0.432 [3: 0.500 6: 0.450 9: 0.430 11: 0.368]  K1 6.96, Kr 6.02, W0 40.03
-  TE new                                  R2 0.442 [3: 0.517 6: 0.467 9: 0.435 11: 0.375]  K1 4.52, Kr 3.74, W0 49.24, alpha 0.37
+  QB before: preseason level as K1 games  R2 0.329 [3: 0.385 6: 0.364 9: 0.328 11: 0.207]  K1 7.30
+  QB no usage data (fallback)             R2 0.376 [3: 0.448 6: 0.424 9: 0.371 11: 0.237]  K1 9.05, Kr 7.09, W0 0.50
+  QB new                                  R2 0.383 [3: 0.459 6: 0.435 9: 0.372 11: 0.247]  K1 6.55, Kr 5.75, W0 0.50, alpha 0.50
+  RB before: preseason level as K1 games  R2 0.505 [3: 0.527 6: 0.542 9: 0.495 11: 0.421]  K1 4.14
+  RB no usage data (fallback)             R2 0.522 [3: 0.554 6: 0.559 9: 0.510 11: 0.435]  K1 4.88, Kr 4.01, W0 15.88
+  RB new                                  R2 0.528 [3: 0.563 6: 0.566 9: 0.514 11: 0.441]  K1 3.41, Kr 2.85, W0 16.44, alpha 0.56
+  WR before: preseason level as K1 games  R2 0.498 [3: 0.556 6: 0.544 9: 0.478 11: 0.413]  K1 6.05
+  WR no usage data (fallback)             R2 0.505 [3: 0.569 6: 0.547 9: 0.481 11: 0.423]  K1 7.85, Kr 3.55, W0 14.05
+  WR new                                  R2 0.508 [3: 0.575 6: 0.551 9: 0.483 11: 0.419]  K1 5.68, Kr 2.59, W0 15.57, alpha 0.61
+  TE before: preseason level as K1 games  R2 0.426 [3: 0.488 6: 0.446 9: 0.428 11: 0.369]  K1 6.21
+  TE no usage data (fallback)             R2 0.431 [3: 0.500 6: 0.448 9: 0.429 11: 0.369]  K1 7.03, Kr 6.02, W0 33.40
+  TE new                                  R2 0.441 [3: 0.516 6: 0.466 9: 0.434 11: 0.375]  K1 4.58, Kr 3.74, W0 34.63, alpha 0.36
 
-Rookie level uncertainty with the NFL draft slot known: QB 0.28, RB 0.52, WR 0.57, TE 0.35
+Rookie level uncertainty with the NFL draft slot known: QB 0.30, RB 0.54, WR 0.59, TE 0.39
 In-season narrowing of the level uncertainty (Ku games); predicted vs real spread at weeks 3 / 6 / 9 / 11, tiers 1-2:
-  QB: Ku 8.5; 0.17 vs 0.18 | 0.16 vs 0.14 | 0.15 vs 0.12 | 0.14 vs 0.12
-  RB: Ku 2.0; 0.23 vs 0.25 | 0.19 vs 0.21 | 0.17 vs 0.21 | 0.16 vs 0.17
-  WR: Ku 2.9; 0.19 vs 0.18 | 0.17 vs 0.16 | 0.15 vs 0.18 | 0.14 vs 0.18
-  TE: Ku 5.6; 0.25 vs 0.24 | 0.22 vs 0.20 | 0.20 vs 0.16 | 0.19 vs 0.24
+  QB: Ku 8.7; 0.17 vs 0.17 | 0.15 vs 0.14 | 0.15 vs 0.12 | 0.14 vs 0.13
+  RB: Ku 2.2; 0.23 vs 0.24 | 0.20 vs 0.21 | 0.18 vs 0.23 | 0.16 vs 0.18
+  WR: Ku 3.2; 0.20 vs 0.18 | 0.18 vs 0.16 | 0.16 vs 0.19 | 0.15 vs 0.21
+  TE: Ku 5.9; 0.26 vs 0.24 | 0.23 vs 0.21 | 0.21 vs 0.17 | 0.20 vs 0.26
 
-Availability, held out one season at a time (players a deep dynasty league would roster who were on a team at the checkpoint): games in weeks 1-14 (preseason) and 7-14 (after week 6), expected minus played
+Season-wide swing in scoring, held out (log of points scored / projected, players a lineup might use): sd across seasons, of which sampling, net; by checkpoint
+  preseason: 0.050, sampling 0.024, net 0.044 (fitted 0.044); by season 1.03 1.03 0.95 1.13 1.03 1.03 0.98 0.97 0.95 1.02 0.99
+  after week 3: 0.034, sampling 0.023, net 0.025 (fitted 0.021); by season 1.02 1.02 0.97 1.09 1.02 1.02 0.99 0.98 0.98 1.06 1.03
+  after week 6: 0.027, sampling 0.025, net 0.011 (fitted 0.014); by season 1.01 1.00 0.98 1.02 1.01 1.00 0.94 0.97 1.02 1.03 1.00
+  after week 9: 0.028, sampling 0.029, net 0.000 (fitted 0.010); by season 0.99 0.99 0.99 1.00 0.99 0.99 0.94 0.97 1.02 1.03 0.94
+  after week 11: 0.040, sampling 0.034, net 0.020 (fitted 0.009); by season 1.05 0.96 1.00 1.00 0.97 1.02 1.00 0.97 1.05 1.07 0.94
+  sd_k = 0.044 x K / (K + k), K = 2.7 weeks
+
+Seasons whose weekly rosters list 95%+ of week-1 players as on a team (used for roster status): 2016-2025; left out 2015 (78%)
+
+In season, own miss rate shrunk toward the tier by A games (held-out seasons; healthy players on a team after weeks 3, 6, 9; n=6396): tier rate alone: bias -0.208 games, squared miss 3.765. Fixed: that rate in every simulated season (until Dec 13, 2026); drawn: each season draws the player's own rate around it, a Beta with A games' worth plus his record behind it (players differ in how often they get hurt)
+  A=4: fixed: bias +0.003, squared miss +0.0751 +- 0.1326 (4 of 10 seasons better) | drawn: bias +0.112, squared miss +0.0958 +- 0.1423 (4 of 10 seasons better)
+  A=8: fixed: bias -0.075, squared miss -0.0396 +- 0.0834 (5 of 10 seasons better) | drawn: bias +0.005, squared miss -0.0457 +- 0.0933 (5 of 10 seasons better)
+  A=16: fixed: bias -0.131, squared miss -0.0620 +- 0.0482 (7 of 10 seasons better) | drawn: bias -0.079, squared miss -0.0763 +- 0.0559 (7 of 10 seasons better)
+  A=32: fixed: bias -0.166, squared miss -0.0481 +- 0.0263 (9 of 10 seasons better) | drawn: bias -0.136, squared miss -0.0604 +- 0.0311 (10 of 10 seasons better)
+  A=64: fixed: bias -0.186, squared miss -0.0297 +- 0.0138 (10 of 10 seasons better) | drawn: bias -0.170, squared miss -0.0377 +- 0.0165 (10 of 10 seasons better)
+  used: A = 16 (drawn)
+
+In season, the next game for players with no tag from players on a team (cleared), and a miss in the own record counting a weight (A = 16, drawn), against the version above (A = 16, drawn: before the evening of Dec 13, 2026). Held-out seasons, same players; games over the weeks left to 14, expected minus played, by group
+  deep bench (tier 0), weight 0.0: bias +0.197 (was -0.057), squared miss -0.0602 +- 0.0569 (8 of 10 seasons better); no misses -0.06 (was -0.20), missed earlier +0.40 (was -0.13), on a run of misses +0.59 (was +0.27)
+  deep bench (tier 0), weight 0.25: bias +0.168 (was -0.057), squared miss -0.0806 +- 0.0490 (8 of 10 seasons better); no misses -0.06 (was -0.20), missed earlier +0.28 (was -0.13), on a run of misses +0.55 (was +0.27)
+  deep bench (tier 0), weight 0.5: bias +0.140 (was -0.057), squared miss -0.0932 +- 0.0418 (9 of 10 seasons better); no misses -0.06 (was -0.20), missed earlier +0.18 (was -0.13), on a run of misses +0.51 (was +0.27)
+  deep bench (tier 0), weight 1.0: bias +0.091 (was -0.057), squared miss -0.1006 +- 0.0295 (10 of 10 seasons better); no misses -0.06 (was -0.20), missed earlier -0.02 (was -0.13), on a run of misses +0.45 (was +0.27)
+  starters (tiers 1-2), weight 0.0: bias +0.117 (was -0.109), squared miss -0.2141 +- 0.1042 (8 of 10 seasons better); no misses +0.13 (was +0.05), missed earlier +0.09 (was -0.46), on a run of misses -0.02 (was -1.38)
+  starters (tiers 1-2), weight 0.25: bias +0.097 (was -0.109), squared miss -0.2132 +- 0.0968 (9 of 10 seasons better); no misses +0.13 (was +0.05), missed earlier -0.04 (was -0.46), on a run of misses -0.10 (was -1.38)
+  starters (tiers 1-2), weight 0.5: bias +0.078 (was -0.109), squared miss -0.2071 +- 0.0893 (10 of 10 seasons better); no misses +0.13 (was +0.05), missed earlier -0.16 (was -0.46), on a run of misses -0.17 (was -1.38)
+  starters (tiers 1-2), weight 1.0: bias +0.044 (was -0.109), squared miss -0.1824 +- 0.0746 (10 of 10 seasons better); no misses +0.13 (was +0.05), missed earlier -0.39 (was -0.46), on a run of misses -0.30 (was -1.38)
+  used, tier 0: bias +0.091 (was -0.057); no misses -0.06, missed earlier -0.02, on a run of misses +0.45
+  used, tier 1: bias +0.128 (was -0.107); no misses +0.15, missed earlier +0.07, on a run of misses +0.00
+  used, tier 2: bias +0.073 (was -0.113); no misses +0.08, missed earlier +0.16, on a run of misses -0.20
+  used: weight by tier [1.0, 0.0, 0.0]; all: bias +0.102 (was -0.079), squared miss -0.1504 +- 0.0560 (10 of 10 seasons better)
+
+Availability, held out one season at a time (players a deep dynasty league would roster who were on a team at the checkpoint): games in weeks 1-14 (preseason) and 7-14 (after week 6, tier rates: no own record), expected minus played. old: until Dec 12, 2026; new: Dec 12, one rate for all; drawn: Dec 13, each simulated season draws the player's own rate around it (16 games' worth); cleared: the evening of Dec 13, the next game for players with no tag from players on a team, and a reserve list's players out for the season more often (the same as drawn preseason)
   preseason:
-                   n  played  old: exp - played  new: exp - played  old: sq miss  new: sq miss
-start   tier                                                                                  
-healthy 0     1470.0   8.510             -0.628             -0.221        15.186        14.876
-        1      867.0  10.877             -0.786             -0.202         8.733         8.138
-        2      219.0  11.356             -0.326              0.085         6.735         6.564
-listed  0       80.0   8.312             -0.178             -0.145        10.587        10.581
-        1       51.0   8.451              0.393              0.617        15.184        15.413
-        2       15.0  10.200              0.018              0.175         8.985         9.155
-reserve 0      158.0   2.810              2.144              0.429        18.192        14.767
-        1       46.0   4.652             -0.052             -0.424        20.022        21.459
-        2       11.0   6.545             -0.095              0.148         6.298         6.540
-  all: bias old -0.458, new -0.140; squared miss new - old -0.500 +- 0.339 (2 se over seasons), better in 9 of 11 seasons
+                   n  played  old: exp - played  new: exp - played  drawn: exp - played  cleared: exp - played  old: sq miss  new: sq miss  drawn: sq miss  cleared: sq miss
+start   tier                                                                                                                                                                
+healthy 0     1274.0   8.414             -0.548             -0.149                0.039                  0.039        15.919        15.743          15.737            15.737
+        1      839.0  10.719             -0.733             -0.159                0.026                  0.026         9.331         8.814           8.785             8.785
+        2      222.0  11.302             -0.302              0.166                0.302                  0.302         7.330         7.122           7.174             7.174
+listed  0       69.0   8.696             -0.529             -0.497               -0.331                 -0.331        11.216        11.191          11.085            11.085
+        1       51.0   8.098              0.784              1.001                1.138                  1.138        15.891        16.251          16.498            16.498
+        2       15.0  10.267             -0.081              0.106                0.222                  0.222         9.731         9.799           9.848             9.848
+reserve 0      125.0   1.952              2.968              0.812                0.860                  0.860        18.818        10.665          10.750            10.750
+        1       37.0   3.432              1.420              0.409                0.456                  0.456        17.469        16.034          16.082            16.082
+        2        7.0   6.429             -0.528             -0.385               -0.318                 -0.318        11.156        11.286          11.285            11.285
+  all: bias old -0.363, new -0.058; squared miss new - old -0.676 +- 0.220 (2 se over seasons), better in 9 of 10 seasons
+  all: bias new -0.058, drawn +0.113; squared miss drawn - new -0.004 +- 0.055 (2 se over seasons), better in 6 of 10 seasons
   after week 6:
-                   n  played  old: exp - played  new: exp - played  old: sq miss  new: sq miss
-start   tier                                                                                  
-healthy 0     1305.0   4.848             -0.280             -0.275         3.852         3.844
-        1      748.0   6.251             -0.346             -0.270         2.618         2.562
-        2      195.0   6.574             -0.320             -0.215         1.880         1.846
-listed  0      166.0   4.187             -0.078             -0.071         3.715         3.709
-        1      133.0   4.632             -0.077              0.013         4.281         4.294
-        2       23.0   5.565             -0.777             -0.701         2.050         1.942
-reserve 0      215.0   1.228              0.776              0.800         4.363         4.394
-        1       81.0   1.444              0.385              0.512         4.754         4.890
-        2       26.0   2.731              0.177              0.393         6.079         6.520
-  all: bias old -0.181, new -0.140; squared miss new - old -0.010 +- 0.016 (2 se over seasons), better in 9 of 11 seasons
-
-In season, own miss rate shrunk toward the tier by A games (held-out seasons; healthy players on a team after weeks 3, 6, 9; n=7054): tier rate alone: bias -0.231 games, squared miss 3.649
-  A=4: bias -0.020, squared miss +0.0600 +- 0.1134 against the tier rate, better in 4 of 11 seasons
-  A=8: bias -0.098, squared miss -0.0490 +- 0.0692 against the tier rate, better in 6 of 11 seasons
-  A=16: bias -0.154, squared miss -0.0674 +- 0.0392 against the tier rate, better in 10 of 11 seasons
-  A=32: bias -0.189, squared miss -0.0510 +- 0.0211 against the tier rate, better in 11 of 11 seasons
-  A=64: bias -0.209, squared miss -0.0312 +- 0.0110 against the tier rate, better in 11 of 11 seasons
-  used: A = 16
+                   n  played  old: exp - played  new: exp - played  drawn: exp - played  cleared: exp - played  old: sq miss  new: sq miss  drawn: sq miss  cleared: sq miss
+start   tier                                                                                                                                                                
+healthy 0     1125.0   4.827             -0.271             -0.266               -0.207                 -0.028         3.886         3.879           3.838             3.762
+        1      718.0   6.114             -0.289             -0.218               -0.164                  0.007         2.901         2.857           2.838             2.673
+        2      196.0   6.643             -0.385             -0.273               -0.229                 -0.050         1.902         1.826           1.806             1.564
+listed  0      141.0   4.305             -0.104             -0.096               -0.051                 -0.051         3.882         3.874           3.865             3.865
+        1      129.0   4.659             -0.127             -0.041               -0.005                 -0.005         4.322         4.334           4.337             4.337
+        2       25.0   5.200             -0.592             -0.499               -0.470                 -0.470         2.336         2.195           2.173             2.173
+reserve 0      178.0   1.051              0.938              0.966                0.983                 -0.089         4.222         4.258           4.292             3.341
+        1       78.0   1.051              0.785              0.901                0.912                  0.164         3.962         4.206           4.228             3.384
+        2       22.0   2.364              0.452              0.584                0.599                  0.019         5.987         6.061           6.076             6.244
+  all: bias old -0.151, new -0.109; squared miss new - old -0.012 +- 0.010 (2 se over seasons), better in 7 of 10 seasons
+  all: bias new -0.109, drawn -0.060; squared miss drawn - new -0.022 +- 0.007 (2 se over seasons), better in 9 of 10 seasons
+  all: bias drawn -0.060, cleared -0.022; squared miss cleared - drawn -0.187 +- 0.064 (2 se over seasons), better in 9 of 10 seasons
 
 Availability by tier (0 = below 80% of the pool average, 1 = 80-120%, 2 = above), weeks before the final NFL week: chance of missing the next game after playing; chance of still being out after 1, 2, 3, 4, 5+ missed games
-  QB tier 0: miss next 25.8%; still out 77%, 76%, 82%, 82%, 84%; long-run share ~47% (n=1154)
-  QB tier 1: miss next 5.4%; still out 71%, 80%, 75%, 86%, 90%; long-run share ~82% (n=2824)
-  QB tier 2: miss next 5.1%; still out 60%, 60%, 60%, 60%, 60%; long-run share ~89% (n=297)
-  RB tier 0: miss next 13.3%; still out 62%, 73%, 84%, 79%, 91%; long-run share ~71% (n=5052)
-  RB tier 1: miss next 7.4%; still out 69%, 72%, 71%, 80%, 92%; long-run share ~80% (n=2506)
-  RB tier 2: miss next 6.2%; still out 66%, 75%, 69%, 69%, 91%; long-run share ~83% (n=1140)
-  WR tier 0: miss next 12.6%; still out 55%, 66%, 76%, 84%, 88%; long-run share ~76% (n=6622)
-  WR tier 1: miss next 6.9%; still out 57%, 65%, 74%, 82%, 90%; long-run share ~85% (n=4195)
-  WR tier 2: miss next 4.3%; still out 63%, 63%, 63%, 63%, 85%; long-run share ~90% (n=1145)
-  TE tier 0: miss next 13.7%; still out 49%, 69%, 71%, 86%, 84%; long-run share ~75% (n=2629)
-  TE tier 1: miss next 8.2%; still out 53%, 78%, 80%, 82%, 89%; long-run share ~81% (n=1727)
-  TE tier 2: miss next 7.7%; still out 55%, 55%, 55%, 55%, 55%; long-run share ~85% (n=468)
-Final NFL week: miss after playing x [1.279, 2.24, 3.531] (tiers 0-2); still out 58%, 71%, 79%, 91%, 89%
+  QB tier 0: miss next 27.4%; still out 76%, 75%, 80%, 81%, 84%; long-run share ~47% (n=979)
+  QB tier 1: miss next 5.8%; still out 72%, 81%, 76%, 87%, 90%; long-run share ~80% (n=2954)
+  QB tier 2: miss next 4.1%; still out 60%, 60%, 60%, 60%, 60%; long-run share ~91% (n=341)
+  RB tier 0: miss next 13.6%; still out 61%, 73%, 85%, 81%, 90%; long-run share ~71% (n=4485)
+  RB tier 1: miss next 7.7%; still out 70%, 74%, 74%, 82%, 92%; long-run share ~78% (n=2625)
+  RB tier 2: miss next 6.0%; still out 66%, 75%, 69%, 69%, 92%; long-run share ~83% (n=1305)
+  WR tier 0: miss next 12.7%; still out 54%, 66%, 76%, 85%, 88%; long-run share ~76% (n=6430)
+  WR tier 1: miss next 7.0%; still out 59%, 67%, 73%, 81%, 89%; long-run share ~84% (n=4199)
+  WR tier 2: miss next 4.8%; still out 60%, 60%, 60%, 60%, 89%; long-run share ~89% (n=1254)
+  TE tier 0: miss next 14.5%; still out 49%, 70%, 72%, 88%, 84%; long-run share ~74% (n=2405)
+  TE tier 1: miss next 8.1%; still out 53%, 79%, 82%, 81%, 90%; long-run share ~81% (n=1796)
+  TE tier 2: miss next 7.5%; still out 55%, 55%, 55%, 55%, 55%; long-run share ~86% (n=482)
+Final NFL week: miss after playing x [1.249, 2.228, 3.383] (tiers 0-2); still out 58%, 72%, 79%, 91%, 90%
 
-Started the season healthy: no games all season (not retired), positions pooled, by tier and age: tier 0: <=25 4.7%, 26-29 3.4%, 30+ 1.3%  tier 1: <=25 1.1%, 26-29 0.3%, 30+ 0.0%  tier 2: <=25 0.0%, 26-29 0.0%, 30+ 0.0%
-  ... chance of playing week 1 if not lost: [0.7859, 0.9826, 0.9954] | started it on a reserve list: no games all season, by tier: {0: 0.437, 1: 0.326, 2: 0.091} ; beyond the chain: [0.3391, 0.1309, 0.0]
-  counts: {'Doubtful': {0: 5, 1: 3, 2: 1}, 'Out': {0: 23, 1: 13, 2: 2}, 'Questionable': {0: 52, 1: 35, 2: 12}, 'healthy': {0: 1470, 1: 867, 2: 219}, 'no team': {0: 139, 1: 29, 2: 5}, 'reserve': {0: 158, 1: 46, 2: 11}}
+Started the season healthy: no games all season (not retired), positions pooled, by tier and age: tier 0: <=25 5.9%, 26-29 4.3%, 30+ 1.6%  tier 1: <=25 1.1%, 26-29 0.0%, 30+ 0.0%  tier 2: <=25 0.0%, 26-29 0.0%, 30+ 0.0%
+  ... chance of playing week 1 if not lost: [0.7793, 0.9737, 0.9955] | started it on a reserve list: no games all season, by tier: {0: 0.52, 1: 0.405, 2: 0.143} ; beyond the chain: [0.4436, 0.2635, 0.0]
+  counts: {'Doubtful': {0: 3, 1: 4, 2: 1}, 'Out': {0: 20, 1: 14, 2: 1}, 'Questionable': {0: 46, 1: 33, 2: 13}, 'healthy': {0: 1274, 1: 839, 2: 222}, 'no team': {0: 101, 1: 25, 2: 3}, 'reserve': {0: 125, 1: 37, 2: 7}}
 
 Chance of playing given the injury report (weeks before the final one):
                 mean  size
 report_status             
-Doubtful       0.012   332
+Doubtful       0.012   329
 Note           1.000     1
-Out            0.001  1888
-Probable       0.947   472
-Questionable   0.680  2636
-not listed (and played one of the last two games), by tier: [0.8538, 0.9538, 0.9676]
+Out            0.001  1857
+Probable       0.951   470
+Questionable   0.682  2599
+not listed (and played one of the last two games), by tier, until Dec 13, 2026: [0.8494, 0.9508, 0.9691]
+since the evening of Dec 13: on a team, not listed, played the team's last game, by position and tier: {'QB': [0.7752, 0.9806, 1.0], 'RB': [0.9198, 0.9818, 0.9991], 'WR': [0.9282, 0.9888, 0.9922], 'TE': [0.8966, 0.9805, 0.9973]}
+Not listed, on a team, after missing the team's last 1, 2, 3+ games (by tier: had played that season / had not):
+  QB: tier 0: 0.26, 0.28, 0.24 / 0.13, 0.15, 0.12  tier 1: 0.49, 0.37, 0.34 / 0.21, 0.21, 0.19  tier 2: 0.97, 0.96, 0.97 / 0.21, 0.21, 0.19
+  RB: tier 0: 0.56, 0.43, 0.26 / 0.27, 0.19, 0.13  tier 1: 0.68, 0.62, 0.48 / 0.24, 0.24, 0.21  tier 2: 1.00, 1.00, 1.00 / 0.24, 0.24, 0.21
+  WR: tier 0: 0.67, 0.53, 0.43 / 0.44, 0.37, 0.12  tier 1: 0.90, 0.91, 0.87 / 0.29, 0.29, 0.21  tier 2: 0.97, 0.96, 0.97 / 0.29, 0.29, 0.21
+  TE: tier 0: 0.69, 0.51, 0.35 / 0.44, 0.20, 0.12  tier 1: 0.93, 0.96, 0.96 / 0.25, 0.25, 0.21  tier 2: 0.97, 0.96, 0.97 / 0.25, 0.25, 0.21
+  the chain's 1 - still out after 1, 2, 3 misses, for comparison: QB 0.24, 0.25, 0.20/0.28, 0.19, 0.24/0.40, 0.40, 0.40  RB 0.39, 0.27, 0.15/0.30, 0.26, 0.26/0.34, 0.25, 0.31  WR 0.46, 0.34, 0.24/0.41, 0.33, 0.27/0.40, 0.40, 0.40  TE 0.51, 0.30, 0.28/0.47, 0.21, 0.18/0.45, 0.45, 0.45
+In season, on a reserve list: no more games this season beyond the chain, by tier: [0.5275, 0.3794, 0.2408] (n={0: 2161, 1: 1074, 2: 226}); own record: a miss after a game played counts, by tier: [1.0, 0.0, 0.0]
 
 Next season: chance of no games at all (retirement included), rosterable players, by tier and age:
-  QB tier 0: <=25 16%, 26-29 18%, 30-32 16%, 33+ 42%  tier 1: <=25 2%, 26-29 5%, 30-32 7%, 33+ 9%  tier 2: <=25 2%, 26-29 2%, 30-32 2%, 33+ 2%
-  RB tier 0: <=25 21%, 26-29 36%, 30-32 50%, 33+ 52%  tier 1: <=25 2%, 26-29 5%, 30-32 9%, 33+ 9%  tier 2: <=25 0%, 26-29 2%, 30-32 2%, 33+ 2%
-  WR tier 0: <=25 9%, 26-29 21%, 30-32 36%, 33+ 57%  tier 1: <=25 5%, 26-29 5%, 30-32 8%, 33+ 8%  tier 2: <=25 0%, 26-29 0%, 30-32 0%, 33+ 0%
-  TE tier 0: <=25 7%, 26-29 17%, 30-32 32%, 33+ 53%  tier 1: <=25 3%, 26-29 2%, 30-32 6%, 33+ 17%  tier 2: <=25 3%, 26-29 0%, 30-32 0%, 33+ 0%
+  QB tier 0: <=25 18%, 26-29 22%, 30-32 16%, 33+ 46%  tier 1: <=25 2%, 26-29 5%, 30-32 9%, 33+ 11%  tier 2: <=25 2%, 26-29 2%, 30-32 2%, 33+ 2%
+  RB tier 0: <=25 27%, 26-29 42%, 30-32 52%, 33+ 49%  tier 1: <=25 4%, 26-29 7%, 30-32 8%, 33+ 8%  tier 2: <=25 0%, 26-29 2%, 30-32 2%, 33+ 2%
+  WR tier 0: <=25 10%, 26-29 22%, 30-32 38%, 33+ 57%  tier 1: <=25 4%, 26-29 5%, 30-32 8%, 33+ 12%  tier 2: <=25 2%, 26-29 0%, 30-32 0%, 33+ 0%
+  TE tier 0: <=25 7%, 26-29 22%, 30-32 37%, 33+ 52%  tier 1: <=25 3%, 26-29 1%, 30-32 6%, 33+ 21%  tier 2: <=25 3%, 26-29 0%, 30-32 0%, 33+ 0%
 
-wrote params_new.json (Dec 12, 2026: its availability keys, status_play and own_miss_prior merged into maxpf/params.json; see fit/README.md)
+wrote maxpf/params.json (Dec 13, 2026; then fit_sleeper.py and fit_role.py on it)
