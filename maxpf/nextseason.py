@@ -115,10 +115,60 @@ def own_values(board, own, fmt):
     return board.player.map(v).astype(float).fillna(-1e9).values
 
 
+class RookieDraft:
+    """One draft per row of slots. Both the pick report and next season use these same draws."""
+
+    def __init__(self, L, slot, board, own, me, rng):
+        self.league, self.me = L, me
+        n, T = slot.shape
+        self.team_at = np.argsort(slot, axis=1)
+        self.board = (board.assign(v=board_values(board, L.format))
+                      .sort_values('v', ascending=False, kind='stable').reset_index(drop=True))
+        K = len(self.board)
+        self.rounds = max(0, min(L.draft_rounds, K // T))
+        rank = np.arange(1, K + 1)
+        self.noisy = rank + rng.standard_normal((n, K)) * (1.5 + 0.2 * rank)
+        self.titles = None
+        if me is not None and own is not None and len(own):
+            titles = own_titles(self.board, own, L.format)
+            if np.isfinite(titles).any():
+                self.titles = titles
+                # Stable ties follow published consensus. The unscored come last, but remain draftable.
+                self.preference = np.argsort(-np.where(np.isfinite(titles), titles, -np.inf), kind='stable')
+                self.priority = np.argsort(self.preference)
+
+    def picks(self):
+        """Yield round, original team, current owner, player, and the live mask BEFORE each pick.
+        Consume the mask before advancing. In an all-consensus draft no mask is needed.
+        """
+        L = self.league
+        n, T = self.team_at.shape
+        rows = np.arange(n)
+        snake = getattr(L, 'draft_type', 'linear') == 'snake'
+        taken = None
+        if self.titles is None:
+            order = np.argsort(self.noisy, axis=1)
+        else:
+            taken = np.zeros(self.noisy.shape, bool)
+        for rd in range(1, self.rounds + 1):
+            owners = np.array([L.picks.get((L.season + 1, rd, o), o) for o in range(T)])
+            for k in range(T):
+                o = self.team_at[:, T - 1 - k if snake and rd % 2 == 0 else k]
+                owner = owners[o]
+                if taken is None:
+                    who = order[:, (rd - 1) * T + k]
+                else:
+                    ranks = np.where((owner == self.me)[:, None], self.priority, self.noisy)
+                    who = np.where(taken, np.inf, ranks).argmin(axis=1)
+                yield rd, o, owner, who, taken
+                if taken is not None:
+                    taken[rows, who] = True
+
+
 def build(L, slot_now, board, seed=1, me=None, own=None):
     """Players for next season. slot_now: (n_sims, T) this season's draft slots from the in-season simulation. With me (a
     team index) and own (that manager's board), team me drafts by its own board and the others by the consensus, each
-    taking the best still on the board at its pick (both with the same shuffle)."""
+    taking the best left at its pick. Only the consensus order is shuffled."""
     rng = np.random.default_rng(seed)
     n, T = slot_now.shape
     S1 = L.season + 1
@@ -151,39 +201,21 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
     # rookies
     picks_note = None
     if board is not None and len(board):
-        b = board.assign(v=board_values(board, L.format)).sort_values('v', ascending=False).reset_index(drop=True)
+        draft = RookieDraft(L, slot_now, board, own, me, rng)
+        b, rounds = draft.board, draft.rounds
         K = len(b)
-        rounds = max(0, min(L.draft_rounds, K // T))
-        rank = np.arange(1, K + 1)
-        noisy = rank[None, :] + rng.standard_normal((n, K)) * (1.5 + 0.2 * rank[None, :])
-        order = np.argsort(noisy, axis=1)                            # (n, K): rookie index taken at each overall pick
         lvl_r = np.zeros(K); nog = np.zeros(K)
         for i, x in b.iterrows():
             lvl_r[i], nog[i] = rookie_level(x.pos, x.proj_pick, L.M_now.get(x.pos, L.M[x.pos]))
         plays = rng.random((n, K)) >= nog[None, :]
         rows = np.arange(n)
-        mine = me is not None and own is not None and len(own)
-        if mine:
-            # team me goes down its own board, everyone else down the consensus, each skipping who's gone
-            orank = pd.Series(-own_values(b, own, L.format)).rank(method='first').values
-            onoisy = orank[None, :] + rng.standard_normal((n, K)) * (1.5 + 0.2 * orank[None, :])
-            team_at = np.argsort(slot_now, axis=1)                   # (n, T): the original team at slot 1, 2, ...
-            taken = np.zeros((n, K), bool)
-            picked = {}
-            for rd in range(1, rounds + 1):
-                own_rd = np.array([L.picks.get((S1, rd, o), o) for o in range(T)])
-                got = np.zeros((n, T), int)
-                for k in range(T):
-                    o = team_at[:, k]
-                    who = np.where(own_rd[o] == me, np.where(taken, np.inf, onoisy).argmin(1), np.where(taken, np.inf, noisy).argmin(1))
-                    taken[rows, who] = True
-                    got[rows, o] = who
-                picked[rd] = got
+        picked = np.empty((rounds, n, T), int)
+        for rd, original, _, who, _ in draft.picks():
+            picked[rd - 1, rows, original] = who
         for rd in range(1, rounds + 1):
             for o in range(T):
                 owner = L.picks.get((S1, rd, o), o)
-                overall = (rd - 1) * T + slot_now[:, o] - 1             # 0-based overall pick, per simulation
-                who = picked[rd][:, o] if mine else order[rows, overall]
+                who = picked[rd - 1, :, o]
                 lv = lvl_r[who] * plays[rows, who]
                 for pos in CORE:
                     d = np.where(b.pos.values[who] == pos, lv, 0.0).astype(np.float32)
@@ -192,12 +224,12 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
                     typical = float(d[d > 0].mean()) if (d > 0).any() else 0.0
                     tier = model.tier_of(pos, typical, L.M_now.get(pos, L.M[pos]))
                     players.append(Player(f'pick{S1}.{rd}.{o}.{pos}', f"{S1} round {rd} pick ({L.teams[o].name}) as {pos}",
-                                          pos, 'ROOKIE', owner, typical, float(model.params()['rookie'][pos]['rel_sd']), tier,
+                                          pos, f'ROOKIE.{rd}.{o}', owner, typical, float(model.params()['rookie'][pos]['rel_sd']), tier,
                                           model.first_game(None, pos, tier)[0], 0, 0.0, draws=d))
         picks_note = (f'{rounds} rookie rounds, in the order of consensus dynasty rookie rankings and mocks ({K} prospects).'
                       if is_consensus(board) else f'{rounds} rookie rounds from the prospect model board ({K} prospects).')
-        if mine:
-            picks_note = picks_note[:-1] + f'; {L.teams[me].name} drafts by the prospect model\'s board for this league, the others by the consensus.'
+        if draft.titles is not None:
+            picks_note = picks_note[:-1] + f'; {L.teams[me].name} takes the highest remaining five-year title value for this league. Other teams follow shuffled consensus.'
         L._rookie_board = b                                           # for rookie_adds
     # waiver floor: the best twelve unrostered players a position, on the same next-season levels as the rostered ones
     waiver = dict(L.waiver_next)
@@ -231,7 +263,12 @@ def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
         b0, b1 = edges[b], edges[b + 1]
         rng = np.random.default_rng(seed * 1000 + b)
         sched = round_robin(T, weeks_reg, rng)
-        byes = {t: {int(rng.integers(5, min(15, L.reg_end + 1)))} for t in nfl}
+        # NFL destinations are unknown. Draw once per original pick, shared by its possible
+        # positions. Keep veteran bye draws stable if the number of picks changes.
+        rookies = [t for t in nfl if t.startswith('ROOKIE.')]
+        byes = {t: {int(rng.integers(5, min(15, L.reg_end + 1)))} for t in nfl if not t.startswith('ROOKIE.')}
+        for t in rookies:
+            byes[t] = {int(rng.integers(5, min(15, L.reg_end + 1)))}
         ps = []
         for p in players:
             q = Player(**{**p.__dict__, 'miss_n': 0})   # fixed miss rates next season: nextmodel's share of games and
