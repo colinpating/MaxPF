@@ -4,7 +4,8 @@
 
 - [Draft PR #16](https://github.com/colinpating/MaxPF/pull/16) on `codex/five-season-roster-paths`, based on `715fec2`. Read [method, run commands and next checks](fit/five_seasons.md). Use the current branch, with the compatibility fix at `f853637`. Existing behavior is unchanged when no season log is requested.
 - Both formats completed two 4,000-path runs with the real roster inputs. Year one matched the separate 2027 simulator on every finish, draft slot, playoff berth and MaxPF. 53 tests plus the standalone lineup check passed. The first trial found a material shift between 2027 and 2028, where the player and weekly models change. Treat years 2–5 as research. No live hub changes.
-- Claude can start with the season boundary. Compare the two approaches on the same historical rosters, isolate rookie effects and validate career persistence and joint outcomes before publication. No need to rebuild Redux's lineup valuation.
+- [Three-way historical comparison](fit/window_results.md) complete. All four historical jobs and 12 focused tests passed after capping the calibration lookup at age 45. Keep Redux for trades. The hybrid slightly improved five-year team ordering in two overlapping windows. No change to live odds. The temporary workflow has been removed.
+- Next, isolate switching weekly engines, then veteran attrition and rookie contributions at the season boundary with rosters and picks held constant. Verify on fresh outcomes before publishing long-run probabilities.
 
 ## Rookie simulator · Dec 13, 2026
 
