@@ -229,6 +229,24 @@ def back_game(pos, tier, run, ever=True):
     return float(tab[pos]['played' if ever else 'none'][min(int(tier), 2)][min(int(run), 3) - 1])
 
 
+def back_role(pos, proj_half=None, pass_att=None):
+    """In season, a player with no injury tag back from missing his team's last games, whose team plays next week: the
+    chance he plays the next game from the role Sleeper's projection for it gives him, or None (back_game stands). A
+    back, receiver or tight end by the projection's half-PPR points (bands at 0.5, 1.5, 3 and 4.5: over 4.5, 97.5% play
+    it, against 56-78% from back_game); a QB Sleeper projects for 20+ throws plays it (99%, against 34%). No projection
+    (band 0) keeps back_game: Sleeper's final projection then means he sits (12% play), but the app often runs before it
+    is final. Fitted on 2020-2025, held out by season: fit/fit_return.py, Dec 14, 2026."""
+    v = params().get('return_role')
+    if not v or pos in SOLO:
+        return None
+    if pos == 'QB':
+        return float(v['qb_starter']) if pass_att is not None and pass_att >= v['qb_start_att'] else None
+    if pos not in v['pos'] or proj_half is None:
+        return None
+    p = v['p_back'][int(np.digitize(proj_half, v['cuts'], right=True))]
+    return None if p is None else float(p)
+
+
 def reserve_out_now(pos, tier):
     """In season, a player on a reserve list (IR, PUP, ...): the chance he plays no more games this season beyond what
     the weekly chain already gives a player out long (most stay out the season: fit/fit_params.py, Dec 13, 2026; the

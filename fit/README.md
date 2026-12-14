@@ -13,6 +13,7 @@ git show 8402f93:maxpf/params.json > before.json        # the Nov 27 2026 model,
 python -I fit/compare_models.py <data_dir> before.json 5 1500
 VERSIONS='{"old": ["before.json", false], "new": ["maxpf/params.json", true]}' python -I fit/backtest_pair.py <data_dir> 1000
 python -I fit/fit_sleeper.py <data_dir> <sleeper_dir> && python -I fit/fit_role.py <data_dir> <sleeper_dir>   # after fit_params
+python -I fit/fit_return.py <data_dir> <sleeper_dir> > fit/fit_return_log.txt   # after fit_params (reads cleared_rows.csv.gz)
 ```
 
 ## What was fitted (refined Nov 27 2026, availability Dec 12 2026, refit Dec 13 2026; full output in fit_log.txt)
@@ -377,6 +378,31 @@ squared miss still falls a little (5,032 → 4,908); the QB rescale over the top
 QB result by under 50 against a ±700 band. In the replay, the rank order of teams' MaxPF before week 1 came out a
 little worse (Spearman 0.59 → 0.54 averaged over the four league-seasons, Pearson 0.79 both): within noise for 12
 teams a league.
+
+## Back from a miss, by Sleeper's role (Dec 14 2026; `fit_return.py`, `cleared_rows.csv.gz`, `fit_return_log.txt`)
+In season, a player on an NFL team with no injury tag who missed his team's last games gets his chance of playing the
+next one from a table by position, tier, games missed and whether he had played that season (`return_play`, Dec 13,
+`model.back_game`). The table pools starters back from an injury with backups kept inactive. In week 14 of 2026 it gave
+Brenton Strange (tier 0, missed week 13, off the injury report, Sleeper projecting 4 catches) 69%, with a Super Dynasty
+playoff spot riding on his Monday night. Sleeper's projection for the game tells the two apart: from `fit_params.py`'s
+rows (`cleared_rows.csv.gz`: every team game of a rosterable player on a team and off the injury report, before the
+final NFL week) for 2020-2025, back from 1+ team games missed, 4,057 rows:
+
+| Sleeper's projection for the game | n | Played | `back_game` said | Used (`return_role`) |
+| --- | --- | --- | --- | --- |
+| RB/WR/TE over 4.5 half-PPR | 421 | 97.6% | 67.4% | 97.5% |
+| RB/WR/TE 3-4.5 / 1.5-3 / 0.5-1.5 | 180 / 278 / 299 | 86% / 77% / 64% | 51% across the three | 86% / 77% / 64% |
+| QB, 20+ throws | 85 | 100% | 34.2% | 99.4% |
+| None, or 0.5 or less | 2,784 | 12.3% | 25.1% | the table |
+
+The rate barely moves with games missed (over 4.5: 97-98% after 1, 2 or 3+) or tier (95-100%). Held out by season (each season's
+rates from the other five; the table was fitted on all of them, which flatters it): Brier 0.172 → 0.130, better in 6 of 6
+seasons. Using band 0's own rate too: 0.112 (6 of 6) and no bias, but not used: Sleeper's projections here are the last
+before each game, and the app often runs earlier in the week (the hub on Tuesdays), when a player still to be cleared
+may have no projection yet. Leaving band 0 on the table keeps those rows about twice as likely to play as they were, so
+over all rows back from a miss the games now run 0.09 a row high where the table's errors cancelled; band 0 is mostly
+deep bench. Applied only when the team's game next week is still to come (not on a bye, not already final in a week under way).
+Not yet run through the engine backtests or the league replay.
 
 ## Tested and not used: matchups (Nov 28 2026)
 Opponent: points the defense has allowed to the position so far, against the league average, as
