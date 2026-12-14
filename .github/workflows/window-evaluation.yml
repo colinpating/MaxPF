@@ -1,4 +1,4 @@
-name: Replay dynasty windows
+name: Paired trade checks
 on:
   push:
     branches: [codex/five-season-roster-paths]
@@ -26,4 +26,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q numpy==2.2.6 pandas==2.2.3 scipy pyarrow requests lightgbm scikit-learn pytest
-      - run: bash fit/window_backtest.sh ${{ matrix.format }} archive
+      - run: bash fit/window_backtest.sh ${{ matrix.format }} archive swaps

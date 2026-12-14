@@ -25,4 +25,6 @@ for year in range(2012, 2027):
         fetch(f'{base}/{filename}', f'{out}/{filename}')
 PY
 python -u fit/window_inputs.py "$1" --week=17
-python -u fit/window_eval.py "$1" "$2"
+mode=${3:-all}
+if [[ "$mode" != "swaps" ]]; then python -u fit/window_eval.py "$1" "$2"; fi
+if [[ "$mode" != "rosters" ]]; then python -u fit/window_trades.py "$1"; fi

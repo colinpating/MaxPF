@@ -6,7 +6,6 @@ The two path models start at the career transition, conditional on the observed 
 import json
 from pathlib import Path
 import sys
-from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -276,8 +275,7 @@ def emit(kind, year, result):
     print("METRIC", kind, year, json.dumps({k:np.round(v,6).tolist() for k,v in result.items()}),flush=True)
 
 
-def main(fmt, folder, repeats=8):
-    sf = fmt=="sf"
+def read_inputs(fmt):
     meta = pd.read_parquet("/tmp/nfl/raw/players.parquet")
     if "position" not in meta:
         meta["position"] = meta["position_group"]
@@ -286,6 +284,12 @@ def main(fmt, folder, repeats=8):
     meta["birth"] = bd.dt.year+(bd.dt.dayofyear-1)/365.25
     projected = pd.read_csv(DATA/f"redux_{fmt}.csv")
     weekly = pd.read_csv(DATA/f"weeks_{fmt}.csv")
+    return meta, weekly, projected
+
+
+def main(fmt, folder, repeats=8):
+    sf = fmt=="sf"
+    meta, weekly, projected = read_inputs(fmt)
     measured = pd.read_csv(ROOT/"ktc"/f"replay_title_odds_{fmt}.csv").set_index(["pid","season"]).d_title*100
     for end,x in projected.groupby("t"):
         end = int(end)
