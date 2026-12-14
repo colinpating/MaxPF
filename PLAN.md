@@ -49,9 +49,10 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   Dec 13 2026, as the preseason level is.
 - Retirement and attrition: chance a player is gone next season and his games otherwise, from his own availability,
   draft slot and NFL years mixed with boosted models (by position, tier and age for players nflverse doesn't have).
-- Rookies: each team's picks, in the draft order the simulation produces, become rookies in the order of a consensus
-  of published dynasty rookie rankings and mocks for the league's format (`tools/consensus_board.py`), with rookie-year
-  levels by position and projected NFL draft capital (`colinpating/NFL-prospect-model`).
+- Rookies follow the simulated draft order and pick ownership. Opponents use shuffled public consensus
+  (`tools/consensus_board.py`). The pick report and next season use the same highest remaining five-year title
+  value for your picks. The rookie's first-year level comes from his position and projected NFL draft slot
+  (`colinpating/NFL-prospect-model`).
 - Free agents' landing spots are unknown in November, so their ranges widen rather than guessing. Rerun after free
   agency, the NFL draft, the rookie draft and the schedule release.
 - Waiver floor: no lineup spot projects below the best unrostered player at that position.

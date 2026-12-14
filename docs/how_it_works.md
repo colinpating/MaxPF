@@ -134,9 +134,17 @@ and the draft order.
   projected NFL draft slot (the NFL prospect model's consensus big-board rank; for the few players it doesn't have,
   estimated from his place at his position in the dynasty consensus). For example, a running back taken in the top 10
   starts at about 1.5× an average rostered back.
-- On the hub page, your own picks go down the NFL prospect model's board for the league instead (its value at the
-  replacement levels measured for that league), since that's the board you'd draft from; everyone else's follow the
-  consensus.
+- Your draft board and the next-season simulation use the same choices. At every pick you own, including traded
+  picks, take the highest remaining five-season title value in your league format. Each later season has 8% less
+  weight than the one before it. Ties go in consensus order. Unrated prospects follow rated ones. Without a usable
+  personal board everyone follows the shuffled consensus. The original slot determines the order, including the
+  reversal of even rounds in a snake draft. Until NFL destinations are known each pick gets a separate random
+  bye per simulated schedule. Two picks can still draw the same week.
+- **Trade back** asks what happens if the most frequent target is still there and you sell this pick. Keep every
+  pick already made, then let the buyer and the intervening managers follow the same shuffled consensus. For a move
+  from 1.05 to 1.07 the player must get past both 1.05 and 1.06. Only count drafts where the player got to 1.05
+  and the destination exists. The sample size can differ for two and four picks back. These are estimates before
+  the draft. They do not know the actual picks made on draft night or value the compensation offered.
 - **Rookies for your roster** (hub page): for each of the consensus top 30 (plus the prospect model's top 12), your
   title odds and MaxPF next season with him on your roster against without him, no other rookies drafted, on the same
   simulated seasons (each player gets his own random draws, so the only difference is him). His first season comes from

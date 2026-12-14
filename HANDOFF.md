@@ -5,6 +5,12 @@
 - [Paired test](fit/receiver_replay.md) on branch `codex/test-qb-receiver-link`, engine `75a6e15`. The optional link stays off. Three years of mock leagues gave no stable improvement. No hub update is needed.
 - Three new tests passed. Ran the 39 existing functions directly with local helpers because pytest was unavailable. Verify actual-roster results before enabling the feature.
 
+## Rookie simulator · Dec 13, 2026
+
+- [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.
+- Four new tests passed. The 39 existing test functions passed by direct invocation with offline test helpers because pytest was unavailable. The 2027 board check covered 56,000 manager picks. Mock seasons with and without rookies completed for both formats. No live league projection was regenerated.
+- Merge the engine before [hub #11](https://github.com/colinpating/vibe-projects-hub/pull/11). After both land run the MaxPF page workflow and check each league's new pick cards and next-season results. The trade-back estimate assumes intervening choices follow consensus. It does not price an offer.
+
 ## Last checked 2026-12-14 (Sunday night of week 14)
 
 - **Task** · Refresh the playoff scenarios and MaxPF after week 14's Sunday games. Branch `claude/project-thread-spfqja` (from `c285eb3`). Week 14, the last regular-season week, had every game final but Monday's PIT at JAX.

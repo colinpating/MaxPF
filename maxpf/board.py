@@ -12,7 +12,7 @@ consensus usually takes him, which is what says whether there's room to trade ba
 import numpy as np
 import pandas as pd
 
-from .nextseason import board_titles, board_values
+from .nextseason import RookieDraft
 
 
 def label(overall, T):
@@ -28,58 +28,50 @@ def at_my_picks(L, slot, board, own, me, seed=1, top=8, min_avail=0.05):
         return {}
     n, T = slot.shape
     S1 = L.season + 1
-    rounds = L.draft_rounds
-    snake = getattr(L, 'draft_type', 'linear') == 'snake'
-    b = board.assign(v=board_values(board, L.format)).sort_values('v', ascending=False).reset_index(drop=True)
+    draft = RookieDraft(L, slot, board, own, me, np.random.default_rng(seed))
+    b, rounds, model = draft.board, draft.rounds, draft.titles
+    if model is None:
+        return {}
     K = len(b)
-    rounds = max(0, min(rounds, K // T))
     mine = [(rd, o) for rd in range(1, rounds + 1) for o in range(T) if L.picks.get((S1, rd, o), o) == me]
     if not mine:
         return {'picks': []}
-    # the model's title odds for each board player in this league's format (NaN: not on the model's board)
-    ot = pd.Series(board_titles(own, L.format).values, index=own.player.values)
-    ot = ot[~ot.index.duplicated()]
-    model = b.player.map(ot).astype(float).values
     has = np.isfinite(model)
-    model_rank = np.full(K, np.nan)
-    order_m = np.argsort(-np.where(has, model, -np.inf))
-    model_rank[order_m[:has.sum()]] = np.arange(1, has.sum() + 1)
-    rng = np.random.default_rng(seed)
-    rank = np.arange(1, K + 1)
-    noisy = rank[None, :] + rng.standard_normal((n, K)) * (1.5 + 0.2 * rank[None, :])
-    mval = np.where(has, model, -1.0)                                    # off the model's board: after everyone on it
+    model_rank = draft.priority + 1
+    noisy = draft.noisy
     # where each player goes when every team drafts by the consensus (the global shuffled order): the yardstick for
     # trading back or up
     went_c = np.argsort(np.argsort(noisy, axis=1), axis=1) + 1
     typical = np.median(went_c, axis=0)
     sure = np.maximum(1, np.floor(np.percentile(went_c, 20, axis=0)))   # the latest pick at which he's there 80% of the time
-    # the draft as it would go: the others by the consensus, the manager by the model's board
-    team_at = np.argsort(slot, axis=1)                                   # (n, T): original team at slot 1, 2, ...
-    taken = np.zeros((n, K), bool)
-    rows = np.arange(n)
-    acc = {(rd, o): {'avail': np.zeros(K), 'took': np.zeros(K), 'spot': np.zeros(n)} for rd, o in mine}
-    for rd in range(1, rounds + 1):
-        own_rd = np.array([L.picks.get((S1, rd, o), o) for o in range(T)])
-        for k in range(T):
-            o = team_at[:, T - 1 - k if snake and rd % 2 == 0 else k]
-            overall = (rd - 1) * T + k + 1
-            is_me = own_rd[o] == me
-            who = np.where(is_me, np.where(taken, -np.inf, mval).argmax(1), np.where(taken, np.inf, noisy).argmin(1))
-            for (r2, o2), a in acc.items():
-                if r2 != rd:
-                    continue
-                hit = is_me & (o == o2)
-                if hit.any():
-                    a['avail'] += (~taken[hit]).sum(0)
-                    a['spot'][hit] = overall
-                    np.add.at(a['took'], who[hit], 1)
-            taken[rows, who] = True
+    acc = {(rd, o): {'avail': np.zeros(K), 'took': np.zeros(K), 'spot': np.zeros(n),
+                     'back': {d: [np.zeros(K), np.zeros(K)] for d in (2, 4)}} for rd, o in mine}
+    for overall, (rd, original, owner, who, taken) in enumerate(draft.picks(), 1):
+        if not (owner == me).any():
+            continue
+        for (r2, o2), a in acc.items():
+            if r2 != rd:
+                continue
+            hit = (owner == me) & (original == o2)
+            if not hit.any():
+                continue
+            available = ~taken[hit]
+            a['avail'] += available.sum(0)
+            a['spot'][hit] = overall
+            np.add.at(a['took'], who[hit], 1)
+            # Keep the actual simulated picks so far. If we trade this pick away, let
+            # consensus take the intervening picks (including the one we just sold).
+            order = np.argsort(np.where(available, noisy[hit], np.inf), axis=1)
+            for d, (cases, left) in a['back'].items():
+                if overall + d <= rounds * T:
+                    cases += available.sum(0)
+                    left += available.sum(0) - np.bincount(order[:, :d].ravel(), minlength=K)
     out = []
     for (rd, o), a in acc.items():
         avail, took, spot = a['avail'] / n, a['took'] / n, a['spot']
         if not (spot > 0).all():
             continue
-        cand = [j for j in np.argsort(-np.where(has, model, -1.0)) if avail[j] >= min_avail][:top]
+        cand = [j for j in draft.preference if avail[j] >= min_avail][:top]
         rows_out = [{'player': b.player[j], 'pos': b.pos[j], 'avail': round(float(avail[j]), 3), 'took': round(float(took[j]), 3),
                      'model_title': round(float(model[j]), 4) if has[j] else None,
                      'model_rank': int(model_rank[j]) if has[j] else None, 'consensus': int(j) + 1,
@@ -87,9 +79,11 @@ def at_my_picks(L, slot, board, own, me, seed=1, top=8, min_avail=0.05):
         # the board's most frequent choice here, and how often the consensus would leave him a few picks later
         fav = int(np.argmax(took))
         later = {str(d): round(float((went_c[:, fav] >= spot + d).mean()), 3) for d in (2, 4)}
+        conditional = {str(d): {'p': round(float(left[fav] / cases[fav]), 3), 'n': int(cases[fav])}
+                       for d, (cases, left) in a['back'].items() if cases[fav]}
         out.append({'round': rd, 'from': L.teams[o].name, 'own': o == me, 'exp': round(float(spot.mean()), 2),
                     'range': [label(np.percentile(spot, 10), T), label(np.percentile(spot, 90), T)],
                     'fav': b.player[fav], 'fav_pos': b.pos[fav], 'fav_share': round(float(took[fav]), 3), 'fav_later': later,
-                    'rows': rows_out})
+                    'fav_if_available': conditional, 'rows': rows_out})
     out.sort(key=lambda z: z['exp'])
     return {'season': S1, 'picks': out, 'n': n}
