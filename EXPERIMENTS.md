@@ -4,6 +4,7 @@ A short index to the original analyses. Results below come from the linked recor
 
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
+| 2026-12-14 | [Five connected seasons](fit/five_seasons.md). Two 4,000-path runs per format matched the standalone first season for all teams. The model changes after year one, and one roster showed a large change in title probability at the boundary. | Keep the runner experimental. Test the boundary and historical calibration before using trade differences. |
 | 2026-11-28 | Did opponent strength and betting lines help beyond Sleeper? The change in next-game R² was −0.001 to +0.008 by position. Rest-of-season QB R² moved −0.004. [Matchup tests](fit/README.md) | Leave out the extra inputs. |
 | 2026-12-12 | Did the availability refit improve the replay? Preseason kept-roster bias moved from −113 to −70 points per team. After week 6 it moved from −56 to −36. [Replay](fit/replay/README.md) | Adopt the refit. |
 | 2026-12-12 | Did a preseason Sleeper blend and QB roles help further? Preseason bias moved from −70 to −48. Coverage of the 80% range moved from 77% to 81%. [Fit notes](fit/README.md) | Adopted in [#10](https://github.com/colinpating/MaxPF/pull/10). |
