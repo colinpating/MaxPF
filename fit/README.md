@@ -402,7 +402,10 @@ before each game, and the app often runs earlier in the week (the hub on Tuesday
 may have no projection yet. Leaving band 0 on the table keeps those rows about twice as likely to play as they were, so
 over all rows back from a miss the games now run 0.09 a row high where the table's errors cancelled; band 0 is mostly
 deep bench. Applied only when the team's game next week is still to come (not on a bye, not already final in a week under way).
-Not yet run through the engine backtests or the league replay.
+League replay (Colin's 2023-2025 leagues, checkpoints after weeks 4-13, 2,000 simulations, seed 1, against `c285eb3`):
+kept-roster bias −22.9 → −19.2 after week 4, −14.7 → −11.6 after 6, +7.0 → +8.4 after 9, +0.3 → +0.9 after 11; kept-roster
+miss 52.9 → 51.7 after week 6, the same within 0.2 elsewhere; playoff Brier and slot log score unchanged to the third
+decimal. Not run through the engine backtests (`backtest_pair.py`).
 
 ## Tested and not used: matchups (Nov 28 2026)
 Opponent: points the defense has allowed to the position so far, against the league average, as
