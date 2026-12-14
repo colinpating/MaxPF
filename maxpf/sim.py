@@ -203,7 +203,7 @@ def _play_bracket(entries, rounds, pts, wk_index):
     return top
 
 
-def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500):
+def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500, season_log=None):
     rng = np.random.default_rng(seed)
     T, W = len(teams), len(season.weeks)
     wk_index = {w: i for i, w in enumerate(season.weeks)}
@@ -239,6 +239,11 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored
             scores[:, k, i] = v
+        # Optional record for rolling a simulated preseason roster forward. No extra draws.
+        if season_log is not None:
+            if season.fixed_points or season.live:
+                raise ValueError('season_log requires a fresh season')
+            season_log.append((scores.sum(axis=1), (act & (base[:, None, :] > 0)).sum(axis=1)))
         expected = base[:, None, :] * WM[None] * act
         for t in range(T):
             c = team_cols[t]
