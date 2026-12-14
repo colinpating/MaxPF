@@ -316,7 +316,9 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     DR = model.params().get('depth_role_pre') if QR else None
     # and in season, from Sleeper's projection for the next week (when it has projected the week: in season it always has)
     DRI = model.params().get('depth_role_in') if last >= 1 and sum(v > 3 for v in proj_half.values()) >= 100 else None
-    depth_roles = 0
+    # players back from a miss with no tag, by the same projections (fit/fit_return.py)
+    RR = model.params().get('return_role') if last >= 1 and sum(v > 3 for v in proj_half.values()) >= 100 else None
+    depth_roles = back_roles = 0
     qb_roles = {'starter': 0, 'backup': 0}
 
     def level_for(pid, pos, team, p):
@@ -398,6 +400,13 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     run += 1
                 if run and team_weeks:            # missed his team's last games but has no tag now: cleared, mostly
                     pf, run0 = model.back_game(pos, tier, run, ever=any(w in gw for w in team_weeks)), run
+                    # and if his team's game next week is still to come, the role Sleeper's projection for it gives
+                    # him (fit/fit_return.py): a starter it projects plays nearly always
+                    if RR and team and last + 1 not in bye.get(team, set()) and not (live_week == last + 1 and team in done_live):
+                        pr_ = model.back_role(pos, proj_half.get(pid), proj_att.get(pid))
+                        if pr_ is not None:
+                            pf = pr_
+                            back_roles += 1
                 if last == 0:
                     lost = model.season_out(pos, tier, age)
                     if QR and pos == 'QB' and pid in proj_att:
@@ -477,6 +486,9 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     if depth_roles:
         notes.append(f"{depth_roles} deep-bench backs, receivers and tight ends play as often as Sleeper's projection for "
                      f"week {last + 1} says their role does{'' if last == 0 else ', adjusted for their own record'}.")
+    if back_roles:
+        notes.append(f"{back_roles} player{'s' if back_roles > 1 else ''} back from a missed game with no injury tag "
+                     f"play{'' if back_roles > 1 else 's'} week {last + 1} as often as the role Sleeper projects for them says.")
 
     live = {}
     if live_week:

@@ -731,12 +731,14 @@ for pid, y, pos, t in zip(alive.player_id, alive.season, alive.position, alive.t
         if w == final_wk[y]:
             break
         if i and status_at(rstat, pid, y, w) == 'team' and not report.get((pid, y, w)):
-            WS.append((y, pos, t, run, ever, (pid, y, w) in played))
+            WS.append((y, pos, t, run, ever, (pid, y, w) in played, pid, w))
         p_ = (pid, y, w) in played
         run = 0 if p_ else (run or 0) + 1
         ever = ever or p_
-WS = pd.DataFrame(WS, columns=['season', 'position', 'tier', 'run', 'ever', 'play'])
+WS = pd.DataFrame(WS, columns=['season', 'position', 'tier', 'run', 'ever', 'play', 'pid', 'week'])
 WS['band'] = WS.run.clip(upper=3)
+# the same rows by player and week, for fit/fit_return.py (Sleeper's projection for the game: Dec 14, 2026)
+WS.drop(columns='band').to_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cleared_rows.csv.gz'), index=False)
 # on a reserve list in season (from week 2 on): the team's games left in the fantasy regular season and how many he played
 RS = []
 for pid, y, pos, t in zip(alive.player_id, alive.season, alive.position, alive.tier):
@@ -1095,11 +1097,11 @@ P['pool_n'] = POOL_N
 P['tier_cuts'] = TIERS
 P['reg_weeks'] = REG_WEEKS
 P['fitted'] = {'inputs_from': FIRST, 'targets': f'2015-{LAST}', 'scoring': 'half-PPR (scale-free parameters)'}
-# fitted separately, from Sleeper's past projections (fit/fit_sleeper.py and fit/fit_role.py, run after this): kept if
+# fitted separately, from Sleeper's past projections (fit/fit_sleeper.py, fit/fit_role.py and fit/fit_return.py, run after this): kept if
 # already there
 if os.path.exists(OUT):
     prev = json.load(open(OUT))
-    for k in ('sleeper_next', 'sleeper_pre', 'qb_role_pre', 'depth_role_pre', 'depth_role_in'):
+    for k in ('sleeper_next', 'sleeper_pre', 'qb_role_pre', 'depth_role_pre', 'depth_role_in', 'return_role'):
         if k in prev:
             P[k] = prev[k]
 json.dump(P, open(OUT, 'w'), indent=1)
