@@ -1,0 +1,29 @@
+name: Evaluate dynasty windows
+on:
+  push:
+    branches: [codex/five-season-roster-paths]
+    paths: [.github/workflows/window-evaluation.yml]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [sf, 1qb]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6ba363ac29c0afc43118bbd717610382e374168c
+          path: archive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy==2.2.6 pandas==2.2.3 scipy pyarrow requests lightgbm scikit-learn pytest
+      - run: bash fit/window_backtest.sh ${{ matrix.format }} archive
