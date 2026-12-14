@@ -62,6 +62,8 @@ def calibrate(train, test, raw, measured, end):
     c["pred3"] = c.p1+c.p2+c.p3
     c["act3"] = c.a1+c.a2+c.a3
     chain = recal.fit_chain(c)
+    # Keep any QB older than 45 in the last defined calibration band.
+    test = test.assign(age=test.age.clip(upper=45))
     annual = raw * recal.row_factor(*recal.factors(c), test)[:, None]
     annual *= recal.season_age_matrix(chain, test.age, test.pos)
     top = chain["top"]

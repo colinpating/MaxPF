@@ -1,4 +1,4 @@
-name: Evaluate dynasty windows
+name: Replay dynasty windows
 on:
   push:
     branches: [codex/five-season-roster-paths]
