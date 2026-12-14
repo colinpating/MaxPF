@@ -24,10 +24,11 @@ MISSED = {'WR1': (5, 6), 'WR2': (1, 2, 3, 4, 5, 6), 'RB1': (3,)}
 
 class AfterWeek6(FakeSleeper):
     """After week 6: every rostered player has a stat line every week but WR1 (missed weeks 5 and 6), WR2 (no game yet)
-    and RB1 (missed week 3), none of them tagged now; WR3 is on IR."""
+    and RB1 (missed week 3), none of them tagged now; WR3 is on IR. Sleeper projects week 7 for everyone but WR1 and
+    WR2 (a projection for a player back from a miss: tests/test_back_role.py). proj: Sleeper's week-7 line by player."""
 
-    def __init__(self):
-        super().__init__(lambda pid, pos: dict(WEEK[pos]))
+    def __init__(self, proj=None):
+        super().__init__(proj or (lambda pid, pos: None if pid in ('WR1', 'WR2') else dict(WEEK[pos])))
         self.db['WR3']['injury_status'] = 'IR'
 
     def league(self, lid):

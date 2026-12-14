@@ -1,0 +1,35 @@
+4057 untagged team games after 1+ missed, 2020-2025; Sleeper projection found for 99%
+
+Share who played, by position and Sleeper band (n), against back_game now:
+  QB: b0 0.16 (931) vs 0.21  b1 0.75 (8) vs 0.28  b2 0.50 (2) vs 0.24  b4 1.00 (85) vs 0.34
+  RB: b0 0.10 (1006) vs 0.25  b1 0.64 (108) vs 0.40  b2 0.85 (80) vs 0.38  b3 0.89 (45) vs 0.43  b4 0.99 (124) vs 0.56
+  TE: b0 0.14 (236) vs 0.31  b1 0.63 (71) vs 0.54  b2 0.74 (77) vs 0.61  b3 0.89 (47) vs 0.65  b4 0.97 (76) vs 0.78
+  WR: b0 0.10 (611) vs 0.30  b1 0.66 (120) vs 0.54  b2 0.74 (121) vs 0.56  b3 0.84 (88) vs 0.56  b4 0.97 (221) vs 0.70
+Backs, receivers and tight ends by band and games missed (1, 2, 3+):
+  band 0: run 1 0.23 (331)  run 2 0.09 (239)  run 3 0.08 (1283)
+  band 1: run 1 0.60 (154)  run 2 0.62 (69)  run 3 0.76 (76)
+  band 2: run 1 0.76 (169)  run 2 0.78 (45)  run 3 0.78 (64)
+  band 3: run 1 0.85 (111)  run 2 0.97 (30)  run 3 0.85 (39)
+  band 4: run 1 0.97 (210)  run 2 0.98 (90)  run 3 0.98 (121)
+  ... and by tier: b0 t0 0.10 (1786) t1 0.15 (67) | b1 t0 0.65 (297) t1 0.50 (2) | b2 t0 0.76 (263) t1 0.87 (15) | b3 t0 0.86 (159) t1 0.90 (21) | b4 t0 0.95 (196) t1 0.99 (170) t2 1.00 (55)
+QBs otherwise: played 0.16 (n=941), back_game 0.21
+QBs projected 20+ throws: played 1.00 (n=85), back_game 0.34
+
+Held out by season: back_game now Brier 0.1718, log loss 0.5163, bias -0.001 (predicted minus played: above 0, too many games)
+  used: bands 1-4, positions pooled  Brier 0.1297 (-0.0424 +- 0.0040, better in 6 of 6 seasons), log loss 0.4121, bias +0.087
+      QBs projected 20+ throws   n=  85  played 1.000  now 0.342  this 0.993  Brier 0.4606 -> 0.0001
+      RB/WR/TE over 4.5          n= 421  played 0.976  now 0.674  this 0.975  Brier 0.1685 -> 0.0233
+      RB/WR/TE 0.5-4.5           n= 757  played 0.744  now 0.514  this 0.744  Brier 0.2773 -> 0.1842
+      no projection (band 0)     n=2784  played 0.123  now 0.251  this 0.251  Brier 0.1340 -> 0.1340
+  bands 1-4 by position              Brier 0.1302 (-0.0419 +- 0.0037, better in 6 of 6 seasons), log loss 0.4135, bias +0.086
+      QBs projected 20+ throws   n=  85  played 1.000  now 0.342  this 0.993  Brier 0.4606 -> 0.0001
+      RB/WR/TE over 4.5          n= 421  played 0.976  now 0.674  this 0.972  Brier 0.1685 -> 0.0234
+      RB/WR/TE 0.5-4.5           n= 757  played 0.744  now 0.514  this 0.741  Brier 0.2773 -> 0.1865
+      no projection (band 0)     n=2784  played 0.123  now 0.251  this 0.251  Brier 0.1340 -> 0.1340
+  bands 0-4, positions pooled        Brier 0.1124 (-0.0593 +- 0.0049, better in 6 of 6 seasons), log loss 0.3736, bias +0.011
+      QBs projected 20+ throws   n=  85  played 1.000  now 0.342  this 0.993  Brier 0.4606 -> 0.0001
+      RB/WR/TE over 4.5          n= 421  played 0.976  now 0.674  this 0.975  Brier 0.1685 -> 0.0233
+      RB/WR/TE 0.5-4.5           n= 757  played 0.744  now 0.514  this 0.744  Brier 0.2773 -> 0.1842
+      no projection (band 0)     n=2784  played 0.123  now 0.251  this 0.141  Brier 0.1340 -> 0.1088
+
+wrote return_role to /home/user/MaxPF/fit/../maxpf/params.json {'pos': ['RB', 'WR', 'TE'], 'cuts': [0.5, 1.5, 3.0, 4.5], 'p_back': [None, 0.645, 0.7688, 0.8646, 0.9751], 'qb_start_att': 20, 'qb_starter': 0.9942}
