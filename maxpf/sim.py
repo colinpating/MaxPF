@@ -67,6 +67,7 @@ class Season:
     pool: dict = None                 # position averages (the league's M): each QB, RB, WR and TE's game scatter is read
                                       # at his level / average (model.scatter_table); None: by tier
     swing_sd: float = 0.0             # season-wide swing in scoring: each simulated season multiplies every QB, RB, WR
+    qb_wr: tuple = ()  # optional experimental normal-score weights for the top QB with WR1 and WR2
                                       # and TE's level by one lognormal factor with this sd (model.season_swing)
 
 
@@ -158,12 +159,50 @@ def _miss_draws(players, h, rng, n):
     return out
 
 
-def _scatter(players, rng, shape, pool=None):
+def _passing_groups(players, weights):
+    """One projected starter and up to two receivers per actual NFL club, across fantasy rosters."""
+    if not weights:
+        return []
+    if len(weights) > 2 or not all(np.isfinite(weights)) or sum(x*x for x in weights) >= 1:
+        raise ValueError('Expected one or two finite weights with sum of squares below one')
+    clubs = {}
+    for i, p in enumerate(players):
+        team = p.nfl_team
+        if (not team or team in ('FA', 'WAIVER') or team.startswith('ROOKIE')
+                or p.pos not in ('QB', 'WR') or p.level <= 0):
+            continue
+        clubs.setdefault(team, {'QB': [], 'WR': []})[p.pos].append(i)
+    key = lambda i: (-players[i].level, players[i].pid)
+    groups = []
+    for club in clubs.values():
+        if club['QB'] and club['WR']:
+            wrs = sorted(club['WR'], key=key)[:len(weights)]
+            groups.append((min(club['QB'], key=key), list(zip(wrs, weights))))
+    return groups
+
+
+def _link_uniforms(u, groups):
+    """Change only QB quantiles, keeping uniform marginals and the RNG stream.
+    The shared components induce no additional WR-to-WR correlation.
+    """
+    from scipy.special import ndtr, ndtri
+    def normal(i):
+        return ndtri(np.clip(u[..., i].astype(float), 1e-8, 1 - 1e-8))
+    for qb, receivers in groups:
+        z = np.sqrt(1 - sum(w*w for _, w in receivers)) * normal(qb)
+        for i, weight in receivers:
+            z += weight * normal(i)
+        u[..., qb] = ndtr(z)
+
+
+def _scatter(players, rng, shape, pool=None, passing_groups=()):
     """Points / level for each game, drawn from quantile tables: at the player's level / his position's average
     (pool, the league's M) for QBs, RBs, WRs and TEs, else by position and tier. Each player column gets its own uniform
     draws, so adding or swapping one player leaves everyone else's games unchanged (common random numbers)."""
     out = np.empty(shape, np.float32)
     u_all = rng.random(shape, np.float32)
+    if passing_groups:
+        _link_uniforms(u_all, passing_groups)
     groups = {}
     by_r = pool and 'scatter' in model.params()
     for i, p in enumerate(players):
@@ -206,6 +245,7 @@ def _play_bracket(entries, rounds, pts, wk_index):
 def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500):
     rng = np.random.default_rng(seed)
     T, W = len(teams), len(season.weeks)
+    passing = _passing_groups(players, season.qb_wr)
     wk_index = {w: i for i, w in enumerate(season.weeks)}
     owner = np.array([p.owner for p in players])
     team_cols, team_pos, team_combos = [], [], []
@@ -236,7 +276,7 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
             f = np.exp(sw * rng.standard_normal(n) - sw * sw / 2).astype(np.float32)
             true[:, CORE_COLS] *= f[:, None]
         act = _availability(players, season, rng, n)
-        scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
+        scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool, passing) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored
             scores[:, k, i] = v
         expected = base[:, None, :] * WM[None] * act

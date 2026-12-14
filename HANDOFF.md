@@ -1,5 +1,10 @@
 # MaxPF handoff
 
+## QB and WR dependence · Dec 14, 2026
+
+- [Paired test](fit/receiver_replay.md) on branch `codex/test-qb-receiver-link`, engine `75a6e15`. The optional link stays off. Three years of mock leagues gave no stable improvement. No hub update is needed.
+- Three new tests passed. Ran the 39 existing functions directly with local helpers because pytest was unavailable. Verify actual-roster results before enabling the feature.
+
 ## Rookie simulator · Dec 13, 2026
 
 - [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.

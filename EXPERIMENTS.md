@@ -17,3 +17,4 @@ A short index to the original analyses. Results below come from the linked recor
 ## For each new comparison
 
 Record the question, baseline and candidate commits, forecast cutoff, held-out seasons, league format, seed and simulation count, command and data version. Give the primary metric before and after, the uncertainty and any tradeoff. Link the report and mark the decision and what would justify revisiting it.
+| 2026-12-14 | [Do QB–WR correlations help in the full engine?](fit/receiver_replay.md) Compared with c285eb3, mean draft-slot score went from 0.146650 to 0.146714. Direction varied across 2023–25 and seeds. | Leave the link off. Revisit with actual historical rosters. |
