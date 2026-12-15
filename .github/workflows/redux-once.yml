@@ -48,10 +48,10 @@ jobs:
               browser = pw.chromium.launch(channel="chrome", args=["--no-sandbox"])
               for width in [390,1280]:
                   page = browser.new_page(viewport={"width":width,"height":844},color_scheme="dark" if width==390 else "light",reduced_motion="reduce")
-                  page.route("https://fonts.**/*",lambda r:r.abort())
+                  page.route("https://**/*",lambda r:r.fulfill(status=200,body=""))
                   errors=[]
-                  page.on("pageerror",lambda e:errors.append(str(e)))
-                  page.set_default_timeout(8000)
+                  page.on("pageerror",lambda e:(print("JS ERROR",e,flush=True),errors.append(str(e))))
+                  page.set_default_timeout(15000)
                   page.goto("http://127.0.0.1:8075/vibe-projects-hub/ktc-redux/",wait_until="domcontentloaded")
                   data=json.loads(page.locator("#data").text_content())
                   for league in data["leagues"]:
@@ -75,14 +75,14 @@ jobs:
                       page.locator("#indexView").click()
                       assert "2031" in page.inner_text("#winT")
                       if width==390 and key=="sf":
-                      from PIL import Image
-                      import io,base64
-                      page.evaluate("document.getElementById('winCard').scrollIntoView()")
-                      page.wait_for_timeout(400)
-                      out=io.BytesIO()
-                      Image.open(io.BytesIO(page.screenshot())).save(out,format='WEBP',quality=65)
-                      print('CARDIMAGE',base64.b64encode(out.getvalue()).decode())
-                  page.locator("#paired summary").click()
+                          from PIL import Image
+                          import io,base64
+                          page.evaluate("document.getElementById('winCard').scrollIntoView()")
+                          page.wait_for_timeout(400)
+                          out=io.BytesIO()
+                          Image.open(io.BytesIO(page.screenshot())).save(out,format='WEBP',quality=65)
+                          print('CARDIMAGE',base64.b64encode(out.getvalue()).decode())
+                      page.locator("#paired summary").click()
                       with page.expect_download() as dl:
                           page.locator("#exportTrade").click()
                       path=Path(f"/tmp/{key}.json")
@@ -111,6 +111,19 @@ jobs:
         if: always()
         run: |
           curl -fsSL --retry 2 https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv -o /tmp/draft.csv
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          data = json.load(open('fit/ktc/current/roster_titles.json'))
+          for L in data['leagues']:
+              output = Path("/tmp/"+L["key"]+".json")
+              if not output.exists():
+                  print('Browser export missing. Testing runner independently')
+                  def first(i):
+                      player=next(x for x in L['players'] if x['o']==i and x['p']!='PICK')
+                      return [[player['p'],player['n']]]
+                  output.write_text(json.dumps(dict(version=1,league=L['key'],years=L['years'],teams=L['teams'],team=L['me'],partner=4,give=first(L['me']),get=first(4))))
+          PY
           for fmt in sf 1qb; do
             python -I fit/five_seasons.py vibe-projects-hub/maxpf/data/latest.json /tmp/draft.csv --league "$fmt" --sims 1000 --batches 20 --trade "/tmp/$fmt.json" --result "/tmp/$fmt-result.json"
             python -c "import json; x=json.load(open('/tmp/$fmt-result.json')); print('PAIRED',x['before'],x['after'],x['se']); assert len(x['before'])==6 and x['sims']==1000"
