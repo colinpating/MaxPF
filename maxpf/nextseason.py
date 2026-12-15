@@ -250,8 +250,12 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
     return players, pd.DataFrame(info), picks_note
 
 
-def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
-    """Simulate next season in batches, each with its own random schedule and byes."""
+def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False, season_log=None):
+    """Simulate next season in batches, each with its own random schedule and byes.
+
+    Optional season_log collects per-player (points, appearances) arrays in path order.
+    """
+    record = {} if season_log is None else {"season_log": season_log}
     T = len(L.teams)
     weeks_reg = list(range(1, L.reg_end + 1))
     po = [list(r) for r in L.sim.playoff_rounds]
@@ -282,7 +286,8 @@ def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
                         fifth_winner_first=getattr(L.sim, 'fifth_winner_first', True),
                         pool={q: L.M_now.get(q, L.M[q]) for q in CORE},          # next season's levels are on M_now
                         swing_sd=model.season_swing(0))                          # a whole season's swing in scoring
-        parts.append(simulate(ps, [Team(t.rid, t.name) for t in L.teams], L.slots, season, n_sims=b1 - b0, seed=seed * 7919 + b))
+        parts.append(simulate(ps, [Team(t.rid, t.name) for t in L.teams], L.slots, season, n_sims=b1 - b0, seed=seed * 7919 + b,
+                              **record))
     cat = lambda f: np.concatenate([getattr(r, f) for r in parts], 0)
     wk = np.average(np.stack([r.week_maxpf for r in parts]), axis=0, weights=np.diff(edges))
     return Result(teams=parts[0].teams, n_sims=n_sims, slot=cat('slot'), maxpf=cat('maxpf'), pf=cat('pf'), wins=cat('wins'),

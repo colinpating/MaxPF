@@ -1,10 +1,23 @@
 # MaxPF handoff
 
+## Redux trade comparisons · Dec 15, 2026
+
+- [Draft #16](https://github.com/colinpating/MaxPF/pull/16) now accepts two-team exports from the [Redux source branch](https://github.com/colinpating/MaxPF/tree/codex/lineup-strength-and-trades). See [Redux trades](fit/five_seasons.md#redux-trades) for the command. Keep this branch available for the optional runner. The dashboard works independently.
+- [Verification at 83cdc3f](https://github.com/colinpating/MaxPF/actions/runs/49541941064) passed 62 tests, the standalone lineup check, both formats at 390 and 1280 pixels, and 1,000 paired simulations per format using browser exports. The browser import used test results. The temporary workflow is removed. After correcting the printed baseline for other managers, 16 focused local tests and the standalone lineup check passed.
+- The 2027 trade transfers the original selection. Later seasons still require the validation below. No production model change or standing workflow.
+
+## Five-season research · Dec 14, 2026
+
+- [Draft PR #16](https://github.com/colinpating/MaxPF/pull/16) on `codex/five-season-roster-paths`, based on `715fec2`. Read [method, run commands and next checks](fit/five_seasons.md). Use the current branch, with the compatibility fix at `f853637`. Existing behavior is unchanged when no season log is requested.
+- Both formats completed two 4,000-path runs with the real roster inputs. Year one matched the separate 2027 simulator on every finish, draft slot, playoff berth and MaxPF. 53 tests plus the standalone lineup check passed. The first trial found a material shift between 2027 and 2028, where the player and weekly models change. Treat years 2–5 as research. No live hub changes.
+- [Three-way historical comparison](fit/window_results.md) complete. All four historical jobs and 12 focused tests passed after capping the calibration lookup at age 45. Keep Redux for trades. The hybrid slightly improved five-year team ordering in two overlapping windows. No change to live odds. The temporary workflow has been removed.
+- Next, isolate switching weekly engines, then veteran attrition and rookie contributions at the season boundary with rosters and picks held constant. Verify on fresh outcomes before publishing long-run probabilities.
+
 ## Rookie simulator · Dec 13, 2026
 
 - [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.
 - Four new tests passed. The 39 existing test functions passed by direct invocation with offline test helpers because pytest was unavailable. The 2027 board check covered 56,000 manager picks. Mock seasons with and without rookies completed for both formats. No live league projection was regenerated.
-- Merge the engine before [hub #11](https://github.com/colinpating/vibe-projects-hub/pull/11). After both land run the MaxPF page workflow and check each league's new pick cards and next-season results. The trade-back estimate assumes intervening choices follow consensus. It does not price an offer.
+- The engine and [hub #11](https://github.com/colinpating/vibe-projects-hub/pull/11) shipped on Dec 14. The refreshed snapshot showed both leagues with their pick cards and next-season results. The trade-back estimate assumes intervening choices follow consensus. It does not price an offer.
 
 ## Last checked 2026-12-14 (Sunday night of week 14)
 
