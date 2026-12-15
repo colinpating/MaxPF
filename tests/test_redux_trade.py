@@ -49,3 +49,18 @@ class ReduxTrade(TestCase):
         self.assertAlmostEqual(result["se"][-1],.25)
         with self.assertRaises(ValueError):
             trade.report(self.request, base, alt, 3, 1)
+
+    def test_selected_team_and_a_repeat_champion(self):
+        # Team 1 wins twice on one path, then once on both in the alternative.
+        def paths(winners):
+            place = np.where(np.array(winners)[:, :, None] == np.arange(3), 1, 2)
+            return f.Paths(None, place, place < 7, np.zeros_like(place))
+        before = paths([[1,1,0,0,0], [2,2,0,0,0]])
+        after = paths([[1,2,0,0,0], [2,1,0,0,0]])
+        request = {**self.request, "team": 1, "partner": 0,
+                   "give": self.request["get"], "get": self.request["give"]}
+        result = trade.report(request, before, after, 2, 1)
+        self.assertEqual(result["before"], [.5,.5,0,0,0,.5])
+        self.assertEqual(result["after"], [.5,.5,0,0,0,1.])
+        self.assertEqual(result["before"][:5], before.summary(1)["title_by_year"])
+        self.assertEqual(result["after"][-1], after.summary(1)["at_least_one"])

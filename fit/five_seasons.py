@@ -412,7 +412,9 @@ def main():
     check = ns.simulate_next(L, players, n, seed=seed, batches=batches)
     for field in ("place", "playoffs", "slot", "maxpf"):
         np.testing.assert_array_equal(getattr(base, field)[:, 0], getattr(check, field))
-    print("Baseline", json.dumps(base.summary(me)), flush=True)
+    # Keep the league's drafting policy fixed, but report the team chosen in Redux.
+    subject = request["team"] if args.trade else me
+    print("Baseline", json.dumps(base.summary(subject)), flush=True)
     print("League mean MaxPF", base.maxpf.mean(axis=(0, 2)).round(1).tolist(), flush=True)
     if args.trade:
         traded = roll(alternative, slot, board, own, me, history, seed, batches, changed, draft_league=L)

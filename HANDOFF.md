@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## Redux trade comparisons · Dec 15, 2026
+
+- [Draft #16](https://github.com/colinpating/MaxPF/pull/16) now accepts two-team exports from the [Redux source branch](https://github.com/colinpating/MaxPF/tree/codex/lineup-strength-and-trades). See [Redux trades](fit/five_seasons.md#redux-trades) for the command. Keep this branch available for the optional runner. The dashboard works independently.
+- [Verification at 83cdc3f](https://github.com/colinpating/MaxPF/actions/runs/49541941064) passed 62 tests, the standalone lineup check, both formats at 390 and 1280 pixels, and 1,000 paired simulations per format using browser exports. The browser import used test results. The temporary workflow is removed. After correcting the printed baseline for other managers, 16 focused local tests and the standalone lineup check passed.
+- The 2027 trade transfers the original selection. Later seasons still require the validation below. No production model change or standing workflow.
+
 ## Five-season research · Dec 14, 2026
 
 - [Draft PR #16](https://github.com/colinpating/MaxPF/pull/16) on `codex/five-season-roster-paths`, based on `715fec2`. Read [method, run commands and next checks](fit/five_seasons.md). Use the current branch, with the compatibility fix at `f853637`. Existing behavior is unchanged when no season log is requested.

@@ -4,7 +4,7 @@ Research only. A roster's odds of winning at least once in 2027–31 depend on h
 
 ## What the two tools answer
 
-KTC Redux already evaluates roster fit. The five columns on its Contend or rebuild view rank lineups by the title contributions of starters, picks and four backups at quarter weight. A trade can change those ranks. The separate 2027 title column is a MaxPF playoff probability. Adding the lineup scores, or treating annual team probabilities as independent, does not give the chance of winning at least once.
+KTC Redux evaluates roster fit. The five columns in Contend or rebuild compare each lineup with that season's league average of 100. A trade can change those ranks. The 2027 title column is the share of MaxPF seasons in which each team won the championship. Playoffs is the share in which it qualified. The chance of winning at least once over five years requires tracking repeat winners across seasons.
 
 This runner uses MaxPF's 2027 engine and a historical career simulation for the four subsequent seasons. Redux and the live projections keep their existing behavior.
 
@@ -21,6 +21,23 @@ python -I fit/five_seasons.py ../vibe-projects-hub/maxpf/data/latest.json /path/
 Use `--league 1qb` for the other league. To compare a veteran acquisition after 2026, add `--buy SLEEPER_PLAYER_ID --sell YEAR ROUND ORIGINAL_TEAM_INDEX`. The last argument is the zero-based original team's index in the snapshot, even if the right has changed hands. The veteran moves onto your roster, the other team gets your pick and the baseline stays intact. The first version supports one 2028–31 pick for one rostered veteran. Only already-recorded ownership and this one transaction are modeled. The tool never sends an offer.
 
 Annual outputs are ordered from 2027 through 2031. In `Paired`, entries 1–5 are changes in championship probabilities by year, followed by changes in probability of at least one title, expected titles and expected playoff appearances. A change of .01 in probability is one percentage point. Monte Carlo standard errors are calculated across equal schedule batches and exclude model error.
+
+## Redux trades
+
+1. On KTC Redux, choose the league and the team giving up the assets. Clear any loaded example or past trade. Add players or picks from exactly two teams. Under **Contend or rebuild → Experimental trade simulation**, choose **Save matchup**.
+2. Use the `codex/five-season-roster-paths` checkout of MaxPF ([draft PR #16](https://github.com/colinpating/MaxPF/pull/16)). Install its requirements and place the [nflverse draft history](https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv) and the exported `redux-trade.json` in your working directory. From the repository root, with the hub checked out alongside it, run the command below. Use `--league 1qb` for Die Nasty. Choose a new output filename for each run.
+
+```sh
+python -I fit/five_seasons.py ../vibe-projects-hub/maxpf/data/latest.json draft_picks.csv \
+  --league sf --sims 4000 --batches 40 --seed 1 \
+  --trade redux-trade.json --result redux-result.json
+```
+
+3. Return to the unchanged trade and choose **Open result**. Select `redux-result.json`. The page checks the league, dates, teams, seasons, and both sides of the deal. The runner reads current Sleeper data and checks who owns every traded asset. If an owner has changed, refresh the inputs and rebuild the deal. No offers are sent.
+
+Each row compares the selected team's title chances under matching random draws. The two runs start from the same live roster, which can differ from the dated MaxPF card. The 2027 pick follows the original manager's draft strategy in both runs. Its selection then goes to its new owner. A 2028 pick uses each run's own draft order. Players must match a unique name and position. The export supports quarterbacks, running backs, wide receivers, tight ends and 2027–28 picks.
+
+**Any title** counts a path once even if a team wins more than once. A change from 10% to 12% is +2 percentage points. Compare it with the reported standard error to gauge simulation noise. Model uncertainty is additional, especially after the switch to the historical career model in 2028. Treat the results as experimental.
 
 ## How a path works
 
