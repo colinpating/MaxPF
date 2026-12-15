@@ -889,9 +889,10 @@ function renderWindow(L) {
   const stat = (lab,v) => `<div><span>${lab}</span><strong>${v}</strong></div>`;
   $('baseline').innerHTML = stat('Lineup index',indexText(W.index[t][0])) +
     stat('Playoffs',pct(selected?.playoffs)) + stat('Title',pct(selected?.title));
-  $('oddsNote').textContent = selected ?
-    `${M.season} · MaxPF simulated playoff and title chances${M.asof ? ' as of '+M.asof : ''}. Current rosters only.` :
-    'MaxPF simulation unavailable for this team and season.';
+  const indexNote = `${L.years[0]} · 100 = league average lineup value${D.asof ? ' on '+D.asof : ''}.`;
+  $('oddsNote').textContent = indexNote + (selected ?
+    ` MaxPF simulated these odds${M.asof ? ' on '+M.asof : ''} before any proposed trade.` :
+    ' MaxPF simulation unavailable for this team and season.');
   renderImpact(L,t,W,A,X);
   renderResearch(L,t,X,A);
   const showOdds = $('oddsView').getAttribute('aria-pressed') === 'true' && rows.length > 0;
@@ -911,7 +912,7 @@ function renderWindow(L) {
   $('winT').innerHTML = `<thead><tr><th class="pl">Team</th>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
   $('winN').textContent = showOdds ?
     `MaxPF · ${M.season} before the trade. Each percentage is the share of simulations reaching that outcome. Pick is the average slot of the team’s own pick, even if traded. Scroll to compare teams.` :
-    '100 = league average each season. An index of 114 means 14% above average lineup value. Rank is shown below, with the top four shaded. Only current players and valued picks count. Later years leave out future acquisitions and picks from 2029 onward.';
+    'An index of 114 means 14% more lineup value than the league average that season. Each rank appears below its score. The top four are shaded. Projections cover rostered players and valued picks through the 2028 draft.';
 }
 
 // This static page cannot run the MaxPF engine. A result belongs to exactly

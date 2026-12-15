@@ -36,6 +36,25 @@ for (const L of Object.values(api.LG)) {
     check(A.v[(other+1)%L.teams.length][h],B.v[(other+1)%L.teams.length][h]);
   }
   assert(api.windowRows(L,()=>[]).index.flat().every(x=>x===null));
+  const M = L.maxpf_next;
+  if (M?.season === L.years[0] && M.rows?.length) {
+    const odds = new Map(M.rows.map(row=>[row.i,row]));
+    for (const i of L.teams.keys()) {
+      state.as[key]=i;
+      api.renderWindow(L);
+      const stats=element('baseline').innerHTML;
+      assert(stats.includes('Lineup index</span><strong>'+B.index[i][0].toFixed(1)+'</strong>'));
+      const r=odds.get(i);
+      for (const [label,value] of [['Title',r?.title],['Playoffs',r?.playoffs]]) {
+        const display = value==null ? '—' : (100*value).toFixed(1)+'%';
+        assert(stats.includes(label+'</span><strong>'+display+'</strong>'));
+      }
+      const note=element('oddsNote').textContent;
+      assert((note+' '+element('winN').textContent).includes('100 = league average'));
+      if (r && M.asof) assert(note.includes(M.asof));
+    }
+    state.as[key]=me;
+  }
   api.renderWindow(L);
   const req=JSON.parse(api.request());
   assert.equal(req.partner,other);
@@ -44,7 +63,16 @@ for (const L of Object.values(api.LG)) {
     se:Array(6).fill(.01),sims:2000,batches:20,run:'2026-12-15'};
   api.showResult(result);
   assert.match(element('result').innerHTML,/Any title/);
+  assert.match(element('result').innerHTML,/\+2\.0/);
   assert.throws(()=>api.showResult({...result,after:[.2,.2,.2,.2,.2,.1]}));
+  assert.throws(()=>api.showResult({...result,request:{...req,asof:'2000-01-01'}}));
+  state.as[key]=other;
+  api.renderWindow(L);
+  assert.equal(element('result').innerHTML,'');
+  assert.throws(()=>api.showResult(result));
+  state.as[key]=me;
+  api.renderWindow(L);
+  api.showResult(result);
   const original=element('baseline').innerHTML;
   state.trade[key].shift();
   api.renderWindow(L);

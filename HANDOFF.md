@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## KTC Redux · Dec 15, 2026
+
+- `codex/lineup-strength-and-trades` separates the annual lineup index, pre-trade simulation odds and the discounted value of a trade. Merge this source before the [matching hub branch](https://github.com/colinpating/vibe-projects-hub/tree/codex/lineup-strength-and-trades). The optional [draft runner](https://github.com/colinpating/MaxPF/pull/16) can stay in draft.
+- Local verification kept the Dec 9 player and pick snapshot and refreshed only `maxpf_next` from the [Dec 14 hub input](https://github.com/colinpating/vibe-projects-hub/blob/1baf20132e3df8de13395e773bb3c8b5956cc6b9/maxpf/data/latest.json) using the fields in `roster_titles.py`. The dates differ and the template shows both. No refit. Check the PR for snapshot status. Before merging, confirm both generated pages match the latest approved data and template.
+- [Phone, desktop and paired trade checks](https://github.com/colinpating/MaxPF/actions/runs/49541941064) passed against `8379af5`. After the odds and date update, ran the Node checks on both builds, compared all 24 teams and checked the two paired outputs. The final local browser preview was unavailable.
+
 ## Rookie simulator · Dec 13, 2026
 
 - [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.
