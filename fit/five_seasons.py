@@ -299,7 +299,7 @@ class Paths:
                     maxpf_by_year=self.maxpf[:, :, team].mean(axis=0).tolist())
 
 
-def roll(L, slot, board, own, me, history, seed=1, batches=10, players=None):
+def roll(L, slot, board, own, me, history, seed=1, batches=10, players=None, draft_league=None):
     """Rows stay paired. slot is the 2027 draft order from the current-season simulation."""
     n = len(slot)
     if L.season != 2026 or not 1 <= batches <= n:
@@ -309,8 +309,11 @@ def roll(L, slot, board, own, me, history, seed=1, batches=10, players=None):
     log = []
     first = ns.simulate_next(L, players, n_sims=n, seed=seed, batches=batches, season_log=log)
     years = [(first.slot, first.place, first.playoffs, first.maxpf)]
-    assets = first_assets(L, players, log, slot, board, own, me, seed, history,
+    # A Redux swap transfers the 2027 selection drawn under the original policy.
+    assets = first_assets(draft_league if draft_league is not None else L, players, log, slot, board, own, me, seed, history,
                           np.random.default_rng([seed, 0, 7]))
+    if draft_league is not None:
+        assets[1].owner = rights(L, L.season+1)
     for h in range(1, YEARS):
         rng = np.random.default_rng([seed, h, 7])
         pos, pick = future_draft(L, years[-1][0], history.classes, rng)
@@ -364,7 +367,15 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--buy", help="Sleeper veteran ID to acquire for a future pick")
     parser.add_argument("--sell", type=int, nargs=3, metavar=("YEAR", "ROUND", "ORIGINAL_TEAM_INDEX"))
+    parser.add_argument("--trade", type=Path, help="Two-team Redux matchup JSON")
+    parser.add_argument("--result", type=Path, help="Destination for a new paired result JSON")
     args = parser.parse_args()
+    if bool(args.trade) != bool(args.result) or (args.trade and (args.buy or args.sell)):
+        parser.error("Use --trade and --result together, separately from --buy and --sell")
+    if args.trade and (args.batches < 2 or args.sims < args.batches or args.sims % args.batches):
+        parser.error("Use two or more equal batches")
+    if args.result and args.result.exists():
+        parser.error("Choose a new result filename")
     if bool(args.buy) != bool(args.sell):
         parser.error("Provide both --buy and --sell, or neither")
     from maxpf.league import load
@@ -391,6 +402,10 @@ def main():
     if "unavailable" in notes:
         raise RuntimeError(notes)
     print("Inputs", args.league, L.season, L.last_scored, seed, n, batches, notes, flush=True)
+    if args.trade:
+        from fit import redux_trade
+        request = json.loads(args.trade.read_text(encoding="utf-8"))
+        alternative, changed = redux_trade.apply(request, args.league, L, players)
     def run(league, roster):
         return roll(league, slot, board, own, me, history, seed, batches, roster)
     base = run(L, players)
@@ -399,6 +414,12 @@ def main():
         np.testing.assert_array_equal(getattr(base, field)[:, 0], getattr(check, field))
     print("Baseline", json.dumps(base.summary(me)), flush=True)
     print("League mean MaxPF", base.maxpf.mean(axis=(0, 2)).round(1).tolist(), flush=True)
+    if args.trade:
+        traded = roll(alternative, slot, board, own, me, history, seed, batches, changed, draft_league=L)
+        result = redux_trade.report(request, base, traded, batches, seed)
+        with args.result.open("x", encoding="utf-8") as out:
+            json.dump(result, out, allow_nan=False)
+        print("Saved paired result", args.result)
     if args.buy:
         league, roster = offer(L, players, me, args.buy, *args.sell)
         traded = run(league, roster)

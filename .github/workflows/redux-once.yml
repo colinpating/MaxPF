@@ -1,0 +1,117 @@
+name: Verify Redux on mobile and desktop
+on:
+  push:
+    branches: [codex/five-season-roster-paths]
+    paths: [.github/workflows/redux-once.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 8379af54df16b5c02cb12bb725b27bce7913659b
+          path: source
+          sparse-checkout: fit/ktc/page
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: colinpating/vibe-projects-hub
+          ref: 1baf20132e3df8de13395e773bb3c8b5956cc6b9
+          path: vibe-projects-hub
+          sparse-checkout: maxpf
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy==2.2.6 pandas==2.2.3 scipy requests pyarrow pytest playwright pillow
+      - name: Phone and desktop
+        run: |
+          mkdir -p vibe-projects-hub/ktc-redux
+          python source/fit/ktc/page/build.py fit/ktc/current/roster_titles.json vibe-projects-hub/ktc-redux/index.html
+          node source/fit/ktc/page/test_window.cjs vibe-projects-hub/ktc-redux/index.html
+          python -m http.server 8075 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(channel="chrome", args=["--no-sandbox"])
+              for width in [390,1280]:
+                  page = browser.new_page(viewport={"width":width,"height":844},color_scheme="dark" if width==390 else "light",reduced_motion="reduce")
+                  page.route("https://fonts.**/*",lambda r:r.abort())
+                  errors=[]
+                  page.on("pageerror",lambda e:errors.append(str(e)))
+                  page.set_default_timeout(8000)
+                  page.goto("http://127.0.0.1:8075/vibe-projects-hub/ktc-redux/",wait_until="domcontentloaded")
+                  data=json.loads(page.locator("#data").text_content())
+                  for league in data["leagues"]:
+                      key=league["key"]
+                      page.locator(f'#lgs button[data-lg="{key}"]').click()
+                      page.locator("#clear").click()
+                      if key=="sf":
+                          page.select_option("#as","4")
+                          print(width,key,page.inner_text("#baseline"),page.inner_text("#winV"),flush=True)
+                          assert "114.3" in page.inner_text("#baseline") and "13.1%" in page.inner_text("#baseline")
+                      page.select_option("#as",str(league["me"]))
+                      m=next(r for r in league['maxpf_next']['rows'] if r['i']==league['me'])
+                      stats=page.inner_text("#baseline")
+                      for target in [league['me'],4]:
+                          who=next(p for p in league["players"] if p['o']==target and p['p']!='PICK')
+                          page.fill("#q",who['n'])
+                          page.locator("#lbd .add button").first.click()
+                      assert page.inner_text("#baseline")==stats and page.locator("#impact tbody tr").count()==4
+                      page.locator("#oddsView").click()
+                      assert "Title" in page.inner_text("#winT") and page.locator("#winT tbody tr").count()==12
+                      page.locator("#indexView").click()
+                      assert "2031" in page.inner_text("#winT")
+                      if width==390 and key=="sf":
+                      from PIL import Image
+                      import io,base64
+                      page.evaluate("document.getElementById('winCard').scrollIntoView()")
+                      page.wait_for_timeout(400)
+                      out=io.BytesIO()
+                      Image.open(io.BytesIO(page.screenshot())).save(out,format='WEBP',quality=65)
+                      print('CARDIMAGE',base64.b64encode(out.getvalue()).decode())
+                  page.locator("#paired summary").click()
+                      with page.expect_download() as dl:
+                          page.locator("#exportTrade").click()
+                      path=Path(f"/tmp/{key}.json")
+                      dl.value.save_as(path)
+                      request=json.loads(path.read_text())
+                      assert request["partner"]==4 and request["team"]==league["me"]
+                      result=dict(request=request, before=[.1]*5+[.3],after=[.12]*5+[.31],se=[.02]*6,run="2026-12-15",sims=500,batches=10)
+                      page.set_input_files("#readResult",dict(name="r.json",mimeType="application/json",buffer=json.dumps(result).encode()))
+                      page.wait_for_selector("#result tbody")
+                      assert "Any title" in page.inner_text("#result")
+                      print(width,key,stats,"widths",page.evaluate("[document.documentElement.scrollWidth, ...['winT','impact','result'].map(k=>{let e=document.getElementById(k).querySelector('table')||document.getElementById(k);return e.scrollWidth-e.parentElement.clientWidth})]"),flush=True)
+                      assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                      page.locator("#clear").click()
+                      assert page.is_hidden("#paired") and not page.text_content("#result")
+                      page.fill("#q","")
+                      assert not errors,errors
+                  page.close()
+              browser.close()
+          PY
+      - name: Tests
+        if: always()
+        run: |
+          python -m pytest -q tests
+          python -I tests/test_lineup.py
+      - name: Check paired results for each league
+        if: always()
+        run: |
+          curl -fsSL --retry 2 https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv -o /tmp/draft.csv
+          for fmt in sf 1qb; do
+            python -I fit/five_seasons.py vibe-projects-hub/maxpf/data/latest.json /tmp/draft.csv --league "$fmt" --sims 1000 --batches 20 --trade "/tmp/$fmt.json" --result "/tmp/$fmt-result.json"
+            python -c "import json; x=json.load(open('/tmp/$fmt-result.json')); print('PAIRED',x['before'],x['after'],x['se']); assert len(x['before'])==6 and x['sims']==1000"
+          done
