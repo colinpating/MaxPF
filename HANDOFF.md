@@ -1,11 +1,5 @@
 # MaxPF handoff
 
-## KTC Redux · Dec 15, 2026
-
-- `codex/lineup-strength-and-trades` separates the annual lineup index, pre-trade simulation odds and the discounted value of a trade. Merge this source before the [matching hub branch](https://github.com/colinpating/vibe-projects-hub/tree/codex/lineup-strength-and-trades). The optional [draft runner](https://github.com/colinpating/MaxPF/pull/16) can stay in draft.
-- Local verification kept the Dec 9 player and pick snapshot and refreshed only `maxpf_next` from the [Dec 14 hub input](https://github.com/colinpating/vibe-projects-hub/blob/1baf20132e3df8de13395e773bb3c8b5956cc6b9/maxpf/data/latest.json) using the fields in `roster_titles.py`. The dates differ and the template shows both. No refit. Check the PR for snapshot status. Before merging, confirm both generated pages match the latest approved data and template.
-- [Phone, desktop and paired trade checks](https://github.com/colinpating/MaxPF/actions/runs/49541941064) passed against `8379af5`. After the odds and date update, ran the Node checks on both builds, compared all 24 teams and checked the two paired outputs. The final local browser preview was unavailable.
-
 ## Rookie simulator · Dec 13, 2026
 
 - [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.
@@ -23,3 +17,8 @@
 ## Next handoff
 
 Replace the relevant entry with the date, branch or PR, last tested commit, goal, latest result, checks run or skipped, next action and any paired hub change. GitHub records the new head after the push.
+
+## KTC Redux · December 16, 2026
+
+- [MaxPF #17](https://github.com/colinpating/MaxPF/pull/17) separates the annual lineup index, discounted trade points and pre-trade championship odds. The optional [five-season simulator](https://github.com/colinpating/MaxPF/pull/16) remains experimental.
+- The source keeps the December 9 lineup and market data. Only the odds section uses the [December 16 hub snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The page shows both dates. Use [hub #13](https://github.com/colinpating/vibe-projects-hub/pull/13) to publish the identical build after the source lands. See [project status](PROJECT_STATUS.md) for verification.
