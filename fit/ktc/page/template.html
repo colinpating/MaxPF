@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KTC Redux</title>
-<meta name="claude:search" content="A dynasty fantasy football trade check that values every rostered player and draft pick in two leagues by the title odds each adds over the next five seasons, later seasons counted less. Pick players and picks for each side to build a trade and see what it does to your lineup&#39;s title odds, set against KeepTradeCut&#39;s values. Green bar charts, tables by team and a KTC against title odds chart. Also known as KTC Redux, a trade calculator or trade analyzer.">
+<meta name="claude:search" content="KTC Redux compares dynasty trades by projected lineup value, team strength and KeepTradeCut prices. See preseason championship probabilities from MaxPF separately.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a trade tool for a dynasty manager, held to a sports desk's graphics standard
    IDEA a trade laid out on a football field and scored like a box score, season by season
-   PICTURE each side's five-season title odds as a bar down a yard-lined strip of turf, split into seasons, the net figure large beside it
+   PICTURE each side's five-season value points as a bar down a yard-lined strip of turf, split into seasons, the net figure large beside it
    COLOUR turf green field with chalk lines, near-black ink on white, pylon orange for what you get; at night the same field under lights
    TYPE Barlow Condensed 700 for titles and figures, Barlow for text and tables
-   LAYOUT laptop: title row with the league switch, the trade across the full width, then three cards: the player table with its filters, title odds by team, and the KTC chart; phone: the same order stacked, with a slim net bar while the table scrolls */
+   LAYOUT laptop: title row with the league switch, the trade across the full width, then three cards: the player table with its filters, value points by team, and the KTC chart; phone: the same order stacked, with a slim net bar while the table scrolls */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1711);--ink:light-dark(#121816,#eaf1ec);--mute:light-dark(#56625a,#a0b3a7);--rule:light-dark(#dbe3dd,#233a2c);--panel:light-dark(#f0f5f1,#12261b);--turf:light-dark(#1b6a39,#14512c);--turf2:light-dark(#20743f,#185a31);--pylon:#ff6a14;--chalk:#ffffff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -197,9 +197,31 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .wint th,.wint td,.needt th,.needt td,.surt th,.surt td{text-align:right}
 .wint th.pl,.wint td.pl,.needt th.pl,.needt td.pl,.surt th.pl,.surt td.pl{text-align:left}
 .wint tr.me td,.needt tr.me td{font-weight:700}
-.wint tr.after td{font-style:italic;color:var(--mute)}
+#baseline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:550px;margin-top:14px}
+#baseline div{border-top:2px solid var(--turf2);padding:8px 0}
+#baseline span{font-size:14px;color:var(--mute)}
+#baseline strong{display:block;font:700 31px "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#impact,#paired{max-width:680px;margin-top:14px;padding:12px;border:1px solid var(--rule);border-radius:10px;font-size:14px}
+#impact{background:var(--panel)}
+#impact th,#impact td{padding:6px 4px;font-size:14px}
+#impact tbody th{text-align:left}
+#paired summary{font-weight:600;cursor:pointer}
+#paired label{display:block;margin-top:8px}
+#paired input{max-width:100%}
+#view{margin-top:22px}
+#winT td small{display:block;margin:0}
+#winT .pl{overflow-wrap:anywhere}
+#winT th,#winT td{padding-inline:5px}
+#winT td.c{color:var(--ink)}
+@media(max-width:600px){
+  #winT td,#winT th,#impact td,#impact th{padding-inline:2px;font-size:12px}
+  #winT .pl{max-width:83px}
+  #winT td small{font-size:11px}
+  #impact{padding:9px 6px}
+  #baseline span{font-size:13px}
+}
 .wint td.c{background:color-mix(in srgb,var(--turf) 22%,transparent)}
-.wint td small,.needt td small{display:inline;color:var(--mute);font-size:13px;margin-left:4px}
+.needt td small{display:inline;color:var(--mute);font-size:13px;margin-left:4px}
 .needt button,.surt button{font:600 14px Barlow,sans-serif;min-height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
 .pkt{margin-top:12px}
 .pkt th,.pkt td{text-align:right}
@@ -222,8 +244,8 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <div class="top">
     <div>
       <h1>KTC Redux</h1>
-      <p class="lede">Title odds each player and pick adds over 2027–31, later seasons counted 8% less a year, for every rostered player and draft pick in your two leagues. Tap them in the table to build a trade.</p>
-      <p class="jump"><button type="button" class="link" id="toChart">KTC vs. title odds chart ↓</button></p>
+      <p class="lede">Build a trade with players and picks. The net shows the change in lineup value over 2027–31, with later seasons discounted at 8% a year. Compare teams and simulated title chances below.</p>
+      <p class="jump"><a class="link" href="#winCard">Lineup strength &amp; title chances ↓</a> · <button type="button" class="link" id="toChart">KTC vs. value ↓</button></p>
     </div>
     <div class="seg" id="lgs" role="group" aria-label="League"></div>
   </div>
@@ -244,7 +266,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
         <div class="lane"><span class="lane-l">You give</span><div class="barrow"><div class="bar" id="bGive"></div><span class="tot" id="tGive"></span></div></div>
         <div class="lane"><span class="lane-l">You get</span><div class="barrow"><div class="bar" id="bGet"></div><span class="tot" id="tGet"></span></div></div>
       </div>
-      <p class="cap">Each bar runs from 2027 at the left to 2031 at the right, a line every <span id="step">5</span> points of title odds.</p>
+      <p class="cap">Each segment represents a season from 2027 to 2031. Lines are <span id="step">5</span> value points apart.</p>
     </div>
     <div class="net">
       <div class="big" id="net">0.0</div>
@@ -257,6 +279,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
     </div>
     <div class="boxw scroll"><table class="box" id="box"></table></div>
     <p class="warn" id="warn"></p>
+    <a class="link" style="grid-column:1/-1" href="#winCard">See the effect on team strength ↓</a>
     <div class="rt" id="tfWrap" hidden>
       <h3 class="rt-h">Trade finder <span>· deals KTC's calculator calls fair that add the most to your lineup</span></h3>
       <div class="tf-ctl">
@@ -296,8 +319,24 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <div class="lhead"><h2 id="winh2">Contend or rebuild</h2></div>
   <p class="ch-s" id="winS"></p>
   <p class="win-v" id="winV"></p>
-  <div class="scroll"><table class="list wint" id="winT"></table></div>
+  <div id="baseline"></div>
+  <p class="ch-n" id="oddsNote"></p>
+  <p class="ch-n"><a href="../maxpf/">See the full MaxPF simulation →</a></p>
+  <div id="impact" aria-live="polite"></div>
+  <details id="paired" hidden>
+    <summary>Experimental trade simulation</summary>
+    <p>The five-season model runs separately. Save this matchup, run it with the <a href="https://github.com/colinpating/MaxPF/blob/codex/five-season-roster-paths/fit/five_seasons.md#redux-trades">MaxPF research tool</a>, then open the result here to compare title chances. Files stay on your device. No offer is sent.</p>
+    <button class="link" id="exportTrade" type="button">Save matchup</button>
+    <label>Open result <input id="readResult" type="file" accept=".json,application/json"></label>
+    <div id="result" role="status"></div>
+  </details>
+  <div class="seg" id="view" role="group" aria-label="Compare teams before trade">
+    <button type="button" id="indexView" aria-pressed="true">Lineup index</button>
+    <button type="button" id="oddsView" aria-pressed="false">MaxPF odds</button>
+  </div>
   <p class="ch-n" id="winN"></p>
+  <div class="scroll"><table class="list wint" id="winT"></table></div>
+
 </div>
 </section>
 <section class="band card" id="needCard" aria-labelledby="needh2">
@@ -323,23 +362,23 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 <section class="band card" id="teamsCard" aria-labelledby="tvh2">
 <div class="wrap">
   <div class="lhead">
-    <h2 id="tvh2">Title odds by team</h2>
+    <h2 id="tvh2">Lineup value by team</h2>
     <div class="seg" id="tvYr" role="group" aria-label="Seasons"></div>
   </div>
   <p class="ch-s" id="tvS"></p>
   <p class="key" id="tvKey"></p>
   <div class="tv" id="tvWrap"><div id="tv" role="list"></div><div class="tip" id="tvTip" hidden></div></div>
   <div class="scroll"><table class="list tvt" id="tvT"></table></div>
-  <p class="ch-n">Each team's title odds the way the trade box scores a trade: every season, the best lineup the league's slots allow from its players and picks (in Super Dynasty the superflex spot goes to a starting QB first, as lineups are set), with its four best backups counting a quarter; 2027–31 adds the seasons up. (Adding up every player and pick would count deep benches in full.) KTC's view is the same lineups with each player and pick at what its KTC value means in title odds, read off the orange curve on the KTC chart and spread over the seasons like ours; players KTC doesn't list count at ours. Tap or hover a bar for its numbers.</p>
+  <p class="ch-n">Bars show lineup value points for starters and 25% of the four best reserves. The five-year view adds discounted seasons. KTC prices the same lineup using the orange curve below and our season weights. Players missing from KTC keep our values. Tap a bar for the breakdown.</p>
 </div>
 </section>
 <section class="band card" id="chartCard" aria-labelledby="chh2">
 <div class="wrap">
-  <div class="lhead"><h2 id="chh2">KTC vs. title odds</h2></div>
+  <div class="lhead"><h2 id="chh2">KTC vs. player value</h2></div>
   <p class="ch-s" id="chS"></p>
   <div class="sc" id="sc"></div>
   <p class="key"><span><i></i>Player</span><span><i class="rk"></i>Rookie (not in the curve's fit)</span><span><i class="pk"></i>Pick (its tier's average)</span><span><i class="ln"></i>What KTC pays on average</span><span id="scOff"></span></p>
-  <p class="ch-n">The orange curve is what KTC pays on average at each level of title odds, a smoothed average through the <span id="scN">364</span> veterans on KTC's list; a dot's height above or below it is the table's vs KTC. The title odds axis is stretched at the low end (a square-root scale), where most players are. The dashed lines are the middle of each axis. The Players filters work here too: a position filters the chart (RB, say, to spread it out); a team or a search highlights its players, named where there's room. Tap a dot for the numbers.</p>
+  <p class="ch-n">The orange curve is what KTC pays on average at each level of value points, a smoothed average through the <span id="scN">364</span> veterans on KTC's list; a dot's height above or below it is the table's vs KTC. The value points axis is stretched at the low end (a square-root scale), where most players are. The dashed lines are the middle of each axis. The Players filters work here too: a position filters the chart (RB, say, to spread it out); a team or a search highlights its players, named where there's room. Tap a dot for the numbers.</p>
 </div>
 </section>
 </main>
@@ -347,22 +386,23 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 <div class="wrap">
   <div class="cols">
     <div>
-      <h3>What the number is</h3>
-      <p>The percentage points a player adds to a team's chance of winning the title, in that league's lineup and scoring, from replays of the league. The table adds up 2027 to 2031, so 20 is about a fifth of a title, with each season after 2027 counted 8% less a year (2028 at 0.93, 2031 at 0.74): a title sooner is worth more than one later, and the league, the rosters and the projections are all less certain further out. The seasons in the trade box are shown that way too.</p>
-      <p>A trade is scored through each team's lineup: every season, the best lineup the league's slots allow, before and after (in Super Dynasty the superflex spot goes to a starting QB first, as lineups are set, though a QB's title odds are measured against the QB line), with backups counting a quarter of their value for the weeks they fill in (the four best only). That is where a two-for-one shows: the team getting the best player opens a spot for its next man, and a second player who wouldn't start adds little. Adding up KTC values can't see this, because KTC's values climb steeply from a waiver-level player and then flatten: on average it pays <span id="kAt1">2,650</span> for a player with 1 point of title odds and <span id="kAt20">7,950</span> for one with 20 in superflex (<span id="kAt1q">3,600</span> and <span id="kAt20q">8,000</span> in 1QB), so three 1-point players add up to about one 20-point player. Title odds add up the way lineups do. The trade box also shows KTC's own trade calculator, whose value adjustment gives extra to the side getting the best piece in an uneven trade (from KTC's site code). It narrows that gap but doesn't close it, least of all in 1QB.</p>
+      <h3>How to read the numbers</h3>
+      <p>Value points measure projected contributions above replacement. Historical replays estimate how individual players helped teams win titles. Those contributions overlap when combined. A lineup score of 20 does not mean a 20% title chance. We discount future value by dividing by 1.08 for each year after 2027.</p>
+      <p>The lineup index divides a team’s value points by that season’s league average and multiplies by 100. A positive trade net means a higher lineup score. MaxPF separately simulates games and playoffs to estimate championship probabilities.</p>
+      <p>We fill the starting slots each season, prioritizing a second starting quarterback in superflex, then count a quarter of each of the four best reserves. Picks can fill flex slots. A two-for-one trade may promote a reserve, so the lineup change can differ from the sum of the pieces. KTC’s calculator adjusts packages separately.</p>
       <h3>Trade finder</h3>
       <p>It tries every one-for-one, two-for-one and one-for-two between the team you trade as and each other team, among players and picks on KTC's list, with the rosters as they are now. It keeps a deal when KTC's own trade calculator says the other side doesn't lose: even by KTC's 5% rule, or ahead for them by at most a fifth. It leaves out throw-ins (in a side of two, each piece is worth at least 15% of the bigger one on KTC). Each deal is scored through both lineups the way the trade box scores a trade, best for your lineup first. By default it shows only deals that also help the other team's lineup, which is where a deal fills their weak spot; switch that off to see deals a manager who goes by KTC alone would take. It follows this page's values, so it finds where they and KTC disagree most: read a deal in the trade box before offering it.</p>
       <h3>Contenders</h3>
-      <p>Replays that recorded each team's strength before the season found a modest contender edge: a team starting the season in the top four got 10–12% more title odds from the same points than an average team, mid-table teams about the same, and the two weakest 4–37% less. Big seasons carry no extra premium for contenders. Strength before a season predicts titles only loosely, which keeps the edge small. The line under a trade applies it to 2027 at your lineup's projected rank; the headline stays in an average team's terms, since strength further out is anyone's guess.</p>
+      <p>The top four by projected strength form a comparison group. In historical replays scoring gains tended to matter more for stronger teams. The trade box shows a separate sensitivity check using the team's 2027 rank. A small gap around fourth place is weak evidence for an all-in move.</p>
       <h3>Draft picks</h3>
-      <p>A 2027 pick is worth the prospect model's title odds over a player's first five seasons (its dashboard's, which count each season after the first 8% less, as here) for the players likely to be there in the consensus rookie order, spread over 2027–31 the way past rookies' value ran season by season at each position. A 2028 pick, with no class to project yet, is worth the title odds past rookies taken at that spot added, from rookie drafts rebuilt from the 2013–21 NFL classes in the order real rookie drafts give each position and NFL draft slot (learned from FantasyPros' rookie rankings, 2021–25). Only seasons inside 2027–31 count: five for a 2027 pick, four for a 2028 pick. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
+      <p>A 2027 pick is worth the prospect model's value points over a player's first five seasons (its dashboard's, which count each season after the first 8% less, as here) for the players likely to be there in the consensus rookie order, spread over 2027–31 the way past rookies' value ran season by season at each position. A 2028 pick, with no class to project yet, is worth the value past rookies taken at that spot added, from rookie drafts rebuilt from the 2013–21 NFL classes in the order real rookie drafts give each position and NFL draft slot (learned from FantasyPros' rookie rankings, 2021–25). Only seasons inside 2027–31 count: five for a 2027 pick, four for a 2028 pick. Each pick's spot follows the MaxPF page's odds of where its team drafts.</p>
     </div>
     <div>
       <h3>How it's built</h3>
       <p>Each player starts from his points a game over his last three seasons (the latest counted most), each past season cut at week <span class="wk">12</span>, where 2026 is. A short run counts for less: his points a game are pulled toward the position's typical level by four games' weight, so Jonah Coleman's 14.9 over six games counts as about 12. For quarterbacks, receivers and tight ends, touchdowns count at what their usage would normally produce rather than what they actually scored, since touchdowns are the noisiest part of scoring (tested on 2016–20, that ranked players better in both leagues; running backs keep their actual touchdowns, which did better for them).</p>
       <p>Every player is projected two ways, and the two are blended. One is Marcel-style, after the simple baseball system that's famously hard to beat: for each season ahead, a straight-line fit on every player at the position since 2013 turns his level and age into points a game (pulling the very best and worst back toward the middle and taking off for age), and his share of games played, age and level into games. The other is a boosted tree model (hundreds of small decision trees, each correcting the ones before) that also sees his usage (targets, carries, air yards, expected points and his share of his team's), his draft pick and his team's scoring. Alone, each does about as well as the other; blended, they miss less, because they miss in different places. Tested on 2014–20 against what players went on to produce, each version recalibrated its own way, half and half put 86.7% of the value at stake between pairs of players on the right side in both leagues, against 85.8% and 85.9% for the page before (Marcel-style, with comparable backs for running backs), with errors about 4% smaller; most of the gain is in players' first two NFL seasons and at running back. The boosted model's edge is mid-season, when its usage numbers know more than a partial season of points; once the season is complete the Marcel-style projection catches up (tested with every past season cut at weeks 3 through 17). So the blend is half and half through week 12, then the boosted share falls to a quarter by week 17 and stays there through the offseason: this week it is <span id="bShare">half</span>. Players hurt all of 2026 so far keep the Marcel-style projection alone. Points over the next five seasons are valued above the replacement levels measured in replays of your leagues, in points a game, as the prospect model uses them: running backs and receivers keep one level each for both leagues (Super Dynasty's own sit about 0.3 lower, Die Nasty's about 0.3 higher), and quarterbacks' and tight ends' levels move by the same 0.3, so the gaps between positions stay as measured:</p>
       <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>15.5</td><td>9.6</td><td>10.2</td><td>9.7</td></tr><tr><td>Die Nasty</td><td>18.6</td><td>9.6</td><td>10.2</td><td>8.4</td></tr></tbody></table>
-      <p>Replays of your leagues, 2015–25, with every team able to start a weekly waiver pickup about as often as your leagues' teams do, turn points into title odds: 100 points above the level in a season is worth 7.6 points of title odds in Super Dynasty and 9.4 in Die Nasty. A curve that rises faster for big seasons fits single seasons' measured title odds a little better, but projected five seasons out and recalibrated it did no better than the straight line. The projections are then recalibrated to the title odds the replays measured for seasons they didn't see, the yardstick the prospect model's title odds use too: by position and age, and in a player's first two seasons by draft round instead, since early picks had been projected low and day-3 picks high.</p>
+      <p>Replaying the league formats from 2015–25 gave a starting conversion of 7.6 value points per 100 fantasy points above replacement in Super Dynasty and 9.4 in Die Nasty. The model adjusts forecasts using held-out results by position and age, or draft round for players in their first two seasons.</p>
     </div>
     <div>
       <h3>Read with care</h3>
@@ -372,14 +412,14 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
         <li>Rookies of the 2025 and 2026 classes with fewer than 4 NFL games are valued from the prospect model (college production, age and NFL draft slot), spread over 2027–31 the way past draftees' careers went at their position. From 4 games on they're valued from their NFL play, pulled toward a typical player and adjusted by draft round: easing from the prospect model to NFL play game by game was tested on past classes and didn't help. Older players with fewer than 4 games aren't valued.</li>
         <li>2027 picks rest on the prospect model and the consensus order before the NFL draft, so April's draft slots will move them. On past classes (2015–21, five seasons of your leagues' replays) the model was about right on average, but its highest projections ran high for WRs and TEs and low for QBs. 2028 picks are averages over nine past classes, and their order rests on a projected 2027 season.</li>
         <li>KTC is KTC's crowdsourced dynasty value from its full lists of <span id="kAsof">Nov 30, 2026</span>: superflex with one TE premium (KTC TE+) for Super Dynasty, 1QB for Die Nasty, players down to a value of about 450 in superflex and 200 in 1QB, and every pick tier for 2027–29. A page fetch of KTC's site shows only its top 50, so the lists come from a public scrape of all its pages, the values KTC's own. Picks are named KTC's way, by the expected spot in the round: Early 1–4, Mid 5–8, Late 9–12. KTC adds the TE premium in the browser, so the TE values here use the formula in KTC's own site code: the base value × 1.1, plus 50 to 300 (more further down its list).</li>
-        <li>vs KTC: KTC's value minus what KTC pays on average for his title odds, the orange curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over 2025–26 (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his title odds. On average KTC prices receivers about 300 above the curve and the other positions 100 to 300 below it.</li>
+        <li>vs KTC: KTC's value minus what KTC pays on average for his projected value, the orange curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over 2025–26 (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his projected value. On average KTC prices receivers about 300 above the curve and the other positions 100 to 300 below it.</li>
       </ul>
     </div>
   </div>
   <p class="foot" id="foot">Rosters from Sleeper as of <span id="fRos">Nov 30, 2026</span>; stats from nflverse through week <span class="wk">12</span>; KTC as of <span id="fKtc">Nov 30, 2026</span>. Rebuilt <span id="fBuilt">Nov 30, 2026</span>, every Wednesday morning during the season. Scripts in MaxPF, fit/ktc.</p>
 </div>
 </section>
-<div class="sticky" id="sticky" hidden><span>Net <b id="sNet">0.0</b> title odds</span><button type="button" id="sGo">Back to the trade</button></div>
+<div class="sticky" id="sticky" hidden><span>Net <b id="sNet">0.0</b> value pts</span><button type="button" id="sGo">Back to the trade</button></div>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
 {
@@ -479,10 +519,10 @@ function bar(el, lab, T, mx, side) {
 
 // A trade through each team's lineup: every season, the best lineup the league's slots allow, before and after.
 // Backups count a quarter of their value (the weeks they fill in), the four best only. Since Dec 8, 2026 the superflex
-// spot goes first to the best QB left who starts (at least SF_START points of title odds that season), as lineups are
-// really set: a player's title odds are measured against his own position's line, so a second QB just over the QB line
+// spot goes first to the best QB left who starts (at least SF_START value points that season), as lineups are
+// really set: a player's value points are measured against his own position's line, so a second QB just over the QB line
 // had been losing the spot to a back or a pick (Colin's lineup: picks took it every season). On MaxPF's superflex
-// replays the rule tracks teams' title odds as well as before (fit/ktc/sflex_test.py: rank correlation 0.6454 v
+// replays the rule tracks teams' value points as well as before (fit/ktc/sflex_test.py: rank correlation 0.6454 v
 // 0.6452, 8% of teams scored differently).
 const BENCH_SHARE = 0.25, BENCH_N = 4, SF_START = 0.1;
 function fillSuper(fill, used, v, n) {
@@ -502,7 +542,7 @@ function teamValue(L, roster, h) {
   for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
   return start + BENCH_SHARE * bench;
 }
-// The contender edge (MaxPF fit/contender.py): in the replays the same points added more title odds to a team that
+// The contender edge (MaxPF fit/contender.py): in the replays the same points added more value points to a team that
 // started the season among the strongest (L.contend, by preseason rank). Applied to 2027 at each team's projected rank.
 function ranks2027(L) {
   const v = L.teams.map((_, t) => teamValue(L, L.players.filter(p => own(L, p) === t), 0)), r = [];
@@ -541,15 +581,16 @@ function renderTrade(L) {
   const lnet = dMe.reduce((a, b) => a + b, 0);
   $('net').textContent = sg(lnet);
   $('sNet').textContent = sg(lnet);
-  $('netw').textContent = Math.abs(lnet) < 0.05 ? 'Even for your lineup over 2027–31' : `points of title odds for your lineup over 2027–31, ${lnet > 0 ? 'in your favour' : 'against you'}`;
+  $('netw').textContent = 'Lineup value points · 2027–31';
   $('np').textContent = (X.give.length || X.get.length) ? `Adding up the players: ${sg(net)}` : '';
   $('nt').textContent = dP ? `${L.teams[partners[0]]}'s lineup: ${sg(dP.reduce((a, b) => a + b, 0))}` : '';
   let ctd = '';
   if (L.contend && (X.give.length || X.get.length)) {
     const r = ranks2027(L)[me], m = L.contend[r - 1], d = Math.round((m - 1) * 100);
-    ctd = Math.abs(d) < 3
-      ? `Your 2027 lineup projects ${ordn(r)} of ${L.teams.length}: in the replays a team there got about an average team's title odds from the same points, so no change for you.`
-      : `Your 2027 lineup projects ${ordn(r)} of ${L.teams.length}: in the replays a team there got ${Math.abs(d)}% ${d > 0 ? 'more' : 'less'} title odds from the same points, so with 2027 counted that way, ${sg(lnet + (m - 1) * dMe[0])} for you.`;
+    ctd = Math.abs(d) < 3 ? 'The 2027 contender adjustment is negligible.' :
+      `Weighting 2027 for a team ranked ${ordn(r)} gives ${sg(lnet+(m-1)*dMe[0])} total value points.`;
+
+
   }
   $('ctd').textContent = ctd;
   $('ex').hidden = !S.example[L.key];
@@ -564,7 +605,7 @@ function renderTrade(L) {
   const N = {t: yrs.map((_, i) => X.R.t[i] - X.G.t[i]), t5: net, k: X.R.k != null && X.G.k != null ? X.R.k - X.G.k : null};
   const row = (lab, T) => `<tr><td>${lab}</td>${T.t.map(v => `<td>${f1(v)}</td>`).join('')}<td><b>${f1(T.t5)}</b></td>${kc ? `<td>${kf(T.k)}</td>` : ''}</tr>`;
   const lrow = (lab, d, cls) => `<tr class="${cls}"><td>${lab}</td>${d.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(d.reduce((a, b) => a + b, 0))}</td>${kc ? '<td></td>' : ''}</tr>`;
-  $('box').innerHTML = `<thead><tr><th>Title odds</th>${yrs.map(y => `<th><span class="full">${y}</span><span class="short">’${String(y).slice(2)}</span></th>`).join('')}<th><span class="full">2027–31</span><span class="short">Total</span></th>${kc ? `<th><span class="full">${esc(L.ktc)}</span><span class="short">KTC</span></th>` : ''}</tr></thead><tbody>${row('You give', X.G)}${row('You get', X.R)}<tr><td>Players, net</td>${N.t.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(N.t5)}</td>${kc ? `<td>${ks(N.k)}</td>` : ''}</tr>${KC ? `<tr><td>KTC calculator, net</td>${yrs.map(() => '<td></td>').join('')}<td></td><td>${ks(Math.round(KC.t1 - KC.t2))}</td></tr>` : ''}${lrow('Your lineup', dMe, 'lu')}${dP ? lrow('Their lineup', dP, '') : ''}</tbody>`;
+  $('box').innerHTML = `<thead><tr><th>Value pts</th>${yrs.map(y => `<th><span class="full">${y}</span><span class="short">’${String(y).slice(2)}</span></th>`).join('')}<th><span class="full">2027–31</span><span class="short">Total</span></th>${kc ? `<th><span class="full">${esc(L.ktc)}</span><span class="short">KTC</span></th>` : ''}</tr></thead><tbody>${row('You give', X.G)}${row('You get', X.R)}<tr><td>Players, net</td>${N.t.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(N.t5)}</td>${kc ? `<td>${ks(N.k)}</td>` : ''}</tr>${KC ? `<tr><td>KTC calculator, net</td>${yrs.map(() => '<td></td>').join('')}<td></td><td>${ks(Math.round(KC.t1 - KC.t2))}</td></tr>` : ''}${lrow('Your lineup', dMe, 'lu')}${dP ? lrow('Their lineup', dP, '') : ''}</tbody>`;
   const all = [...X.give, ...X.get], w = [];
   const un = all.filter(p => p.t5 == null);
   if (un.length) w.push('Not valued, so counted as zero: ' + un.map(p => `${p.n} (${p.f === 'few' ? p.g + ' games over 2025–26' : 'no NFL games over 2025–26'})`).join(', ') + '.');
@@ -580,11 +621,11 @@ function renderTrade(L) {
   upSticky();
 }
 
-// KTC vs. title odds in the league's KTC format: its players, and its picks at their tier's average; the curve of what
-// KTC pays on average through the veterans; the middle of each axis dashed; title odds on a square-root scale, where
+// KTC vs. player value in the league's KTC format: its players, and its picks at their tier's average; the curve of what
+// KTC pays on average through the veterans; the middle of each axis dashed; value points on a square-root scale, where
 // most players sit near zero. The position buttons filter it; a team or a search highlights and names its players.
 const shortName = n => { const w = n.split(' '); return w.length > 1 ? w[0][0] + '. ' + w.slice(1).join(' ') : n; };
-// what KTC pays at title odds x: straight between the curve's points in the square root of title odds, flat past its ends
+// what KTC pays at value points x: straight between the curve's points in the square root of value points, flat past its ends
 const curveAt = (L, x) => {
   const gx = L.curve.x, gy = L.curve.y, u = Math.sqrt(Math.max(0, x));
   for (let i = 1; i < gx.length; i++) {
@@ -597,7 +638,7 @@ function renderScatter() {
   const L = LG[S.lg], box = $('sc');
   if (!L || !L.curve) return;
   const sf = L.key === 'sf';
-  $('chS').textContent = `${L.name} · ${L.ktc}, KTC's ${sf ? 'superflex values with one TE premium' : '1QB values'} · title odds 2027–31, 8% less a year after 2027`;
+  $('chS').textContent = `${L.name} · ${L.ktc}, KTC's ${sf ? 'superflex values with one TE premium' : '1QB values'} · value points 2027–31, 8% less a year after 2027`;
   const players = L.players.filter(p => p.k != null && p.t5 != null && p.p !== 'PICK').map(p => ({...p, kind: p.r ? 'rk' : 'pl', lab: shortName(p.n)}));
   const seen = {}; players.forEach(p => { seen[p.lab] = (seen[p.lab] || 0) + 1; });
   players.forEach(p => { if (seen[p.lab] > 1) p.lab = p.n; });      // two J. Loves: full names
@@ -621,7 +662,7 @@ function renderScatter() {
   const ticks = (phone ? [0, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50] : [0, 0.5, 1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50]).filter(x => x <= xMax);
   for (const x of ticks) g += `<line class="gr" x1="${X(x)}" x2="${X(x)}" y1="${m.t}" y2="${H - m.b}"/><text class="tk" x="${X(x)}" y="${H - m.b + 16}" text-anchor="middle">${x}</text>`;
   g += `<line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}"/><line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
-  g += `<text class="axt" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">TITLE ODDS 2027–31 (OURS)</text>`;
+  g += `<text class="axt" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">VALUE POINTS 2027–31 (OURS)</text>`;
   g += `<text class="axt" transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">KTC VALUE (${sf ? 'TE+' : '1QB'})</text>`;
   g += `<line class="q" x1="${X(mx)}" x2="${X(mx)}" y1="${m.t}" y2="${H - m.b}"/><line class="q" x1="${m.l}" x2="${W - m.r}" y1="${Y(my)}" y2="${Y(my)}"/>`;
   g += `<polyline class="fit" points="${L.curve.x.map((x, i) => [x, L.curve.y[i]]).filter(([x]) => x <= xMax).map(([x, y]) => `${X(x).toFixed(1)},${Y(Math.min(yMax, y)).toFixed(1)}`).join(' ')}"/>`;
@@ -668,17 +709,17 @@ function renderScatter() {
     labs += `<text class="lab${p.kind === 'pk' ? ' pkl' : ''}" style="font-size:${fs}px" x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}">${esc(p.lab)}</text>`;
   }
   const vs = p => { const gg = Math.round(gapOf(p)); return (gg >= 0 ? `${kf(gg)} above` : `${kf(-gg)} below`) + ' the curve' + (p.kind === 'rk' ? ' (a rookie: measured against it, not used to fit it)' : ''); };
-  const desc = p => `${p.n}${p.kind === 'pk' ? '' : ` (${p.p})`}, ${f1(p.t5)} title odds, KTC ${kf(p.k)}: ${vs(p)}`;
+  const desc = p => `${p.n}${p.kind === 'pk' ? '' : ` (${p.p})`}, ${f1(p.t5)} value points, KTC ${kf(p.k)}: ${vs(p)}`;
   let hits = '';
   show.forEach((p, i) => { hits += `<circle class="hit" data-i="${i}" tabindex="0" aria-label="${esc(desc(p))}" cx="${X(p.t5)}" cy="${Y(p.k)}" r="${small ? 7 : 12}"/>`; });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="KTC value against title odds over 2027–31, ${esc(L.name)}">${g}${marks}${labs}${hits}</svg><div class="tip" id="tip" hidden></div>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="KTC value against value points over 2027–31, ${esc(L.name)}">${g}${marks}${labs}${hits}</svg><div class="tip" id="tip" hidden></div>`;
   $('scN').textContent = L.curve.n;
   const off = L.players.filter(p => p.k != null && p.t5 == null);
   $('scOff').textContent = off.length ? `Not shown, as they aren't valued: ${off.map(p => `${p.n} (${p.f === 'few' ? p.g + ' games' : 'no NFL games over 2025–26'})`).join(', ')}.` : '';
   const tip = $('tip');
   const open = el => {
     const p = show[+el.dataset.i];
-    tip.innerHTML = `<b>${esc(p.n)}</b> ${p.kind === 'pk' ? 'tier average' : esc(p.p) + (p.kind === 'rk' ? ', rookie' : '') + ', ' + esc(L.teams[p.o])}<br>${f1(p.t5)} title odds · KTC ${kf(p.k)}<br>${esc(vs(p))}`;
+    tip.innerHTML = `<b>${esc(p.n)}</b> ${p.kind === 'pk' ? 'tier average' : esc(p.p) + (p.kind === 'rk' ? ', rookie' : '') + ', ' + esc(L.teams[p.o])}<br>${f1(p.t5)} value points · KTC ${kf(p.k)}<br>${esc(vs(p))}`;
     tip.hidden = false;
     const cx = +el.getAttribute('cx'), cy = +el.getAttribute('cy'), tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.min(Math.max(0, cx - tw / 2), W - tw) + 'px';
@@ -692,7 +733,7 @@ function renderScatter() {
 }
 
 // the players section: the table, or the KTC chart
-// Title odds by team: teamValue's lineups (players and picks, every season), split by position, ours and KTC's.
+// Lineup value by team: teamValue's lineups (players and picks, every season), split by position, ours and KTC's.
 const TV_POS = ['QB', 'RB', 'WR', 'TE', 'PICK'], TV_LAB = {QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', PICK: 'Picks'};
 let TV_ROWS = null;
 function teamParts(L, roster, v) {
@@ -708,7 +749,7 @@ function teamParts(L, roster, v) {
   return parts;
 }
 const psum = P => Object.values(P).reduce((a, b) => a + b, 0);
-// the title odds over 2027-31 at which KTC pays k on average (the curve read backwards, as curveAt reads it)
+// the value points over 2027-31 at which KTC pays k on average (the curve read backwards, as curveAt reads it)
 const curveInv = (L, k) => {
   const gx = L.curve.x, gy = L.curve.y;
   if (k <= gy[0]) return gx[0];
@@ -738,7 +779,7 @@ function renderTeams(L) {
   const ylab = yr === 'all' ? `${L.years[0]}–${String(L.years[L.years.length - 1]).slice(2)}` : String(L.years[yr]);
   $('tvYr').innerHTML = [['all', `${L.years[0]}–${String(L.years[L.years.length - 1]).slice(2)}`]].concat(L.years.map((y, h) => [String(h), String(y)]))
     .map(([k, lab]) => `<button type="button" data-yr="${k}" aria-pressed="${String(k) === String(yr)}">${lab}</button>`).join('');
-  $('tvS').textContent = `Lineup title odds, ${ylab} · ${L.name}`;
+  $('tvS').textContent = `Lineup value points, ${ylab} · ${L.name}`;
   $('tvKey').innerHTML = TV_POS.map(k => `<span><i class="sw" style="background:var(--c-${k})"></i>${TV_LAB[k]}</span>`).join('');
   const rows = teamRows(L).map(r => {
     const P = {QB: 0, RB: 0, WR: 0, TE: 0, PICK: 0, other: 0};
@@ -751,11 +792,11 @@ function renderTeams(L) {
   $('tv').innerHTML = rows.map(r => {
     const segs = TV_POS.filter(k => r.P[k] > 0.004).map(k => `<i style="flex:${r.P[k].toFixed(4)} 1 0;background:var(--c-${k})"></i>`).join('');
     const parts = TV_POS.map(k => `${TV_LAB[k]} ${f1(r.P[k])}`).join(', ');
-    const lab = `${r.name}${r.ti === L.me ? ' (you)' : ''}: ${f1(r.tot)} title odds, ${ylab}, ${ordn(r.rk)} of ${rows.length}; ${parts}` + (r.k != null ? `; KTC's view ${f1(r.k)}, ${ordn(r.kr)}` : '');
+    const lab = `${r.name}${r.ti === L.me ? ' (you)' : ''}: ${f1(r.tot)} value points, ${ylab}, ${ordn(r.rk)} of ${rows.length}; ${parts}` + (r.k != null ? `; KTC's view ${f1(r.k)}, ${ordn(r.kr)}` : '');
     return `<div class="tvr${r.ti === L.me ? ' me' : ''}" data-t="${r.ti}" tabindex="0" role="listitem" aria-label="${esc(lab)}"><span class="tvn">${esc(r.name)}</span>`
       + `<div class="tvb"><div class="tvf" style="width:calc((100% - 52px) * ${(r.tot / mx).toFixed(4)})">${segs}</div><span class="tvv">${f1(r.tot)}</span></div></div>`;
   }).join('');
-  $('tv').setAttribute('aria-label', `Title odds by team, ${ylab}`);
+  $('tv').setAttribute('aria-label', `Lineup value by team, ${ylab}`);
   TV_ROWS = rows; tvHide();
   const kc = rows[0].k != null;
   $('tvT').innerHTML = `<thead><tr><th>#</th><th class="pl">Team</th><th>${esc(ylab)}</th>${TV_POS.map(k => `<th>${TV_LAB[k]}</th>`).join('')}${kc ? '<th>KTC’s view</th><th>Ours − KTC</th>' : ''}</tr></thead><tbody>`
@@ -767,7 +808,7 @@ function tvTip(row, x, y) {
   if (!tip || !r) return;
   for (const e of $('tv').querySelectorAll('.tvr.hot')) e.classList.remove('hot');
   row.classList.add('hot');
-  tip.innerHTML = `<b>${f1(r.tot)}</b> title odds · ${esc(r.name)}, ${ordn(r.rk)}<br>`
+  tip.innerHTML = `<b>${f1(r.tot)}</b> value points · ${esc(r.name)}, ${ordn(r.rk)}<br>`
     + TV_POS.map(k => `<span class="lk" style="background:var(--c-${k})"></span><b>${f1(r.P[k])}</b> ${TV_LAB[k]}`).join('<br>')
     + (r.k != null ? `<br><span class="tr">KTC's view</span> <b>${f1(r.k)}</b> <span class="tr">(${ordn(r.kr)})</span>` : '');
   tip.hidden = false;
@@ -777,87 +818,164 @@ function tvTip(row, x, y) {
 }
 const tvHide = () => { const t = $('tvTip'); if (t) t.hidden = true; for (const e of $('tv').querySelectorAll('.tvr.hot')) e.classList.remove('hot'); };
 
-// Contend or rebuild (Dec 12, 2026; Colin: KTC Redux is for "a macro view of how my team stands"): each team's lineup
-// title odds every season, the way the trade box scores a trade (teamValue), ranked within the league; the top four is
-// the contender line the replays measured (fit/contender.py). With a trade in the box, the team you trade as is shown
-// after it too. MaxPF's simulation of 2027 (L.maxpf_next: playoffs, title and the 2028 pick as rosters stand) beside it.
+// Value points measure projected lineup contribution. Divide by the current
+// scenario's league mean each year. Rank on unrounded scores, including ties.
 const CONTEND = 4;
 function windowRows(L, rosterOf) {
-  const H = L.years.length, T = L.teams.length;
-  const v = L.teams.map((_, t) => L.years.map((_, h) => teamValue(L, rosterOf(t), h)));
-  const rank = v.map(() => L.years.map(() => 0));
-  for (let h = 0; h < H; h++) v.map((x, t) => [x[h], t]).sort((a, b) => b[0] - a[0]).forEach(([, t], i) => { rank[t][h] = i + 1; });
-  return {v, rank, T, H};
+  const v = L.teams.map((_, i) => {
+    const roster = rosterOf(i);
+    return L.years.map((_, h) => teamValue(L, roster, h));
+  });
+  const mean = L.years.map((_, h) => v.reduce((s, row) => s + row[h], 0) / v.length);
+  const index = v.map(row => row.map((x,h) => mean[h] > 0 ? 100 * x / mean[h] : null));
+  const rank = v.map(row => row.map((x,h) => 1 + v.filter(r => r[h] > x + 1e-9).length));
+  return {v, index, rank};
 }
 function verdict(L, W, t) {
-  const r = W.rank[t], y = L.years, T = W.T, out = [];
-  const top = r.map((x, h) => x <= CONTEND ? h : -1).filter(h => h >= 0);
-  const lo = Math.min(...r), hi = Math.max(...r);
-  if (r[0] <= CONTEND) {
-    const end = r.findIndex(x => x > CONTEND);
-    out.push(end < 0 ? `<b>Contend now:</b> ${ordn(r[0])} in ${y[0]} and in the top four every season through ${y[y.length - 1]}.`
-      : `<b>Contend now:</b> ${ordn(r[0])} in ${y[0]}, ${end === 1 ? `but ${ordn(r[1])} by ${y[1]}` : `in the top four through ${y[end - 1]}, ${ordn(r[end])} by ${y[end]}`}: your window is ${end === 1 ? y[0] : `${y[0]}–${String(y[end - 1]).slice(2)}`}.`);
-  } else if (top.length) {
-    const h = top[0];
-    out.push(`<b>Your window opens in ${y[h]}:</b> ${r.map((x, i) => `${ordn(x)} in ${y[i]}`).join(', ')}.`);
-  } else if (r[0] > T - CONTEND && lo > T / 2) {
-    out.push(`<b>Rebuild:</b> ${ordn(r[0])} in ${y[0]} and no better than ${ordn(lo)} in any season through ${y[y.length - 1]}.`);
-  } else {
-    out.push(`<b>In the middle:</b> between ${ordn(lo)} and ${ordn(hi)} every season through ${y[y.length - 1]}, short of the top four.`);
-  }
-  const by = W.v.map((x, i) => [x[0], i]).sort((a, b) => b[0] - a[0]);
-  if (r[0] > CONTEND) {
-    const [v4, t4] = by[CONTEND - 1];
-    out.push(`To reach the top four in ${y[0]}, ${t === L.me ? 'your' : 'this'} lineup needs ${f1(v4 - W.v[t][0])} more points of ${y[0]} title odds (4th is ${esc(L.teams[t4])} at ${f1(v4)}; the trade box's ${y[0]} column shows what a trade adds).`);
-  } else {
-    const [v5] = by[CONTEND];
-    out.push(`Your margin over 5th in ${y[0]}: ${f1(W.v[t][0] - v5)} points of ${y[0]} title odds.`);
-  }
-  return out.join(' ');
+  const r = W.rank[t], years = L.years, h = r.findIndex(x => x <= CONTEND);
+  if (W.index[t][0] == null) return 'No lineup values available this season.';
+  const name = esc(L.teams[t]);
+  const label = h === 0 ? 'Top four now' : h > 0 ? `First top-four season in ${years[h]}` :
+    Math.min(...r) > L.teams.length / 2 ? 'Rebuild candidate' : 'Outside the top four';
+  const sorted = W.index.map(row => row[0]).sort((a,b) => b-a);
+  const ahead = h === 0, cutoff = sorted[ahead ? CONTEND : CONTEND-1];
+  const gap = Math.abs(W.index[t][0] - cutoff);
+  const distance = gap < 1e-8 ? 'tied at the cutoff' :
+    `${gap < .05 ? 'under 0.1' : f1(gap)} index points ${ahead ? 'above fifth' : 'below fourth'}`;
+  const streak = r.every((x,i) => x <= CONTEND && W.index[t][i] != null);
+  return `<b>${label}.</b> ${name} ranks ${ordn(r[0])} in ${years[0]}, ${distance}.` +
+    (streak ? ` The current roster projects in the top four through ${years.at(-1)}.` : '');
 }
+
+const indexText = x => x == null ? '—' : f1(x);
+const pct = x => Number.isFinite(x) && x >= 0 && x <= 1 ? f1(100*x)+'%' : '—';
+function windowTrade(L, t, X) {
+  if (S.example[L.key] || S.loaded[L.key] || Object.keys(S.over[L.key]).length) return null;
+  if (!X.give.length || !X.get.length || new Set(X.get.map(p => p.o)).size !== 1) return null;
+  const other = X.get[0].o;
+  const moved = new Map([...X.give.map(p => [p,other]), ...X.get.map(p => [p,t])]);
+  return windowRows(L, i => L.players.filter(p => (moved.get(p) ?? p.o) === i));
+}
+function renderImpact(L, t, W, A, X) {
+  const el = $('impact'), name = esc(L.teams[t]);
+  if (!A) {
+    const archived = S.loaded[L.key] || Object.keys(S.over[L.key]).length;
+    el.innerHTML = archived ? 'Past trade. Clear the trade to compare current lineups.' :
+      S.example[L.key] ? 'Example in the trade box. Choose a two-team trade to see how each season changes.' :
+      X.get.length && new Set(X.get.map(p => p.o)).size > 1 ? 'Choose one trade partner to compare league ranks. The trade box still scores your lineup.' :
+      'Choose assets on both sides of a two-team trade to compare lineups.';
+    return;
+  }
+  const row = (label, values) => `<tr><th scope="row">${label}</th>${values.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+  const delta = W.v[t].map((x,h) => A.v[t][h]-x);
+  const total = delta.reduce((a,b)=>a+b,0);
+  el.innerHTML = `<h3>${name} after this trade</h3>
+    <div class="scroll"><table aria-label="Lineup changes by season"><thead><tr><th>Season</th>${L.years.map(y=>`<th>${y}</th>`).join('')}</tr></thead>
+    <tbody>${row('Index now', W.index[t].map(indexText))}${row('After', A.index[t].map(indexText))}
+    ${row('Rank', A.rank[t].map((r,h)=>r===W.rank[t][h]?ordn(r):W.rank[t][h]+'→'+r))}
+    ${row('Value Δ', delta.map(sg))}</tbody></table></div>
+    <p class="ch-n"><b>${sg(total)} lineup value points</b> over ${L.years[0]}–${L.years.at(-1)} with later seasons discounted. Each index uses the league average after the corresponding moves. The baseline simulation stays fixed.</p>`;
+}
+
 function renderWindow(L) {
-  const t = S.as[L.key], H = L.years.length;
-  const W = windowRows(L, ti => L.players.filter(p => p.o === ti));
-  // the trade in the box, unless it's the page's example or a past trade (rosters have moved on since)
-  const X = sides(L), inBox = (X.give.length || X.get.length) && !S.loaded[L.key] && !S.example[L.key];
-  let A = null;
-  if (inBox) {                                        // the team you trade as, after the trade in the box
-    const gone = new Set(X.give.map(p => p.id));
-    const mine = L.players.filter(p => p.o === t && !gone.has(p.id)).concat(X.get);
-    const parts = new Set(X.get.map(p => p.o));
-    const getIds = new Set(X.get.map(p => p.id));
-    A = windowRows(L, ti => ti === t ? mine : (parts.has(ti) ? L.players.filter(p => p.o === ti && !getIds.has(p.id)).concat(X.give.filter(() => parts.size === 1)) : L.players.filter(p => p.o === ti)));
-  }
-  $('winS').textContent = `${L.teams[t]}${t === L.me ? ' (you)' : ''} · ${L.name} · lineup title odds and rank each season`;
-  const M = L.maxpf_next, mr = M && M.rows ? Object.fromEntries(M.rows.map(r => [r.i, r])) : null;
-  let v = verdict(L, W, t);
-  if (A) {
-    const ra = A.rank[t], rb = W.rank[t];
-    if (ra.some((x, h) => x !== rb[h])) v += ` <b>With the trade in the box:</b> ${ra.map((x, h) => `${ordn(x)} in ${L.years[h]}${x !== rb[h] ? ` (was ${ordn(rb[h])})` : ''}`).join(', ')}.`;
-    else v += ' The trade in the box leaves your rank the same every season.';
-  }
-  if (mr && mr[t]) {
-    const r = mr[t];
-    v += ` MaxPF's simulation of ${M.season} as rosters stand: playoffs ${Math.round(100 * r.playoffs)}%${r.title != null ? `, title ${(100 * r.title).toFixed(1)}%` : ''}, and ${t === L.me ? 'your' : 'its'} own ${M.season + 1} pick lands at ${r.exp_pick.toFixed(1)} on average. Whether a tank pays: <a href="https://colinpating.github.io/vibe-projects-hub/maxpf/">the MaxPF page</a>.`;
-  }
-  $('winV').innerHTML = v;
-  const order = L.teams.map((_, i) => i).sort((a, b) => W.v[b][0] - W.v[a][0]);
-  const cell = (val, rk) => `<td class="${rk <= CONTEND ? 'c' : ''}">${ordn(rk)}<small>${f1(val)}</small></td>`;
-  const head = `<thead><tr><th class="pl">Team</th>${L.years.map(y => `<th>${y}</th>`).join('')}${mr ? `<th>Playoffs ${M.season}</th><th>Title ${M.season}</th><th>${M.season + 1} pick</th>` : ''}</tr></thead>`;
-  const mcols = i => mr && mr[i] ? `<td>${Math.round(100 * mr[i].playoffs)}%</td><td>${mr[i].title != null ? (100 * mr[i].title).toFixed(1) + '%' : '—'}</td><td>${mr[i].exp_pick.toFixed(1)}</td>` : (mr ? '<td></td><td></td><td></td>' : '');
-  const rows = order.map(i => {
-    const tr = `<tr class="${i === t ? 'me' : ''}"><td class="pl">${esc(L.teams[i])}${i === L.me ? ' (you)' : ''}</td>${L.years.map((_, h) => cell(W.v[i][h], W.rank[i][h])).join('')}${mcols(i)}</tr>`;
-    return i === t && A ? tr + `<tr class="after"><td class="pl">after the trade</td>${L.years.map((_, h) => cell(A.v[i][h], A.rank[i][h])).join('')}${mr ? '<td></td><td></td><td></td>' : ''}</tr>` : tr;
+  const t = S.as[L.key], X = sides(L);
+  const W = windowRows(L, i => L.players.filter(p => p.o === i));
+  const A = windowTrade(L, t, X);
+  const M = L.maxpf_next, rows = M?.season === L.years[0] && Array.isArray(M.rows) ? M.rows : [];
+  const byTeam = new Map(rows.map(r => [r.i,r]));
+  const selected = byTeam.get(t);
+  $('winS').textContent = L.teams[t] + (t === L.me ? ' (you)' : '') + ' · ' + L.name + ' · Before trade';
+  $('winV').innerHTML = verdict(L, W, t);
+  const stat = (lab,v) => `<div><span>${lab}</span><strong>${v}</strong></div>`;
+  $('baseline').innerHTML = stat('Lineup index',indexText(W.index[t][0])) +
+    stat('Playoffs',pct(selected?.playoffs)) + stat('Title',pct(selected?.title));
+  const indexNote = `${L.years[0]} · 100 = league average lineup value${D.asof ? ' on '+D.asof : ''}.`;
+  $('oddsNote').textContent = indexNote + (selected ?
+    ` MaxPF simulated these odds${M.asof ? ' on '+M.asof : ''} before any proposed trade.` :
+    ' MaxPF simulation unavailable for this team and season.');
+  renderImpact(L,t,W,A,X);
+  renderResearch(L,t,X,A);
+  const showOdds = $('oddsView').getAttribute('aria-pressed') === 'true' && rows.length > 0;
+  $('oddsView').disabled = rows.length === 0;
+  $('oddsView').setAttribute('aria-pressed',String(showOdds));
+  $('indexView').setAttribute('aria-pressed',String(!showOdds));
+  const order = L.teams.map((_,i)=>i).sort((a,b)=> showOdds ?
+      (byTeam.get(b)?.title ?? -1) - (byTeam.get(a)?.title ?? -1) : W.v[b][0]-W.v[a][0]);
+  const headers = showOdds ? ['Title','Playoffs',`${M.season+1} pick`] : L.years;
+  const cell = (x,r) => `<td class="${x!=null && r<=CONTEND?'c':''}">${indexText(x)}<small>${x==null?'':ordn(r)}</small></td>`;
+  const body = order.map(i => {
+    const m = byTeam.get(i);
+    const cells = showOdds ? `<td>${pct(m?.title)}</td><td>${pct(m?.playoffs)}</td><td>${Number.isFinite(m?.exp_pick)?f1(m.exp_pick):'—'}</td>` :
+      W.index[i].map((x,h)=>cell(x,W.rank[i][h])).join('');
+    return `<tr class="${i===t?'me':''}"><td class="pl">${esc(L.teams[i])}${i===L.me?' (you)':''}</td>${cells}</tr>`;
   }).join('');
-  $('winT').innerHTML = head + '<tbody>' + rows + '</tbody>';
-  $('winN').textContent = `Each season's number is the team's lineup title odds the way the trade box scores a trade: the best lineup its players and picks make, backups at a quarter (later seasons counted 8% less a year, so read across a row by rank). Shaded: the top four, where the replays found the contender edge. Rosters as they stand: 2029 and later picks aren't valued yet and nobody's future rookies are in, so later seasons favor teams with young players and 2027–28 picks.${mr ? ` The last three columns are MaxPF's next-season simulation (${M.asof ? 'run ' + M.asof : 'the latest run'}).` : ''}`;
+  $('winT').innerHTML = `<thead><tr><th class="pl">Team</th>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
+  $('winN').textContent = showOdds ?
+    `MaxPF · ${M.season} before the trade. Each percentage is the share of simulations reaching that outcome. Pick is the average slot of the team’s own pick, even if traded. Scroll to compare teams.` :
+    'An index of 114 means 14% more lineup value than the league average that season. Each rank appears below its score. The top four are shaded. Projections cover rostered players and valued picks through the 2028 draft.';
+}
+
+// This static page cannot run the MaxPF engine. A result belongs to exactly
+// one dated set of assets. Never overwrite the published single-season run.
+let scenario = null;
+function renderResearch(L, t, X, A) {
+  const assets = list => list.map(p => p.p === 'PICK' ? ['PICK',p.season,p.rd,p.frm] : [p.p,p.n])
+                            .sort((a,b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1);
+  const next = A ? JSON.stringify({version:1, league:L.key, asof:D.asof, built:D.built, years:L.years,
+    teams:L.teams, team:t, partner:X.get[0].o, give:assets(X.give), get:assets(X.get)}) : null;
+  $('paired').hidden = !next;
+  if (next !== scenario) {
+    $('result').replaceChildren();
+    $('paired').open = false;
+    scenario = next;
+  }
+}
+function downloadRequest() {
+  if (!scenario) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([scenario],{type:'application/json'}));
+  a.download = 'redux-trade.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function showResult(data) {
+  if (!scenario || JSON.stringify(data.request) !== scenario) throw Error('Choose the result for this exact trade and snapshot.');
+  const {before, after, se, sims, batches, run} = data;
+  const legal = x => Number.isFinite(x) && x>=0 && x<=1;
+  const valid = a => Array.isArray(a) && a.length===6 && a.every(legal);
+  const consistent = a => a[5]+1e-9 >= Math.max(...a.slice(0,5)) &&
+    a[5] <= a.slice(0,5).reduce((s,x)=>s+x,0)+1e-9;
+  if (![before,after,se].every(valid) || ![before,after].every(consistent) ||
+      !Number.isSafeInteger(sims) || !Number.isSafeInteger(batches) || batches<2 ||
+      sims < batches || sims%batches || typeof run!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(run))
+    throw Error('Invalid simulation result.');
+  const rows = [...data.request.years,'Any title'].map((label,i) => {
+    const d = (after[i]-before[i])*100;
+    return `<tr><th scope="row">${label}</th><td>${pct(before[i])}</td><td>${pct(after[i])}</td><td>${sg(d)}</td><td>${f1(100*se[i])}</td></tr>`;
+  });
+  $('result').innerHTML = `<p><b>Research only</b> · ${sims.toLocaleString()} paired simulations on ${run} (UTC). This separate run uses rosters at simulation time. Its baseline may differ from the snapshot above.</p>
+    <div class="scroll"><table><thead><tr><th>Title</th><th>Before</th><th>After</th><th>Δ (pp)</th><th>SE (pp)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <p>Any title counts paths with at least one win. Change and standard error are in percentage points. The error measures simulation noise only. The player model changes after year one. Later seasons and the five-year result are experimental.</p>`;
+}
+async function importResult(e) {
+  const [file] = e.target.files, key = scenario;
+  e.target.value = '';
+  if (!key || !file) return;
+  $('result').textContent = 'Checking the result…';
+  try {
+    if (file.size>65536) throw Error('File too large.');
+    const data = JSON.parse(await file.text());
+    if (scenario===key) showResult(data);
+  } catch {
+    if (scenario===key) $('result').textContent = 'No matching result. Check the league, roster date and trade, then choose the MaxPF result file.';
+  }
 }
 
 // Needs (Dec 12, 2026; Colin: "what needs are and how team could be improved"): for the team you trade as, each
-// position's rank in the league (the lineup title odds its players supply, flex spots included), and what adding a
+// position's rank in the league (the lineup value points its players supply, flex spots included), and what adding a
 // typical starter there would add to its lineup each season (the median starter at that position's own slots across the
 // league, put through teamValue, so a hole shows up wherever the lineup would use him). Depth you could trade from:
-// players whose own title odds are well above what the lineup loses without them.
+// players whose own values are well above what the lineup loses without them.
 const NEED_POS = ['QB', 'RB', 'WR', 'TE'];
 function renderNeeds(L) {
   const t = S.as[L.key], H = L.years.length, T = L.teams.length, lu = L.lineup;
@@ -889,23 +1007,23 @@ function renderNeeds(L) {
   $('needT').innerHTML = `<thead><tr><th class="pl">Position</th>${L.years.map(y => `<th>Rank ${y}</th>`).join('')}<th>A typical starter adds, ${L.years[0]}</th><th>${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th></th></tr></thead><tbody>`
     + rows.map((r, i) => `<tr class="${i === 0 ? 'me' : ''}"><td class="pl">${r.pos}</td>${r.rank.map((k, h) => `<td>${ordn(k)}<small>${f1(parts[t][h][r.pos])}</small></td>`).join('')}<td>${sg(r.add[0])}</td><td><b>${sg(r.add5)}</b></td>`
       + `<td>${L.curve ? `<button type="button" data-need="${r.pos}">Find ${r.pos} deals</button>` : ''}</td></tr>`).join('') + '</tbody>';
-  // depth: what the lineup loses without each player, against his own title odds
+  // depth: what the lineup loses without each player, against his own value points
   const sur = R[t].filter(p => p.p !== 'PICK' && p.t5 != null && p.t5 >= 1).map(p => {
     const without = R[t].filter(q => q !== p);
     const loss = L.years.reduce((a, _, h) => a + base[h] - teamValue(L, without, h), 0);
     return {p, loss, spare: p.t5 - loss};
   }).filter(z => z.loss <= 0.6 * z.p.t5).sort((a, b) => b.spare - a.spare).slice(0, 6);
   const kc = !!L.curve;
-  $('surT').innerHTML = sur.length ? `<thead><tr><th class="pl">Player</th><th>Pos</th><th>Title odds, ${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th>Your lineup loses</th>${kc ? `<th>${esc(L.ktc)}</th><th>vs KTC</th>` : ''}</tr></thead><tbody>`
+  $('surT').innerHTML = sur.length ? `<thead><tr><th class="pl">Player</th><th>Pos</th><th>Value points, ${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th>Your lineup loses</th>${kc ? `<th>${esc(L.ktc)}</th><th>vs KTC</th>` : ''}</tr></thead><tbody>`
     + sur.map(z => `<tr data-id="${esc(z.p.id)}"><td class="pl"><b>${esc(z.p.n)}</b></td><td>${esc(z.p.p)}</td><td>${f1(z.p.t5)}</td><td>${f1(z.loss)}</td>${kc ? `<td>${kf(z.p.k)}</td><td>${ks(z.p.gap)}</td>` : ''}</tr>`).join('') + '</tbody>'
     : '<tbody><tr><td class="pl dim">No player is worth much more than he adds to this lineup.</td></tr></tbody>';
-  $('needN').textContent = `Rank: where the title odds ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. A typical starter is the median starter at that position's own lineup spots across the league that season; adding one is put through the lineup like a trade, so a hole shows wherever he would play. Depth: players whose own title odds are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
+  $('needN').textContent = `Rank: where the value points ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. A typical starter is the median starter at that position's own lineup spots across the league that season; adding one is put through the lineup like a trade, so a hole shows wherever he would play. Depth: players whose own values are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
 }
 
 // 2027 or 2028 picks (Dec 12, 2026; Colin: yes to a 2027-vs-2028 comparison that corrects for 2027 picks being valued
-// before the NFL draft): each KTC tier's title odds in both years (pick_values.py; 2027 as the draft will go after April's
+// before the NFL draft): each KTC tier's value points in both years (pick_values.py; 2027 as the draft will go after April's
 // NFL draft) against KTC's prices for them. The rate: how many 2028 picks of the tier one 2027 pick is worth. Where the
-// title odds' rate and KTC's differ by more than 10%, the year to end up with.
+// value points' rate and KTC's differ by more than 10%, the year to end up with.
 const PK_EDGE = 0.10;
 const pkRe = /^(\d{4}) (Early|Mid|Late) (\d)/;
 function renderPicks(L) {
@@ -928,15 +1046,15 @@ function renderPicks(L) {
   }
   $('pickCard').hidden = !rows.length;
   if (!rows.length) return;
-  $('pkS').textContent = `${L.name} · by KTC tier · title odds ${y0}–${String(L.years[L.years.length - 1]).slice(2)} against ${L.ktc}`;
+  $('pkS').textContent = `${L.name} · by KTC tier · value points ${y0}–${String(L.years[L.years.length - 1]).slice(2)} against ${L.ktc}`;
   const f2 = x => x.toFixed(2);
   const span = xs => { const lo = Math.min(...xs), hi = Math.max(...xs); return f2(lo) === f2(hi) ? f2(lo) : `${f2(lo)}–${f2(hi)}`; };
   const say = (rs, what) => {
     if (!rs.length) return '';
     const g0 = rs.filter(x => x.get === y0).length, g1 = rs.filter(x => x.get === y1).length;
     const tail = g1 > rs.length / 2 ? `: trade ${y0} picks for ${y1} ones plus something.`
-      : g0 > rs.length / 2 ? `: get ${y0} picks for ${y1} ones.` : ': close to the title odds in most tiers (Get shows where they part).';
-    return `<b>${what}:</b> a ${y0} pick is worth ${span(rs.map(x => x.rt))} of a ${y1} pick of the same tier in title odds; KTC prices it at ${span(rs.map(x => x.rk))}${tail}`;
+      : g0 > rs.length / 2 ? `: get ${y0} picks for ${y1} ones.` : ': close to the value points in most tiers (Get shows where they part).';
+    return `<b>${what}:</b> a ${y0} pick is worth ${span(rs.map(x => x.rt))} of a ${y1} pick of the same tier in value points; KTC prices it at ${span(rs.map(x => x.rk))}${tail}`;
   };
   const r1a = rows.filter(x => x.r === 1 && x.ra != null);
   const all = r1a.length ? ` Counting a ${y1} pick's fifth season too (${L.years[L.years.length - 1] + 1}, past the seasons this page counts), a ${y0} 1st is worth ${span(r1a.map(x => x.ra))} of a ${y1} one.` : '';
@@ -946,15 +1064,15 @@ function renderPicks(L) {
       + `<td class="pl ${x.get ? 'get' : 'dim'}">${x.get || 'even'}</td><td class="pl">${x.mine}</td></tr>`).join('') + '</tbody>';
   const r1 = rows.filter(x => x.r === 1 && x.a.t5_now != null);
   const moved = r1.length ? ` In today's consensus order instead, the ${y0} 1st tiers would read ${r1.map(x => f1(x.a.t5_now)).join(', ')} (early, mid, late), against ${r1.map(x => f1(x.a.t5)).join(', ')}.` : '';
-  $('pkN').textContent = `Title odds over ${y0}–${String(L.years[L.years.length - 1]).slice(2)}, each season after ${y0} counting 8% less, for the four spots of the tier (Early 1–4, Mid 5–8, Late 9–12). `
+  $('pkN').textContent = `Value points over ${y0}–${String(L.years[L.years.length - 1]).slice(2)}, each season after ${y0} counting 8% less, for the four spots of the tier (Early 1–4, Mid 5–8, Late 9–12). `
     + `${y0} picks: the prospect model's ${y0} class as the rookie draft will go after April's NFL draft, each prospect's NFL pick drawn around his big-board rank and his place in the draft moved by it, as past post-draft drafts moved; on past classes the NFL draft changed round-1 slot values little and later rounds more.${moved} `
     + `${y1} picks: what past classes (2013–21) did at each spot, and only four of their seasons fall inside ${y0}–${String(L.years[L.years.length - 1]).slice(2)}, as every player's seasons after ${L.years[L.years.length - 1]} are left out. `
-    + `${y0} in ${y1}s: how many ${y1} picks of the tier one ${y0} pick is worth in title odds; with ${L.years[L.years.length - 1] + 1}: the same counting the ${y1} pick's fifth season; KTC's rate: the same from KTC's values. Get: the year to end up with when the two rates differ by more than 10%. Shaded: tiers where ${t === L.me ? 'you own' : 'this team owns'} a pick.`;
+    + `${y0} in ${y1}s: how many ${y1} picks of the tier one ${y0} pick is worth in value points; with ${L.years[L.years.length - 1] + 1}: the same counting the ${y1} pick's fifth season; KTC's rate: the same from KTC's values. Get: the year to end up with when the two rates differ by more than 10%. Shaded: tiers where ${t === L.me ? 'you own' : 'this team owns'} a pick.`;
 }
 
-// Three cards since Dec 8, 2026 (Colin: "Maybe 3 separate cards"): the player table, title odds by team, and the KTC
+// Three cards since Dec 8, 2026 (Colin: "Maybe 3 separate cards"): the player table, value points by team, and the KTC
 // chart, all on the page at once, in place of one card switching between them. The table and the chart share the
-// Players filters; title odds by team follows the league and its season buttons.
+// Players filters; value points by team follows the league and its season buttons.
 function renderList(L) {
   const can = !!L.curve;
   $('chartCard').hidden = !can;
@@ -994,8 +1112,8 @@ function loadTrade(L, i) {
 }
 
 // The trade finder (Dec 4, 2026; Colin: "Yes" to a trade finder: deals KTC's calculator calls fair where your
-// lineup-adjusted title odds rise the most, with the partner's weak spots in view). Every 1-for-1, 2-for-1 and 1-for-2
-// between the team you trade as and each other team, among players and picks with a KTC value and title odds, on the
+// lineup-adjusted value points rise the most, with the partner's weak spots in view). Every 1-for-1, 2-for-1 and 1-for-2
+// between the team you trade as and each other team, among players and picks with a KTC value and value points, on the
 // rosters as they are now. Kept when KTC's calculator says the other side doesn't lose: even by its 5% rule, or ahead
 // for them by at most 20% (past that you'd be giving away value KTC sees); a side of two leaves out throw-ins (each piece
 // at least 15% of the biggest piece's KTC value). Each deal is scored through both lineups as the trade box scores it;
@@ -1051,7 +1169,7 @@ function tfStart(L, key) {
   };
   setTimeout(step, 30);
 }
-// a deal brings back a position when a piece there is at least half the title odds of the best piece you get (not a
+// a deal brings back a position when a piece there is at least half the value points of the best piece you get (not a
 // throw-in)
 const tfBrings = (d, pos) => { const top = Math.max(...d.get.map(p => p.t5 || 0)); return d.get.some(p => p.p === pos && (p.t5 || 0) >= 0.5 * top); };
 function renderFinder(L) {
@@ -1128,7 +1246,7 @@ function renderTable(L) {
       + `<td class="pos">${pick ? 'Pick' : esc(p.p)}</td><td class="tm pl">${team}</td><td>${p.t ? f1(p.t[0]) : '—'}</td><td><b>${v5}</b></td>`
       + (kc ? `<td>${kf(p.k)}</td><td>${ks(p.gap)}</td>` : '') + '</tr>';
   }).join('') : '<tr><td></td><td class="pl dim" colspan="7">No players match.</td></tr>';
-  $('cnt').textContent = `${cut ? `The first ${LIST_N} of ${rows.length}` : `${rows.length} of ${L.players.length}`} rostered players and draft picks in ${L.name}, sorted by ${{t5: '2027–31 title odds', t1: '2027 title odds', k: L.ktc, gap: 'gap to what KTC pays', n: 'name'}[S.sort]}.`;
+  $('cnt').textContent = `${cut ? `The first ${LIST_N} of ${rows.length}` : `${rows.length} of ${L.players.length}`} rostered players and draft picks in ${L.name}, sorted by ${{t5: '2027–31 value points', t1: '2027 value points', k: L.ktc, gap: 'gap to what KTC pays', n: 'name'}[S.sort]}.`;
   $('lMore').hidden = rows.length <= LIST_N + 10;
   $('lMore').textContent = S.listAll ? `Show the first ${LIST_N}` : `Show all ${rows.length}`;
 }
@@ -1155,6 +1273,14 @@ function toggle(id, refocus) {
 }
 
 function wire() {
+  $('view').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $('oddsView').setAttribute('aria-pressed',String(b.id==='oddsView'));
+    renderWindow(LG[S.lg]);
+  });
+  $('exportTrade').addEventListener('click', downloadRequest);
+  $('readResult').addEventListener('change', importResult);
   $('lgs').addEventListener('click', e => { const b = e.target.closest('button[data-lg]'); if (!b) return; S.lg = b.dataset.lg; S.team = 'all'; render(); });
   $('as').addEventListener('change', e => { S.as[S.lg] = +e.target.value; S.example[S.lg] = false; render(); });
   const rm = e => { const b = e.target.closest('button[data-id]'); if (b) toggle(b.dataset.id, false); };
@@ -1212,9 +1338,6 @@ function start(saved) {
     if (Array.isArray(s.trade?.[k])) { S.trade[k] = s.trade[k].filter(id => L.ix[id]); S.example[k] = !!s.example?.[k]; }
     else { S.trade[k] = EX[k].filter(id => L.ix[id]); S.example[k] = true; }
   }
-  const r50 = v => (Math.round(v / 50) * 50).toLocaleString('en-US');
-  if (LG.sf && LG.sf.curve) { $('kAt1').textContent = r50(curveAt(LG.sf, 1)); $('kAt20').textContent = r50(curveAt(LG.sf, 20)); }
-  if (LG['1qb'] && LG['1qb'].curve) { $('kAt1q').textContent = r50(curveAt(LG['1qb'], 1)); $('kAt20q').textContent = r50(curveAt(LG['1qb'], 20)); }
   const day = v => new Date(v + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
   if (D.ktc_asof) { $('kAsof').textContent = day(D.ktc_asof); $('fKtc').textContent = day(D.ktc_asof); }
   if (D.asof) $('fRos').textContent = day(D.asof);
