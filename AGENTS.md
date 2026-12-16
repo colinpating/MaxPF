@@ -2,13 +2,14 @@
 
 ## Start or resume
 
-- Read [HANDOFF.md](HANDOFF.md) and the relevant section of [PLAN.md](PLAN.md). Check the requested PR's **current** head, checks, open review threads and local changes. A dated note may be stale.
+- Start with [PROJECT_STATUS.md](PROJECT_STATUS.md). Read only the relevant sections of [HANDOFF.md](HANDOFF.md) and [PLAN.md](PLAN.md). Check the requested PR's **current** head, checks, open review threads and local changes. A dated note may be stale.
 - Pick up from the latest pushed work on that branch. If the same task is still running elsewhere, review read-only until the other writer stops. Use separate branches for independent work. Preserve unrelated changes.
 - For a review, examine the actual diff against the base. Try to disprove the main claim with a small counterexample or a test. Report the impact, evidence and a concrete fix. Keep edits separate from review unless asked to make them.
 
 ## Leave the next session ready
 
 - Use a focused branch and PR against `master` for development. Push a useful checkpoint early and after meaningful milestones, including before switching agents. Use the PR description for the current goal, completed work, tests and next step.
+- Refresh the affected entry in [PROJECT_STATUS.md](PROJECT_STATUS.md) at each milestone. Keep it concise and distinguish published results, drafts and unfinished tests.
 - Update [HANDOFF.md](HANDOFF.md) when work spans sessions or leaves a decision open. Replace stale status for the same task and keep unrelated entries. Record lasting evidence and rejected alternatives in [EXPERIMENTS.md](EXPERIMENTS.md) with a source link. Skip empty bookkeeping.
 - When monitoring a PR, check new review comments and failed checks against the latest commit. Fix verified problems, rerun the relevant checks and push together. Stop if feedback repeats or requires a decision. Leave merging to the owner unless requested.
 - Give a short mobile update with the result, old → new numbers if relevant, what ran, what remains unverified and the PR link. Keep credentials and private session links out of commits and PR text.
