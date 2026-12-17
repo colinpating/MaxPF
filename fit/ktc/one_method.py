@@ -1,0 +1,197 @@
+"""One aging method for every position: the trade check's veteran projections (since Dec 17, 2026; Colin: every position
+should age differently, with one consistent method of forecasting it).
+
+For QB, RB, WR and TE alike, fitted separately on each position's own players, four logistic fits for a season h years
+out: does he play at all; how many games; the share of those games in a season above replacement; and by how much when
+above. Their product is the season's points above replacement (PAR). Inputs: recent points a game (three seasons, the
+decay weights MaxPF uses, pulled toward typical by four games), this season against last, games, NFL experience, draft
+pick, catches, and September 1 age. Age can only lower a fit, with the decline free to steepen at 24, 27, 30, 33 and 36,
+the same ages for everyone; how much is each position's own. Production above a star level (skill 2.0) adds nothing
+further, as almost nobody in the history is past it. Each player-season outcome counts once however many earlier
+seasons it was forecast from.
+
+Every past season is cut at the week the current one is at. Training: base seasons 2010 on, outcomes through last season.
+Games past that week (a Thursday night's) are left out.
+
+PAR becomes the page's value points by one rate a league, from the replays (replay_title_odds_<league>.csv): the slope
+through zero of a player-season's measured title odds on its PAR. recal.apply leaves these rows alone: its age factors
+and top pull-in were fitted to the old projections.
+
+Scoring: TE catches 1.25 in Super Dynasty in 2027 and 1.00 from 2028, half PPR otherwise. Rebuilt from raw data it
+matches the forecasts locked on Dec 17 (week 14). Research: five-season walk-forward tests 2016-24 and the lock file.
+
+usage: python3 one_method.py <sf|1qb> <dynasty_title*.csv> [week]   rewrites that file's t2027-t2031 in place
+       (the old projections are kept in old_t2027-old_t2031)
+"""
+import json
+import os
+import sys
+
+for _k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'):
+    os.environ.setdefault(_k, '1')
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+from scipy.special import expit
+
+K = os.path.dirname(os.path.abspath(__file__))
+RAW = os.environ.get('RAW', '/tmp/nfl/raw')
+NOW = 2026                                   # the season under way
+POS = ['QB', 'RB', 'WR', 'TE']
+KNOTS = (24, 27, 30, 33, 36)
+TYPICAL = dict(QB=12., RB=6., WR=6., TE=5.)
+# replacement points a game by scoring rule (TE points a catch x 100), from the league replays
+LV = {'125': dict(QB=13.43019132, RB=7.92814717, WR=8.35968605, TE=8.00361247),
+      '100': dict(QB=13.43071621, RB=7.84349131, WR=8.28816864, TE=7.73679126),
+      '50': dict(QB=17.71895119, RB=8.53862916, WR=9.05269957, TE=7.47759043)}
+RULE = {'sf': ['125', '100', '100', '100', '100'], '1qb': ['50'] * 5}
+YEARS = [f't{y}' for y in range(NOW + 1, NOW + 6)]
+
+
+def weekly():
+    out = []
+    for y in range(2008, NOW + 1):
+        d = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=['player_id', 'season', 'week', 'season_type',
+                            'position', 'fantasy_points_ppr', 'receptions', 'rushing_yards'])
+        out.append(d[(d.season_type == 'REG') & d.position.isin(POS) & d.week.between(1, 16 if y <= 2020 else 17)])
+    d = pd.concat(out, ignore_index=True)
+    assert not d.duplicated(['player_id', 'season', 'week']).any()
+    d['rec'] = d.receptions.fillna(0)
+    for r in LV:
+        d[r] = (d.fantasy_points_ppr.fillna(0) - .5 * d.rec + (float(r) / 100 - .5) * d.rec * (d.position == 'TE')).clip(lower=0)
+    return d
+
+
+def seasons(d):
+    return d.groupby(['player_id', 'season']).agg(g=('week', 'size'), pos=('position', 'last'), rec=('rec', 'sum'),
+                                                  **{r: (r, 'sum') for r in LV})
+
+
+def panel(week, cur):
+    """One row per player and base season, as he stood after `week`; cur: this season's dynasty_title.csv (pos, exp, pick)."""
+    d = weekly()
+    assert d[d.season == NOW].week.max() >= week, ('raw data only reaches week', d[d.season == NOW].week.max(), 'not', week)
+    whole, cut = seasons(d), seasons(d[d.week <= week])
+    look = lambda S, pid, yr: S.reindex(pd.MultiIndex.from_arrays([pid, yr])).reset_index(drop=True)
+    prev = whole.reset_index()[['player_id', 'season', 'pos']]
+    prev = prev.assign(season=prev.season + 1)
+    b = pd.concat([cut.reset_index()[['player_id', 'season', 'pos']], prev]).drop_duplicates(['player_id', 'season']).rename(columns={'season': 't'})
+    b = b[b.t.between(2010, NOW)].reset_index(drop=True)
+    info = pd.read_parquet(f'{RAW}/players.parquet').dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id')
+    first = whole.reset_index().groupby('player_id').season.min()
+    b['exp'] = b.t - b.player_id.map(info.draft_year).fillna(b.player_id.map(first))
+    b['pick'] = b.player_id.map(info.draft_pick).fillna(300)
+    born = pd.to_datetime(b.player_id.map(info.birth_date))
+    b['age'] = ((pd.to_datetime(b.t.astype(str) + '-09-01') - born).dt.days / 365.25).fillna(22.98 + b.exp)
+    m, c = b.t == NOW, cur.drop_duplicates('player_id').set_index('player_id')
+    for k in ('pos', 'exp', 'pick'):
+        b.loc[m, k] = b.player_id.map(c[k])[m].fillna(b.loc[m, k])
+    P = json.load(open(os.path.join(K, '../../maxpf/next_params.json')))['by_cut']
+    xp, kp = [0, 3, 6, 9, 12, 15, 17], ['w0', 'w3', 'w6', 'w9', 'w12', 'w15', 'full']
+    w = b.pos.map({p: float(np.interp(week, xp, [P[k]['level'][p]['plain']['d'] for k in kp])) for p in POS})
+    a0, a1, a2 = [look(S, b.player_id, b.t - j).drop(columns='pos').fillna(0) for S, j in ((cut, 0), (whole, 1), (whole, 2))]
+    b['g'], b['prev'] = a0.g, a1.g
+    b['avail'] = (a0.g + a1.g) / (min(week, 16) + np.where((b.exp > 0) | (a1.g > 0), 16, 0))
+    b['n'] = a0.g + w * a1.g + w * w * a2.g
+    for k in ['rec', *LV]:
+        b[k] = (a0[k] + a1[k] * w + a2[k] * w * w) / b.n.clip(lower=.01)
+        if k != 'rec':
+            b['now' + k], b['last' + k] = a0[k] / a0.g.clip(lower=1), a1[k] / a1.g.clip(lower=1)
+    b = b[(b.g + b.prev >= 4) & (b.exp >= 0)].reset_index(drop=True)
+    out = []
+    for h in range(1, 6):
+        z = b.assign(h=h)
+        y = look(whole, z.player_id, z.t + h).fillna({'g': 0, **{r: 0 for r in LV}})
+        z['games'] = y.g.values
+        for r in LV:
+            z['total' + r] = y[r].values
+        z.loc[z.t + h >= NOW, ['games'] + ['total' + r for r in LV]] = np.nan          # not finished: never trained on
+        out.append(z[(z.t + h < NOW) | (z.t == NOW)])
+    return pd.concat(out, ignore_index=True), whole
+
+
+def design(d, r, pos):
+    level = (d[r] * d.n + 4 * TYPICAL[pos]) / (d.n + 4)
+    scale = 6. if pos == 'QB' else 5.
+    skill = ((level - TYPICAL[pos]) / scale).clip(-2.5, 2.)
+    recent = ((d['now' + r] - d['last' + r]) / scale).clip(-2, 2) * (d.g.clip(0, 8) / 8) * (d.prev.clip(0, 8) / 8)
+    h = (d.h - 1) / 4
+    cap, youth = np.log(301 / d.pick.clip(1, 300)) / 4, np.exp(-d.exp / 2)
+    avail, absent = d.avail.clip(0, 1), (d.g == 0).astype(float)
+    X = np.column_stack([np.ones(len(d)), skill, skill.clip(lower=0), (skill - 1).clip(lower=0), recent, avail, absent,
+                         d.g / 14, d.prev / 16, np.log1p(d.n) / 3, cap, cap * youth, youth, (d.rec / 4).clip(0, 2), h, h * skill,
+                         h * avail, h * absent, h * cap, h * youth] + [(d.age + d.h - k).clip(lower=0) / 4 for k in KNOTS])
+    assert np.isfinite(X).all()
+    return X.astype(float)
+
+
+def fit(X, y, w, ridge):
+    k = w > 0
+    X, y, w = X[k], y[k], w[k]
+    reg = np.full(X.shape[1], float(ridge)); reg[0] = 1e-6
+    f = minimize(lambda b: (w @ (np.logaddexp(0, X @ b) - y * (X @ b)) + .5 * reg @ (b * b), (expit(X @ b) - y) * w @ X + reg * b),
+                 np.zeros(len(reg)), jac=True, method='L-BFGS-B', bounds=[(None, None)] * (len(reg) - len(KNOTS)) + [(None, 0)] * len(KNOTS),
+                 options=dict(maxiter=1000, ftol=1e-10, maxcor=20))
+    if not f.success:
+        raise RuntimeError(f.message)
+    return f.x
+
+
+def project(B, league):
+    """PAR for 2027-31: a frame by player_id with one column a season."""
+    train = B[B.t < NOW].copy()
+    train['w'] = 1 / train.groupby(['player_id', train.t + train.h, 'pos']).h.transform('size')
+    now, out = B[B.t == NOW], []
+    for pos in POS:
+        for r in sorted(set(RULE[league])):
+            tr = train[train.pos == pos]
+            te = now[(now.pos == pos) & now.h.map(lambda h: RULE[league][h - 1] == r)]
+            lv, g, u = LV[r][pos], tr.games.values, tr.w.values
+            s = tr['total' + r].values / np.maximum(1, g)
+            above, cap, gw = (s > lv) * 1., max(24., float((s - lv).max()) + 1), g / 12
+            X, T = design(tr, r, pos), design(te, r, pos)
+            c = [fit(X, y, w * u, q) for y, w, q in (((g > 0) * 1., np.ones(len(g)), 4), ((g - 1) / 16, (g > 0) * 1., 3),
+                                                    (above, gw, 3), (np.maximum(0, s - lv) / cap, gw * above, 1.))]
+            play, games, hit, margin = [expit(T @ b) for b in c]
+            out.append(te[['player_id', 'h']].assign(par=play * (1 + 16 * games) * hit * margin * cap))
+    o = pd.concat(out).pivot(index='player_id', columns='h', values='par')
+    assert o.notna().all().all() and (o.values >= 0).all()
+    return o.set_axis(YEARS, axis=1)
+
+
+def rate(whole, league):
+    """Value points (title odds x 100) per point of PAR, from the replays of 2015 on, in the replays' own scoring."""
+    r = RULE[league][0]
+    R = pd.read_csv(f'{K}/replay_title_odds_{league}.csv').set_index(['pid', 'season']).d_title * 100
+    a = whole.reset_index(); a = a[a.season.between(2015, NOW - 1)]
+    par = np.maximum(0, a[r] - a.g * a.pos.map(LV[r])).values
+    y = R.reindex(pd.MultiIndex.from_arrays([a.player_id, a.season])).fillna(0).values
+    return float(par @ y / (par @ par))
+
+
+def main():
+    league, path = sys.argv[1:3]
+    sys.path.insert(0, K)
+    import nflweek
+    week = int(sys.argv[3]) if len(sys.argv) > 3 else nflweek.week_now()[0]
+    O = pd.read_csv(path)
+    old = [c for c in O.columns if c.startswith('old_t')]
+    if old:                                     # run twice: start again from the old projections
+        O[YEARS] = O[old]; O = O.drop(columns=old + ['method'])
+    B, whole = panel(week, O)
+    P, k = project(B, league), rate(whole, league)
+    O = O.join(O[YEARS].add_prefix('old_'))
+    V = P.reindex(O.player_id).values * k
+    has = np.isfinite(V).all(axis=1)
+    need = O.g + O.g_prev >= 4
+    assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())
+    O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
+    O['method'] = np.where(has, 'one', 'old')
+    O.to_csv(path, index=False)
+    tr = B[B.t < NOW]
+    print(f'one_method {league}: week {week}, {has.sum()} players; {k:.5f} value points a point of PAR; trained on {len(tr)} rows, '
+          f'{len(tr.assign(s=tr.t + tr.h).drop_duplicates(["player_id", "s"]))} player-seasons, outcomes {int((tr.t + tr.h).min())}-{int((tr.t + tr.h).max())}')
+
+
+if __name__ == '__main__':
+    main()
