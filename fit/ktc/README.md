@@ -40,7 +40,7 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   players, age only able to lower a fit, no peak age set by hand. Its replacement levels (`LV`), from the aging study: QB
   13.4, RB 7.9, WR 8.4, TE 8.0 in Super Dynasty (7.8, 8.3 and 7.7 from 2028); 17.7, 8.5, 9.1, 7.5 in Die Nasty.
 - PAR to value points: the slope through zero of the replays' d_title on PAR, 2015-25: 0.05914 and 0.07327 a point.
-- Rebuilt forecasts from base years 2021-24, each fitted on earlier seasons only with the PAR rate also refitted on earlier
+- (Before the low-value discount, below.) Rebuilt forecasts from base years 2021-24, each fitted on earlier seasons only with the PAR rate also refitted on earlier
   seasons, scored on the 4, 3, 2 and 1 seasons since (discounted), RMSE in value points against the replays, old -> new:
   Super Dynasty 3.298 -> 3.124, Die Nasty 3.183 -> 3.008, better in all four years in both. With the full 2015-25 rate, 3.125
   and 3.006 (95% range of the difference -0.32 to -0.01 and -0.34 to 0.00); on that rate by position in Super Dynasty: QB 4.09 -> 3.67,
@@ -54,7 +54,20 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 - Caveats: the design was picked after seeing these seasons. On 2026 through week 14 it beat the old projections (PAR RMSE
   20.83 against 22.80 and 17.55 against 19.24) and a plain regression did slightly better than either (20.08, 16.77). Locked
   forecasts of Dec 17 are to be scored after week 17. It barely lowers a QB's scoring with age (survivors).
-- To go back: remove the two `one_method.py` lines from `refresh.sh` and rebuild.
+- Low-value seasons (Dec 17, `discounts`; Colin asked for a fix for cheap receivers): WRs projected 0.25 to 1 value point a
+  season went on to 0.48 (2016-20) and 0.29 (2021-24) of it in Super Dynasty, 0.43 and 0.29 in Die Nasty. PAR came in under its
+  projection, and the replays pay less per point of PAR in small seasons. A season worth f < 2 now counts
+  f x (1 + b(1 - f/2)), b by position from past rolling misses, zero unless two standard errors from zero: Dec 17, WR -0.92 and
+  -0.91, TE -0.18 and -0.37, QB and RB none. Chosen on 2016-20, confirmed on 2021-24. All players' RMSE: Super Dynasty 4.624 -> 4.609 and
+  3.126 -> 3.114, Die Nasty 4.271 -> 4.239 and 3.012 -> 2.998, better in all nine base years in both; cheap WRs 2021-24 1.91 -> 1.55
+  and 1.77 -> 1.35. They still ran high (0.62 and 0.63 of the corrected projection). Rookies drafted in rounds 1-2 fell well short even
+  so; the few third-rounders beat theirs (Godwin, Collins; 13 forecasts), so no exception was made. Super Dynasty TEs got slightly worse (2.452 -> 2.456).
+- Tried for the same problem and left out: each position's bar refitted from the replays (better in 12 of 18 league-years),
+  a convex points-to-value curve, one rate a position, refitted age and draft factors (worse), expected points (-0.1% to -0.4%),
+  contracts (worse), snap shares (Super Dynasty 2021-24 cheap WRs 1.91 -> 1.80, everyone slightly worse), and a blend with boosted trees.
+- Pure machine learning (Dec 17; Colin asked): 60 boosted-tree versions, chosen on 2016-20, Super Dynasty. The best missed by 4.674
+  against 4.609 there and 3.152 against 3.114 on 2021-24, behind in all four years. Averaged half and half with this method: 3.119.
+- To go back: remove the two `one_method.py` lines from `refresh.sh` and rebuild. For the discount alone, drop `b = discounts(...)` in `main` and the line after it.
 
 ## Replays with waiver pickups (Dec 8; Colin: "Hmm ok rebuild but make sure this makes sense")
 - MaxPF's replays now give every team a weekly waiver pickup at each position, set so replay teams start pickups as often

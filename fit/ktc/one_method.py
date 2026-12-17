@@ -14,11 +14,11 @@ Every past season is cut at the week the current one is at. Training: base seaso
 Games past that week (a Thursday night's) are left out.
 
 PAR becomes the page's value points by one rate a league, from the replays (replay_title_odds_<league>.csv): the slope
-through zero of a player-season's measured title odds on its PAR. recal.apply leaves these rows alone: its age factors
-and top pull-in were fitted to the old projections.
+through zero of a player-season's measured title odds on its PAR. Low-value seasons then take a discount learned from past
+misses (discounts). recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
-Scoring: TE catches 1.25 in Super Dynasty in 2027 and 1.00 from 2028, half PPR otherwise. Rebuilt from raw data it
-matches the forecasts locked on Dec 17 (week 14). Research: five-season walk-forward tests 2016-24 and the lock file.
+Scoring: TE catches 1.25 in Super Dynasty in 2027 and 1.00 from 2028, half PPR otherwise. The
+forecasts locked on Dec 17 (week 14) predate the low-value discount. Research: five-season walk-forward tests 2016-24.
 
 usage: python3 one_method.py <sf|1qb> <dynasty_title*.csv> [week]   rewrites that file's t2027-t2031 in place
        (the old projections are kept in old_t2027-old_t2031)
@@ -137,15 +137,17 @@ def fit(X, y, w, ridge):
     return f.x
 
 
-def project(B, league):
-    """PAR for 2027-31: a frame by player_id with one column a season."""
-    train = B[B.t < NOW].copy()
+def project(B, league, base=NOW):
+    """PAR for the five seasons after `base`, from outcomes before it: a frame by player_id, one column a season."""
+    train = B[(B.t < base) & (B.t + B.h < base)].copy()
     train['w'] = 1 / train.groupby(['player_id', train.t + train.h, 'pos']).h.transform('size')
-    now, out = B[B.t == NOW], []
+    now, out = B[B.t == base], []
     for pos in POS:
         for r in sorted(set(RULE[league])):
             tr = train[train.pos == pos]
             te = now[(now.pos == pos) & now.h.map(lambda h: RULE[league][h - 1] == r)]
+            if te.empty:                           # a past base's seasons still to come
+                continue
             lv, g, u = LV[r][pos], tr.games.values, tr.w.values
             s = tr['total' + r].values / np.maximum(1, g)
             above, cap, gw = (s > lv) * 1., max(24., float((s - lv).max()) + 1), g / 12
@@ -155,8 +157,8 @@ def project(B, league):
             play, games, hit, margin = [expit(T @ b) for b in c]
             out.append(te[['player_id', 'h']].assign(par=play * (1 + 16 * games) * hit * margin * cap))
     o = pd.concat(out).pivot(index='player_id', columns='h', values='par')
-    assert o.notna().all().all() and (o.values >= 0).all()
-    return o.set_axis(YEARS, axis=1)
+    assert (o.notna().all().all() or base < NOW) and not (o.values < 0).any()
+    return o.set_axis(YEARS[:o.shape[1]], axis=1)
 
 
 def rate(whole, league):
@@ -167,6 +169,36 @@ def rate(whole, league):
     par = np.maximum(0, a[r] - a.g * a.pos.map(LV[r])).values
     y = R.reindex(pd.MultiIndex.from_arrays([a.player_id, a.season])).fillna(0).values
     return float(par @ y / (par @ par))
+
+
+def discounts(B, league, k):
+    """How much a low-value season is marked down (or up), by position: {pos: b}; a season worth f < 2 value points counts
+    f x (1 + b x (1 - f / 2)), 2 or more as it is (Dec 17, 2026).
+
+    Small projected seasons ran high at receiver: the PAR came in under its projection, and the replays pay less for a
+    point of PAR in a small season than in a big one. b is learned from the forecasts this method would have made after
+    each season since 2014 against the replays' title odds, each player-season counted once, and pulled to zero: nothing
+    unless the miss is two standard errors (clustered by player) from zero."""
+    R = pd.read_csv(f'{K}/replay_title_odds_{league}.csv').set_index(['pid', 'season']).d_title * 100
+    H = []
+    for t in range(2014, NOW - 1):
+        o = project(B, league, t)
+        z = B[(B.t == t) & (B.t + B.h >= 2015) & (B.t + B.h < NOW)][['player_id', 'pos', 't', 'h']]
+        z = z.assign(f=o.values[o.index.get_indexer(z.player_id), z.h.values - 1] * k)
+        H.append(z.assign(v=R.reindex(pd.MultiIndex.from_arrays([z.player_id, z.t + z.h])).fillna(0).values))
+    H = pd.concat(H)
+    assert np.isfinite(H[['f', 'v']].values).all() and not H.duplicated(['player_id', 't', 'h']).any()
+    w = 1 / H.groupby(['player_id', H.t + H.h]).h.transform('size')
+    fade = (1 - H.f / 2).clip(lower=0)
+    H['miss'], H['mass'] = w * fade * (H.v - H.f), w * fade ** 2 * H.f
+    out = {}
+    for pos, g in H.groupby('pos'):
+        g = g.groupby('player_id')[['miss', 'mass']].sum()
+        D = g.mass.sum()
+        raw = g.miss.sum() / D
+        var = ((g.miss - raw * g.mass) ** 2).sum() / D ** 2
+        out[pos] = float(np.clip(raw * (1 - 4 * var / raw ** 2) * D / (D + 10), -1, 1)) if raw ** 2 > 4 * var else 0.0
+    return out
 
 
 def main():
@@ -182,6 +214,8 @@ def main():
     P, k = project(B, league), rate(whole, league)
     O = O.join(O[YEARS].add_prefix('old_'))
     V = P.reindex(O.player_id).values * k
+    b = discounts(B, league, k)
+    V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
     has = np.isfinite(V).all(axis=1)
     need = O.g + O.g_prev >= 4
     assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())
@@ -192,7 +226,8 @@ def main():
     O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)
     tr = B[B.t < NOW]
-    print(f'one_method {league}: week {week}, {has.sum()} players; {k:.5f} value points a point of PAR; trained on {len(tr)} rows, '
+    print(f'one_method {league}: week {week}, {has.sum()} players; {k:.5f} value points a point of PAR; low-value seasons x (1 + b(1 - f/2)), b ' +
+          ', '.join(f'{p} {v:+.3f}' for p, v in b.items()) + f'; trained on {len(tr)} rows, '
           f'{len(tr.assign(s=tr.t + tr.h).drop_duplicates(["player_id", "s"]))} player-seasons, outcomes {int((tr.t + tr.h).min())}-{int((tr.t + tr.h).max())}')
 
 
