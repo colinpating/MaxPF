@@ -49,7 +49,7 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 - Points a game first, then PAR (Colin, Dec 17: "Would that make more sense"): no change. Points a game fitted on the same inputs,
   with the spread of past misses round it carried over the replacement level, times the same play and games fits: 2021-24 RMSE
   3.126 -> 3.177 and 3.012 -> 3.067, better in 1 and 3 of the nine base years 2016-24; players' order nearly the same (rank
-  correlation 0.997). Converting the plain forecast with no spread: 3.217 and 3.079, and 24-32% too little PAR in total, as a
+  correlation 0.997). Converting the plain forecast with no spread: 3.217 and 3.079, and 24-32% too little PAR in total over 2021-24, as a
   player forecast just under the level counts for nothing.
 - Caveats: the design was picked after seeing these seasons. On 2026 through week 14 it beat the old projections (PAR RMSE
   20.83 against 22.80 and 17.55 against 19.24) and a plain regression did slightly better than either (20.08, 16.77). Locked
