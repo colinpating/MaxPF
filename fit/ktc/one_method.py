@@ -86,9 +86,9 @@ def panel(week, cur):
     m, c = b.t == NOW, cur.drop_duplicates('player_id').set_index('player_id')
     for k in ('pos', 'exp', 'pick'):
         b.loc[m, k] = b.player_id.map(c[k])[m].fillna(b.loc[m, k])
-    P = json.load(open(os.path.join(K, '../../maxpf/next_params.json')))['by_cut']
-    xp, kp = [0, 3, 6, 9, 12, 15, 17], ['w0', 'w3', 'w6', 'w9', 'w12', 'w15', 'full']
-    w = b.pos.map({p: float(np.interp(week, xp, [P[k]['level'][p]['plain']['d'] for k in kp])) for p in POS})
+    P = json.load(open(os.path.join(K, '../../maxpf/next_params.json')))
+    cuts = sorted(P['cuts'].items(), key=lambda kv: kv[1])          # as dynasty_title.maxpf_decay: week 17 is the whole season
+    w = b.pos.map({p: float(np.interp(18 if week >= 17 else week, [v for _, v in cuts], [P['by_cut'][k]['level'][p]['plain']['d'] for k, _ in cuts])) for p in POS})
     a0, a1, a2 = [look(S, b.player_id, b.t - j).drop(columns='pos').fillna(0) for S, j in ((cut, 0), (whole, 1), (whole, 2))]
     b['g'], b['prev'] = a0.g, a1.g
     b['avail'] = (a0.g + a1.g) / (min(week, 16) + np.where((b.exp > 0) | (a1.g > 0), 16, 0))
@@ -185,8 +185,11 @@ def main():
     has = np.isfinite(V).all(axis=1)
     need = O.g + O.g_prev >= 4
     assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())
+    assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
     O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
     O['method'] = np.where(has, 'one', 'old')
+    O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
+    O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)
     tr = B[B.t < NOW]
     print(f'one_method {league}: week {week}, {has.sum()} players; {k:.5f} value points a point of PAR; trained on {len(tr)} rows, '
