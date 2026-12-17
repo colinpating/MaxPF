@@ -6,7 +6,7 @@ Checked December 17, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
-- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
+- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
 
 ## Decisions and next steps
 
