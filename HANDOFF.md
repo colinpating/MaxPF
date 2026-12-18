@@ -2,6 +2,10 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Super Dynasty scoring · December 18, 2026
+
+Ready for local review alongside the prospect and hub branches of the same name. [Numbers and rollover resolution](fit/ktc/SF_100.md). Keep the same TE scoring in the archived replays used for the active model and in the prospect handoff. The higher TE field now means 1.00 per catch. Use the standard KTC list. The SF weekly working snapshot is distinct from the original locked forecasts. No grading change. The December 16 simulation retains its timestamp and results, with updated Redux prices on the hub.
+
 ## QB calibration · December 18, 2026
 
 [Paired results](fit/lifetime/qb-results.md) on local `codex/qb-longrun`. Keep five-season pricing. The earlier rolling QB improvement does not transfer to the long-run test. No release work pending.

@@ -2,6 +2,10 @@
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
+## Super Dynasty scoring · December 18
+
+Local review on `codex/sf-te-2028-rules` in the three checkouts. The [Week 14 rebuild](fit/ktc/SF_100.md) uses 1.00 per TE reception in every SF season and standard KTC SF. Retain started-point levels. The cash fit improves overall errors but loses close trades on independent draws. Die Nasty unchanged. Resolve #27 against these rules when ready. Preserve the December 17 lock and January 6 scoring.
+
 ## Longer histories · December 18
 
 Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The short-season rule ties overall. The star RB gain disappears without two careers and receiver error rises. Keep the live level.
