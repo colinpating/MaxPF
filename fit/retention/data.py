@@ -2,6 +2,7 @@
 
 import json
 import numpy as np
+from verify import panel
 import pandas as pd
 from live import om, FIT, ID
 from moves import R, NORMAL
@@ -155,7 +156,7 @@ def profiles(b, weekly, aug):
 def build():
     weekly = opportunities()
     for mode in ("week", "aug"):
-        b = pd.read_parquet(OUT / "panel.parquet").reset_index(drop=True)
+        b = panel().reset_index(drop=True)
         if mode == "aug":
             b = finish(b)
         x = profiles(b, weekly, mode == "aug")

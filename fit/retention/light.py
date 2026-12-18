@@ -3,6 +3,7 @@
 from pathlib import Path
 import json, sys, os
 import numpy as np
+from verify import panel
 import pandas as pd
 from scipy.special import expit
 from live import ID, om
@@ -63,7 +64,7 @@ def select(codes, d, kind):
 
 
 def run(confirm):
-    b = contrast(pd.read_parquet(OUT / "panel.parquet")).reset_index(drop=True)
+    b = contrast(panel()).reset_index(drop=True)
     grid = {
         f"{k}{d}_{s}": (f"{k}{d}", s)
         for k in ["td", "all"]

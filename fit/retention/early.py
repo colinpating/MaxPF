@@ -2,6 +2,7 @@
 
 import json, sys, os
 import numpy as np
+from verify import panel
 import pandas as pd
 from pathlib import Path
 from model import align, calibrate, om
@@ -47,7 +48,7 @@ def select():
 def replay():
     chosen = json.loads((R / "early.json").read_text())
     assert chosen == json.loads(Path(__file__).with_name("early.json").read_text())
-    b = pd.read_parquet(OUT / "panel.parquet")
+    b = panel()
     result = []
     for pos, (name, link) in chosen.items():
         d = predict(
