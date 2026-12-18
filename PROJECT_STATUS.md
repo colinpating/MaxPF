@@ -16,6 +16,10 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 Local research on `codex/opportunity-components` from `366438d`. [Confirmation](fit/opportunity/README.md) found a tie at RB, little WR benefit and worse TE scoring. Keep the current method. Look at RB workload retention next. No release changes.
 
+## Role retention · December 18
+
+Local [study design](fit/retention/design.md) on `codex/role-retention` from `023c1a0`. Timing and selection checks in progress.
+
 ## Decisions and next steps
 
 1. **2028 picks.** The private prospect model's PR #5 contains the completed college-only comparison in `explore/class_strength/README.md`. Adding early class strength increased error for individual first-round selections in both formats. Keep historical prices. Revisit after the 2022 class completes five seasons.
