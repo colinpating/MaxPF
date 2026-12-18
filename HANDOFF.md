@@ -2,6 +2,12 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Prospect pricing · December 18, 2026
+
+Local `codex/prospect-par`. [Joint annual PAR test](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Source exports first, engine second, hub last after approval. Rerun on fresh inputs before publishing. The saved Dec 16 simulation reflects the older board. The new ranking takes effect on the next simulation. Do not splice in new draft choices or relabel old odds. The planned release is separate from locked scoring.
+
+Both consensus orders, import totals, 51 tests, lineup check, Node trades and local 390 and 1280 previews passed. A scratch Week 14 integration with rollover #27 reproduced pick prices, recent imports and roster JSON byte for byte. Resolve the template text using rollover's year placeholders. Retain its dynamic board paths, eligibility and fallback checks. Carry the annual handoff into all three scripts. The branch retains master's date logic until that integration.
+
 ## Role retention · December 18, 2026
 
 Merged research branch `codex/role-retention` from `023c1a0`. [Results and reproduction](fit/retention/README.md) cover August information, both expert samples and two eras for xFP and role forecasts. No release changes. 63 tests and standalone lineup passed. Preserve the December 17 lock and January 6 scoring. Next compare completed-season results alone with roster updates from genuinely dated snapshots. Save team, injury, suspension and starter information as observed at the cutoff. Evaluate the December RB signal separately. Keep all source snapshots outside git. The expert archives supply no projected games.

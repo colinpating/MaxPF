@@ -122,7 +122,10 @@ class RookieDraft:
         self.league, self.me = L, me
         n, T = slot.shape
         self.team_at = np.argsort(slot, axis=1)
-        self.board = (board.assign(v=board_values(board, L.format))
+        order = board_values(board, L.format)
+        if not is_consensus(board) and 'title_points_sf_1' in board:
+            order = board_titles(board, L.format)
+        self.board = (board.assign(v=order)
                       .sort_values('v', ascending=False, kind='stable').reset_index(drop=True))
         K = len(self.board)
         self.rounds = max(0, min(L.draft_rounds, K // T))
@@ -324,7 +327,8 @@ def rookie_adds(L, players, me, n_sims=1500, seed=1, top=30, own=None):
     cand = list(b.index[:top])
     ov = own_values(b, own, L.format) if own is not None and len(own) else np.full(len(b), -1e9)
     ot = own_titles(b, own, L.format) if own is not None and len(own) else np.full(len(b), np.nan)
-    cand += [i for i in np.argsort(-ov)[:12] if i not in cand and ov[i] > -1e8]
+    priority = ot if np.isfinite(ot).any() else ov
+    cand += [i for i in np.argsort(-priority, kind='stable')[:12] if i not in cand and priority[i] > -1e8]
     # rookies drafted by anyone score nothing here
     base = [Player(**{**p.__dict__, 'draws': None, 'level': 0.0, 'p_lost': 1.0}) if p.draws is not None else p for p in players]
     spot = Player('cand', 'candidate', 'WR', 'ROOKIE', me, 0.0, 0.3, 2, model.first_game(None, 'WR', 2)[0], 0, 1.0)

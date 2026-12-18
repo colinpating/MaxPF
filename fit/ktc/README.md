@@ -15,7 +15,41 @@ but no time discount yet. The `old_t*`, Marcel and boosted columns describe the 
 `recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
 for comparison and roster totals. The roster JSON already contains discounted values.
 The trade box reports lineup value points. MaxPF's simulated title percentages appear separately.
-The 2027 pick and recent prospect estimates keep their own five-season calibration.
+
+## One price for trades and the rookie draft
+
+December 18 local proposal. The same prospect title forecasts drive the manager's picks and Redux. The other managers still follow consensus. The order of the prospective draft changes on the next run. No separate trade fields. The dated hub simulation remains the December 16 run.
+
+The prospect model fits each career year on the existing draft inputs. It uses the veteran replacement levels, calendar, small-season adjustment and 8% discount. A shared rookie rate in each league matches the total predicted title return on the other classes after annual adjustments. These are 6.711 / 8.210 per 100 PAR on all seven classes. Applying the veteran coefficients directly led to substantial underpricing (bias −.395 / −.250). SF tight ends switch from 1.25 to 1.00 in 2028. The two simulated formats have full annual forecasts.
+
+- For superflex with premium use `title_tep_sf`, for 1QB without premium use `title_1qb`. In the board CSV those are discounted five-year probabilities. Recent-class totals in `prospect_recent.csv` are in percentage points. Both files carry undiscounted annual percentage points in `title_points_{sf,1qb}_{1..5}`. Check the weighted sum before use.
+- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Recent players with fewer than four games take only the forecast seasons still ahead. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
+
+The private study used 531 players across seven overlapping 2015–21 classes. Each supervised stage held out the test draft class. For the draft return test one manager picked by projected price against eleven managers following a reconstructed order with random scatter, four rounds, 4,000 paired seats per class. These are simulated choices. Signed bias is forecast minus observed. Intervals are paired changes resampling players within rounds or whole classes. Whole classes govern.
+
+|Test|Current → annual|Player 95%|Class 95%|
+|---|---|---|---|
+|SF trade RMSE|5.685 → 5.584|−.284 to +.047|−.249 to +.038|
+|1QB trade RMSE|5.740 → 5.524|−.747 to +.104|−.696 to +.075|
+|SF first / all returns|14.52 → 13.53 / 6.51 → 6.25|−3.61 to +1.33 / −1.06 to +.44|−2.27 to +.13 / −.69 to +.12|
+|1QB first / all returns|14.22 → 13.89 / 5.85 → 5.71|−1.67 to +.50 / −.65 to +.29|−1.34 to +.37 / −.37 to +.14|
+
+Bias fell +.063 → +.012 and +.047 → +.016. Accuracy versus similar veterans rose 51.35 → 51.90% and 50.19 → 52.21%. Individual yearly PAR is noisier than a typical career profile at the same total. The timing of title points ties. Three RB deletions erased the annual model's SF first-round deficit. The 1QB RMSE gain depends on 2018. This is a consistency decision with uncertain draft downside. Check again after the 2022 class completes five seasons.
+
+### December 18 Week 14 handoff
+
+The comparison holds the December 16 rosters and December 17 KTC and veteran inputs fixed. The main 2027 price averages possible draft outcomes. The second view holds today’s consensus order as the starting point. Each figure discounts the annual values once.
+
+|View|1.01|1.06|1.12|2.06|
+|---|---|---|---|---|
+|SF main|17.18 → 17.30|6.56 → 7.31|4.91 → 5.36|3.66 → 3.85|
+|1QB main|18.80 → 17.49|5.25 → 5.87|3.23 → 3.56|2.27 → 2.49|
+|SF current order|19.13 → 19.14|6.32 → 7.01|4.93 → 5.47|4.05 → 4.39|
+|1QB current order|19.40 → 17.97|4.54 → 5.26|3.60 → 3.95|2.09 → 2.29|
+
+Ty Simpson moves from 4.2 to 6.1 SF and 0.9 to 1.6 1QB on the roster page. De'Zhaun Stribling loses 0.7 in each. The biggest 2027 board changes are CJ Carr 5.99 → 7.70 and Ryan Wingo 2.31 → 1.57 SF, Trey'Dez Green 1.77 → 3.42 and Jeremiah Smith 21.49 → 19.67 1QB. The same 4,000 simulated drafts per league on the 2027 consensus board changed about 22% and 9% of the manager’s first choices. Generic 2028 picks and veteran quotes match the prior snapshot.
+
+The full seven-class comparison gives no clear draft loss under the whole-class rule. In the more demanding check that removes one class from training and evaluation each time, all seven SF first-round ranges include zero. 1QB four-round returns are lower on two such runs, omitting 2018 or 2020. With export rounding instead of full precision, the 1QB changes are −.95 first and −.29 overall, still inconclusive. Revisit after the next complete class.
 
 ## The unit in the earlier model
 

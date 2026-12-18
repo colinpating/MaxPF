@@ -19,5 +19,12 @@ for pos in ('qb', 'rb', 'wr', 'te'):
             rows.append({'player': r['player'], 'pos': pos.upper(), 'draft_class': int(r['draft_class']), 'pick': r.get('pick'),
                          'title_sf': 100 * float(r['title_tep_superflex'] if pos == 'te' else r['title_superflex']),
                          'title_1qb': 100 * float(r['title_1qb'])})
-pd.DataFrame(rows).drop_duplicates(['player', 'pos', 'draft_class']).to_csv(out, index=False)
+            rows[-1].update({k: v for k, v in r.items() if k.startswith('title_points_')})
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prospect_years import annual_prices
+data = pd.DataFrame(rows)
+for key in ('sf', '1qb'):
+    if len(data):
+        annual_prices(data, key, data['title_' + key])
+data.drop_duplicates(['player', 'pos', 'draft_class']).to_csv(out, index=False)
 print(len(rows), 'prospects from the 2025 and 2026 classes to', out)
