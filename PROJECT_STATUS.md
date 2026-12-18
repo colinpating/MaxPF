@@ -14,7 +14,7 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 ## Opportunity study · December 18
 
-Local research on `codex/opportunity-components` from `366438d`. [Design](fit/opportunity/design.md). No release changes.
+Local research on `codex/opportunity-components` from `366438d`. [Early selection](fit/opportunity/design.md) locked. Confirmation pending. No release changes.
 
 ## Decisions and next steps
 
