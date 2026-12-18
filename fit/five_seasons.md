@@ -6,7 +6,9 @@ Research only. A roster's odds of winning at least once in 2027–31 depend on h
 
 KTC Redux evaluates roster fit. The five columns in Contend or rebuild compare each lineup with that season's league average of 100. A trade can change those ranks. The 2027 title column is the share of MaxPF seasons in which each team won the championship. Playoffs is the share in which it qualified. The chance of winning at least once over five years requires tracking repeat winners across seasons.
 
-This runner uses MaxPF's 2027 engine and a historical career simulation for the four subsequent seasons. Redux and the live projections keep their existing behavior.
+This runner uses MaxPF's 2027 engine and a historical career simulation for the four subsequent seasons. Veterans in 2028–31 follow matched historical careers. The runner imports the trade and ownership details, not the December 17 Redux player forecasts. Apply the 8% discount to lineup value comparisons only. Title probabilities count wins as events.
+
+The [historical comparison](window_results.md) still uses the earlier Redux fits. To test a new hybrid, refit the veteran method, conversion rate and low-value adjustment using only data available at each cutoff. Match rosters, scoring, rookie selections and random draws. Check calibration against fresh playoff and title outcomes before changing the runner.
 
 ## Run
 

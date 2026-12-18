@@ -1,5 +1,7 @@
 # Does the five-season simulator improve decisions?
 
+**Version of the comparison.** “Redux” throughout this report means the pre-December 17 blend in [window_inputs.py](window_inputs.py). The hybrid uses the same estimates. Neither comparison measures the newer veteran fits or their low-value adjustment. Preserve these results as a baseline.
+
 **Keep Redux for player decisions.** On 1,152 hypothetical one-for-one choices, the existing dashboard method earned 770 correct decisions including half credit on 22 ties. The unweighted simulator got 696 and the hybrid 767. The hybrid gained two in superflex and lost five in one-QB. Redux also left the fewest discounted points on the table in both formats. Even on the two complete five-year windows, the unweighted simulator lagged by 8.5 percentage points.
 
 These are same-position, similar-depth offers with a fixed supporting roster. The winner is the side that would have added more best-lineup points. The result says little about a veteran for picks, price, or trade acceptance. Forecast dates share players and seasons, so treating all 1,152 choices as independent would overstate precision.

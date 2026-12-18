@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 18, 2026 · Comparison version
+
+Local `codex/consistency-windows` on #16 at `62e7483`. The [window results](fit/window_results.md) and hybrid predate December 17. Keep them frozen. The simulator still needs fresh outcome checks. All 63 tests and the standalone lineup check passed. No model, result or page changed.
+
 ## Redux trade comparisons · Dec 15, 2026
 
 - [Draft #16](https://github.com/colinpating/MaxPF/pull/16) now accepts two-team exports from the [Redux source branch](https://github.com/colinpating/MaxPF/tree/codex/lineup-strength-and-trades). See [Redux trades](fit/five_seasons.md#redux-trades) for the command. Keep this branch available for the optional runner. The dashboard works independently.
