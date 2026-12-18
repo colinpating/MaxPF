@@ -23,8 +23,12 @@ def align(pos, league, end, rolling=False):
     return l, data
 
 
+def reception_points(l):
+    return (l.rule.astype(float) / 100).where(l.pos.eq("TE"), 0.5)
+
+
 def shape(l, d):
-    rec = d.via_pass + d.rec * (l.rule.astype(float) / 100 - 0.5)
+    rec = d.via_pass + d.rec * (reception_points(l) - 0.5)
     points = rec + d.via_run
     return points.to_numpy(), rec.to_numpy(), d.via_run.to_numpy()
 
