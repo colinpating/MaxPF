@@ -5,6 +5,7 @@ A short index to the original analyses. Results below come from the linked recor
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
 | 2026-12-18 | [Season rollover](fit/ktc/ROLLOVER.md). The matched refit reproduced the retention replay. With page metadata, eligibility and low-value factors refreshed, recent SF RMSE moved 3.048 → 3.002 and 1QB 2.998 → 2.967. Bias rose in both. Earlier SF 4.569 → 4.550, 1QB 4.239 → 4.248. | Hold for January 6 scoring and Colin’s approval. |
+| 2026-12-18 | [Replacement, steepness, replay realism, payout and close decisions](fit/dec18.md) | Historical tests. No release. |
 | 2026-12-18 | [SF 1.00 per TE reception](fit/ktc/SF_100.md). Rescored 49 validation histories and 2015–25 replays. Corrected $2.74 per PAR versus $2.68 observed. | Stage the requested scoring change. Keep the 100 started levels. Adjusted payout prices lose 1.27 percentage points on the independent clean close-trade redraw. |
 | 2026-12-18 | [QB calibration before the career multiplier](fit/lifetime/qb-results.md). Early QB markdown is zero. SF pool RMSE against five seasons rises 4.882 → 4.953. | Keep current prices. |
 | 2026-12-18 | [Long-run position and age factors](fit/lifetime/longrun.md). Earlier-only choice on 2009–12 veteran bases and 2008–11 rookie classes. On aligned 2014–16 starts ten-season pool RMSE 5.773 → 5.792 SF and 5.544 → 5.521 1QB. SF RB minus QB bias +.202 → −.811. | Keep five. The QB gap widened in SF. |
