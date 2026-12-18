@@ -33,7 +33,7 @@ def shape(l, d):
     return points.to_numpy(), rec.to_numpy(), d.via_run.to_numpy()
 
 
-def calibrate(l, d):
+def calibrate(l, d, folds=None):
     """Direct PAR expectation on prior walk-forward forecasts. Fit weighted residuals around a smooth prior."""
     p, rec, rush = shape(l, d)
     h = l.h.to_numpy()
@@ -51,6 +51,8 @@ def calibrate(l, d):
         wt = g[tr] * l.w.values[tr]
         wt = wt / wt.sum()
         years.append((tr, te, wt))
+    if folds is not None:
+        years = folds
     solo = {}
     added = {}
     for scale in (0.35, 0.85, 1.4, 2.4, 3.6):
