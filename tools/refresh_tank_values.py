@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from maxpf.schedule import counted_week
 from tools.publish import KTC_REDUX, with_ktc
 
 
@@ -20,9 +21,13 @@ def refresh(snapshot, path=KTC_REDUX):
             raise ValueError("Expected one matching league")
         g = matches[0]
         first = league['season'] + 1 if 'season' in league else g['years'][0]
-        if g['years'][0] != first or g['maxpf_next'].get('season', first) != first:
+        if (g['years'][0] != first or g['maxpf_next'].get('season', first) != first
+                or source.get('season', first - 1) != first - 1
+                or ('season' in league and g['years'] != list(range(first, first + 5)))):
             raise ValueError("MaxPF and Redux cover different seasons")
-        week = min(17, league['last_scored']) if source.get('complete') else league['last_scored']
+        week = league['last_scored']
+        if source.get('complete'):
+            week = min(counted_week(first - 1), week)
         if (league.get('error') or league['next'].get('error') or league['updated'] != snapshot['generated']
                 or week != source['week'] or g['teams'] != league['teams']
                 or g['me'] != league['me']):

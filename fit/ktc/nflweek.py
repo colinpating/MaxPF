@@ -11,13 +11,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from maxpf.schedule import forecast_week
+from maxpf.schedule import counted_week, forecast_week
 
 RAW = os.environ.get('RAW', '/tmp/nfl/raw')
-
-
-def counted_week(season):
-    return 16 if season <= 2020 else 17
 
 
 @dataclass(frozen=True)

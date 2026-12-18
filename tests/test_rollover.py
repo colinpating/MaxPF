@@ -50,7 +50,7 @@ def test_separate_completion_and_opening(year, end):
     assert cut.complete and cut.through == year and cut.week == end
     assert cut.years == list(range(year + 1, year + 6))
     assert not nflweek.from_schedule(s.drop(index=17)).complete
-    assert nflweek.from_schedule(s.dropna(subset=['home_score'])).season == year
+    assert nflweek.from_schedule(s.dropna(subset=["home_score"])).season == year
     # Even one unplayed game delays admitting labels.
     s.loc[0, "away_score"] = np.nan
     assert not nflweek.from_schedule(s).complete
@@ -262,3 +262,33 @@ def test_title_conversion_requires_actual_replay_years(tmp_path, monkeypatch):
     ).set_index(["player_id", "season"])
     expected = 10 / (20 - method.LV["125"]["TE"])
     assert method.rate(whole, "sf", base=2027) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("year,week", [(2020, 16), (2026, 17), (2027, 17)])
+def test_completed_tank_join_obeys_the_window(tmp_path, year, week):
+    from tools.refresh_tank_values import refresh
+
+    first = year + 1
+    date = f"{first}-01-12"
+    odds = [dict(i=0, title=0.12)]
+    data = dict(name="A", teams=["me"], me=0)
+    roster = [dict(n="X", p="RB", o=0, t=[5, 4, 3, 2, 1], t5=15)]
+    source = dict(
+        data, players=roster, years=list(range(first, first + 5)), maxpf_next=dict(season=first, rows=odds)
+    )
+    path = tmp_path / "values.json"
+    path.write_text(
+        json.dumps(dict(built=date, asof=date, season=year, complete=True, week=week, leagues=[source]))
+    )
+    tank = dict(season=first + 1, rows=[dict(player="X", pos="RB", later=999)], ladder=[dict(add="X")])
+    league = dict(data, season=year, last_scored=week + 1, updated=date, now={}, next=dict(rows=odds, tank=tank))
+    snapshot = dict(generated=date, leagues=[league])
+    refresh(snapshot, path)
+    assert tank["rows"][0]["later"] == 10
+    assert tank["ladder"][0]["later_sold"] == 10
+    tank["season"] += 1
+    with pytest.raises(ValueError, match="Tank draft"):
+        refresh(snapshot, path)
+    league["season"] += 1
+    with pytest.raises(ValueError, match="different seasons"):
+        refresh(snapshot, path)

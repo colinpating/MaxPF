@@ -59,6 +59,11 @@ def kickoffs(season, week, fetch_csv=None):
     return out
 
 
+def counted_week(season):
+    """Last fantasy week used by Redux. The NFL finale is always excluded."""
+    return 16 if season <= 2020 else 17
+
+
 def forecast_week(g):
     """Season and latest usable regular week, shared by MaxPF discovery and Redux.
 
