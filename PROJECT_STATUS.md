@@ -32,6 +32,10 @@ Local `codex/longrun-adjust` from `561281f`. [Long-run test](fit/lifetime/longru
 
 [Annual PAR](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) merged in MaxPF #28 with prospect #9 and hub #18. The manager’s draft and trade page use the same prices. Preserve the December 17 lock and January 6 evaluation.
 
+## Week 14 peak history · December 18
+
+Local [best two of three study](fit/best2/README.md) on `codex/best2of3` from `2409f32`. Keep recency weighting. The early winner raised trade RMSE in both eras and both leagues. Two careers drove nearly all the improvement for star backs with 1–4 games. MaxPF scoring tied. No release or hub change.
+
 ## Local accuracy study · December 18
 
 [Matched replays](fit/gains/README.md) on `codex/gains-level` from `366438d` point to veteran scoring, especially RBs. Weekly trend tied on Redux and Week 14 scoring. Year-end MaxPF RMSE fell 0.82 SF and 0.68 1QB, without consistent pick gains. Check on a fresh season. No live or scheduled changes.
