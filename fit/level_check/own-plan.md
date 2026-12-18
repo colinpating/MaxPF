@@ -1,0 +1,5 @@
+# League-specific title levels
+
+Follow [the frozen design](plan.md) using live started levels, aligned December 8 and the two unrounded December 8 title fits without pooling. Interpolate SF 1.00 TE as before. Use matched whole-year changes against each comparator on the same draws. Reuse the original error, paired trade accuracy and draft return criteria in both leagues. A clear aggregate loss blocks a switch. Positions, rank, bias and the correction ablation diagnose costs. Prefer the league's own title levels on a tie. Previous windows have been studied repeatedly.
+
+Keep the Week 14 rosters fixed. Compare only players with both KTC and all three prices. Use unrounded totals for elasticity and the same positive sample for all slopes, with a separate per-model check. Define near zero as under 1% of the respective maximum and report zeros separately. Rank within each measure. Compare top shares and median top 12 / median 60–80, and use the full rank curve of cumulative shares as a summary. Check the result at displayed precision. KTC never enters a fit or the adoption decision.

@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
+
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
 ## Super Dynasty scoring · December 18, 2026
