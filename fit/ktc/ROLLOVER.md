@@ -1,0 +1,93 @@
+# Season rollover review
+
+Local work from `aef9545`. Keep the current build live through the January 6 scoring. Wait for Colin’s approval before release.
+
+## Two separate events
+
+Both the MaxPF username lookup and Redux use [the nflverse regular-season schedule](../../maxpf/schedule.py). The date on a page is its actual build date in Phoenix. It does not determine the forecast year.
+
+| NFL data available | Fantasy input cut | Last outcome in the fit | Seasons priced | Drafts | Recent classes |
+| --- | --- | --- | --- | --- | --- |
+| December 18 snapshot | 2026 Week 14 | 2025 | 2027–31 | 2027, 2028 | 2025, 2026 |
+| January 4, 2027 after Week 17 | 2026 Week 17 | 2025 | 2027–31 | 2027, 2028 | 2025, 2026 |
+| January 10, 2027 after all Week 18 results | 2026 Week 17 | 2026 | 2027–31 | 2027, 2028 | 2025, 2026 |
+| September 2027 after half of Week 1 is final | 2027 Week 1 | 2026 | 2028–32 | 2028, 2029 | 2026, 2027 |
+
+The January dates are the last scheduled game days in the December 18 feed. The first possible Wednesday run after completion is January 13. A postponement or late feed can delay it. The schedule must have both scores for every game, the expected number of unique regular games and a complete final week. The 2022 schedule omits the canceled Buffalo–Cincinnati game. If a future cancellation changes the expected count, check the source before admitting that season.
+
+* [The cut](nflweek.py) takes the latest week at least half final. The fantasy finale is Week 16 through 2020 and Week 17 since 2021. The last NFL week signals completion. Its player lines never enter [the veteran model](one_method.py). A partial team box score feed stops publication.
+* The first eight finals of Week 1 activate the next base. This retains the in-season threshold and avoids advancing on January 1, a new Sleeper league, a schedule release, preseason or a lone opener. An explicit league ID or configured season still selects that league. If MaxPF and Redux see different schedule snapshots, Redux rejects a mismatched season or draft window.
+* The five seasons start at base + 1. Year j, starting at zero, has weight `1 / 1.08**j`. The second draft contributes zero in the first year and has four discounted seasons in the window. Its fifth is shown separately for the pick comparison. Each recent prospect starts at the right career year. The next-season tank join sums only years after the season being sold. An old second draft cannot supply a new first draft. Rerun the publisher after Redux catches up if stale prices prevented a tank simulation.
+* Super Dynasty veteran TE receptions count 1.25 in 2027 and 1.00 from 2028. The conversion uses the original title replay scoring and only seasons present in the replay files. The low-value adjustment also skips missing replays. Finished-season NFL outcomes can enter the veteran fit even before that year has a title replay. The retained comparison columns, prospect values and draft calibration keep their existing scoring.
+* The prospect export must include drafted players from each of the two recent classes. If both files for the upcoming board are missing, Redux explicitly labels a historical slot estimate for each draft. A half-installed board stops the refresh. MaxPF separately reports when its next simulation has no rookie board. No new boards or post-draft data are created by a rollover.
+* Before publishing, verify MaxPF ran for both leagues and the prospective years and class files are correct. The weekly job’s existing January 20 stop date is unchanged. A later restart requires the applicable rosters, boards and schedule. Between seasons automatic discovery uses the completed Sleeper league, whose roster may differ from a newly renewed league.
+
+The December 17 **locked**, pre-low-value-adjustment predictions live in the originating chat with the January 6 scorer. That job must use its sealed input. Neither `current/` nor the `old_t*` columns are a copy of the lock. No scorer or schedule was changed. No fixture goes to the hub.
+
+## Historical check
+
+Run from the repository root with nflverse weekly data from 2008, player metadata and schedules.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+RAW=/tmp/nfl/raw python fit/ktc/rollover_replay.py
+```
+
+[Replay code](rollover_replay.py) truncates the schedule at each base year and checks coverage against the player stats. It scores the [retention study](../retention/README.md) cohort using only subsequent title outcomes available through 2025. The recent bases therefore have four, three, two and one observed seasons respectively. Earlier bases have five. The unit is discounted veteran trade value points per forecast. Bias is prediction minus replay.
+
+The first pair reproduces the research comparison with the original Week 14 eligibility, player metadata and conversion including low-value factors. The second pair reconstructs the page’s position, experience and pick from the dated weekly history for both cuts. For instance, a player's rookie year may precede his first recorded fantasy appearance. Those fields matched the actual baseline CSV for all 741 player rows in the current Week 14 and synthetic Week 16 builds. The second pair also allows the year-end pool to grow for fitting and refits the low-value adjustment. All four columns score the same Week 14 players. This measures the veteran calculation. It uses no new transaction or injury information and does not attempt to recreate historical Sleeper rosters.
+
+| Base years | League | n | Study Week 14 | Matched refit | Page Week 14 | Page refit |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2021–24 | SF | 2,387 | 3.11421 (+0.00340) | 3.06531 (+0.03986) | 3.11401 (+0.00213) | 3.06569 (+0.03003) |
+| 2021–24 | 1QB | 2,387 | 2.99788 (+0.07293) | 2.96548 (+0.10772) | 2.99781 (+0.07213) | 2.96658 (+0.10401) |
+| 2016–20 | SF | 2,920 | 4.60906 (−0.01123) | 4.59180 (−0.03481) | 4.60857 (−0.01382) | 4.59220 (−0.04585) |
+| 2016–20 | 1QB | 2,920 | 4.23907 (+0.17849) | 4.24732 (+0.15898) | 4.23851 (+0.17623) | 4.24770 (+0.16147) |
+
+| Base | SF study → matched | SF page → refit | 1QB study → matched | 1QB page → refit |
+| --- | --- | --- | --- | --- |
+| 2021 | 3.91665 → 3.84614 | 3.91641 → 3.84746 | 3.65567 → 3.61331 | 3.65556 → 3.61590 |
+| 2022 | 3.29024 → 3.21611 | 3.29008 → 3.21865 | 3.13099 → 3.07819 | 3.13091 → 3.08073 |
+| 2023 | 2.93416 → 2.90771 | 2.93384 → 2.90535 | 2.92325 → 2.90539 | 2.92321 → 2.90419 |
+| 2024 | 1.91828 → 1.91703 | 1.91826 → 1.91592 | 1.99034 → 1.98504 | 1.99034 → 1.98453 |
+
+Both recent formats improve in four of four bases. The 2024 margin is small and recent overprediction increases. The earlier sample is mixed. These are overlapping windows, with no claim of independent annual trials or better MaxPF playoff odds.
+
+## Reproduce the release checks
+
+Use a separate scratch directory, MaxPF at this branch with its original `current/` files, the sibling prospect clone at `302a088` and the December 16 hub snapshot from `fe9487c`. Keep the nflverse snapshot fixed during comparisons. For December 18 the stats stopped at Week 14 and only one Week 15 game had a result. The experimental data after that point are synthetic. The [fixture maker](../../tests/make_rollover_fixture.py) repeats Week 12 lines by team with each week's actual schedule IDs and artificial final scores. The players, draft slots, simulations and KTC prices stay fixed. Only the fixture's last-scored marker advances. The run dates describe the files and build, not real future observations.
+
+```bash
+# From the repository root, with RAW pointing to the frozen Week 14 cache.
+set -eu
+work=$(mktemp -d)
+latest=../vibe-projects-hub/maxpf/data/latest.json
+prices=fit/ktc/current/ktc.csv
+bash tests/compare_ktc_refresh.sh "$RAW" "$latest" "$prices"
+for w in 15 16 17 18; do
+  python tests/make_rollover_fixture.py "$RAW" "$latest" "$w" "$work/week$w"
+  if [ "$w" -lt 18 ]; then
+    bash tests/compare_ktc_refresh.sh "$work/week$w" "$latest" "$prices"
+  fi
+done
+bash fit/ktc/refresh.sh --offline "$work/week18" "$work/week18/latest.json" "$prices" "$work/result"
+node fit/ktc/page/test_window.cjs "$work/result/index.html"
+python -m pytest tests
+python -I tests/test_lineup.py
+```
+
+[The comparison](../../tests/compare_ktc_refresh.sh) extracts master `aef9545` to temporary storage, relocates the old scripts' absolute paths and runs the original steps from prospect extraction through summary on the same inputs. The candidate uses the usual refresh pipeline with acquisition bypassed. Run on one Phoenix calendar day because the build date is part of the output. The check uses `cmp` on every file under `current/` plus both age tables. The SHA-256 covers the concatenated contents of the 11 files in filename order followed by the SF and 1QB age tables. Later dates or upstream data revisions will change these hashes.
+
+| Frozen input | Files identical to master | Combined SHA-256 |
+| --- | ---: | --- |
+| Observed Week 14 | 13/13 | `c7c6ad8fe1ed081848ee1552401bc2688a89903d34d90e0822f77e8e5a4123c0` |
+| Simulated Week 15 | 13/13 | `9b4190c42028023a6eb59c89c5f9fc9fde05b9cd0c54825571113bfebd8864c3` |
+| Simulated Week 16 | 13/13 | `8f81d571b05328d4340d6dae971752e3c35b21b60e36096c1de9f3ee1707961e` |
+| Simulated Week 17 | 13/13 | `9ca69f3c35a5cacdb2abb9c3710fa0774936c94ca84073e16a930b3036b59223` |
+
+### Other checks
+
+* In both 12-team mock publishers the saved Sleeper state advanced to 2027 while the schedule still showed 2026. Both selected the 2026 leagues. Against master with the original Sleeper state, each league matched in every field except its timestamp (100 common draws, seed 1). Rebuilt MaxPF matched the mock bank in both. These check plumbing, not simulation accuracy.
+* In an isolated Week 1 fixture, the schedule and team statistics were copied forward one year. The MaxPF snapshot carried the same rosters and odds with the season, pick years, tank draft and dates advanced. The prospect clone had synthetic draft slots for 2027. Both leagues projected 2028–32, priced the 2028 and 2029 drafts, and used the 2026 and 2027 classes. The summary skipped comparisons with the old window. The build timestamp and archived KTC prices remained real December inputs. These are test-only artifacts.
+* The opener used historical prices with no 2028 board. A second check using renamed copies of both 2027 board files recovered all three spot matrices under the new year keys. A single missing board file, the real pre-draft 2027 class and a Week 14 MaxPF snapshot paired with a completed 2026 feed each failed as expected.
+* The current Redux HTML still matches hub blob `49bf87d`. No Redux copy or simulated data belongs in the hub. Its local `codex/season-rollover` commit `0d8894e` updates only the MaxPF tank label and handoff. Land the engine first. Copy the actual refreshed page when approved.

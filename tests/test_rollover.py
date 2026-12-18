@@ -52,9 +52,10 @@ def test_separate_completion_and_opening(year, end):
     assert not nflweek.from_schedule(s.drop(index=17)).complete
     assert nflweek.from_schedule(s.dropna(subset=["home_score"])).season == year
     # Even one unplayed game delays admitting labels.
-    s.loc[0, "away_score"] = np.nan
+    last = s.index[(s.season == year) & (s.week == end + 1)][-1]
+    s.loc[last, "away_score"] = np.nan
     assert not nflweek.from_schedule(s).complete
-    assert not nflweek.from_schedule(s.drop(index=1)).complete
+    assert not nflweek.from_schedule(s.drop(index=last)).complete
     s = schedule(year, end + 1, 8)
     cut = nflweek.from_schedule(s)
     assert forecast_week(s) == (year + 1, 1)

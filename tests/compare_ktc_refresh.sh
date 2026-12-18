@@ -24,7 +24,7 @@ ln -s "$raw" "$scratch/raw"
 (
   cd "$W"
   sed -i "s|/home/claude/|$scratch/|g; s|/tmp/nfl/raw|$scratch/raw|g; s|/tmp/nfl/ktc|$W|g" "$K"/*.py
-  export KTC_FILE=$W/ktc.csv
+  export RAW="$raw" KTC_FILE=$W/ktc.csv
   cp "$prices" "$KTC_FILE"
   cp "$K/current/roster_titles.json" previous_roster_titles.json
   log() { echo "master $*"; }

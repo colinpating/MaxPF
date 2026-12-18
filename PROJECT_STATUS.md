@@ -10,7 +10,7 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 ## Season rollover · local work
 
-In progress on `codex/season-rollover` from `aef9545`. Matched 2021–24 refits reproduced 3.114 → 3.065 SF and 2.998 → 2.965 1QB. All 13 outputs match through simulated Week 16. The opener and both mock publishers passed. End-of-season and page-input replay checks are running. Keep the December 17 lock separate. No release until January 6 scoring and Colin’s approval.
+In progress on `codex/season-rollover` from `aef9545`. Matched 2021–24 refits reproduced 3.114 → 3.065 SF and 2.998 → 2.965 1QB. All 13 outputs match through simulated Week 17. Both mock publishers and the simulated Week 1 change passed. [Page-input replay](fit/ktc/ROLLOVER.md) improved 4/4 recent seasons in both formats with higher signed bias. Checking the completed 2026 fixture. Keep the December 17 lock separate. No release until January 6 scoring and Colin’s approval.
 
 ## Local accuracy study · December 18
 
