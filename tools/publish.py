@@ -293,6 +293,11 @@ def main():
     ap.add_argument('--mock'); ap.add_argument('--games-csv'); ap.add_argument('--usage-dir')
     a = ap.parse_args()
     cfg = json.load(open(a.config))
+    # Companion file keeps the existing hub workflow and its trigger path intact.
+    companion = os.path.join(os.path.dirname(a.config), "desk.json")
+    if os.path.isfile(companion):
+        with open(companion) as f:
+            cfg.update(dynasty_desk=True, leagues=json.load(f)["leagues"])
     if cfg.get("dynasty_desk"):
         from tools import desk
         desk.validate_config(cfg)

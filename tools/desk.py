@@ -7,11 +7,6 @@ from pathlib import Path
 LEAGUES = {"1312929287795400704": "sf", "1312235232723730432": "1qb"}
 
 
-# Previously published by this league before a team changed its display name.
-# Preserve dated history without authorizing the name in any other league.
-PAST_TEAMS = {"1312929287795400704": {"kittkaneko"}}
-
-
 def validate_config(config):
     ids = config.get("leagues", [])
     if config.get("username") != "cpdodger" or len(ids) != 2 or set(ids) != set(LEAGUES):
@@ -22,6 +17,10 @@ def public_run(data, history, directory):
     """The Pages job stages the entire directory even after failure."""
     if data.get("username") != "cpdodger" or not history.keys() <= LEAGUES.keys():
         raise ValueError("Unapproved report")
+    # An older team label stays valid only inside an unchanged, already
+    # published entry for that same league. Managers can rename teams midweek.
+    prior = Path(directory, "history.json")
+    archive = json.loads(prior.read_text()) if prior.is_file() else {}
     for league in data["leagues"]:
         # A failed endpoint can include tokens, usernames and URLs in its exception.
         for block in (league, league.get("now", {}), league.get("next", {})):
@@ -29,10 +28,11 @@ def public_run(data, history, directory):
                 if value and (name == "error" or name.endswith("_error")):
                     block[name] = "Refresh failed"
         if league.get("teams"):
-            names = set(league["teams"]) | PAST_TEAMS.get(league["id"], set())
+            names = set(league["teams"])
             for entry in history.get(league["id"], []):
                 if any(set(entry.get(k, {})) - names for k in ("now", "next")):
-                    raise ValueError("Review changed manager names before publication")
+                    if entry not in archive.get(league["id"], []):
+                        raise ValueError("Unknown manager in new history entry")
     with TemporaryDirectory(dir=Path(directory).parent) as scratch:
         export(data, scratch)
         for name, obj in (("latest", data), ("history", history)):

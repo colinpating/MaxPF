@@ -1,7 +1,7 @@
 # MaxPF handoff
 
 ## December 18 · Dynasty Desk
-Local `claude/dynasty-desk` adds the two-league publisher and shared lineup reports. Use [the paired copy step](fit/ktc/README.md#dynasty-desk-reports). Land this source before the hub config triggers its next refresh. No engine scoring, schedule or lock changes.
+Local `claude/dynasty-desk` adds the two-league publisher and shared lineup reports. Use [the paired copy step](fit/ktc/README.md#dynasty-desk-reports). Land this source before the hub. The next Tuesday run reads the new companion file. No launch rerun is needed. No engine scoring, schedule or lock changes.
 
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 

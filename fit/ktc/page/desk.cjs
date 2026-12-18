@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { teamValue, ktcCalc, ktcNear } = require('./lineup.cjs');
+const { teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
 
 // Desk policy only. Keep the market concession out of PAR and the KTC calculator.
 const HAIRCUT = 0.03;
@@ -35,28 +35,7 @@ function build(L, season, meta) {
     if (add) roster.push(add);
     return score(roster).map((v, j) => v - base[i][j]);
   }
-  const roles = [
-    ['QB', 1],
-    ['RB', 2],
-    ['WR', 2],
-    ['TE', 1],
-  ];
-  if (L.lineup.SFLEX) roles.push(['QB', 2]);
-  const upgrades = roles.map(([pos, depth]) => {
-    const t = years.map((_, j) => {
-      const points = rosters
-        .map(
-          (r) =>
-            r
-              .filter((p) => p.p === pos)
-              .map((p) => p.t?.[j] || 0)
-              .sort((a, b) => b - a)[depth - 1] || 0,
-        )
-        .sort((a, b) => a - b);
-      return (points[5] + points[6]) / 2;
-    });
-    return { role: pos + depth, delta: change(me, null, { p: pos, t }) };
-  });
+  const upgrades = upgradeRoles(L,rosters,me,years);
   const pool = L.players.filter(
     (p) => p.p !== 'PICK' && p.k > 0 && p.t && Number.isFinite(p.gap) && sum(p.t, HORIZON) >= 1,
   );

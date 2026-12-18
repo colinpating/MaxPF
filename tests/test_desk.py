@@ -27,3 +27,15 @@ def test_quarantine_and_failure(tmp_path):
         result = json.loads((tmp_path / f'desk-{key}.json').read_text())
         assert result['failed'] and result['run'] == 'last good'
         assert 'picks' not in result
+
+
+def test_display_name_change(tmp_path):
+    a, b = desk.LEAGUES
+    history = {a: [{"at": "past", "now": {"Previous label": []}}]}
+    data = dict(generated="today", username="cpdodger", leagues=[
+        dict(id=a, teams=["Current label"], error="failed"), dict(id=b, error="failed")])
+    (tmp_path / "history.json").write_text(json.dumps(history))
+    desk.public_run(data, history, tmp_path)
+    history[a][0]["now"]["Unknown"] = []
+    with pytest.raises(ValueError, match="Unknown manager"):
+        desk.public_run(data, history, tmp_path)

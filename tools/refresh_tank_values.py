@@ -19,8 +19,11 @@ def refresh(snapshot, path=KTC_REDUX):
         if len(matches) != 1:
             raise ValueError("Expected one matching league")
         g = matches[0]
+        # Sleeper counts playoff legs. Redux's NFL window stops at week 17.
+        # Compare the completed regular season, still checking the exact run below.
+        end = league.get('reg_end', max(league['last_scored'], source['week']))
         if (league.get('error') or league['next'].get('error') or league['updated'] != snapshot['generated']
-                or league['last_scored'] != min(source['week'], league.get('reg_end', source['week'])) or g['teams'] != league['teams']
+                or min(league['last_scored'], end) != min(source['week'], end) or g['teams'] != league['teams']
                 or g['me'] != league['me']):
             raise ValueError("League data stale or teams changed")
         # The date alone cannot distinguish two simulations on the same day.

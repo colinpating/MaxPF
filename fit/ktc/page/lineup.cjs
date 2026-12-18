@@ -55,5 +55,32 @@ function teamValue(L, roster, h) {
   for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
   return start + BENCH_SHARE * bench;
 }
+function upgradeRoles(L,rosters,me,years) {
+  const roles = [
+    ['QB', 1],
+    ['RB', 2],
+    ['WR', 2],
+    ['TE', 1],
+  ];
+  if (L.lineup.SFLEX) roles.push(['QB', 2]);
+  return roles.map(([pos, depth]) => {
+    const t = years.map((_, j) => {
+      const points = rosters
+        .map(
+          (r) =>
+            r
+              .filter((p) => p.p === pos)
+              .map((p) => p.t?.[j] || 0)
+              .sort((a, b) => b - a)[depth - 1] || 0,
+        )
+        .sort((a, b) => a - b);
+      return (points[5] + points[6]) / 2;
+    });
+    const current = rosters[me];
+    const extended = current.concat([{p:pos,t}]);
+    const delta = years.map((_,j) => teamValue(L,extended,j) - teamValue(L,current,j));
+    return {role:pos+depth,pos,delta};
+  });
+}
 // Node exports
-module.exports = {ktcCalc, ktcNear, teamValue};
+module.exports = {ktcCalc, ktcNear, teamValue, upgradeRoles};

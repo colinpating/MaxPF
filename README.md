@@ -68,11 +68,10 @@ python -I tests/run_mock_next.py /path/to/mock mock_sf /path/to/downloads   # ne
 
 ## Dynasty Desk
 
-The hub sets `dynasty_desk` in its MaxPF config and pins the two approved leagues.
+The hub pins two approved league IDs in `maxpf/desk.json` beside the existing config. Its presence enables the Desk and bypasses discovery. The original config and workflow stay unchanged.
 The standard publish command writes `maxpf/data/desk-{sf,1qb}.json` beside
 latest and history. It stages validated files outside the job's commit directory.
-Check `tools/desk.py` and the hub config together at rollover. Review any changed
-team labels in history before adding old labels to the per-league list.
+Check `tools/desk.py`, `fit/ktc/page/desk.cjs`, the hub companion file and the hub release check together at rollover. Past display names survive only in snapshots already published for that league.
 
 After the weekly Redux refresh run
 `python3 -I tools/copy_redux.py ../vibe-projects-hub` from this checkout.
