@@ -1,5 +1,7 @@
 # Why the old veteran prices ran high
 
+For the decision on horizon length see [the scaled ten-season comparison](horizon.md). The horizon sums below use the original price scale.
+
 December 18, 2026. Keep the merged five-season annual PAR prices. The large historical premium depends on which training years are available. A correction that helps in the long archive hurts superflex under the actual weekly training window. The ten-season version still loses on complete careers.
 
 ## What changed between studies

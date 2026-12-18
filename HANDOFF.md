@@ -2,6 +2,10 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Horizon review · December 18, 2026
+
+Local `codex/horizon-scale` builds on the earlier calibration work. [Scaled ten-year comparison](fit/lifetime/horizon.md) supersedes the raw horizon comparison. Keep five annual prices. The original short-horizon win drew on lower prices. Earlier-cohort scaling reverses it, while using only very old completed labels at each forecast gives a relative short-horizon win but badly inflated values. Retest with the 2016 base after 2026 and the matching next rookie class. No live or scoring changes.
+
 ## Five seasons and lifetime · December 18, 2026
 
 Local `codex/base-calibration` includes the earlier [lifetime evaluation](fit/lifetime/README.md) and merged annual pricing through 2409f32. [Calibration and window checks](fit/lifetime/calibration.md) favor keeping the current five-year forecast. Check the QB cut independently before drawing a position-specific conclusion. Revisit ten seasons with another complete class. No changes to the page, board or January 6 scoring. The rollover draft has its own local branch.
