@@ -4,7 +4,7 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 
 ## Longer histories · December 18
 
-Local `codex/best-k-of-n`. [Design](fit/bestk/design.md) fixed. The 220 early fits are complete. The [shortlist](fit/bestk/selected.json) is frozen for both confirmations. No live change.
+Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The short-season rule ties overall. The star RB gain disappears without two careers and receiver error rises. Keep the live level.
 
 ## What is live
 

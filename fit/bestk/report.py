@@ -160,12 +160,28 @@ def report(folder):
         for era, (start, end) in {**ERAS, "Both": (2016, 2024)}.items():
             years = list(range(start, end + 1))
             for name in selected:
-                if era == "Both" and name != winner:
+                if (
+                    era == "Both"
+                    and name != winner
+                    and not name.startswith(("drop4_", "total3_add", "rate4_add"))
+                ):
                     continue
                 subset = (
                     masks
                     if name == winner
-                    else {k: masks[k] for k in ["All", "Down RB", "Injury", "Older"]}
+                    else {
+                        k: masks[k]
+                        for k in [
+                            "All",
+                            "Down RB",
+                            "Injury",
+                            "Older",
+                            "WR",
+                            "QB",
+                            "Good WR 28+",
+                            "Star RB 1–4",
+                        ]
+                    }
                 )
                 for group, m in subset.items():
                     d = z[m & z.t.between(start, end)]
@@ -194,7 +210,7 @@ def report(folder):
     np.testing.assert_allclose(a.old, [4.60906, 3.11421, 4.23907, 2.99788], atol=1.0e-5)
 
     print(
-        "Candidate qualifies for staging:",
+        "Meets the overall RMSE condition in all four comparisons:",
         bool((a.lo <= 0).all()),
     )
 

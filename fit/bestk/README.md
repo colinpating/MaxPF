@@ -2,6 +2,8 @@
 
 [Decision rule](design.md) · [Paired results](results.md) · [Features](features.py) · [Replay](study.py)
 
+**Keep the live level.** Ignoring the current rate after one to ten games won development. It meets the overall condition in both leagues and both eras as a tie. Three of the four point estimates worsen. The small improvement for short-season star backs depends on two careers. The pooled error rises for receivers in both leagues and SF quarterbacks. The [paired tables](results.md) include all twelve comparisons and the injury checks. Revisit with independent evidence of temporary loss of role or injury, especially for backs.
+
 This extends the Week 14 replay from the best-two experiment in `625d13e`. It estimates the same five annual PAR forecasts, prices them on the existing scale, then discounts by 8% a year. There is no bonus based on a player's name, age or selection in a subgroup. Each of four fits learns its own coefficients at each position. All other inputs stay in place, including the availability and recent change terms, with nonpositive coefficients on the age knots.
 
 ## Inputs
