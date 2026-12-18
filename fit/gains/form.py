@@ -192,6 +192,14 @@ def run(root, raw, out):
                 z[key + "_tep"] = ((1 - w) * z[k + "_tep"] + w * z.tree_tep) * z.M_tep
         if cut == "full":
             z.to_parquet(out / "league.parquet")
+            # Sensitivity at the published full-season blend, which already saw these seasons.
+            fixed = z.copy()
+            w = PARAMS[cut]["w_level"]
+            for key, (_, k, _) in zip(("mix_td", "trend"), (a, b)):
+                fixed[key] = fixed[key + "_fixed"]
+                fixed[key + "_tep"] = ((1 - w) * z[k + "_tep"] + w * z.tree_tep) * z.M_tep
+            (out / "fixed").mkdir(exist_ok=True)
+            fixed.to_parquet(out / "fixed/league.parquet")
         results[cut] = z[z.roster & (z.gy > 0)].copy()
     a, b = results["w12"], results["w15"]
     assert a[["player_id", "season", "gy"]].equals(b[["player_id", "season", "gy"]])

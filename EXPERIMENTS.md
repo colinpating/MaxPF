@@ -4,6 +4,7 @@ A short index to the original analyses. Results below come from the linked recor
 
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
+| 2026-12-18 | [Within-season score trend](fit/gains/README.md), `366438d` vs `b064ce6`. 2021–24 Redux SF 3.114 → 3.118 and 1QB 2.998 → 3.000. Week 14 next-year half-PPR 3.225 → 3.217. Year-end team RMSE 179.15 → 178.33 and 140.36 → 139.69 on paired 2022–25 mocks. | Keep live. Small year-end gain, mixed bias and pick results. Check fresh seasons. |
 | 2026-11-28 | Did opponent strength and betting lines help beyond Sleeper? The change in next-game R² was −0.001 to +0.008 by position. Rest-of-season QB R² moved −0.004. [Matchup tests](fit/README.md) | Leave out the extra inputs. |
 | 2026-12-12 | Did the availability refit improve the replay? Preseason kept-roster bias moved from −113 to −70 points per team. After week 6 it moved from −56 to −36. [Replay](fit/replay/README.md) | Adopt the refit. |
 | 2026-12-12 | Did a preseason Sleeper blend and QB roles help further? Preseason bias moved from −70 to −48. Coverage of the 80% range moved from 77% to 81%. [Fit notes](fit/README.md) | Adopted in [#10](https://github.com/colinpating/MaxPF/pull/10). |

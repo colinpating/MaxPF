@@ -8,6 +8,10 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
 - [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
 
+## Local accuracy study · December 18
+
+[Matched replays](fit/gains/README.md) on `codex/gains-level` from `366438d` point to veteran scoring, especially RBs. Weekly trend tied on Redux and Week 14 scoring. Year-end MaxPF RMSE fell 0.82 SF and 0.68 1QB, without consistent pick gains. Check on a fresh season. No live or scheduled changes.
+
 ## Local review · December 18
 
 `codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `49bf87d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.

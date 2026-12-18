@@ -152,6 +152,7 @@ def report(z):
 def gap(h, league):
     wk = om.weekly()
     cutoff = om.seasons(wk[wk.week <= 14])
+    history = []
     for year in range(2021, 2026):
         d = h[(h.t == year) & (h.h == 1)]
         actual = cutoff.xs(year + 1, level="season").reindex(d.player_id)
@@ -160,6 +161,18 @@ def gap(h, league):
             0, actual[rule].fillna(0).values - actual.g.fillna(0).values * d.pos.map(om.LV[rule]).values
         )
         print("through W14", year + 1, [stat(d[k] * 13 / 16 - actual_par) for k in ("live", "direct")])
+        history.append(d[["pos"]].assign(year=year + 1, f=d.live * 13 / 16, truth=actual_par))
+    # Hindsight diagnostics only. Compare to scales estimated on prior W14 outcomes.
+    rows = pd.concat(history, ignore_index=True)
+    rows["cross"] = rows.f * rows.truth
+    rows["square"] = rows.f**2
+    now = rows[rows.year == 2026]
+    for label, pool in (("historical", rows[rows.year < 2026]), ("hindsight", now)):
+        scale = pool.groupby("pos").cross.sum() / pool.groupby("pos").square.sum()
+        print(label, "position multipliers", scale.to_dict(), stat(now.f * now.pos.map(scale) - now.truth))
+        print(label, "common multiplier", pool.cross.sum() / pool.square.sum())
+    reported, comparator = {"sf": (20.83, 20.08), "1qb": (17.55, 16.77)}[league]
+    print("minimum absolute bias for additive shift alone", np.sqrt(reported**2 - comparator**2))
     d = h[h.t == 2025].copy()
     y = cutoff.xs(2026, level="season").reindex(d.player_id)
     g = y.g.fillna(0).values
@@ -191,6 +204,7 @@ def gap(h, league):
     level = (rate - observed) * (gm + g) / 2
     assert np.allclose(vol + level, f - target)
     e = f - target
+    print("2026 perfect position offsets RMSE", stat(e - e.groupby(d.pos).transform("mean"))[0])
     print(
         "2026 perfect offset, perfect scale RMSE",
         stat(e - e.mean())[0],
