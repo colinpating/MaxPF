@@ -15,14 +15,13 @@ class Page(Template):
 ORIGINAL = {
     'basis': 'with past forecasts cut at week <span class="wk">12</span> of their season, where 2026 is now',
     'training': 'It learns from 2010–24 forecasts and what players did in 2011–25: 1,986 players and about 13,700 player-seasons.',
-    'premium': "Super Dynasty's tight end catches count 1.25 in 2027 and 1.00 after, when the levels are 7.8 for backs, 8.3 for receivers and 7.7 for tight ends:",
-    'sfBars': '<td>13.4</td><td>7.9</td><td>8.4</td><td>8.0</td>',
-    'positions': ': now receivers, and tight ends a little',
+    'sfBars': '<td>13.4</td><td>7.8</td><td>8.3</td><td>7.7</td>',
+    'positions': ': currently receivers and tight ends',
     'lock': 'Forecasts locked on December 17, 2026, before the low-value discount was added, will be scored on the 2026 season through week 17 (14 weeks were already played) and on 2027.',
     'stats': 'through week <span class="wk">12</span>',
     'schedule': ', every Wednesday morning during the season',
     'firstDraft': "A 2027 pick is worth the prospect model's value points over a player's first five seasons (its dashboard's, which count each season after the first 8% less, as here) for the players likely to be there in the consensus rookie order, using a separate forecast for each of 2027–31.",
-    'draftNote': "2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028 picks use historical estimates with 1.25 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.",
+    'draftNote': "2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028 picks use historical estimates with 1.00 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.",
     'draftJs': "`${y0} picks: the prospect model's ${y0} class as the rookie draft will go after April's NFL draft, each prospect's NFL pick drawn around his big-board rank and his place in the draft moved by it, as past post-draft drafts moved; on past classes the NFL draft changed round-1 slot values little and later rounds more.${moved} `",
 }
 
@@ -71,11 +70,6 @@ def render(data):
             draftNote=f"{first} picks use the prospect board and simulated draft order.",
             draftJs="`${y0} picks use the prospect board and simulated draft order.${moved} `",
         )
-        if first >= 2028:
-            text.update(
-                premium="Super Dynasty veteran projections count tight end catches at 1.00 throughout this window.",
-                sfBars='<td>13.4</td><td>7.8</td><td>8.3</td><td>7.7</td>',
-            )
     if data.get('historical_first'):
         text.update(
             firstDraft=f"A {first} pick uses the historical value at its projected spot.",

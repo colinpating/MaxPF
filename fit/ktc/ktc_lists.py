@@ -3,8 +3,8 @@
 A page fetch of keeptradecut.com serves only the first page of its rankings (the top 47 players and three picks, in
 superflex), and the shell can't reach the site. A public GitHub repo scrapes all ten pages of both formats twice a day
 (flamjammy/dynastykit-ktc-scraper, docs/ktc_sf.csv and docs/ktc_1qb.csv; its scrape of Nov 30, 2026, 6:46 PM UTC is
-the one used here). Its values are KTC's own, crowdsourced, .5 PPR, no TE premium (compare_ktc.tep_value adds the
-premium for Super Dynasty), nudged by a hundredth where two tie (rounded back here). Its list is KTC's 1QB top 500,
+the one used here). Its values are KTC's own, crowdsourced, .5 PPR, no TE premium,
+nudged by a hundredth where two tie (rounded back here). Its list is KTC's 1QB top 500,
 with each player's superflex value beside it: every player KTC ranks in 1QB, down to a value of about 200, and all 36
 picks KTC lists (2027-29, rounds 1-4, early, mid and late). A quarterback only in KTC's superflex top 500 and not in its
 1QB one would be missing. On Nov 30 six rostered players had no KTC value, all deep backups (Haynes King, a quarterback

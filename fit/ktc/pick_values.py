@@ -54,11 +54,12 @@ import nflweek
 
 from history import weekly
 import curve
+import one_method
 import recal
 from prospect_years import annual_prices
 
 DATA = nflweek.ROOT / 'data'
-LEAGUES = {'sf': dict(LV=dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075), K=0.0757, TE_BONUS=0.75, rank='sf'),
+LEAGUES = {'sf': dict(LV=one_method.LV["100"], K=0.06070, TE_BONUS=0.50, rank='sf'),
            '1qb': dict(LV=dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325), K=0.094, TE_BONUS=0.0, rank='1qb')}
 CLASSES = list(range(2013, 2022))
 H, TEAMS = 5, 12

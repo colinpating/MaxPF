@@ -1,5 +1,5 @@
 """The NFL prospect model's projections for the last two draft classes (title odds over a player's first five
-NFL seasons, each after the first counting 8% less, since Dec 7, 2026; three before; by league; TEs with the TE premium in
+NFL seasons, each after the first counting 8% less, since Dec 7, 2026; three before; by league; TEs at 1.00 per catch in
 Super Dynasty), for rookies with too few NFL games to project
 (roster_titles.py). Reads a clone of colinpating/NFL-prospect-model.
 

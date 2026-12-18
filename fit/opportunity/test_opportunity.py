@@ -131,7 +131,7 @@ def test_reception_weights_and_subsequent_years():
         )
         actual = reception_points(d).values.reshape(5, 3)
         assert np.all(actual[:, 1:] == 0.5)
-        assert np.allclose(actual[:, 0], [1.25, 1, 1, 1, 1] if league == "sf" else [0.5] * 5)
+        assert np.allclose(actual[:, 0], [1.0] * 5 if league == "sf" else [0.5] * 5)
 
 
 def test_components_ignore_unfinished_labels(monkeypatch):

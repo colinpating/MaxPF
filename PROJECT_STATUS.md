@@ -2,19 +2,47 @@
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
+## Super Dynasty scoring · December 18
+
+Published in #31 with prospect #12 and hub #19. The [Week 14 rebuild](fit/ktc/SF_100.md) uses 1.00 per TE reception in every SF season and standard KTC SF. Retain started-point levels. The cash fit improves overall errors but loses close trades on independent draws. Die Nasty unchanged. The local #27 merge incorporates these rules. Preserve the December 17 lock and January 6 scoring.
+
+## Longer histories · December 18
+
+Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The short-season rule ties overall. The star RB gain disappears without two careers and receiver error rises. Keep the live level.
+
 ## What is live
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
-- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
+- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. The post-#31 board uses annual PAR and SF 1.00 scoring throughout.
 
 ## Season rollover · ready for review
 
-Local `codex/season-rollover` includes master through #28 (`2409f32`). [Rollover results and release checks](fit/ktc/ROLLOVER.md). All 13 files matched master at Week 14 and simulated Weeks 15–17. The final NFL week admitted 2026 outcomes and held 2027–31. The opener advanced both leagues to 2028–32. Page-input RMSE improved in all four recent years with higher signed bias, mixed in 2016–20. The current page and data remain live. Release only after January 6 scoring from the December 17 lock and Colin’s explicit approval. The scheduled job still ends January 20.
+Local `codex/season-rollover` includes master through #31 (`74e46f5`). [Rollover results and release checks](fit/ktc/ROLLOVER.md). All 12 files matched master at Week 14 and simulated Weeks 15–17. The final NFL week admitted 2026 outcomes and held 2027–31. The opener advanced both leagues to 2028–32. Page-input RMSE improved in all four recent years with higher signed bias, mixed in 2016–20. The current page and data remain live. Release only after January 6 scoring from the December 17 lock and Colin’s explicit approval. The scheduled job still ends January 20.
+
+## Quarterback calibration · December 18
+
+Local `codex/qb-longrun`. [Results](fit/lifetime/qb-results.md) reject the combined adjustment. The early fit does not lower QB prices and SF five-season pool error rises. No live changes.
+
+## Discounted long-run prices · December 18
+
+Local `codex/longrun-adjust` from `561281f`. [Long-run test](fit/lifetime/longrun.md) complete. Keep five. The multiplier reduced RB versus WR bias but overshot SF quarterbacks. No live or publishing changes.
+
+## Horizon review · December 18
+
+[Scale each horizon before comparing to ten real seasons](fit/lifetime/horizon.md). The planned comparison favors five. Earlier outcomes overlap later calendars, and the oldest dated calibration produces a different ordering with much larger error. Research only on `codex/horizon-scale`.
+
+## Window and calibration research · December 18
+
+[Matched tests](fit/lifetime/calibration.md) on local `codex/base-calibration` support keeping the current five seasons. The older premium shrinks with production history. Further discounts raised held-out SF error. A ten-season forecast still loses on real ten-year outcomes. Recheck with the completed 2017 class. Rollover #27 is separate.
 
 ## Prospect pricing · December 18
 
 [Annual PAR](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) merged in MaxPF #28 with prospect #9 and hub #18. The manager’s draft and trade page use the same prices. Preserve the December 17 lock and January 6 evaluation.
+
+## Week 14 peak history · December 18
+
+Local [best two of three study](fit/best2/README.md) on `codex/best2of3` from `2409f32`. Keep recency weighting. The early winner raised trade RMSE in both eras and both leagues. Two careers drove nearly all the improvement for star backs with 1–4 games. MaxPF scoring tied. No release or hub change.
 
 ## Local accuracy study · December 18
 

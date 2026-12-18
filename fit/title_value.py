@@ -1,7 +1,7 @@
 """Does the NFL prospect model's value buy titles at the same rate at every position? (Nov 29, 2026)
 
 The prospect model (colinpating/NFL-prospect-model) values a drafted player by his points above the average backup at
-his position over his first three NFL seasons, in Colin's superflex TE-premium league: QBs above the 12 best QBs left
+his position over his first three NFL seasons, in Colin's superflex league with 1.00 per TE catch: QBs above the 12 best QBs left
 out of the lineups (QB25-36), backs and receivers above the 24 best left out, TEs above TE13-24. This replays
 2015-2025 as that league with real weekly points and asks what each drafted QB, RB, WR and TE did for a team's title
 odds in his first three seasons.
@@ -45,7 +45,7 @@ SLOTS = parse_slots(['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX',
 NT, NP, ROSTER = 12, 6, 26
 CAPS = {'QB': int(sys.argv[7]) if len(sys.argv) > 7 else 4, 'RB': 9, 'WR': 10, 'TE': 4}
 REPL_N = {'QB': QB_REPL_N, 'RB': 36, 'WR': 42, 'TE': 14}     # draft values: points above this rank at each position
-TE_BONUS = 0.75 if LEAGUE == 'superflex' else 0.0          # TE catches count 1.25 in the superflex league
+TE_BONUS = 0.50 if LEAGUE == 'superflex' else 0.0          # TE catches count 1.00 in the superflex league
 NOISE = 1.5                                                  # draft-value noise, points a game
 
 # ---- data: real weekly points in the league's scoring, preseason and in-season levels ----

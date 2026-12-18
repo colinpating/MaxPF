@@ -78,7 +78,7 @@ def test_lagging_player_feed(tmp_path):
 
 
 def test_calendar_premium_and_discount():
-    assert method.scoring("sf", 2026) == ["125"] + ["100"] * 4
+    assert method.scoring("sf", 2026) == ["100"] * 5
     assert method.scoring("sf", 2027) == ["100"] * 5
     assert method.scoring("1qb", 2027) == ["50"] * 5
     old = pd.DataFrame({f"t{y}": [1.0] for y in range(2028, 2033)})
@@ -164,7 +164,7 @@ def test_page_uses_window_and_retains_historical_dates():
         "2026 and 2027 classes",
         "December 17, 2026",
         "2027 Week 1",
-        "1.00 throughout",
+        "1.00 point per tight end catch in every projected season",
         "Sep 14, 2027",
         "Both drafts use historical",
     ):
@@ -261,7 +261,7 @@ def test_title_conversion_requires_actual_replay_years(tmp_path, monkeypatch):
             "100": [17.0, 80.0],
         }
     ).set_index(["player_id", "season"])
-    expected = 10 / (20 - method.LV["125"]["TE"])
+    expected = 10 / (17 - method.LV["100"]["TE"])
     assert method.rate(whole, "sf", base=2027) == pytest.approx(expected)
 
 

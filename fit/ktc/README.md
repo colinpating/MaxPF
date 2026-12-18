@@ -11,6 +11,12 @@ check"), built from `page/` with the latest `roster_titles_*.json`.
 
 [Boundary rules, replay and validation](ROLLOVER.md). Keep the December 17 forecasts with their original January 6 scorer. Release the automatic refresh only after that scoring and Colin’s approval.
 
+## Super Dynasty scoring · December 18, 2026
+
+Use the 2028 rule from the first year of every forecast, including 2027. A TE reception scores 1.00 total,
+and other catches score 0.50. Use standard KTC superflex for all players. The historical experiments below
+describe their original inputs. See [the rerun](SF_100.md) for calibration, the independent payout check and the draft rollover.
+
 ## Which values reach the page
 
 Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
@@ -24,9 +30,9 @@ The trade box reports lineup value points. MaxPF's simulated title percentages a
 
 December 18 local proposal. The same prospect title forecasts drive the manager's picks and Redux. The other managers still follow consensus. The order of the prospective draft changes on the next run. No separate trade fields. The dated hub simulation remains the December 16 run.
 
-The prospect model fits each career year on the existing draft inputs. It uses the veteran replacement levels, calendar, small-season adjustment and 8% discount. A shared rookie rate in each league matches the total predicted title return on the other classes after annual adjustments. These are 6.711 / 8.210 per 100 PAR on all seven classes. Applying the veteran coefficients directly led to substantial underpricing (bias −.395 / −.250). SF tight ends switch from 1.25 to 1.00 in 2028. The two simulated formats have full annual forecasts.
+The prospect model fits each career year on the existing draft inputs. It uses the veteran replacement levels, calendar, small-season adjustment and 8% discount. A shared rookie rate in each league matches the total predicted title return on the other classes after annual adjustments. These are 6.812 / 8.210 per 100 PAR on all seven classes. Applying the veteran coefficients directly led to substantial underpricing (bias −.395 / −.250). SF tight ends score 1.00 per reception throughout. The two simulated formats have full annual forecasts.
 
-- For superflex with premium use `title_tep_sf`, for 1QB without premium use `title_1qb`. In the board CSV those are discounted five-year probabilities. Recent-class totals in `prospect_recent.csv` are in percentage points. Both files carry undiscounted annual percentage points in `title_points_{sf,1qb}_{1..5}`. Check the weighted sum before use.
+- For Super Dynasty (1.00 per TE catch) use `title_tep_sf`, for 1QB without premium use `title_1qb`. In the board CSV those are discounted five-year probabilities. Recent-class totals in `prospect_recent.csv` are in percentage points. Both files carry undiscounted annual percentage points in `title_points_{sf,1qb}_{1..5}`. Check the weighted sum before use.
 - `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Recent players with fewer than four games take only the forecast seasons still ahead. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
 
 The private study used 531 players across seven overlapping 2015–21 classes. Each supervised stage held out the test draft class. For the draft return test one manager picked by projected price against eleven managers following a reconstructed order with random scatter, four rounds, 4,000 paired seats per class. These are simulated choices. Signed bias is forecast minus observed. Intervals are paired changes resampling players within rounds or whole classes. Whole classes govern.
@@ -86,8 +92,8 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 - The method: four logistic fits a position (plays at all; games; share of games in a season above replacement; margin when
   above), multiplied into points above replacement (PAR). Same inputs and rules everywhere, each position fitted on its own
   players, age only able to lower a fit, no peak age set by hand. Its replacement levels (`LV`), from the aging study: QB
-  13.4, RB 7.9, WR 8.4, TE 8.0 in Super Dynasty (7.8, 8.3 and 7.7 from 2028); 17.7, 8.5, 9.1, 7.5 in Die Nasty.
-- PAR to value points: the slope through zero of the replays' d_title on PAR, 2015-25: 0.05914 and 0.07327 a point.
+  13.4, RB 7.8, WR 8.3, TE 7.7 in Super Dynasty; 17.7, 8.5, 9.1, 7.5 in Die Nasty.
+- PAR to value points: the slope through zero of the replays' d_title on PAR, 2015-25: 0.06070 and 0.07327 a point.
 - (Before the low-value discount, below.) Rebuilt forecasts from base years 2021-24, each fitted on earlier seasons only with the PAR rate also refitted on earlier
   seasons, scored on the 4, 3, 2 and 1 seasons since (discounted), RMSE in value points against the replays, old -> new:
   Super Dynasty 3.298 -> 3.124, Die Nasty 3.183 -> 3.008, better in all four years in both. With the full 2015-25 rate, 3.125
@@ -578,7 +584,7 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   both leagues (below). Outputs: `pick_values_2026-11-29.json`, `pick_examples_2026-11-29.txt` (who goes at each 2027
   spot, and the past rookies behind each spot of the rebuilt drafts).
 - `roster_titles.py <latest.json> <out.json>`: every rostered player and pick in both leagues (rosters from the MaxPF
-  page's latest.json, which tools/publish.py writes), with each one's KTC value in the league's format (TE+ in Super
+  page's latest.json, which tools/publish.py writes), with each one's KTC value in the league's format (standard superflex in Super
   Dynasty, 1QB in Die Nasty) and his gap to what KTC pays, and each league's lineup, players and picks discounted
   alike. A player needs 4 games over 2025-26 to be valued. Output: `roster_titles_2026-11-30.json`, the page's data
   (`python3 page/build.py roster_titles_2026-11-30.json index.html`). `pick_values_2026-11-29.json` holds the picks
@@ -622,7 +628,7 @@ publishes the page to the KTC Redux artifact, it copies the page to the hub in t
 The existing task still stops after January 20, 2027. A restart is a separate scheduling decision. See
 [the rollover checklist](ROLLOVER.md) for the next base and the required class data.
 
-## KTC on TE+ (Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch)
+## Earlier KTC TE+ comparison (superseded December 18)
 
 KTC applies its TE premium in the browser (a cookie picks the tier), so a page fetch only gets the no-premium values.
 `compare_ktc.tep_value` applies the formula in KTC's own site script (processTEPLab): TE+ = 1.1 x base + 250 x (rank /

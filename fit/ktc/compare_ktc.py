@@ -1,16 +1,12 @@
 """KTC (crowdsourced dynasty values, .5 PPR) against projected title odds over the next seasons in Colin's two leagues:
-Super Dynasty on KTC's superflex values with one TE premium (TE+), Die Nasty on its 1QB values. Veteran value points come
+Super Dynasty on KTC's standard superflex values, Die Nasty on its 1QB values. Veteran value points come
 from one_method.py, including the adjustment for small seasons. recal.apply preserves
 those rows and recal.discount applies the 8% annual discount.
 
 KTC's lists: its full 1QB top 500 with each player's superflex value, and all its picks (ktc_lists.py,
 ktc_2026-11-30.csv; until Nov 30, 2026 only the top 47 superflex players a page fetch shows).
 
-The TE premium: a page fetch serves only KTC's no-premium values; the site raises TEs to TE+ in the browser, with the
-formula in its own code (processTEPLab in its site script): 1.1 x base + 250 x (rank / list length) + 50, capped at
-9,998, other positions unchanged. tep_value() applies it, the rank being the player's place in KTC's superflex list,
-picks included. Colin: one TE premium is the fairest match for Super Dynasty's +0.75 a catch. Die Nasty has no TE
-premium.
+Both comparisons use unmodified KTC prices. The optional --tep flag reproduces historical comparisons.
 
 What KTC pays: KTC's value against title odds isn't a straight line. Through every veteran KTC lists, it rises fastest
 at the bottom (a player with 1 point of title odds is already worth about 2,600 in superflex, 3,600 in 1QB) and keeps
@@ -20,7 +16,7 @@ weights), then made to only rise (isotonic). A player's gap is his KTC value min
 Rookies of the 2026 class (KTC marks them) and players with fewer than 4 games over 2025-26 stay out of the fit.
 
 usage: python3 compare_ktc.py [--league sf|1qb] [--tep 1|0]   (run where dynasty_title*.csv and dynasty_title_check*.csv are)
-Outputs: ktc_vs_dynasty_title_tep.csv (Super Dynasty, TE+), ktc_vs_dynasty_title.csv (no premium, for reference),
+Outputs: ktc_vs_dynasty_title_tep.csv (optional sensitivity), ktc_vs_dynasty_title.csv (Super Dynasty),
 ktc_vs_dynasty_title_1qb.csv (Die Nasty): every veteran in the fit, with his title odds, KTC value and gap.
 """
 import argparse
@@ -61,8 +57,8 @@ def tep_value(K, tier=1):
     return v
 
 
-def load_ktc(league, tep=1):
-    """KTC's players and picks in a league's format: name, pos, ktc (TE+ in Super Dynasty), ktc_base, rank, rookie, key."""
+def load_ktc(league, tep=0):
+    """KTC's players and picks in a league's format: name, pos, ktc, ktc_base, rank, rookie, key."""
     K = pd.read_csv(KTC_FILE)
     col = 'sf' if league == 'sf' else 'oneqb'
     K['ktc'] = K[col]; K['ktc_base'] = K[col]; K['rank'] = K[col + '_rank']
@@ -102,7 +98,7 @@ def projections(league):
     return O0, recal.discount(O0)
 
 
-def veterans(league, tep=1):
+def veterans(league, tep=0):
     """KTC's veterans matched to the league's projections: the ones the curve is fit on."""
     K = load_ktc(league, tep)
     O0, O = projections(league)
@@ -116,7 +112,7 @@ def veterans(league, tep=1):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--league', default='sf', choices=['sf', '1qb'])
-    ap.add_argument('--tep', type=int, default=1)
+    ap.add_argument('--tep', type=int, default=0)
     a = ap.parse_args()
     tep = a.tep if a.league == 'sf' else 0
     K, M, V, O0 = veterans(a.league, tep)
