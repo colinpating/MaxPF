@@ -8,6 +8,10 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
 - [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
 
+## Quarterback calibration · December 18
+
+Local `codex/qb-longrun`. [Plan](fit/lifetime/qb-plan.md) fixed. No live changes.
+
 ## Discounted long-run prices · December 18
 
 Local `codex/longrun-adjust` from `561281f`. [Long-run test](fit/lifetime/longrun.md) complete. Keep five. The multiplier reduced RB versus WR bias but overshot SF quarterbacks. No live or publishing changes.
