@@ -117,3 +117,50 @@ def vets(folder, lg, b, through):
 
 def dated_panel(folder):
     return panel(Path(folder))[0]
+
+
+def veteran_check(folder):
+    """Public sensitivity without training on any private board rows."""
+    from chain import LG
+    from horizon import exact
+
+    b = dated_panel(folder)
+    for lg in LG:
+        v = vets(folder, lg, b, 2015)
+        tr = v[(v.start <= 2012) | ((v.start == 2013) & (v.exp >= 1))]
+        te = v[v.start >= 2014].copy()
+        assert len(te) == 1692 and tr.start.max() < te.start.min()
+        f = factors(tr, te)
+        for h in (10, 5):
+            for tag, q in [
+                ("age", f["1", 200, "relative"]),
+                ("position", f["pos", 50, "relative"]),
+                ("literal", f["1", 200, "raw"]),
+            ]:
+                error = (
+                    te.v5.to_numpy()[:, None] * np.column_stack([np.ones(len(te)), q])
+                    - te[[f"y{h}"]].to_numpy()
+                )
+                ci = exact(error[:, [1, 1, 0]] ** 2, te.start.to_numpy())[0]
+                print(
+                    lg,
+                    h,
+                    tag,
+                    "RMSE, paired interval, bias",
+                    np.round(
+                        [*np.sqrt(np.mean(error**2, axis=0)), *ci, *error.mean(0)], 5
+                    ),
+                )
+                if h == 10 and tag == "age":
+                    print(
+                        pd.DataFrame(error, columns=["live", "adjusted"])
+                        .groupby(te.pos.to_numpy())
+                        .mean()
+                        .round(4)
+                    )
+
+
+if __name__ == "__main__":
+    import sys
+
+    veteran_check(Path(sys.argv[1]))

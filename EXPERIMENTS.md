@@ -4,6 +4,7 @@ A short index to the original analyses. Results below come from the linked recor
 
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
+| 2026-12-18 | [Long-run position and age factors](fit/lifetime/longrun.md). Earlier-only choice on 2009–12 veteran bases and 2008–11 rookie classes. On aligned 2014–16 starts ten-season pool RMSE 5.773 → 5.792 SF and 5.544 → 5.521 1QB. SF RB minus QB bias +.202 → −.811. | Keep five. The QB gap widened in SF. |
 | 2026-12-18 | [Ten real seasons with earlier-cohort scaling](fit/lifetime/horizon.md). Scaled three and four lose to five on 2013–15 veteran bases. A dated check using much older complete careers reverses the ordering but overprices even the shortest forecast. | Keep five annual prices. |
 | 2026-12-18 | [Calibration and horizon length](fit/lifetime/calibration.md). A further price cut raised SF RMSE from 4.609 to 4.638. Shortening to three or four also raised it. | Retain five annual prices. Five observations gave the best continuation among three through five, and adding the distant forecast still lost on real careers. |
 | 2026-12-18 | [Ten-year values](fit/lifetime/README.md) versus five on complete careers. Veteran RMSE 5.31 → 5.91 SF and 4.73 → 5.01 1QB. Rookie RMSE 7.70 → 8.17 and 7.30 → 7.51. | Keep annual PAR at five. Later outcomes matter, but the added prices compound errors in the first five years. Reassess on new complete classes. |
