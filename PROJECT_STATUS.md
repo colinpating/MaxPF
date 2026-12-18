@@ -12,6 +12,10 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is local for re
 
 [Annual PAR for drafts and trades](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) on local `codex/prospect-par` from `aef9545`. The proposal uses the same rookie price for both decisions. Price and draft changes tie on whole classes. Earlier SF losses depend on a few selections. No release. Coordinate prospect source, engine, then matching hub copies. Preserve the Dec 17 lock, Jan 6 evaluation and rollover #27.
 
+## Week 14 peak history · December 18
+
+Local `codex/best2of3` from `2409f32`. [Study design](fit/best2/design.md) fixed before tuning. No change to published values.
+
 ## Local accuracy study · December 18
 
 [Matched replays](fit/gains/README.md) on `codex/gains-level` from `366438d` point to veteran scoring, especially RBs. Weekly trend tied on Redux and Week 14 scoring. Year-end MaxPF RMSE fell 0.82 SF and 0.68 1QB, without consistent pick gains. Check on a fresh season. No live or scheduled changes.
