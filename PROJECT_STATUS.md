@@ -18,7 +18,7 @@ Local research on `codex/opportunity-components` from `366438d`. [Confirmation](
 
 ## Role retention · December 18
 
-Local [study design](fit/retention/design.md) on `codex/role-retention` from `023c1a0`. Timing and selection checks in progress.
+Local [study design](fit/retention/design.md) on `codex/role-retention` from `023c1a0`. Two era-specific configurations selected for held-out role, xFP and August checks.
 
 ## Decisions and next steps
 
