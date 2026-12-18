@@ -73,6 +73,11 @@ def assemble():
     b["aug_rate"] = b["update"] / b.update_g * b.gamehat
     b["aug_games_g"] = b.update_g
     b["aug_rate_g"] = b.gamehat
+    np.testing.assert_allclose(b.live, b.gamehat * b.rate)
+    # TE premium also affects the historical skill inputs to availability.
+    for name in ["live_g", "week_update_g", "update_g", "actual_role"]:
+        w = b[b.pos.ne("TE")].pivot(index=ID, columns="league", values=name)
+        np.testing.assert_allclose(w.sf, w["1qb"])
     return b
 
 

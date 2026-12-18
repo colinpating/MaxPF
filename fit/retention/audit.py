@@ -2,7 +2,7 @@
 
 import pandas as pd
 import numpy as np
-from score import trade
+from score import trade, metrics
 from moves import R, RAW, NORMAL
 from evaluate import interval
 
@@ -68,6 +68,16 @@ def attribution():
                     )
 
 
+def incumbents():
+    # A diagnostic subset chosen after scoring. Never used for selection.
+    panel = pd.read_parquet(R / "paired.parquet")
+    b = panel[(panel.week_load >= 0.5) & panel.pos.isin(["QB", "RB"])]
+    arms = ["live", "week_role", "season_end", "news", "role"]
+    t = pd.concat(metrics(b, arms, "incumbent"))
+    return t[(t.base == 0) & t.pos.ne("all") & t.metric.isin(["PAR", "games", "trade"])]
+
+
 if __name__ == "__main__":
+    incumbents().to_csv(R / "incumbents.csv", index=False)
     teams().to_csv(R / "teams.csv", index=False)
     pd.DataFrame(attribution()).to_csv(R / "attribution.csv", index=False)

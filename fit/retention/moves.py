@@ -51,7 +51,7 @@ def signings():
             with urllib.request.urlopen(url, timeout=60) as src:
                 path.write_bytes(src.read())
         page = BeautifulSoup(path.read_text(), "html.parser")
-        assert all(x["datetime"][:10] <= f"{year}-08-31" for x in page.select("time"))
+        assert page.select("time") and all(x["datetime"][:10] <= f"{year}-08-31" for x in page.select("time"))
         team = None
         seen = set()
         for node in page.select("h3,div.body-1-sans,p,li"):

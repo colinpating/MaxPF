@@ -50,16 +50,13 @@ def contrast(b):
     return b
 
 
-def select(codes, d, kind):
+def select(codes, d):
     # errors for each column, normalized to production separately by league
     g = d.games.to_numpy()
     truth = d.truth.to_numpy()
     f = d[codes].to_numpy()
     par = ((d.gamehat.to_numpy()[:, None] * f - truth[:, None]) ** 2).sum(0)
     per = g @ ((f - (truth / np.maximum(1, g))[:, None]) ** 2)
-    availability = ((d[codes].to_numpy() - g[:, None]) ** 2).sum(0) if kind == "games" else None
-    if availability is not None:
-        return availability / availability[0]
     return (2 * per / per[0] + par / par[0]) / 3
 
 
@@ -121,7 +118,7 @@ def run(confirm):
                     result.append(d[ID + ["league", "light"]])
                 else:
                     assert (d.t + d.h).max() <= last + 1
-                    loss.append(select(["rate", *opts], d, "rate"))
+                    loss.append(select(["rate", *opts], d))
             if not confirm:
                 score = np.mean(loss, axis=0)[1:]
                 chosen[era][pos] = opts[np.argmin(score)]

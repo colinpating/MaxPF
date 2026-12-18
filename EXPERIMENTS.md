@@ -4,6 +4,7 @@ A short index to the original analyses. Results below come from the linked recor
 
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
+| 2026-12-18 | [Role, timing and opportunity replay](fit/retention/README.md). On recent bases the completed-season refit alone lowered trade RMSE 3.114 → 3.065 SF and 2.998 → 2.965 1QB. Adding dated moves, draft and roles yielded 3.057 and 2.957. The full update went 4.609 → 4.581 and 4.239 → 4.257 on earlier bases. The xFP gain reversed across eras. [Paired comparisons](fit/retention/results.md) include neutral expert overlap. | Keep live. Validate the plain refresh and test December RB retention prospectively. |
 | 2026-12-18 | [Opportunity reconstruction](fit/opportunity/README.md) on master `366438d`. 2021–24 RB/WR/TE trade RMSE, live → components → added, SF 3.034 → 3.087 → 3.063 and 1QB 3.105 → 3.117 → 3.125. Added RB improved two of four bases and worsened bias. [Annual results](fit/opportunity/results.md) include both external benchmarks. | Keep live. Test RB carry retention on fresh outcomes. |
 | 2026-11-28 | Did opponent strength and betting lines help beyond Sleeper? The change in next-game R² was −0.001 to +0.008 by position. Rest-of-season QB R² moved −0.004. [Matchup tests](fit/README.md) | Leave out the extra inputs. |
 | 2026-12-12 | Did the availability refit improve the replay? Preseason kept-roster bias moved from −113 to −70 points per team. After week 6 it moved from −56 to −36. [Replay](fit/replay/README.md) | Adopt the refit. |

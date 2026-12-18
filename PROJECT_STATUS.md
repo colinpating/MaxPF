@@ -14,11 +14,11 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 ## Opportunity study · December 18
 
-Local research on `codex/opportunity-components` from `366438d`. [Confirmation](fit/opportunity/README.md) found a tie at RB, little WR benefit and worse TE scoring. Keep the current method. Look at RB workload retention next. No release changes.
+Local research on `codex/opportunity-components` from `366438d`. [Confirmation](fit/opportunity/README.md) found a tie at RB, little WR benefit and worse TE scoring. Keep the current method. The role study below follows up on RB workload. No release changes.
 
 ## Role retention · December 18
 
-Local [study design](fit/retention/design.md) on `codex/role-retention` from `023c1a0`. Both splits, expert coverage audit and dated decay sensitivity ran. The recent August gain survived the sensitivity. Earlier 1QB trade error increased. Paired tables pending.
+Local [two-era replay](fit/retention/README.md) on `codex/role-retention` from `023c1a0`. Recent August trade RMSE improved 3.114 → 3.057 SF and 2.998 → 2.957 1QB. Most of the difference came from the completed season. Earlier 1QB was worse. Keep live unchanged. Validate a plain offseason refresh prospectively.
 
 ## Decisions and next steps
 
