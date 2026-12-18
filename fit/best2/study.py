@@ -93,11 +93,11 @@ class Fold:
             (np.maximum(0, s - lv) / self.cap, (g / 12 * above) * u, 1.0),
         ]
 
-    def predict(self, X):
+    def factors(self, X):
         x = X[self.tr]
         c = [om.fit(x, y, w, ridge) for y, w, ridge in self.targets]
         play, games, hit, margin = [expit(X[self.te] @ v) for v in c]
-        return play * (1 + 16 * games) * hit * margin * self.cap
+        return play * (1 + 16 * games), hit * margin * self.cap
 
 
 class Replay:
@@ -131,7 +131,11 @@ class Replay:
         for d, pos, r, live, folds in self.data:
             X = design(d, r, pos, cfg, live)
             for f in folds:
-                par[f.index] = f.predict(X)
+                games, scoring = f.factors(X)
+                par[f.index] = games * scoring
+        return self.price(par)
+
+    def price(self, par):
         h = self.h.assign(par=par[self.h.index])
         assert np.isfinite(h.par).all()
         z = []

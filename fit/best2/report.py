@@ -159,8 +159,6 @@ def report(folder):
         for era, (start, end) in {**ERAS, "Both": (2016, 2024)}.items():
             years = list(range(start, end + 1))
             for name in selected:
-                if era == "Both" and name != winner:
-                    continue
                 subset = (
                     masks
                     if name == winner
@@ -191,7 +189,7 @@ def report(folder):
     a = d[(d.name == winner) & (d.group == "All") & d.era.isin(ERAS)]
     assert a.n.tolist() == [2920, 2387] * 2
     np.testing.assert_allclose(a.old, [4.60906, 3.11421, 4.23907, 2.99788], atol=1.0e-5)
-    older = d[(d.era == "Both") & (d.group == "Older")]
+    older = d[(d.era == "Both") & (d.group == "Older") & (d.name == winner)]
     print(
         "Candidate qualifies for staging:",
         bool((a.lo <= 0).all() and (older.delta <= 0).all()),
