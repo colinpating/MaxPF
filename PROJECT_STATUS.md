@@ -8,9 +8,9 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
 - [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
 
-## Season rollover · local work
+## Season rollover · ready for review
 
-In progress on `codex/season-rollover` from `aef9545`. Matched 2021–24 refits reproduced 3.114 → 3.065 SF and 2.998 → 2.965 1QB. All 13 outputs match through simulated Week 17. Both mock publishers and the simulated Week 1 change passed. [Page-input replay](fit/ktc/ROLLOVER.md) improved 4/4 recent seasons in both formats with higher signed bias. Checking the completed 2026 fixture. Keep the December 17 lock separate. No release until January 6 scoring and Colin’s approval.
+Local `codex/season-rollover` from `aef9545`. [Rollover results and release checks](fit/ktc/ROLLOVER.md). All 13 files matched master at Week 14 and simulated Weeks 15–17. The final NFL week admitted 2026 outcomes and held 2027–31. The opener advanced both leagues to 2028–32. Page-input RMSE improved in all four recent years with higher signed bias, mixed in 2016–20. The current page and data remain live. Release only after January 6 scoring from the December 17 lock and Colin’s explicit approval. The scheduled job still ends January 20.
 
 ## Local accuracy study · December 18
 

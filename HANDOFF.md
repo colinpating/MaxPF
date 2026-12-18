@@ -2,6 +2,16 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Season rollover · ready for review · December 18, 2026
+
+Local `codex/season-rollover` from `aef9545`. [Rules, reproduction and results](fit/ktc/ROLLOVER.md). Keep the live outputs. On January 6 use the **December 17 sealed forecasts** in their original scoring chat, before the low-value adjustment. Never reconstruct them from `current/`. Go live only after that score and Colin’s explicit yes.
+
+The final NFL week admits the completed fantasy season to training. January 10 is the scheduled final day, so January 13 is the first possible Wednesday refit. Keep pricing 2027–31 until eight Week 1 games are final in 2027. Check both leagues, dates, drafts, prospect classes and the summary before publishing. The scheduled task still stops January 20. Confirm restart timing separately. Automatic discovery follows the completed Sleeper league until Week 1, so check roster provenance before using it for offseason decisions.
+
+All 13 outputs matched master for the actual Week 14 and simulated Weeks 15–17. In both leagues the completion fixture added only 2026 labels to the veteran panel. The opener switched years, discounts, drafts, classes and tank joins. Passed 63 engine checks, standalone lineup, 78 including research, Node trade checks and Chromium at 390/1280. No future live data or external scorer was available.
+
+Land MaxPF before the companion hub tank label (`codex/season-rollover`, `0d8894e`). The current Redux HTML matches the hub. Copy the verified new build when published and use `tools/refresh_tank_values.py` only on a matching snapshot. A missing tank simulation needs a new MaxPF run with aligned draft prices. Keep all fixtures outside git.
+
 ## Role retention · December 18, 2026
 
 Merged research branch `codex/role-retention` from `023c1a0`. [Results and reproduction](fit/retention/README.md) cover August information, both expert samples and two eras for xFP and role forecasts. No release changes. 63 tests and standalone lineup passed. Preserve the December 17 lock and January 6 scoring. Next compare completed-season results alone with roster updates from genuinely dated snapshots. Save team, injury, suspension and starter information as observed at the cutoff. Evaluate the December RB signal separately. Keep all source snapshots outside git. The expert archives supply no projected games.
