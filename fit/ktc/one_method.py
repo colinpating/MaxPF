@@ -10,7 +10,8 @@ the same ages for everyone; how much is each position's own. Production above a 
 further, as almost nobody in the history is past it. Each player-season outcome counts once however many earlier
 seasons it was forecast from.
 
-Every past season is cut at the week the current one is at. Training: bases from 2010, labels through the latest complete regular season.
+Each base season uses the current week, capped at the fantasy finale for its era.
+Training uses bases from 2010 and labels through the latest completed regular season.
 Games past that week (a Thursday night's) are left out.
 
 PAR becomes the page's value points by one rate a league, from the replays (replay_title_odds_<league>.csv): the slope
@@ -20,8 +21,8 @@ misses (discounts). recal.apply leaves these rows alone: its age factors and top
 Scoring: TE catches 1.25 in Super Dynasty in 2027 and 1.00 from 2028, half PPR otherwise. The
 forecasts locked on Dec 17 (week 14) predate the low-value discount. Research: five-season walk-forward tests 2016-24.
 
-usage: python3 one_method.py <sf|1qb> <dynasty_title*.csv> [week]   rewrites that file's t2027-t2031 in place
-       (the old projections are kept in old_t2027-old_t2031)
+usage: python3 one_method.py <sf|1qb> <dynasty_title*.csv> [week]   rewrites the next five tYYYY columns in place
+       (the old projections are kept in old_tYYYY)
 """
 import json
 import os
@@ -106,7 +107,7 @@ def panel(week, cur, *, base=None, complete=False, eligible_week=None):
         b.loc[m, k] = b.player_id.map(c[k])[m].fillna(b.loc[m, k])
     P = json.load(open(os.path.join(K, '../../maxpf/next_params.json')))
     cuts = sorted(P['cuts'].items(), key=lambda kv: kv[1])          # as dynasty_title.maxpf_decay: week 17 is the whole season
-    w = b.pos.map({p: float(np.interp(18 if week >= 17 else week, [v for _, v in cuts], [P['by_cut'][k]['level'][p]['plain']['d'] for k, _ in cuts])) for p in POS})
+    w = b.pos.map({p: float(np.interp(18 if complete or week >= 17 else week, [v for _, v in cuts], [P['by_cut'][k]['level'][p]['plain']['d'] for k, _ in cuts])) for p in POS})
     a0, a1, a2 = [look(S, b.player_id, b.t - j).drop(columns='pos').fillna(0) for S, j in ((cut, 0), (whole, 1), (whole, 2))]
     b['g'], b['prev'] = a0.g, a1.g
     b['avail'] = (a0.g + a1.g) / (min(week, 16) + np.where((b.exp > 0) | (a1.g > 0), 16, 0))
@@ -157,7 +158,7 @@ def fit(X, y, w, ridge):
 
 
 def project(B, league, base=None, *, complete=False, rules=None):
-    """PAR for the five seasons after `base`, from outcomes before it: a frame by player_id, one column a season."""
+    """PAR for the five seasons after `base`, from completed outcomes: a frame by player_id, one column a season."""
     base = base or int(B.t.max())
     rules = rules or scoring(league, base)
     through = base if complete else base - 1
@@ -188,7 +189,9 @@ def project(B, league, base=None, *, complete=False, rules=None):
 def rate(whole, league, *, base=None):
     """Value points (title odds x 100) per point of PAR, from the replays of 2015 on, in the replays' own scoring."""
     base = base or nflweek.current(RAW).season
-    r = scoring(league, base)[0]
+    # The historical title replays used 1.25 for SF TEs even when all
+    # five *future* seasons use 1.00. Keep their conversion in those units.
+    r = RULE[league][0]
     R = pd.read_csv(f'{K}/replay_title_odds_{league}.csv').set_index(['pid', 'season']).d_title * 100
     # Never treat a missing replay season as thousands of zero title effects.
     a = whole.reset_index()

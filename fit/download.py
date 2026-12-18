@@ -2,9 +2,10 @@
 rosters, snap counts, OverTheCap's contracts as nflverse keeps them, and ffopportunity's usage-based expected points).
 
 Files already there are kept; --fresh downloads again the ones that change during a season (the players, schedule and
-contracts files and the last season's weekly files), as the trade check's weekly refresh does (fit/ktc/refresh.sh).
+contracts files and the last season's weekly files). --scheduled takes the season from the schedule and
+refreshes the preceding season too with --fresh, so the first run of the new season gets final stats.
 
-usage: python3 -I fit/download.py <data_dir> [first_season] [last_season] [--fresh]
+usage: python3 -I fit/download.py <data_dir> [first_season] [last_season | --scheduled] [--fresh]
 """
 import os, sys, urllib.request
 

@@ -67,8 +67,11 @@ def forecast_week(g):
     """
     reg = g[g.game_type == 'REG']
     final = reg.home_score.notna() & reg.away_score.notna()
-    coverage = final.groupby([reg.season, reg.week]).mean()
-    ready = coverage[coverage >= 0.5]
+    groups = final.groupby([reg.season, reg.week])
+    coverage = groups.mean()
+    # A results-only feed might have just Thursday's row, apparently 100% final.
+    ready = coverage[(coverage >= 0.5) & ((coverage.index.get_level_values('week') != 1)
+                                         | (groups.sum() >= 8))]
     starts = [int(y) for y, week in ready.index if week == 1]
     if not starts:
         raise ValueError('No regular season with half of Week 1 final')

@@ -17,6 +17,7 @@ export OMP_WAIT_POLICY=${OMP_WAIT_POLICY:-PASSIVE}
 K=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$K/../.." && pwd)
 PROS=$(dirname "$REPO")/nfl-prospect-model
+PINNED=
 RAW=/tmp/nfl/raw
 DEST=$K/current
 AGE_DEST=$K
@@ -44,8 +45,8 @@ rm -f "$W/previous_roster_titles.json"
 if [ -f "$K/current/roster_titles.json" ]; then cp "$K/current/roster_titles.json" "$W/previous_roster_titles.json"; fi
 
 log "python packages"
-python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null \
-  || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow
+python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow, requests" 2>/dev/null \
+  || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow requests
 
 if [[ -z ${PINNED:-} ]]; then
   log "nflverse data (season from the fresh schedule)"

@@ -13,7 +13,7 @@ import pandas as pd
 
 import os
 
-from maxpf import league as lg
+from maxpf import league as lg, schedule
 from maxpf import nextseason as ns
 from maxpf.report import playoff_scenarios, scenario_lines, summary, slot_table, weekly_table
 from maxpf.sim import simulate
@@ -35,7 +35,7 @@ def main():
     c = Sleeper()
     lid = a.league_id
     if a.username:
-        season = int(c.state().get('season') or 2026)
+        season, _ = schedule.forecast_week(schedule.games())
         u = c.user(a.username)
         leagues = c.user_leagues(u.get('user_id'), season) if u else []
         if not leagues:

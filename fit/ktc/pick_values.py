@@ -48,7 +48,6 @@ import sys
 import numpy as np
 import pandas as pd
 
-import os
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -132,7 +131,7 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
                     num[x.position] = num.get(x.position, 0.0) + m.get((x.gsis_id, yr), 0.0)
                     den[x.position] = den.get(x.position, 0.0) + x[f'y{h}']
         ratio = {p: num[p] / den[p] for p in num}
-        print(f'  past rookies, measured over straight-line title odds: ' + ', '.join(f'{p} {r:.2f}' for p, r in sorted(ratio.items())))
+        print('  past rookies, measured over straight-line title odds: ' + ', '.join(f'{p} {r:.2f}' for p, r in sorted(ratio.items())))
         for c in YS:
             R[c] = R[c] * R.position.map(ratio).values
         R['y'] = R[YS].sum(axis=1)

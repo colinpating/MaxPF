@@ -216,7 +216,7 @@ def maxpf_decay(week):
     out week 18), so from there it takes MaxPF's whole-season fit (Dec 2, 2026; before, two thirds of it and a third of
     week 15's)."""
     from maxpf import nextmodel
-    a, b, t = nextmodel.bracket(18 if week >= 17 else week)
+    a, b, t = nextmodel.bracket(18 if CUT.complete or week >= 17 else week)
     P = nextmodel.params()['by_cut']
     return {p: (1 - t) * P[a]['level'][p]['plain']['d'] + t * P[b]['level'][p]['plain']['d'] for p in ('QB', 'RB', 'WR', 'TE')}
 

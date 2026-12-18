@@ -1,4 +1,4 @@
-"""The NFL prospect model's projections for the 2025 and 2026 draft classes (title odds over a player's first five
+"""The NFL prospect model's projections for the last two draft classes (title odds over a player's first five
 NFL seasons, each after the first counting 8% less, since Dec 7, 2026; three before; by league; TEs with the TE premium in
 Super Dynasty), for rookies with too few NFL games to project
 (roster_titles.py). Reads a clone of colinpating/NFL-prospect-model.

@@ -35,7 +35,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(HERE.parent))
-import nflweek
 AGE_DIR = Path(os.environ.get('KTC_AGE_DIR', HERE))
 
 import recal

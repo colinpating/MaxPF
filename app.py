@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from maxpf import league as lg
+from maxpf import league as lg, schedule
 from maxpf import nextseason as ns
 from maxpf.report import playoff_scenarios, scenario_lines, standings, summary, slot_table, weekly_table
 from maxpf.sim import simulate
@@ -80,9 +80,10 @@ with st.container(border=True):
         username = st.text_input('Sleeper username', key='user')
         if username.strip():
             try:
-                season = int(client().state().get('season') or 2026)
+                season, _ = schedule.forecast_week(schedule.games())
             except Exception:
-                season = 2026
+                st.warning('NFL schedule unavailable. Enter a league ID to select the season directly.')
+                st.stop()
             leagues = find_leagues(username.strip(), season)
             if not leagues:
                 st.warning(f'No {season} leagues found for {username}.')

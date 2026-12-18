@@ -48,15 +48,20 @@ def replay(base, schedule, titles):
         years = list(range(base + 1, last + 1))
         truth = title.reindex(pd.MultiIndex.from_product([p.index, years])).fillna(0).values.reshape(len(p), -1)
         w = weights(years)
-        yield pd.DataFrame({k: (v[:, :len(w)] - truth) @ w
-                            for k, v in [('week14', early), ('matched', late), ('refresh', rebuilt)]}
-                           ).assign(league=league, base=base)
+        yield pd.DataFrame(
+            {
+                k: (v[:, : len(w)] - truth) @ w
+                for k, v in [('week14', early), ('matched', late), ('refresh', rebuilt)]
+            }
+        ).assign(league=league, base=base)
 
 
 def main():
     schedule = pd.read_parquet(Path(nflweek.RAW) / 'sched.parquet')
-    title = {lg: pd.read_csv(Path(model.K) / f'replay_title_odds_{lg}.csv').set_index(
-             ['pid', 'season']).d_title * 100 for lg in model.RULE}
+    title = {
+        lg: pd.read_csv(Path(model.K) / f'replay_title_odds_{lg}.csv').set_index(['pid', 'season']).d_title * 100
+        for lg in model.RULE
+    }
     for bases in [range(2021, 2025), range(2016, 2021)]:
         rows = []
         for base in bases:
