@@ -31,9 +31,14 @@ def main():
     os.makedirs(out, exist_ok=True)
     get(f'{REL}/players/players.parquet', f'{out}/players.parquet', fresh)
     get(f'{REL}/schedules/games.parquet', f'{out}/sched.parquet', fresh)
+    if '--scheduled' in sys.argv:
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from fit.ktc.nflweek import current
+        last = current(out).season
     get(f'{REL}/contracts/historical_contracts.parquet', f'{out}/contracts.parquet', fresh)
     for y in range(first, last + 1):
-        now = fresh and y == last
+        now = fresh and (y == last or ('--scheduled' in sys.argv and y == last - 1))
         get(f'{REL}/stats_player/stats_player_week_{y}.parquet', f'{out}/stats_player_week_{y}.parquet', now)
         get(f'{EP}/ep_weekly_{y}.parquet', f'{out}/ep_weekly_{y}.parquet', now)
         # weekly NFL rosters with each player's status (active, reserve lists, practice squad): who started the season

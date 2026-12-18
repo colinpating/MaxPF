@@ -23,7 +23,7 @@ import pandas as pd
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
 sys.path.insert(0, ROOT)
-from maxpf import league as lg
+from maxpf import league as lg, schedule
 from maxpf import nextseason as ns
 from maxpf.report import playoff_scenarios, standings, week_grid
 from maxpf.sim import simulate
@@ -301,7 +301,13 @@ def main():
         u = c.user(cfg['username'])
         user_id = (u or {}).get('user_id')
         if not leagues and user_id:
-            season = int(cfg.get('season') or c.state().get('season') or dt.date.today().year)
+            # Sleeper can open the next league before any regular-season games.
+            # Keep the same base as the Wednesday Redux refresh.
+            if cfg.get('season') or (a.mock and not a.games_csv):
+                season = int(cfg.get('season') or c.state()['season'])
+            else:
+                fetch = (lambda: open(a.games_csv).read()) if a.games_csv else None
+                season, _ = schedule.forecast_week(schedule.games(fetch))
             mine = c.user_leagues(user_id, season)
             dyn = [x for x in mine if int((x.get('settings') or {}).get('type') or 0) == 2]
             leagues = [x['league_id'] for x in (dyn or mine)]

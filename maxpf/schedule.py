@@ -57,3 +57,20 @@ def kickoffs(season, week, fetch_csv=None):
         for side in (r.home_team, r.away_team):
             out[TO_SLEEPER.get(side, side)] = t
     return out
+
+
+def forecast_week(g):
+    """Season and latest usable regular week, shared by MaxPF discovery and Redux.
+
+    Future schedules, Jan 1, the league-year change and a Thursday opener do
+    not advance either forecast. Retain the weekly half-final Sunday cutoff.
+    """
+    reg = g[g.game_type == 'REG']
+    final = reg.home_score.notna() & reg.away_score.notna()
+    coverage = final.groupby([reg.season, reg.week]).mean()
+    ready = coverage[coverage >= 0.5]
+    starts = [int(y) for y, week in ready.index if week == 1]
+    if not starts:
+        raise ValueError('No regular season with half of Week 1 final')
+    season = max(starts)
+    return season, int(ready.loc[season].index.max())
