@@ -8,8 +8,8 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
-OUT = Path(os.environ["OUT"])
-RAW = Path(os.environ["RAW"])
+OUT = Path(os.environ.get("OUT", "/tmp/maxpf-opportunity"))
+RAW = Path(os.environ.get("RAW", "/tmp/nfl/raw"))
 POS = ["RB", "WR", "TE"]
 KEY = ["player_id", "season"]
 PLAY = "game_id posteam week season_type play_type yardline_100 down ydstogo two_point_attempt qb_kneel receiver_player_id rusher_player_id air_yards rush_touchdown pass_touchdown complete_pass yards_gained".split()
@@ -165,6 +165,7 @@ def aggregate(d):
 
 
 def build():
+    OUT.mkdir(exist_ok=True, parents=True)
     info = pd.read_parquet(RAW / "players.parquet", columns=["gsis_id", "pfr_id"])
     ids = info.drop_duplicates("gsis_id").set_index("gsis_id").pfr_id
     ng = pd.read_parquet(get("nextgen_stats/ngs_rushing.parquet")).rename(

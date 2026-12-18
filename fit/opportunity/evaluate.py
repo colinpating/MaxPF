@@ -87,14 +87,14 @@ def compact(tab):
 def run():
     z = pd.read_parquet(OUT / "pred.parquet")
     roll = pd.read_parquet(OUT / "pred_rolling.parquet")
-    assert np.array_equal(z.solo / z.gamehat, roll.solo / roll.gamehat) or np.allclose(
-        z.solo / z.gamehat, roll.solo / roll.gamehat
-    )
+    assert np.allclose(z.solo / z.gamehat, roll.solo / roll.gamehat)
+    dated = pd.read_parquet(OUT / "pred_dated.parquet")
     confirm = z[z.t >= 2021]
     for name, group in [
         ("primary", confirm),
         ("established", confirm[confirm.exp >= 2]),
         ("rolling", roll[roll.t >= 2021]),
+        ("dated", dated[dated.t >= 2021]),
         ("full", z[z.t <= 2020]),
     ]:
         t = summary(group, name == "primary")

@@ -4,6 +4,7 @@ A short index to the original analyses. Results below come from the linked recor
 
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
+| 2026-12-18 | [Opportunity reconstruction](fit/opportunity/README.md) on master `366438d`. 2021–24 RB/WR/TE trade RMSE, live → components → added, SF 3.034 → 3.087 → 3.063 and 1QB 3.105 → 3.117 → 3.125. Added RB improved two of four bases and worsened bias. [Annual results](fit/opportunity/results.md) include both external benchmarks. | Keep live. Test RB carry retention on fresh outcomes. |
 | 2026-11-28 | Did opponent strength and betting lines help beyond Sleeper? The change in next-game R² was −0.001 to +0.008 by position. Rest-of-season QB R² moved −0.004. [Matchup tests](fit/README.md) | Leave out the extra inputs. |
 | 2026-12-12 | Did the availability refit improve the replay? Preseason kept-roster bias moved from −113 to −70 points per team. After week 6 it moved from −56 to −36. [Replay](fit/replay/README.md) | Adopt the refit. |
 | 2026-12-12 | Did a preseason Sleeper blend and QB roles help further? Preseason bias moved from −70 to −48. Coverage of the 80% range moved from 77% to 81%. [Fit notes](fit/README.md) | Adopted in [#10](https://github.com/colinpating/MaxPF/pull/10). |

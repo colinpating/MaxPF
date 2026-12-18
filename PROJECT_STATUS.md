@@ -14,7 +14,7 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 ## Opportunity study · December 18
 
-Local research on `codex/opportunity-components` from `366438d`. [Early selection](fit/opportunity/design.md) locked. Confirmation pending. No release changes.
+Local research on `codex/opportunity-components` from `366438d`. [Confirmation](fit/opportunity/README.md) found a tie at RB, little WR benefit and worse TE scoring. Keep the current method. Look at RB workload retention next. No release changes.
 
 ## Decisions and next steps
 

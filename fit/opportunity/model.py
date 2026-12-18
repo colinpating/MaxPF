@@ -118,12 +118,13 @@ def losses(l, rates):
     return np.array([0.5, 0.25, 0.25]) @ (e / e[:, [0]])
 
 
-def tune():
+def tune(rolling=False):
+    suffix = "_dated" if rolling else ""
     choices = {}
     for pos in POS:
         trials = []
         for lg in om.RULE:
-            l, data = align(pos, lg, 2019)
+            l, data = align(pos, lg, 2019, rolling)
             assert (l.t + l.h).max() <= 2020
             for name, d in data.items():
                 preds = calibrate(l, d)
@@ -131,19 +132,20 @@ def tune():
                 assert np.isfinite(scores).all()
                 trials.extend((name, n, lg, s) for n, s in zip(preds, scores[1:]))
         table = pd.DataFrame(trials, columns=["model", "link", "league", "loss"])
-        table.to_csv(OUT / f"tuning_{pos}.csv", index=False)
+        table.to_csv(OUT / f"tuning_{pos}{suffix}.csv", index=False)
         best = table.groupby(["model", "link"]).loss.mean().sort_values()
         choices[pos] = {}
         for arm in ["solo", "added"]:
             m, k = next((m, k) for m, k in best.index if k.startswith("solo") == (arm == "solo"))
             print(pos, arm, m, k, best[m, k], flush=True)
             choices[pos].setdefault(m, []).append(k)
-    (OUT / "selected.json").write_text(json.dumps(choices, indent=2) + "\n")
+    (OUT / f"selected{suffix}.json").write_text(json.dumps(choices, indent=2) + "\n")
 
 
-def confirm(rolling=False):
-    choices = json.loads((OUT / "selected.json").read_text())
-    assert choices == json.loads((Path(__file__).with_name("selection.json")).read_text())
+def confirm(rolling=False, reselected=False):
+    suffix = "_dated" if reselected else ""
+    choices = json.loads((OUT / f"selected{suffix}.json").read_text())
+    assert choices == json.loads((Path(__file__).with_name(f"selection{suffix}.json")).read_text())
     groups = []
     for pos in POS:
         for lg in om.RULE:
@@ -159,12 +161,16 @@ def confirm(rolling=False):
             groups.append(l[l.t >= 2016])
     z = pd.concat(groups, ignore_index=True)
     assert np.isfinite(z[["solo", "added", "live", "gamehat", "truth", "title", "disc", "slope"]]).all().all()
-    z.to_parquet(OUT / ("pred_rolling.parquet" if rolling else "pred.parquet"))
+    filename = "pred_rolling.parquet" if rolling else "pred.parquet"
+    z.to_parquet(OUT / ("pred_dated.parquet" if reselected else filename))
 
 
 if __name__ == "__main__":
     if "--confirm" in sys.argv:
         confirm()
         confirm(True)
+        confirm(True, True)
+    elif "--dated" in sys.argv:
+        tune(True)
     else:
         tune()

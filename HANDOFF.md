@@ -2,6 +2,10 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Opportunity components · December 18, 2026
+
+Local `codex/opportunity-components` from `366438d`. [Research only](fit/opportunity/README.md). Keep the current model, December 17 lock and January 6 scoring. The early-selection grid was repeated after correcting TE premium. 57 tests plus standalone lineup passed. The 648-row lineup replay needs its original rows and scoring code. Raw season PAR is a proxy. Next investigate RB carry share with dated competition inputs. The external comparisons have months of extra information. Keep their source tables out of git.
+
 ## Rookie simulator · Dec 13, 2026
 
 - [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.

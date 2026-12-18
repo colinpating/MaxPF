@@ -1,10 +1,10 @@
 """Local benchmark only. Consume the public dated FF Today regular-season tables."""
 
-from pathlib import Path
+import json
 import re
 import html
 import unicodedata
-import numpy as np
+
 import pandas as pd
 from build import OUT, RAW
 from evaluate import scores, ARMS
@@ -72,8 +72,34 @@ def expert():
     return d
 
 
-def match(z):
-    expert_data = expert()
+def consensus():
+    # Private aggregate benchmarking only. The 2023 archive is dated after that season.
+    rows = []
+    for year, date in {2022: "Sep 8, 2022", 2024: "Sep 4, 2024", 2025: "Sep 3, 2025"}.items():
+        for pos in POS_IDS:
+            path = OUT / f"{pos.lower()}{year%100}"
+            d = json.JSONDecoder().raw_decode(path.read_text().split("window.FP.reportConfig = ")[1])[0]
+            assert d["title"] == f"Fantasy Football Projections ({year})"
+            assert d["subtitle"] == f"Consensus last updated {date}"
+            assert any(x["id"] == "week" and x["selected"] == "draft" for x in d["filters"])
+            assert len(d["table"]["rows"]) == 10
+            for x in d["table"]["rows"]:
+                rows.append(
+                    dict(
+                        pos=pos,
+                        t=year - 1,
+                        expert_id=x["id"],
+                        key=clean(x["player"]["name"]),
+                        catches=x["rec_att"],
+                        yards=x["rec_yds"] + x.get("rush_yds", 0),
+                        tds=x["rec_tds"] + x.get("rush_tds", 0),
+                        fumbles=x["fumbles"],
+                    )
+                )
+    return pd.DataFrame(rows)
+
+
+def match(z, expert_data):
     info = pd.read_parquet(RAW / "players.parquet", columns=["display_name", "gsis_id"])
     z = z.copy()
     z["key"] = z.player_id.map(info.drop_duplicates("gsis_id").set_index("gsis_id").display_name).map(clean)
@@ -90,18 +116,19 @@ def match(z):
     return out
 
 
-def run():
+def run(source, filename):
     z = pd.read_parquet(OUT / "pred.parquet")
-    d = match(z[(z.t >= 2021) & (z.h == 1)])
+    d = match(z[(z.t >= 2021) & (z.h == 1)], source())
     assert not d.duplicated(["t", "league", "player_id"]).any()
-    p = d.yards * 0.1 + 6 * d.tds + d.catches * reception_points(d)
+    p = d.yards * 0.1 + 6 * d.tds + d.catches * reception_points(d) - 2 * d.get("fumbles", 0)
     d["expert"] = (p / 17 - d.lv).clip(lower=0) * 16
     d["common"] = (p / 17 - d.lv).clip(lower=0) * d.gamehat
     d["weight"] = 1.0
     tab = scores(d, ARMS + ["expert", "common"], True)
     print(tab.loc[tab.base == 0, tab.columns[:14]].round(3).to_string(index=False))
-    tab.to_csv(OUT / "benchmark.csv", index=False)
+    tab.to_csv(OUT / filename, index=False)
 
 
 if __name__ == "__main__":
-    run()
+    run(expert, "benchmark.csv")
+    run(consensus, "consensus.csv")
