@@ -12,7 +12,7 @@ trap 'rm -rf "$scratch"' EXIT
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_WAIT_POLICY=PASSIVE PYTHONHASHSEED=0
 cd "$repo"
 mkdir "$scratch/maxpf" "$scratch/work"
-git archive aef9545 | tar -x -C "$scratch/maxpf"
+git archive 2409f32 | tar -x -C "$scratch/maxpf"
 K=$scratch/maxpf/fit/ktc
 W=$scratch/work
 PROS=$scratch/nfl-prospect-model

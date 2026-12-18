@@ -4,13 +4,17 @@ Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release ord
 
 ## Season rollover · ready for review · December 18, 2026
 
-Local `codex/season-rollover` from `aef9545`. [Rules, reproduction and results](fit/ktc/ROLLOVER.md). Keep the live outputs. On January 6 use the **December 17 sealed forecasts** in their original scoring chat, before the low-value adjustment. Never reconstruct them from `current/`. Go live only after that score and Colin’s explicit yes.
+Local `codex/season-rollover` includes master through #28 (`2409f32`). [Rules, reproduction and results](fit/ktc/ROLLOVER.md). Keep the live outputs. On January 6 use the **December 17 sealed forecasts** in their original scoring chat, before the low-value adjustment. Never reconstruct them from `current/`. Go live only after that score and Colin’s explicit yes.
 
 The final NFL week admits the completed fantasy season to training. January 10 is the scheduled final day, so January 13 is the first possible Wednesday refit. Keep pricing 2027–31 until eight Week 1 games are final in 2027. Check both leagues, dates, drafts, prospect classes and the summary before publishing. The scheduled task still stops January 20. Confirm restart timing separately. Automatic discovery follows the completed Sleeper league until Week 1, so check roster provenance before using it for offseason decisions.
 
-All 13 outputs matched master for the actual Week 14 and simulated Weeks 15–17. In both leagues the completion fixture added only 2026 labels to the veteran panel. The opener switched years, discounts, drafts, classes and tank joins. Passed 63 engine checks, standalone lineup, 78 including research, Node trade checks and Chromium at 390/1280. No future live data or external scorer was available.
+All 13 outputs matched master for the actual Week 14 and simulated Weeks 15–17. In both leagues the completion fixture added only 2026 labels to the veteran panel. The opener switched years, discounts, drafts, classes and tank joins. Passed 67 engine checks, standalone lineup, 82 including research, Node trade checks and Chromium at 390/1280. No future live data or external scorer was available.
 
-Land MaxPF before the companion hub tank label (`codex/season-rollover`, `0d8894e`). The current Redux HTML matches the hub. Copy the verified new build when published and use `tools/refresh_tank_values.py` only on a matching snapshot. A missing tank simulation needs a new MaxPF run with aligned draft prices. Keep all fixtures outside git.
+Land MaxPF before the companion hub tank label (`codex/season-rollover`, `6486f45`). The current Redux HTML matches the hub. Copy the verified new build when published and use `tools/refresh_tank_values.py` only on a matching snapshot. A missing tank simulation needs a new MaxPF run with aligned draft prices. Keep all fixtures outside git.
+
+## Prospect pricing · December 18, 2026
+
+[Joint annual PAR study](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) merged in #28, alongside prospect #9 and hub #18. Keep the five-season prices and annual handoff. The historical SF draft loss depended on a few selections.
 
 ## Role retention · December 18, 2026
 
@@ -45,7 +49,7 @@ Replace the relevant entry with the date, branch or PR, last tested commit, goal
 ## Consistency review · December 18, 2026
 
 - Local `codex/consistency-method` at base `365b7af`. [Next-season scoring check](fit/README.md#december-18-next-season-aging-check) supports retaining the blend. No change to weekly scores, availability, picks or odds. The #16 historical comparison predates the veteran update. Keep the #21 points trial separate.
-- Both 620-player refits reproduced all five annual columns. Rebuilt HTML matches hub blob `49bf87d`. 48 tests, standalone lineup and both Node trade checks passed.
+- Both 620-player refits reproduced all five annual columns. Rebuilt HTML matches hub blob `1129c6d`. 48 tests, standalone lineup and both Node trade checks passed.
 - Land the source first. Hub `codex/consistency-maxpf` uses [the tank refresh](tools/refresh_tank_values.py) only for the same December 16 rosters. If another simulation lands, check its Redux date and regenerate from matching inputs instead of overwriting the newer run.
 
 ## KTC Redux · December 16, 2026 (superseded snapshot)

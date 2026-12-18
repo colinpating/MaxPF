@@ -21,8 +21,8 @@ ORIGINAL = {
     'lock': 'Forecasts locked on December 17, 2026, before the low-value discount was added, will be scored on the 2026 season through week 17 (14 weeks were already played) and on 2027.',
     'stats': 'through week <span class="wk">12</span>',
     'schedule': ', every Wednesday morning during the season',
-    'firstDraft': "A 2027 pick is worth the prospect model's value points over a player's first five seasons (its dashboard's, which count each season after the first 8% less, as here) for the players likely to be there in the consensus rookie order, spread over 2027–31 the way past rookies' value ran season by season at each position.",
-    'draftNote': "2027 picks rest on the prospect model and the consensus order before the NFL draft, so April's draft slots will move them.",
+    'firstDraft': "A 2027 pick is worth the prospect model's value points over a player's first five seasons (its dashboard's, which count each season after the first 8% less, as here) for the players likely to be there in the consensus rookie order, using a separate forecast for each of 2027–31.",
+    'draftNote': "2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028 picks use historical estimates with 1.25 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.",
     'draftJs': "`${y0} picks: the prospect model's ${y0} class as the rookie draft will go after April's NFL draft, each prospect's NFL pick drawn around his big-board rank and his place in the draft moved by it, as past post-draft drafts moved; on past classes the NFL draft changed round-1 slot values little and later rounds more.${moved} `",
 }
 

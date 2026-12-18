@@ -23,10 +23,17 @@ for pos in ('qb', 'rb', 'wr', 'te'):
             rows.append({'player': r['player'], 'pos': pos.upper(), 'draft_class': int(r['draft_class']), 'pick': r.get('pick'),
                          'title_sf': 100 * float(r['title_tep_superflex'] if pos == 'te' else r['title_superflex']),
                          'title_1qb': 100 * float(r['title_1qb'])})
+            rows[-1].update({k: v for k, v in r.items() if k.startswith('title_points_')})
 # Future classes can be present with forecast draft slots only. Don't treat
 # an entire pre-draft board as post-draft rookies.
 actual = {r['draft_class'] for r in rows if r['pick'] is not None}
 if actual != set(classes):
     raise ValueError(f'Prospect model missing drafted class {set(classes) - actual}')
-pd.DataFrame(rows).drop_duplicates(['player', 'pos', 'draft_class']).to_csv(out, index=False)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prospect_years import annual_prices
+data = pd.DataFrame(rows)
+for key in ('sf', '1qb'):
+    if len(data):
+        annual_prices(data, key, data['title_' + key])
+data.drop_duplicates(['player', 'pos', 'draft_class']).to_csv(out, index=False)
 print(len(rows), f'prospects from the {base-1} and {base} classes to', out)

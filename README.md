@@ -52,7 +52,7 @@ odds, pick values and nets. Use the regular publisher for any new simulation or 
 | `maxpf/board.py` | Who's likely there at your picks: the consensus rookie board played out on each simulated draft order, you taking the prospect model's best |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
-| `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, values by format for your own picks, and title odds added over five seasons by league, each after the first counting 8% less (the prospect model's target since Dec 7, 2026; three before) (`tools/export_rookies.py`) |
+| `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, annual title percentage points for Redux and discounted title odds for the manager’s draft over five seasons by league, each after the first counting 8% less (the prospect model's target since Dec 7, 2026; three before) (`tools/export_rookies.py`) |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
 | `tests/` | Lineup math vs an exact solver; playoff scenarios on made-up simulations; mock leagues built from real NFL data for end-to-end runs |
 

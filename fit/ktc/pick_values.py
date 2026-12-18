@@ -8,7 +8,7 @@ measured levels at the straight-line rate, scaled by position to what the replay
 seasons (--curve: the replays' big-season curve instead, curve.py; tested and not adopted, see dynasty_title.py).
 
 2027 picks: the prospect model's title odds for the 2027 class over five NFL seasons, each after the first counting 8%
-less as here (data/prospect_model_2027.csv, from its own curve fitted to the same replays; its target since Dec 7, 2026,
+less as here (data/prospect_model_2027.csv, from annual PAR calibrated on the same replays; its target since Dec 7, 2026,
 three seasons before, when seasons 4 and 5 were added from past rookies), taken in the consensus rookie order
 (data/rookies_2027.csv, the order the MaxPF 2027 projection uses). Each spot's value averages 4,000 simulated drafts in
 which the order moves around the consensus by a spread that grows down the board (0.5 + 0.2 x average rank).
@@ -21,10 +21,8 @@ WR 0.42, TE 0.35); his title odds move with the pick (two thirds of the differen
 2015-21 show between players of his position drafted there and at his rank, the share that follows one player; scaled so
 his average over the draws stays his value now); and he keeps his place in today's consensus, moved by what the pick does
 to a player's place in post-draft rookie drafts (the kernel the 2028 picks use, at the drawn pick against his rank), with
-the same managers' spread. Checks in pick_draft_test.py / .txt. Today's order is kept as spots_2027_now. The five
-seasons are told apart by past rookies at the same position: what rookies taken in the first four rounds of a rookie
-draft added in each of their first five seasons, against those five together, discounted the same way, so a pick's
-seasons, discounted on the page, add back up to the model's number.
+the same managers' spread. Checks in pick_draft_test.py / .txt. Today's order is kept as spots_2027_now. Each modeled prospect has five annual forecasts. Historical position shares cover
+missing players and older boards that provided only a discounted total.
 
 2028 picks (no class to project yet): past rookie drafts, rebuilt from the NFL classes of 2013-2021 (five seasons of
 results each). Each class's QBs, RBs, WRs and TEs (at the position they were drafted at) go in the order real rookie
@@ -57,6 +55,7 @@ import nflweek
 from history import weekly
 import curve
 import recal
+from prospect_years import annual_prices
 
 DATA = nflweek.ROOT / 'data'
 LEAGUES = {'sf': dict(LV=dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075), K=0.0757, TE_BONUS=0.75, rank='sf'),
@@ -204,10 +203,10 @@ def model_spots(R, key, lg, N, F, sims=4000, seed=1, year=None):
     year = year or nflweek.current().season + 1
     rk = pd.read_csv(f'{DATA}/rookies_{year}.csv')
     m = pd.read_csv(f'{DATA}/prospect_model_{year}.csv')
-    x = rk.merge(m[['player', 'pos', 'title_sf', 'title_1qb', 'title_tep_sf', 'title_tep_1qb']], on=['player', 'pos'], how='left')
-    # the model's five-season title odds in this league (TE premium in Super Dynasty), percentage points: seasons 1-5, each
-    # after the first counting 8% less, as the page discounts (since Dec 7, 2026; three seasons before)
-    x['v5'] = 100 * (np.where(x.pos == 'TE', x.title_tep_sf, x.title_sf) if key == 'sf' else x.title_1qb)
+    # Both the simulation manager and the trade inputs use the same five-season price.
+    price = 100 * (m.title_tep_sf if key == 'sf' else m.title_1qb)
+    yearly = annual_prices(m, key, price)
+    x = rk.merge(m[['player', 'pos']].assign(v5=price), on=['player', 'pos'], how='left', validate='1:1')
     # no model projection: what past rookies at his position and projected NFL slot added over five seasons, discounted alike
     R5 = R.assign(y5=R[YS].values @ DISC)
     miss = x.v5.isna()
@@ -221,6 +220,11 @@ def model_spots(R, key, lg, N, F, sims=4000, seed=1, year=None):
     sh = top.groupby('position')[YS].sum()
     share = sh.div(sh[YS].values @ DISC, axis=0)
     T = np.array([x.v5.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H), percentage points
+    if yearly is not None:
+        # Match by player and position even when consensus has a different order and extra prospects.
+        aligned = pd.DataFrame(yearly, index=pd.MultiIndex.from_frame(m[['player', 'pos']]))
+        T[~miss] = aligned.loc[pd.MultiIndex.from_frame(x.loc[~miss, ['player', 'pos']])].to_numpy()
+    np.testing.assert_allclose(T @ DISC, x.v5.values, rtol=0, atol=.000051)
     avg = x[f'avg_{lg["rank"]}'].values
     sd = 0.5 + 0.2 * avg            # how far a player's draft spot strays from his average rank: more further down the board
     rng = np.random.default_rng(seed)

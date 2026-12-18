@@ -293,3 +293,33 @@ def test_completed_tank_join_obeys_the_window(tmp_path, year, week):
     league["season"] += 1
     with pytest.raises(ValueError, match="different seasons"):
         refresh(snapshot, path)
+
+
+def test_opener_keeps_annual_forecasts_for_the_new_recent_classes(tmp_path, monkeypatch):
+    """Exercise the annual handoff after the 2027 Week 1 switch with synthetic draft slots."""
+    import subprocess
+    from fit.ktc.prospect_years import fields, future
+
+    monkeypatch.setenv("RAW", str(tmp_path))
+    schedule(2026, 18, opening=8).to_parquet(tmp_path / "sched.parquet")
+    src = tmp_path / "outputs"
+    src.mkdir()
+    prices = np.arange(1, 6)
+    total = float(prices @ (1.08 ** -np.arange(5))) / 100
+    for pos in ("qb", "rb", "wr", "te"):
+        rows = []
+        for year in range(2025, 2029):
+            r = dict(player=f"Test {year}", draft_class=year, pick=15, title_superflex=total,
+                     title_tep_superflex=total, title_1qb=total)
+            for fmt in ("sf", "1qb"):
+                r.update(zip(fields(fmt), prices.tolist()))
+            rows.append(r)
+        (src / f"{pos}_players.json").write_text(json.dumps(dict(rows=rows)))
+    out = tmp_path / "recent.csv"
+    script = Path(nflweek.__file__).with_name("prospect_recent.py")
+    subprocess.run([sys.executable, str(script), str(tmp_path), str(out)], check=True)
+    data = pd.read_csv(out)
+    assert data.draft_class.value_counts().to_dict() == {2026: 4, 2027: 4}
+    for fmt in ("sf", "1qb"):
+        for _, r in data.iterrows():
+            assert future(r, fmt, 2028, [0] * 7) == 2029 - r.draft_class

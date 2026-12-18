@@ -1,6 +1,6 @@
 # MaxPF project status
 
-Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
+Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
 ## What is live
 
@@ -10,7 +10,11 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 ## Season rollover · ready for review
 
-Local `codex/season-rollover` from `aef9545`. [Rollover results and release checks](fit/ktc/ROLLOVER.md). All 13 files matched master at Week 14 and simulated Weeks 15–17. The final NFL week admitted 2026 outcomes and held 2027–31. The opener advanced both leagues to 2028–32. Page-input RMSE improved in all four recent years with higher signed bias, mixed in 2016–20. The current page and data remain live. Release only after January 6 scoring from the December 17 lock and Colin’s explicit approval. The scheduled job still ends January 20.
+Local `codex/season-rollover` includes master through #28 (`2409f32`). [Rollover results and release checks](fit/ktc/ROLLOVER.md). All 13 files matched master at Week 14 and simulated Weeks 15–17. The final NFL week admitted 2026 outcomes and held 2027–31. The opener advanced both leagues to 2028–32. Page-input RMSE improved in all four recent years with higher signed bias, mixed in 2016–20. The current page and data remain live. Release only after January 6 scoring from the December 17 lock and Colin’s explicit approval. The scheduled job still ends January 20.
+
+## Prospect pricing · December 18
+
+[Annual PAR](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) merged in MaxPF #28 with prospect #9 and hub #18. The manager’s draft and trade page use the same prices. Preserve the December 17 lock and January 6 evaluation.
 
 ## Local accuracy study · December 18
 
@@ -18,7 +22,7 @@ Local `codex/season-rollover` from `aef9545`. [Rollover results and release chec
 
 ## Local review · December 18
 
-`codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `49bf87d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.
+`codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `1129c6d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.
 
 ## Opportunity study · December 18
 

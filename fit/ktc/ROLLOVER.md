@@ -1,6 +1,8 @@
 # Season rollover review
 
-Local work from `aef9545`. Keep the current build live through the January 6 scoring. Wait for Colin’s approval before release.
+Local merge of master `2409f32` into [draft #27](https://github.com/colinpating/MaxPF/pull/27). Keep the current build live through the January 6 scoring. Wait for Colin’s approval before release.
+
+The December 18 merge keeps the annual values from #28 for both trades and the rookie draft. The first board uses the forecast year's own files. Recent players use the annual forecast at the correct career year, then historical shares after year five. Both formats reject forecasts whose annual values disagree with the total. [The opener test](../../tests/test_rollover.py) verifies synthetic 2026 and 2027 players use career years three and two in 2028. Draft #17 in the hub includes #18. No live page or scoring input changed.
 
 ## Two separate events
 
@@ -55,7 +57,7 @@ Both recent formats improve in four of four bases. The 2024 margin is small and 
 
 ## Reproduce the release checks
 
-Use a separate scratch directory, MaxPF at this branch with its original `current/` files, the sibling prospect clone at `302a088` and the December 16 hub snapshot from `fe9487c`. Keep the nflverse snapshot fixed during comparisons. For December 18 the stats stopped at Week 14 and only one Week 15 game had a result. The experimental data after that point are synthetic. The [fixture maker](../../tests/make_rollover_fixture.py) repeats Week 12 lines by team with each week's actual schedule IDs and artificial final scores. The players, draft slots, simulations and KTC prices stay fixed. Only the fixture's last-scored marker advances. The run dates describe the files and build, not real future observations.
+Use a separate scratch directory, MaxPF at this branch with its original `current/` files, the sibling prospect clone at `ee132d0` and the December 16 hub snapshot from `02dc78c`. Keep the nflverse snapshot fixed during comparisons. For December 18 the stats stopped at Week 14 and only one Week 15 game had a result. The experimental data after that point are synthetic. The [fixture maker](../../tests/make_rollover_fixture.py) repeats Week 12 lines by team with each week's actual schedule IDs and artificial final scores. The players, draft slots, simulations and KTC prices stay fixed. Only the fixture's last-scored marker advances. The run dates describe the files and build, not real future observations.
 
 ```bash
 # From the repository root, with RAW pointing to the frozen Week 14 cache.
@@ -76,22 +78,26 @@ python -m pytest tests
 python -I tests/test_lineup.py
 ```
 
-[The comparison](../../tests/compare_ktc_refresh.sh) extracts master `aef9545` to temporary storage, relocates the old scripts' absolute paths and runs the original steps from prospect extraction through summary on the same inputs. The candidate uses the usual refresh pipeline with acquisition bypassed. Run on one Phoenix calendar day because the build date is part of the output. The check uses `cmp` on every file under `current/` plus both age tables. The SHA-256 covers the concatenated contents of the 11 files in filename order followed by the SF and 1QB age tables. Later dates or upstream data revisions will change these hashes.
+[The comparison](../../tests/compare_ktc_refresh.sh) extracts master `2409f32` to temporary storage, relocates the old scripts' absolute paths and runs the original steps from prospect extraction through summary on the same inputs. The candidate uses the usual refresh pipeline with acquisition bypassed. Run on one Phoenix calendar day because the build date is part of the output. The check uses `cmp` on every file under `current/` plus both age tables. The SHA-256 covers the concatenated contents of the 11 files in filename order followed by the SF and 1QB age tables. Later dates or upstream data revisions will change these hashes.
 
 | Frozen input | Files identical to master | Combined SHA-256 |
 | --- | ---: | --- |
-| Observed Week 14 | 13/13 | `c7c6ad8fe1ed081848ee1552401bc2688a89903d34d90e0822f77e8e5a4123c0` |
-| Simulated Week 15 | 13/13 | `9b4190c42028023a6eb59c89c5f9fc9fde05b9cd0c54825571113bfebd8864c3` |
-| Simulated Week 16 | 13/13 | `8f81d571b05328d4340d6dae971752e3c35b21b60e36096c1de9f3ee1707961e` |
-| Simulated Week 17 | 13/13 | `9ca69f3c35a5cacdb2abb9c3710fa0774936c94ca84073e16a930b3036b59223` |
+| Observed Week 14 | 13/13 | `78900283ad5112a50c9ec66b8b4aa1f6b707773ff64a9ec1f66bd7686a7e946f` |
+| Simulated Week 15 | 13/13 | `11b4d8fc3126259922b106c842cf792b07bf7a02fa93e976fa19b3e99981d454` |
+| Simulated Week 16 | 13/13 | `e604032f39d03be130799bd744b4dfbe8304574c141dc5b2fe68ea70c16786d8` |
+| Simulated Week 17 | 13/13 | `a1553ebb76afa3e80e578f78e428fa48df4d7e1f095f880c693bf0adc23576a7` |
 
-### Other checks
+### Integration checks after #28
+
+Both historical replay ranges reproduced the table above to five decimals. The full offline completion and opener fixtures passed both Node trade checks and Chromium at 390 and 1280. The simulated incoming class used synthetic draft slots with the newly merged annual export. A separate run supplied a copy of the two annual board files under the next year and verified all three 60 by 5 spot matrices and 120 picks per format. No simulated data is for publication.
+
+### Other checks from the original draft
 
 * In both 12-team mock publishers the saved Sleeper state advanced to 2027 while the schedule still showed 2026. Both selected the 2026 leagues. Against master with the original Sleeper state, each league matched in every field except its timestamp (100 common draws, seed 1). Rebuilt MaxPF matched the mock bank in both. These check plumbing, not simulation accuracy.
 * In an isolated Week 1 fixture, the schedule and team statistics were copied forward one year. The MaxPF snapshot carried the same rosters and odds with the season, pick years, tank draft and dates advanced. The prospect clone had synthetic draft slots for 2027. Both leagues projected 2028–32, priced the 2028 and 2029 drafts, and used the 2026 and 2027 classes. The summary skipped comparisons with the old window. The build timestamp and archived KTC prices remained real December inputs. These are test-only artifacts.
 * The opener used historical prices with no 2028 board. A second check using renamed copies of both 2027 board files recovered all three spot matrices under the new year keys. A single missing board file, the real pre-draft 2027 class and a Week 14 MaxPF snapshot paired with a completed 2026 feed each failed as expected.
-* The current Redux HTML still matches hub blob `49bf87d`. No Redux copy or simulated data belongs in the hub. Its local `codex/season-rollover` commit `0d8894e` updates only the MaxPF tank label and handoff. Land the engine first. Copy the actual refreshed page when approved.
+* The current Redux HTML still matches hub blob `1129c6d`. No Redux copy or simulated data belongs in the hub. Its local `codex/season-rollover` commit `6486f45` updates only the MaxPF tank label and handoff. Land the engine first. Copy the actual refreshed page when approved.
 * `refresh.sh --offline` completed through both league builds, comparison tables, page and summary for Week 14, Weeks 15–18 and the opener. The Week 17 and 18 fixtures used identical counted lines. At completion each format went from 38,057 to 41,120 training rows. The 3,063 extra rows are forecasts of 1,021 players’ 2026 outcomes at different horizons, with each player-season weighted once. Removing exactly those rows reproduced the entire previous model panel. The seasonal totals and the KTC, pick and prospect inputs were identical. All 627 veteran projections changed in each league. The summary confirmed a 2026 outcome cutoff and 2027–31 window.
 * In each build and league, checked all 120 pick owners and seasonal discounts, both 60-slot price arrays, 12 MaxPF rows and 24 next-season sales plus the cumulative ladder. For the intermediate fixtures the tank rejoin used a copy of the input with the matching last-scored marker. The underlying simulation results were fixed.
 * Node trade checks passed in both formats at all six cuts. Chromium at 390 and 1280 pixels passed league switching, lineup and odds navigation, dates, sample values, horizontal fit and console checks on Week 14, Week 17, completion and the opener. Checked the hub MaxPF tank text at both widths in both seasons. Local previews used cached font responses and pinned hub JSON. No deployment was tested.
-* `python -m pytest tests` passed 63 checks, `python -I tests/test_lineup.py` passed, and `python -m pytest -q tests fit/opportunity fit/retention` passed 78 including the engine checks.
+* After the merge, `python -m pytest tests` passed 67 checks, `python -I tests/test_lineup.py` passed, and `python -m pytest -q tests fit/opportunity fit/retention` passed 82 including the engine checks.

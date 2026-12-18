@@ -8,7 +8,7 @@ the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m 
 and each league's value for QBs), falling back to the snapshot's value; and the title odds each adds to an average
 team over his first five seasons, each after the first counting 8% less (the model's target since Dec 7, 2026; his
 first three before), by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_ fields). The
-values are over the same five seasons.
+values are over the same five seasons. title_points_* fields carry annual undiscounted percentage points.
 
 Also writes rookies_<year>_consensus_sources.csv next to <out_csv>: the published rookie rankings and mocks behind
 everyone else's draft order, one row per player per list, from the prospect model's boards/dynasty_mocks_<year>.json
@@ -52,7 +52,17 @@ for pos in ('qb', 'rb', 'wr', 'te'):
                      'title_tep_sf': g(r.player, 'title_tep_superflex' if pos == 'te' else 'title_superflex', float('nan')),
                      'title_tep_1qb': g(r.player, 'title_tep_1qb' if pos == 'te' else 'title_1qb', float('nan')),
                      'source': os.path.basename(f)})
+        if any(c.startswith('title_points_') for c in o.columns):
+            for key in ('sf', '1qb'):
+                for i in range(1, 6):
+                    col = f'title_points_{key}_{i}'
+                    rows[-1][col] = float(o.at[r.player, col])
 out = pd.DataFrame(rows).sort_values('value_sf', ascending=False)
+if any(c.startswith('title_points_') for c in out):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fit', 'ktc'))
+    from prospect_years import annual_prices
+    annual_prices(out, 'sf', 100 * out.title_tep_sf)
+    annual_prices(out, '1qb', 100 * out.title_1qb)
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 out.to_csv(OUT, index=False)
 print(f'{len(out)} prospects from', sorted(set(out.source)))
