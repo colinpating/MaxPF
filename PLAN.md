@@ -44,7 +44,10 @@ For each simulated season:
 In season, banked weeks come straight from Sleeper (Max PF, wins, points for); only the remaining weeks are simulated.
 
 ## Next season (stage 2)
-- Level (since Dec 1 2026, `maxpf/nextmodel.py`): half the preseason form with touchdowns at usage, half a boosted model
+
+**December 18 scope.** [Redux](fit/ktc/README.md) uses four position-specific fits for veteran points above replacement. Its low-value adjustment belongs to trade values. Keep the weekly simulation separate after the [next-season scoring check](fit/README.md#december-18-next-season-aging-check). The November trade entries below describe the earlier baseline.
+
+- Level (since Dec 1 2026, `maxpf/nextmodel.py`): a fitted mix of preseason form with touchdowns at usage and a boosted model
   (usage, team scoring, draft slot, contract), fitted for the week the app runs at. Fitted per game played since
   Dec 13 2026, as the preseason level is.
 - Retirement and attrition: chance a player is gone next season and his games otherwise, from his own availability,

@@ -1,7 +1,7 @@
 """KTC (crowdsourced dynasty values, .5 PPR) against projected title odds over the next seasons in Colin's two leagues:
-Super Dynasty on KTC's superflex values with one TE premium (TE+), Die Nasty on its 1QB values. Projections are each
-position's, recalibrated on the held-out check to the title odds the replays measured (recal.py), later seasons
-discounted 8% a year (recal.discount).
+Super Dynasty on KTC's superflex values with one TE premium (TE+), Die Nasty on its 1QB values. Veteran value points come
+from one_method.py, including the adjustment for small seasons. recal.apply preserves
+those rows and recal.discount applies the 8% annual discount.
 
 KTC's lists: its full 1QB top 500 with each player's superflex value, and all its picks (ktc_lists.py,
 ktc_2026-11-30.csv; until Nov 30, 2026 only the top 47 superflex players a page fetch shows).

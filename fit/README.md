@@ -765,3 +765,22 @@ every season, and weights fitted freely for the season before and the one before
 nothing. Further out no weighting wins: the fitted weights stay steep for QBs and WRs and wander for RBs and TEs (few
 rows), and the trade check's recipe gains 1% at three and four seasons from its line in level and age, not from 3:2:1.
 Over the trade check's five seasons it's a wash, and its boosted half fits its own weights. Neither changes.
+
+## December 18 next-season aging check
+
+Would the Redux age constraints improve the scoring component in MaxPF? An above-replacement total cannot directly supply a weekly score or a chance of playing. Test the transferable part in the touchdown-adjusted form. Retain the same plain level feature, boosted prediction, eligible roster pool and observed games on both sides. There are no random schedule or availability draws at this step.
+
+[Run the check](check_age_form.py) from the root with the 2012–25 history from `fit/download.py`, LightGBM and the fitting dependencies.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0 python fit/check_age_form.py /tmp/age /tmp/nfl/raw
+```
+
+The baseline refits the deployed form by position. The challenger refits decay, regression to the mean and touchdown adjustment with a nonpositive slope change at 24, 27, 30, 33 and 36, and a fitted intercept. Tune shrinkage (2, 8, 32) and each side's tree weight (0–100% in 5% steps) on 2018–21 target seasons. Each fit uses targets strictly before the base season. Apply the Week 12 and 15 fits to the same Week 14 inputs and interpolate as in the engine. Both use tree seed 7. Score half-PPR points per game weighted by games played. Bias is forecast minus actual.
+
+| 2022–25 targets | Player-seasons | RMSE old → new | Bias old → new |
+| --- | ---: | ---: | ---: |
+| Week 14 | 1,037 | 3.2254 → 3.2267 | +0.2165 → +0.2311 |
+| End of season | 1,044 | 3.1210 → 3.1225 | +0.2639 → +0.2951 |
+
+With the published tree weights held fixed, Week 14 RMSE was 3.2170 → 3.2200 and bias +0.2155 → +0.2302. Those weights saw the test years. Use the earlier-only selection for the decision. Error rose in three of four Week 14 cohorts. The changes are small and the existing model design has seen these years in earlier research. Keep the current form. A future change would need fresh player outcomes and paired league checks of coverage, draft slots and playoff odds before release.

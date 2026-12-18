@@ -7,7 +7,17 @@ vibe code hub. Can we name it something like ktc redux"), as the claude.ai artif
 data in /tmp/nfl/raw; their inputs and outputs are kept here, dated. The page is a claude.ai artifact ("Dynasty trade
 check"), built from `page/` with the latest `roster_titles_*.json`.
 
-## The unit
+## Which values reach the page
+
+Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
+For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value adjustment
+but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
+`recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
+for comparison and roster totals. The roster JSON already contains discounted values.
+The trade box reports lineup value points. MaxPF's simulated title percentages appear separately.
+The 2027 pick and recent prospect estimates keep their own five-season calibration.
+
+## The unit in the earlier model
 
 A player-season's title odds: the percentage points it adds to a team's chance of winning the title, from replays of
 Colin's leagues (fit/title_value.py and fit/calibrate_levels.py, 2015-2025, 150 drafts x 40 schedules a season). The
@@ -354,7 +364,8 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 ## Files
 
 - `curve.py`: the curve above.
-- `boosted.py`: the boosted half of the projection (above): features, settings, player groups, its share by week
+- `one_method.py`: current veteran values and low-value adjustment.
+- `boosted.py`: the boosted part of the earlier projection (above): features, settings, player groups, its share by week
   (`share_at`); shared by `dynasty_title.py` and `fair_test.py`.
 - `calib_test.py [weeks]`: young players' calibration eased at the top and smaller trees, held out (above, "Young
   players' calibration eased at the top"); results in `calib_test.txt`.
@@ -559,7 +570,7 @@ each league's five biggest moves, and players on or off his rosters.
 
 The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,
-with `season_age_<league>.json` refitted in place; earlier weeks are in git history. The dated files from Nov 29-30
+with `season_age_<league>.json` refitted in place for the baseline only; earlier weeks are in git history. The dated files from Nov 29-30
 are the first builds, which the notes above describe. The page's footer gives the rosters' date, the NFL week, KTC's
 date and the build date.
 

@@ -1,12 +1,16 @@
 # MaxPF project status
 
-Checked December 17, 2026. **Week 14 is final. Keep existing pick valuations.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
+Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
 ## What is live
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
 - [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
+
+## Local review · December 18
+
+`codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `49bf87d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.
 
 ## Decisions and next steps
 
@@ -18,7 +22,7 @@ Checked December 17, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 ## Other evidence
 
-- Redux picked the stronger player in 66.8% of 1,152 comparisons versus 60.4% for simulated paths. Keep Redux for player choices. Only two overlapping full windows support the multi-year title comparison.
+- The pre-December 17 Redux baseline picked the stronger player in 66.8% of 1,152 comparisons versus 60.4% for simulated paths. Keep Redux for player choices. Only two overlapping full windows support the multi-year title comparison.
 - The lineup index averages 100. Five-year trade net uses discounted points. A change in championship probability requires matching paired simulations.
 - [QB and WR scoring](https://github.com/colinpating/MaxPF/pull/14) raised draft-slot error from 0.146650 to 0.146714 across 18 mock leagues. Leave the default unchanged.
 

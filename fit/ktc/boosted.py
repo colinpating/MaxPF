@@ -1,4 +1,8 @@
-"""The boosted half of the trade check's projection (Nov 30, 2026, evening; Colin: "Yes put the mix in").
+"""Baseline retained for comparison. Since December 17, one_method.py supplies veteran
+value points and the low-value adjustment. Rows marked method=one bypass the old
+calibration. The annual time discount in recal.py still applies.
+
+The boosted half of the trade check's projection (Nov 30, 2026, evening; Colin: "Yes put the mix in").
 
 Each player's title odds 1-5 seasons ahead from a gradient-boosted tree model (LightGBM, tweedie loss, one model for
 every position and season ahead), mixed with the Marcel-style projection in dynasty_title.py: half and half through week
