@@ -12,6 +12,10 @@ Checked December 18, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 `codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `49bf87d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.
 
+## Opportunity study · December 18
+
+Local research on `codex/opportunity-components` from `366438d`. [Design](fit/opportunity/design.md). No release changes.
+
 ## Decisions and next steps
 
 1. **2028 picks.** The private prospect model's PR #5 contains the completed college-only comparison in `explore/class_strength/README.md`. Adding early class strength increased error for individual first-round selections in both formats. Keep historical prices. Revisit after the 2022 class completes five seasons.
