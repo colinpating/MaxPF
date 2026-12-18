@@ -20,7 +20,7 @@ def refresh(snapshot, path=KTC_REDUX):
             raise ValueError("Expected one matching league")
         g = matches[0]
         if (league.get('error') or league['next'].get('error') or league['updated'] != snapshot['generated']
-                or league['last_scored'] != source['week'] or g['teams'] != league['teams']
+                or league['last_scored'] != min(source['week'], league.get('reg_end', source['week'])) or g['teams'] != league['teams']
                 or g['me'] != league['me']):
             raise ValueError("League data stale or teams changed")
         # The date alone cannot distinguish two simulations on the same day.

@@ -243,7 +243,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>KTC Redux</h1>
+      <a class="link" id="desk">← Dynasty Desk</a><h1>KTC Redux</h1>
       <p class="lede">Build a trade with players and picks. The net shows the change in lineup value over 2027–31, with later seasons discounted at 8% a year. Compare teams and simulated title chances below.</p>
       <p class="jump"><a class="link" href="#winCard">Lineup strength &amp; title chances ↓</a> · <button type="button" class="link" id="toChart">KTC vs. value ↓</button></p>
     </div>
@@ -321,7 +321,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <p class="win-v" id="winV"></p>
   <div id="baseline"></div>
   <p class="ch-n" id="oddsNote"></p>
-  <p class="ch-n"><a href="../maxpf/">See the full MaxPF simulation →</a></p>
+  <p class="ch-n"><a id="full-season" href="../maxpf/">See the full MaxPF simulation →</a></p>
   <div id="impact" aria-live="polite"></div>
   <details id="paired" hidden>
     <summary>Experimental trade simulation</summary>
@@ -451,44 +451,7 @@ for (const L of D.leagues) {
 // best piece in the trade; the gap between the two sides' scores is turned back into "a player worth X", which goes
 // to the side getting more. one / two: KTC values of what each side gets; top: KTC's #1 value. KTC calls a trade
 // even when the adjusted totals are within 5% of each other.
-const ktcNear = (x, y) => { x = Math.max(0, x); y = Math.max(0, y); return !(Math.round(10 * Math.min(100, Math.abs(x - y) / (x + y) * 100)) / 10 > 5); };
-function ktcCalc(one, two, top) {
-  const T1 = one.reduce((a, b) => a + b, 0), T2 = two.reduce((a, b) => a + b, 0);
-  let a1 = 0, a2 = 0;
-  if (one.length && two.length) {
-    const t = top + 100, r = Math.max(...one, ...two);
-    const pv = p => (0.1 * Math.pow(p / t, 1.4) + 0.7 * Math.pow(p / (1.05 * r), 1.25) + 0.2) * p;
-    const inv = s => {
-      let x = 5 * s;
-      for (let i = 0; i < 50; i++) {
-        const d = 0.24 * Math.pow(x / t, 1.4) + 1.575 * Math.pow(x / (1.05 * r), 1.25) + 0.2, n = x - (pv(x) - s) / d;
-        if (Math.abs(n - x) < 1e-8) return Math.round(n);
-        x = n;
-      }
-      return Math.round(x);
-    };
-    const e = one.reduce((a, p) => a + pv(p), 0), f = two.reduce((a, p) => a + pv(p), 0), c = Math.floor(Math.abs(e - f));
-    const toHigher = () => {
-      if (e > f) { const b = T2 + inv(c) - T1; if (b > 0) a1 = b; else a2 = -b; }
-      else if (f > e) { const b = T1 + inv(c) - T2; if (b > 0) a2 = b; else a1 = -b; }
-    };
-    if (ktcNear(T1, T2) && ktcNear(e, f)) toHigher();
-    else if (e / T1 > f / T2 ? e > f : f > e) toHigher();
-    else {
-      const g = T1 < T2 ? 1 : T2 < T1 ? 2 : -1, w = inv(Math.abs(e - f));
-      if (w > 0 && g > 0) {
-        if (e / T1 > f / T2) {
-          if (g === 2) a2 = w - (T1 - T2);
-          else { const T = w - (T2 - T1); if (T > 0) { if (T <= 1e4) a2 = T; } else a1 = -T; }
-        } else {
-          if (g === 1) a1 = w - (T2 - T1);
-          else { const T = w - (T1 - T2); if (T > 0) { if (T <= 1e4) a1 = T; } else a2 = -T; }
-        }
-      }
-    }
-  }
-  return {t1: Math.max(0, T1 + a1), t2: Math.max(0, T2 + a2), a1, a2};
-}
+/*LINEUP*/
 const EX = {sf: ['Ashton Jeanty|RB', 'Chris Olave|WR', 'Puka Nacua|WR'], '1qb': ['Tetairoa McMillan|WR', 'Cam Skattebo|RB', "Ja'Marr Chase|WR"]};
 const STORE = 'tradecheck.v1';
 let S = null, panelSeen = true;
@@ -531,24 +494,6 @@ function bar(el, lab, T, mx, side) {
 // had been losing the spot to a back or a pick (Colin's lineup: picks took it every season). On MaxPF's superflex
 // replays the rule tracks teams' value points as well as before (fit/ktc/sflex_test.py: rank correlation 0.6454 v
 // 0.6452, 8% of teams scored differently).
-const BENCH_SHARE = 0.25, BENCH_N = 4, SF_START = 0.1;
-function fillSuper(fill, used, v, n) {
-  const n0 = used.size;
-  fill(p => p.p === 'QB' && v(p) >= SF_START, n);
-  fill(() => true, n - (used.size - n0));
-}
-function teamValue(L, roster, h) {
-  const lu = L.lineup, v = p => (p.t ? p.t[h] : 0);
-  const pool = roster.slice().sort((a, b) => v(b) - v(a)), used = new Set();
-  let start = 0;
-  const fill = (ok, n) => { for (const p of pool) { if (n <= 0) return; if (!used.has(p) && ok(p)) { used.add(p); start += v(p); n--; } } };
-  fill(p => p.p === 'QB', lu.QB); fill(p => p.p === 'RB', lu.RB); fill(p => p.p === 'WR', lu.WR); fill(p => p.p === 'TE', lu.TE);
-  fill(p => p.p === 'RB' || p.p === 'WR' || p.p === 'TE' || p.p === 'PICK', lu.FLEX);
-  fillSuper(fill, used, v, lu.SFLEX);
-  let bench = 0, k = 0;
-  for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
-  return start + BENCH_SHARE * bench;
-}
 // The contender edge (MaxPF fit/contender.py): in the replays the same points added more value points to a team that
 // started the season among the strongest (L.contend, by preseason rank). Applied to 2027 at each team's projected rank.
 function ranks2027(L) {
@@ -1260,6 +1205,8 @@ function renderTable(L) {
 
 function render() {
   const L = LG[S.lg];
+  $('desk').href = '../dynasty/#/' + S.lg + '/trades';
+  $('full-season').href = '../maxpf/?league=' + S.lg;
   $('lgs').innerHTML = KEYS.map(k => `<button type="button" data-lg="${k}" aria-pressed="${k === S.lg}">${esc(LG[k].name)}</button>`).join('');
   $('as').innerHTML = L.teams.map((t, i) => `<option value="${i}"${i === S.as[S.lg] ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
   renderTrade(L); renderList(L); renderWindow(L); renderNeeds(L); renderPicks(L); renderTeams(L); renderFinder(L); saveLocal();
@@ -1336,6 +1283,8 @@ function start(saved) {
   const s = saved && saved.trade ? saved : (loadLocal() || {});
   S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}, listAll: false, tvYr: typeof s.tvYr === 'string' ? s.tvYr : 'all',
        over: {}, loaded: {}, rtAll: false, tfTeam: 'all', tfShape: 'all', tfBoth: true, tfN: TF_STEP, tfPos: 'all'};
+  const requested = new URLSearchParams(location.search).get('league');
+  if (KEYS.includes(requested)) S.lg = requested;
   if (['t5', 't1', 'k', 'gap', 'n'].includes(s.sort)) { S.sort = s.sort; S.dir = s.dir === 1 ? 1 : -1; }
   for (const k of KEYS) {
     const L = LG[k];

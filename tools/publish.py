@@ -293,6 +293,9 @@ def main():
     ap.add_argument('--mock'); ap.add_argument('--games-csv'); ap.add_argument('--usage-dir')
     a = ap.parse_args()
     cfg = json.load(open(a.config))
+    if cfg.get("dynasty_desk"):
+        from tools import desk
+        desk.validate_config(cfg)
     c = mock_client(a.mock) if a.mock else Sleeper()
     sims, seed = int(cfg.get('sims', 4000)), int(cfg.get('seed', 1))
     user_id = None
@@ -312,6 +315,8 @@ def main():
     prev = json.load(open(p_latest)) if os.path.exists(p_latest) else {'leagues': []}
     prev_by_id = {d['id']: d for d in prev.get('leagues', [])}
     hist = json.load(open(p_hist)) if os.path.exists(p_hist) else {}
+    if cfg.get("dynasty_desk"):
+        hist = {k: v for k, v in hist.items() if k in desk.LEAGUES}
     at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     out, failures = [], 0
     for lid in leagues:
@@ -334,8 +339,12 @@ def main():
             d['error'] = f'{type(e).__name__}: {e}'
             d['error_at'] = at
         out.append(d)
-    json.dump({'generated': at, 'username': cfg.get('username'), 'leagues': out}, open(p_latest, 'w'), separators=(',', ':'))
-    json.dump(hist, open(p_hist, 'w'), separators=(',', ':'))
+    data = {"generated": at, "username": cfg.get("username"), "leagues": out}
+    if cfg.get("dynasty_desk"):
+        desk.public_run(data, hist, a.out)
+    else:
+        json.dump(data, open(p_latest, 'w'), separators=(',', ':'))
+        json.dump(hist, open(p_hist, 'w'), separators=(',', ':'))
     print(f'wrote {p_latest} and {p_hist}; {len(out) - failures} of {len(out)} leagues updated')
     if failures == len(out):
         sys.exit(1)

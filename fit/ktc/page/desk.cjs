@@ -1,0 +1,205 @@
+// Usage: node desk.cjs roster_titles.json latest.json output_directory
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { teamValue, ktcCalc, ktcNear } = require('./lineup.cjs');
+
+// Desk policy only. Keep the market concession out of PAR and the KTC calculator.
+const HAIRCUT = 0.03;
+const HORIZON = 5; // validated proxy window, bounded by the available annual values
+const ids = { sf: '1312929287795400704', '1qb': '1312235232723730432' };
+const sum = (a, h) => a.slice(0, h).reduce((s, n) => s + n, 0);
+const round = (n) => Math.round((n + 1e-9) * 100) / 100;
+function build(L, season, meta) {
+  const me = L.me,
+    years = L.years.slice(0, HORIZON);
+  assert.equal(years.length, HORIZON);
+  assert.equal(years[0], season.season + 1);
+  assert.equal(L.teams[me], 'cpdodger');
+  assert.deepEqual(L.teams, season.teams);
+  assert.equal(L.teams.length, 12);
+  assert.equal(L.me, season.me);
+  assert.equal(L.maxpf_next.rows.length, 12);
+  for (const row of L.maxpf_next.rows) {
+    const result = season.next.rows.find((r) => r.i === row.i);
+    for (const [field, value] of Object.entries(row)) assert.equal(result[field], value);
+  }
+  assert.equal(season.id, ids[L.key]);
+  assert(!season.error && !season.next?.error && season.updated === meta.run);
+  assert.equal(Math.min(season.reg_end, season.last_scored), Math.min(meta.week, season.reg_end));
+  const rosters = L.teams.map((_, i) => L.players.filter((p) => p.o === i));
+  const score = (r) => years.map((_, j) => teamValue(L, r, j));
+  const base = rosters.map(score);
+  function change(i, out, add) {
+    const roster = rosters[i].filter((p) => p !== out);
+    if (add) roster.push(add);
+    return score(roster).map((v, j) => v - base[i][j]);
+  }
+  const roles = [
+    ['QB', 1],
+    ['RB', 2],
+    ['WR', 2],
+    ['TE', 1],
+  ];
+  if (L.lineup.SFLEX) roles.push(['QB', 2]);
+  const upgrades = roles.map(([pos, depth]) => {
+    const t = years.map((_, j) => {
+      const points = rosters
+        .map(
+          (r) =>
+            r
+              .filter((p) => p.p === pos)
+              .map((p) => p.t?.[j] || 0)
+              .sort((a, b) => b - a)[depth - 1] || 0,
+        )
+        .sort((a, b) => a - b);
+      return (points[5] + points[6]) / 2;
+    });
+    return { role: pos + depth, delta: change(me, null, { p: pos, t }) };
+  });
+  const pool = L.players.filter(
+    (p) => p.p !== 'PICK' && p.k > 0 && p.t && Number.isFinite(p.gap) && sum(p.t, HORIZON) >= 1,
+  );
+  const lost = new Map(pool.map((p) => [p, change(p.o, p, null).map((v) => -v)]));
+  // Separate possible roster fits from actual swaps. A player can
+  // upgrade another lineup even when no one-for-one return works.
+  const fits = pool.flatMap((p) =>
+    (p.o === me ? rosters.map((_, i) => i).filter((i) => i !== me) : [me]).map((i) => ({
+      player: p,
+      to: i,
+      gain: change(i, null, p),
+    })),
+  );
+  const top = Math.max(...L.players.map((p) => p.k || 0));
+  const deals = [];
+  for (const a of pool.filter((p) => p.o === me)) {
+    for (const b of pool.filter((p) => p.o !== me)) {
+      const { t1: get, t2: give } = ktcCalc([b.k], [a.k], top);
+      if (!ktcNear(get, give)) continue;
+      deals.push({ a, b, give, get, mine: change(me, a, b), other: change(b.o, b, a) });
+    }
+  }
+  function quote(d, h) {
+    const { a, b, give, get } = d;
+    return {
+      send: a.n,
+      receive: b.n,
+      pos: b.p,
+      partner: L.teams[b.o],
+      give,
+      get,
+      floor: Math.round(give * (1 - HAIRCUT)),
+      status: [a.s, b.s],
+      raw: [a.k, b.k],
+      gaps: [a.gap, b.gap],
+      mine: round(sum(d.mine, h)),
+      other: round(sum(d.other, h)),
+      loss: round(sum(lost.get(a), h)),
+      theirLoss: round(sum(lost.get(b), h)),
+    };
+  }
+  const needs = {};
+  for (const h of new Set([1, Math.min(3, HORIZON), HORIZON])) {
+    const spare = (p) => sum(p.t, h) >= 1 && sum(lost.get(p), h) <= 0.6 * sum(p.t, h);
+    function options(incoming) {
+      const seen = new Set();
+      return fits
+        .filter(({ player: p, to }) => (to === me) === incoming && spare(p))
+        .map(({ player: p, to, gain }) => ({
+          name: p.n,
+          pos: p.p,
+          team: L.teams[incoming ? p.o : to],
+          price: p.k,
+          gain: round(sum(gain, h)),
+          loss: round(sum(lost.get(p), h)),
+        }))
+        .filter((a) => a.gain - a.loss >= 0.05)
+        .sort((a, b) => b.gain - b.loss - (a.gain - a.loss))
+        .filter((a) => {
+          const k = incoming ? a.pos : a.name;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .slice(0, 4);
+    }
+    const matches = deals
+      .filter(
+        (d) =>
+          sum(d.mine, h) >= 0.05 &&
+          sum(d.other, h) >= 0.05 &&
+          d.get >= Math.round(d.give * (1 - HAIRCUT)),
+      )
+      .sort((a, b) => a.give - b.give || sum(b.mine, h) - sum(a.mine, h));
+    const targets = matches.filter((d) => spare(d.b));
+    const reverse = matches.filter((d) => spare(d.a)).sort((a, b) => sum(b.other, h) - sum(a.other, h));
+    needs[h] = {
+      incoming: options(true),
+      outgoing: options(false),
+      roles: upgrades.map((u) => [u.role, round(sum(u.delta, h))]).sort((a, b) => b[1] - a[1]),
+      targets: targets
+        .filter((d, i) => targets.findIndex((x) => x.b.p === d.b.p) === i)
+        .map((d) => quote(d, h)),
+      reverse: reverse.slice(0, 5).map((d) => quote(d, h)),
+      depth: pool
+        .filter((p) => p.o === me && spare(p))
+        .sort((a, b) => sum(b.t, h) - sum(a.t, h))
+        .slice(0, 5)
+        .map((p) => [p.n, round(sum(lost.get(p), h))]),
+    };
+  }
+  // Show the largest market/model disagreement first, then the closest
+  // positional alternative. No requirement that the other side would say yes.
+  const comparisons = deals
+    .sort(
+      (x, y) =>
+        y.a.gap - x.a.gap ||
+        Number(y.a.p === y.b.p) - Number(x.a.p === x.b.p) ||
+        Math.abs(x.give - x.get) - Math.abs(y.give - y.get),
+    )
+    .map((d) => quote(d, HORIZON));
+  const qbs = L.players
+    .filter((p) => p.p === 'QB' && p.k > 0 && Number.isFinite(p.gap))
+    .sort((a, b) => b.k - a.k)
+    .slice(0, 6)
+    .map((p) => [p.n, p.gap]);
+  const tiers = L.ktc_picks.map(({ n, k, gap, t5 }) => ({ n, k, gap, t5 }));
+  const header = { ...meta, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
+  return {
+    insights: { ...header, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
+    needs: { ...header, needs },
+    trades: { ...header, comparisons },
+  };
+}
+
+const [file, latest, out] = process.argv.slice(2);
+const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const D = read(file),
+  S = read(latest);
+assert.equal(S.username, 'cpdodger');
+assert.equal(D.asof, S.generated.slice(0, 10));
+assert.deepEqual(S.leagues.map((l) => l.id).sort(), Object.values(ids).sort());
+assert.deepEqual(D.leagues.map((l) => l.key).sort(), Object.keys(ids).sort());
+const meta = {
+  schema: 1,
+  run: S.generated,
+  rosters: D.asof,
+  market: D.ktc_asof,
+  built: D.built,
+  week: D.week,
+};
+const output = {};
+for (const L of D.leagues) {
+  const reports = build(
+    L,
+    S.leagues.find((l) => l.id === ids[L.key]),
+    meta,
+  );
+  for (const [tab, payload] of Object.entries(reports)) {
+    const json = JSON.stringify(payload) + '\n';
+    assert(Buffer.byteLength(json) < { insights: 12000, needs: 30000, trades: 120000 }[tab]);
+    output[tab + '-' + L.key + '.json'] = json;
+  }
+}
+fs.mkdirSync(out, { recursive: true });
+for (const [name, json] of Object.entries(output)) fs.writeFileSync(path.join(out, name), json);
