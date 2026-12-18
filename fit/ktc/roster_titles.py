@@ -1,7 +1,8 @@
-"""Five-season title odds for every rostered player in Colin's two leagues, for the trade-check page.
+"""Five-season lineup value points for the trade-check page.
 
 Inputs, from the folder it runs in: the projections from dynasty_title.py for each league (dynasty_title.csv in Super
-Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) with their held-out checks, recalibrated by recal.py; KTC's
+Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) after one_method.py updates veteran values.
+recal.py preserves those rows, recalibrates the baseline and discounts later seasons. Other inputs include KTC's
 values in each league's format (ktc_2026-11-30.csv by compare_ktc.load_ktc: superflex with one TE premium in Super
 Dynasty, 1QB in Die Nasty) and the veterans what KTC pays is fit on (compare_ktc.py's ktc_vs_dynasty_title_tep.csv and
 ktc_vs_dynasty_title_1qb.csv). Each player's and pick's gap is his KTC value minus that curve at his title odds,

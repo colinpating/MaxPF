@@ -1,4 +1,8 @@
-"""Dynasty title odds: each veteran's title odds over the next seasons.
+"""Baseline retained for comparison. Since December 17, one_method.py supplies veteran
+value points and the low-value adjustment. Rows marked method=one bypass the old
+calibration. The annual time discount in recal.py still applies.
+
+Dynasty title odds: each veteran's title odds over the next seasons.
 
 Since Nov 30, 2026, evening (Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same
 basis"): every position, RBs too, is half the Marcel-style projection (marcel_fit, marcel: least-squares fits by position

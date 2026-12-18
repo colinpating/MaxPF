@@ -1,4 +1,8 @@
-"""Recalibrates the five-season projections on their own held-out check (dynasty_title_check*.csv): one factor a
+"""Baseline retained for comparison. Since December 17, one_method.py supplies veteran
+value points and the low-value adjustment. Rows marked method=one bypass the old
+calibration. The annual time discount in recal.py still applies.
+
+Recalibrates the five-season projections on their own held-out check (dynasty_title_check*.csv): one factor a
 position (actual over predicted, three seasons, through the origin so the best players weigh most), then one for each
 age band within it, shrunk toward the position's factor with 30 players' weight. The check under-projected players
 under 24 and over-projected backs and receivers past 30. Shared by compare_ktc.py and roster_titles.py.

@@ -115,7 +115,10 @@ and the draft order.
 - Tested and left out: matchups (opponent strength, betting lines) on top of Sleeper's projection.
 
 **Next season (second tab).** Rosters as they stand now, no trades or pickups, each player a year older.
-- Each veteran's next-season level is half MaxPF's own form and half a boosted model. The form is this season and the
+- Each veteran's next-season level blends MaxPF's own form and a boosted model. Their weights depend on the week.
+  [KTC Redux](../fit/ktc/README.md) uses the same past-season weights for trade values. Its four fits by position
+  and low-value discount apply to the tank report's later-season veteran values. Simulated scores use the blend.
+  The form is this season and the
   two before, weighted by games (older seasons count less), pulled toward the position average and adjusted for age,
   with part of any touchdowns above what his usage usually produces taken off. The boosted model also sees his usage
   (targets, carries, air yards, throws), his team's scoring, his draft slot and his contract. Both are fitted for the

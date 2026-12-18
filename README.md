@@ -10,6 +10,16 @@ included, is simulated player by player: a data-driven level for every player, h
 (byes, the injury report, chances of missing and returning), and weekly scores drawn from how real games scatter.
 Mike Clay's ESPN projections are no longer used.
 
+MaxPF needs points per game and availability for each simulated week. Its next-season
+[form and boosted mix](maxpf/nextmodel.py) is separate from [KTC Redux](fit/ktc/README.md),
+which prices veterans over five seasons. The two share fitted season weights. Redux supplies
+the tank report's pick values and later-season estimates. MaxPF simulates title chances.
+
+When only Redux has refreshed on the **same** roster snapshot, run
+`python -I tools/refresh_tank_values.py ../vibe-projects-hub/maxpf/data/latest.json > /tmp/latest.json`.
+Compare the tank annotations before copying the result back. This preserves the run date,
+odds, pick values and nets. Use the regular publisher for any new simulation or roster.
+
 - **App:** `streamlit run app.py` (or `Launch MaxPF.bat`); deployed on Streamlit Cloud from `master`.
 - **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`; add `--next` for next season.
 - **Rookie board:** the draft order is a consensus of published dynasty rookie rankings and mocks. The lists live in
