@@ -2,11 +2,11 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
-## Trade PAR · December 18, 2026
+## Prospect pricing · December 18, 2026
 
-Local `codex/prospect-par`. [Pricing, evidence and limits](fit/ktc/README.md#rookie-trade-prices-on-veteran-par). Prospect exports first, this branch second, matching hub branch last. Rebuild on current inputs before publication. Do not run a new simulation against a partial update. Keep the closed Dec 17 forecasts and Jan 6 scorer unchanged.
+[Joint pricing and draft test](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Keep both uses on the current prospect basis. The local `codex/prospect-par` branch now differs from master only in research notes. No changes needed in draft #27 or the hub. Keep Dec 17 lock and Jan 6 scoring untouched.
 
-Both formats passed prices, consensus, the 49 engine tests, lineup check, Node trades and 390/1280 previews. The matched snapshot uses checked-in veterans. On [draft #27](https://github.com/colinpating/MaxPF/pull/27) retain the dynamic board paths in `pick_values.py` and year placeholders in `page/template.html` while applying the new price reader and explanation. The offline Week 14 scratch integration matched all 11 full-build outputs. The final split between manager and trade prices rechecked identically on #27. Keep the historical fallback until a new class has a matched board. Recalibrate the prospect rates separately when complete outcomes advance.
+The restored 2027 export, recent class import and pick values match the checked-in files byte for byte. Both consensus handoffs, 48 tests, lineup check, Node trades and local previews at 390 and 1280 passed.
 
 ## Role retention · December 18, 2026
 

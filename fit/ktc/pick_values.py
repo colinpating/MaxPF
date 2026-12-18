@@ -3,12 +3,12 @@
 A pick is worth the title odds its player adds over his first seasons inside 2027-31: five for a 2027 pick, four for a
 2028 pick.
 
-The historical draft and fallback estimates use the earlier calibration: points above the league's
+Every season is in the title odds the replays measured, like the players on the page: points above the league's
 measured levels at the straight-line rate, scaled by position to what the replays measured for drafted rookies'
 seasons (--curve: the replays' big-season curve instead, curve.py; tested and not adopted, see dynasty_title.py).
 
 2027 picks: the prospect model's title odds for the 2027 class over five NFL seasons, each after the first counting 8%
-less as here (data/prospect_model_2027.csv, from veteran-basis PAR with a rookie replay slope; its target since Dec 7, 2026,
+less as here (data/prospect_model_2027.csv, from its own curve fitted to the same replays; its target since Dec 7, 2026,
 three seasons before, when seasons 4 and 5 were added from past rookies), taken in the consensus rookie order
 (data/rookies_2027.csv, the order the MaxPF 2027 projection uses). Each spot's value averages 4,000 simulated drafts in
 which the order moves around the consensus by a spread that grows down the board (0.5 + 0.2 x average rank).
@@ -198,14 +198,10 @@ def model_spots(R, key, lg, N, F, sims=4000, seed=1):
     the NFL draft (after_draft) and in today's consensus order; also who goes at each spot most often after the draft."""
     rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
     m = pd.read_csv(f'{DATA}/prospect_model_2027.csv')
-    # Use the trade price for this format. Legacy boards have only the manager's draft estimates.
-    if 'trade_sf' in m or 'trade_1qb' in m:
-        if m.reindex(columns=['trade_sf', 'trade_1qb']).isna().any().any():
-            raise ValueError('Incomplete prospect PAR trade prices')
-        price = m['trade_' + key]
-    else:
-        price = m.title_sf.where(m.pos != 'TE', m.title_tep_sf) if key == 'sf' else m.title_1qb
-    x = rk.merge(m[['player', 'pos']].assign(v5=100 * price), on=['player', 'pos'], how='left', validate='1:1')
+    x = rk.merge(m[['player', 'pos', 'title_sf', 'title_1qb', 'title_tep_sf', 'title_tep_1qb']], on=['player', 'pos'], how='left')
+    # the model's five-season title odds in this league (TE premium in Super Dynasty), percentage points: seasons 1-5, each
+    # after the first counting 8% less, as the page discounts (since Dec 7, 2026; three seasons before)
+    x['v5'] = 100 * (np.where(x.pos == 'TE', x.title_tep_sf, x.title_sf) if key == 'sf' else x.title_1qb)
     # no model projection: what past rookies at his position and projected NFL slot added over five seasons, discounted alike
     R5 = R.assign(y5=R[YS].values @ DISC)
     miss = x.v5.isna()
@@ -219,9 +215,6 @@ def model_spots(R, key, lg, N, F, sims=4000, seed=1):
     sh = top.groupby('position')[YS].sum()
     share = sh.div(sh[YS].values @ DISC, axis=0)
     T = np.array([x.v5.values * share.loc[x.pos, c].values for c in YS]).T          # (players, H), percentage points
-    # The prospect total already incorporates the low-season adjustment and the annual discount.
-    # Reallocate it for the trade horizon without shrinking it a second time.
-    np.testing.assert_allclose(T @ DISC, x.v5.values, atol=1e-10)
     avg = x[f'avg_{lg["rank"]}'].values
     sd = 0.5 + 0.2 * avg            # how far a player's draft spot strays from his average rank: more further down the board
     rng = np.random.default_rng(seed)

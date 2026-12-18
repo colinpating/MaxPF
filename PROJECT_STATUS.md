@@ -1,6 +1,6 @@
 # MaxPF project status
 
-Checked December 18, 2026. **Week 14 is final. The new trade prices are local for review.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
+Checked December 18, 2026. **Week 14 is final. Keep current prospect prices for trades and drafts.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
 ## What is live
 
@@ -8,9 +8,9 @@ Checked December 18, 2026. **Week 14 is final. The new trade prices are local fo
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
 - [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
 
-## Rookie trade pricing · December 18
+## Prospect pricing · December 18
 
-[PAR trade prices](fit/ktc/README.md#rookie-trade-prices-on-veteran-par) on local `codex/prospect-par` from `aef9545` tied on whole classes. Preserve manager picks. Week 14 pages and imports tested, including a scratch integration with rollover #27. No release, scheduled change or lock change. Coordinate prospect, engine and hub in that order if approved.
+[One price for both uses](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) on local `codex/prospect-par` from `aef9545`. The position refit tied on trade RMSE but hurt four-round 1QB drafts. Withdraw the split proposal. No publication, schedule or rollover changes. Revisit with the complete 2022 class.
 
 ## Local accuracy study · December 18
 

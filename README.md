@@ -28,8 +28,7 @@ odds, pick values and nets. Use the regular publisher for any new simulation or 
   `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/prospect_model_2027.csv`, which copies the
   model's board (NFL draft slots, values, title odds) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
   per player per list), and `python -I tools/consensus_board.py 2027`. Rerun both after the NFL draft, when real picks
-  replace projected ones. The [PAR trade estimates](fit/ktc/README.md#rookie-trade-prices-on-veteran-par)
-  in `trade_sf` and `trade_1qb` feed Redux. The manager’s draft order still uses `title_*` on the original curve.
+  replace projected ones.
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
 - **Hub page:** a weekly GitHub Action in `colinpating/vibe-projects-hub` runs `tools/publish.py` for the leagues in its
   `maxpf/config.json` and commits the numbers the page at colinpating.github.io/vibe-projects-hub/maxpf/ shows.
