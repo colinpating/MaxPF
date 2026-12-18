@@ -14,7 +14,7 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is local for re
 
 ## Week 14 peak history · December 18
 
-Local `codex/best2of3` from `2409f32`. [Study design](fit/best2/design.md) fixed before tuning. No change to published values.
+Local `codex/best2of3` from `2409f32`. [Study design](fit/best2/design.md) selected the ten-game total PAR replacement on 2009–14 bases. Confirmation pending. No change to published values.
 
 ## Local accuracy study · December 18
 
