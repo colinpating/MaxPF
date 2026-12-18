@@ -32,7 +32,7 @@ python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null
   || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow
 
 log "nflverse data (this season's files fresh)"
-python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2012 2026 --fresh
+python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh
 log "2026 through (week, games): $(python3 "$K/nflweek.py")"
 
 log "rosters and draft-slot odds: the MaxPF page's latest.json (vibe-projects-hub, refreshed Tuesdays)"
@@ -65,6 +65,12 @@ if [ -f "$K/qb_starters.csv" ]; then STARTERS_ARG="--starters=$K/qb_starters.csv
 python3 "$K/dynasty_title.py" sf $STARTERS_ARG
 log "projections: Die Nasty"
 python3 "$K/dynasty_title.py" 1qb $STARTERS_ARG
+
+# since Dec 17, 2026 (Colin): one aging method for every position replaces the season-by-season values; the old
+# projections stay in old_t2027-old_t2031. To go back, drop these three lines.
+log "one aging method, every position"
+python3 "$K/one_method.py" sf "$W/dynasty_title.csv"
+python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv"
 
 log "draft picks"
 python3 "$K/pick_values.py" "$LATEST" "$K/rookie_ranks_2021-2025.csv" "$W/pick_values.json"

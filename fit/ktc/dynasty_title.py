@@ -164,6 +164,7 @@ H = 5
 BW = dict(level={'QB': 2.0, 'RB': 1.5, 'WR': 1.5, 'TE': 1.5}, age=1.5, avail=0.2)
 
 d = weekly('/tmp/nfl/raw', 2012, 2026)
+d = d[(d.season != 2026) | (d.week <= WEEK_NOW)].copy()   # a Thursday game of an unfinished week waits (Dec 17, 2026)
 d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])].copy()
 d['pts_lg'] = d.pts + np.where(d.position == 'TE', TE_BONUS * d.receptions.fillna(0), 0.0)
 d['pts_lvl'] = d.pts_lg

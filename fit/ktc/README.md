@@ -30,6 +30,45 @@ then went back: the same curve was tested as the prospect model's target that af
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
 
+## One aging method for every position (Dec 17; `one_method.py`; Colin: "every position should age differently but should use a consistent method of evaluating/forecasting that age curve")
+- Live since Dec 17, 2026. `one_method.py` replaces the veterans' t2027-t2031 that `dynasty_title.py` writes (kept in `old_t*`).
+  `recal.apply` leaves rows marked `method == 'one'` alone. The sections below on the Marcel-style and boosted projection,
+  the season-by-age correction and the top pull-in now describe only the old projections, the baseline for comparisons.
+  Picks, and 2025-26 rookies with fewer than 4 NFL games, are unchanged.
+- The method: four logistic fits a position (plays at all; games; share of games in a season above replacement; margin when
+  above), multiplied into points above replacement (PAR). Same inputs and rules everywhere, each position fitted on its own
+  players, age only able to lower a fit, no peak age set by hand. Its replacement levels (`LV`), from the aging study: QB
+  13.4, RB 7.9, WR 8.4, TE 8.0 in Super Dynasty (7.8, 8.3 and 7.7 from 2028); 17.7, 8.5, 9.1, 7.5 in Die Nasty.
+- PAR to value points: the slope through zero of the replays' d_title on PAR, 2015-25: 0.05914 and 0.07327 a point.
+- (Before the low-value discount, below.) Rebuilt forecasts from base years 2021-24, each fitted on earlier seasons only with the PAR rate also refitted on earlier
+  seasons, scored on the 4, 3, 2 and 1 seasons since (discounted), RMSE in value points against the replays, old -> new:
+  Super Dynasty 3.298 -> 3.124, Die Nasty 3.183 -> 3.008, better in all four years in both. With the full 2015-25 rate, 3.125
+  and 3.006 (95% range of the difference -0.32 to -0.01 and -0.34 to 0.00); on that rate by position in Super Dynasty: QB 4.09 -> 3.67,
+  RB 4.43 -> 4.22, WR 2.34 -> 2.35, TE 2.69 -> 2.45; first two seasons 3.77 -> 3.63; mean projection 1.07 -> 1.42 against 1.29
+  real. Veterans rise against picks (Super Dynasty's rostered QBs, RBs and WRs +14% to +29%).
+- Points a game first, then PAR (Colin, Dec 17: "Would that make more sense"): no change. Points a game fitted on the same inputs,
+  with the spread of past misses round it carried over the replacement level, times the same play and games fits: 2021-24 RMSE
+  3.126 -> 3.177 and 3.012 -> 3.067, better in 1 and 3 of the nine base years 2016-24; players' order nearly the same (rank
+  correlation 0.997). Converting the plain forecast with no spread: 3.217 and 3.079, and 24-32% too little PAR in total over 2021-24, as a
+  player forecast just under the level counts for nothing.
+- Caveats: the design was picked after seeing these seasons. On 2026 through week 14 it beat the old projections (PAR RMSE
+  20.83 against 22.80 and 17.55 against 19.24) and a plain regression did slightly better than either (20.08, 16.77). Locked
+  forecasts of Dec 17 are to be scored after week 17. It barely lowers a QB's scoring with age (survivors).
+- Low-value seasons (Dec 17, `discounts`; Colin asked for a fix for cheap receivers): WRs projected 0.25 to 1 value point a
+  season went on to 0.48 (2016-20) and 0.29 (2021-24) of it in Super Dynasty, 0.43 and 0.29 in Die Nasty. PAR came in under its
+  projection, and the replays pay less per point of PAR in small seasons. A season worth f < 2 now counts
+  f x (1 + b(1 - f/2)), b by position from past rolling misses, zero unless two standard errors from zero: Dec 17, WR -0.92 and
+  -0.91, TE -0.18 and -0.37, QB and RB none. Chosen on 2016-20, confirmed on 2021-24. All players' RMSE: Super Dynasty 4.624 -> 4.609 and
+  3.126 -> 3.114, Die Nasty 4.271 -> 4.239 and 3.012 -> 2.998, better in all nine base years in both; cheap WRs 2021-24 1.91 -> 1.55
+  and 1.77 -> 1.35. They still ran high (0.62 and 0.63 of the corrected projection). Rookies drafted in rounds 1-2 fell well short even
+  so; the few third-rounders beat theirs (Godwin, Collins; 13 forecasts), so no exception was made. Super Dynasty TEs got slightly worse (2.452 -> 2.456).
+- Tried for the same problem and left out: each position's bar refitted from the replays (better in 12 of 18 league-years),
+  a convex points-to-value curve, one rate a position, refitted age and draft factors (worse), expected points (-0.1% to -0.4%),
+  contracts (worse), snap shares (Super Dynasty 2021-24 cheap WRs 1.91 -> 1.80, everyone slightly worse), and a blend with boosted trees.
+- Pure machine learning (Dec 17; Colin asked): 60 boosted-tree versions, chosen on 2016-20, Super Dynasty. The best missed by 4.674
+  against 4.609 there and 3.152 against 3.114 on 2021-24, behind in all four years. Averaged half and half with this method: 3.119.
+- To go back: remove the two `one_method.py` lines from `refresh.sh` and rebuild. For the discount alone, drop `b = discounts(...)` in `main` and the line after it.
+
 ## Replays with waiver pickups (Dec 8; Colin: "Hmm ok rebuild but make sure this makes sense")
 - MaxPF's replays now give every team a weekly waiver pickup at each position, set so replay teams start pickups as often
   as the real leagues' teams (fit/README.md, "Replacement levels with waiver pickups"). Rebuilt on them: the levels and
@@ -270,7 +309,7 @@ Jonah Coleman 11.3 -> 10.3, Ashton Jeanty 18.1 -> 17.1, Antonio Williams 12.4 ->
 Nasty alike (0.36 on average; Washington 6.8 -> 10.2, Pickens 16.0 -> 17.6, Hampton 11.4 -> 9.6, Purdy 8.0 -> 7.0).
 Young backs on first- and second-round deals come down, cheap productive receivers and tight ends go up.
 
-## The projection (since Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
+## The old projection, the baseline since Dec 17 (Nov 30, evening: Marcel-style and a boosted model, every position; the share by week since Dec 2)
 
 Colin: "Yes put the mix in"; "if rb is a tie I'd rather keep everything on the same basis". Every position, RBs too,
 is half the Marcel-style projection (below) and half a boosted tree model (`boosted.py`: LightGBM, tweedie loss, one

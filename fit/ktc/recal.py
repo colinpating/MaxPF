@@ -145,6 +145,7 @@ def apply(O, C, replay=None, season_age=None):
     cal, cell = factors(C)
     yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]
     O = O.copy()
+    raw = O[yrs].values.copy()
     band = pd.cut(O.age - 0.25, BANDS, labels=LAB)
     rd = pd.cut(O.pick, ROUNDS, labels=RLAB)
     yg = young(O.exp)
@@ -161,6 +162,12 @@ def apply(O, C, replay=None, season_age=None):
         for c in yrs:
             O[c] = O[c] * k
         O['top'] = k
+    if 'method' in O:                         # one_method.py's rows are PAR in value points already: as they came (Dec 17, 2026)
+        one = (O.method == 'one').values
+        O.loc[one, yrs] = raw[one]
+        f = np.where(one, 1.0, f)
+        if 'top' in O:
+            O.loc[one, 'top'] = 1.0
     O['title3'] = O[yrs[:3]].sum(axis=1)
     O['title5'] = O[yrs].sum(axis=1)
     O['recal'] = f

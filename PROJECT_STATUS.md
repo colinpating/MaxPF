@@ -1,18 +1,20 @@
 # MaxPF project status
 
-Checked December 16, 2026. **Week 14 is final. Keep existing pick valuations.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
+Checked December 17, 2026. **Week 14 is final. Keep existing pick valuations.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
 ## What is live
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
-- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Roster values and KTC prices are from December 9. MaxPF odds are from December 16.
+- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
 
 ## Decisions and next steps
 
 1. **2028 picks.** The private prospect model's PR #5 contains the completed college-only comparison in `explore/class_strength/README.md`. Adding early class strength increased error for individual first-round selections in both formats. Keep historical prices. Revisit after the 2022 class completes five seasons.
 2. **Championship scenarios.** The [five-season runner](https://github.com/colinpating/MaxPF/pull/16) at `62e7483` reproduced the standalone 2027 simulation. Full Week 14 inputs were tested with 10 veteran matches and with 25 matches plus half the age weight, at both 5 and 40 schedule batches. See `explore/class_strength/veterans.md` in the private study. Keep these scenarios experimental. Evaluate held-out playoff and title calibration, then check whether specific trades reverse under the two rules.
 3. **Trade display.** [MaxPF #17](https://github.com/colinpating/MaxPF/pull/17) and [hub #13](https://github.com/colinpating/vibe-projects-hub/pull/13) merged in that order with identical HTML (`953fde2`). The build passed the Node trade checks and both league views at 390 and 1280 pixels. See the [Pages deployment](https://github.com/colinpating/vibe-projects-hub/actions/runs/49751223954). On the next refresh check both dates, the odds for all 24 teams and the generated page in both repositories.
+
+4. **Aging method.** Score the forecasts locked December 17 after Week 17 against the old projections and a plain regression. See [the handoff](HANDOFF.md).
 
 ## Other evidence
 
