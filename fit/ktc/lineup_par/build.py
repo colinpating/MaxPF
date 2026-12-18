@@ -104,7 +104,9 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for k in ('prospect','latest','replay','out'):
         p.add_argument('--'+k,type=Path,required=True)
-    p.add_argument('--full',action='store_true',help='Run on the full weekly refresh host')
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--one',action='store_true',help='Use the December 17 veteran fits before title conversion')
+    mode.add_argument('--full',action='store_true',help='Run on the full weekly refresh host')
     a=p.parse_args()
     if a.out.resolve().is_relative_to((K/'current').resolve()):
         raise ValueError('Use a comparison folder')
@@ -112,7 +114,10 @@ def main():
     subprocess.run([sys.executable,'-I',str(script),str(a.out)],check=True)
     i=Inputs(a.prospect,a.out,a.latest,a.replay)
     coef=i.calibrate()
-    if a.full:
+    if a.one:
+        import one
+        proj=one.run(i)
+    elif a.full:
         import full
         proj=full.run(i)
     else:
@@ -120,6 +125,7 @@ def main():
     d=copy.deepcopy(i.live)
     d['model']='lineup-par-1'
     d['full_features']=a.full
+    d['one_method']=a.one
     rows=[]
     for L in d['leagues']:
         lg=L['key']

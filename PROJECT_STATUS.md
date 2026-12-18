@@ -16,6 +16,8 @@ Checked December 17, 2026. **Week 14 is final. Keep existing pick valuations.** 
 
 4. **Aging method.** Score the forecasts locked December 17 after Week 17 against the old projections and a plain regression. See [the handoff](HANDOFF.md).
 
+5. **Private points trial, December 18.** [Optional veteran fit](fit/ktc/lineup_par/README.md) on #21. Lower complete-window error than compact in both formats, higher recent bias. No change to the default. Real annual replays and fresh seasons remain outstanding.
+
 ## Other evidence
 
 - Redux picked the stronger player in 66.8% of 1,152 comparisons versus 60.4% for simulated paths. Keep Redux for player choices. Only two overlapping full windows support the multi-year title comparison.

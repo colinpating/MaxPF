@@ -48,6 +48,8 @@ def render(i,d):
         <li>Recent draftees with fewer than four games use the remaining years of their prospect forecast where available. A dash means there is no estimate.</li>
         <li>The starter and bench rules approximate your lineup. The championship guide does not account for your playoff schedule or specific opponents.</li>
 ''')
+    if d.get('one_method'):
+        between('      <p>Veterans combine', '</p>', '''      <p>Veterans use the December 17 method fitted separately by position. It estimates the chance of playing, games if active, the share of games in seasons above replacement and the scoring margin in those seasons. This trial uses their product in fantasy points before any conversion to trade value or adjustment for low trade values.''')
     if d.get('full_features'):
         swap('It omits usage shares and expected-touchdown inputs. Older veterans have substantial forecast uncertainty.', 'It includes the usage and expected-touchdown features of the weekly model.')
     swap('__ROWS__',''.join('<tr><td>'+label+'</td>'+''.join(f'<td>{i.lv[r][p]:.2f}</td>' for p in ('QB','RB','WR','TE'))+'</tr>' for label,r in [('SF 2027','125'),('SF 2028+','100'),('1 QB','50')]))

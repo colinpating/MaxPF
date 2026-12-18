@@ -17,6 +17,7 @@ A short index to the original analyses. Results below come from the linked recor
 | 2026-12-17 | Can a discount on low-value seasons, learned by position from past misses, fix cheap receivers in KTC Redux? Baseline `07f6559`. Chosen on base years 2016-20, confirmed on 2021-24, RMSE in value points: Super Dynasty 3.126 → 3.114, Die Nasty 3.012 → 2.998, better in all nine years in both; cheap WRs 1.91 → 1.55 and 1.77 → 1.35. Super Dynasty TEs slightly worse. [Notes](fit/ktc/README.md) | Adopt. Revisit if cheap receivers start beating their values. |
 | 2026-12-17 | Do older QBs need an age cut in KTC Redux? Baseline `fb175a4`. A cut learned from past misses, QBs only: RMSE in value points on 2021-24, QBs 28+, 2.531 → 2.270 and 1.020 → 0.900. On base years 2007-15, not used to choose it, older QBs returned 147% of forecast against 78% in 2016-24, so the cut pointed the wrong way. Without 11 famous careers, older and younger QBs missed alike (0.82 and 0.83). [Notes](HANDOFF.md) | Reject. A few careers decide it. |
 | 2026-12-17 | Do usage, contracts, snap shares or boosted trees improve the same method? Expected points -0.1% to -0.4% RMSE, contracts worse, snaps mixed, the best of 60 tree versions 3.152 against 3.114 on 2021-24. [Notes](fit/ktc/README.md) | Keep the method as it is. |
+| 2026-12-18 | [Private PAR trial](fit/ktc/lineup_par/README.md) against compact #21. Five-season RMSE 71.310 → 69.570 and 56.523 → 55.751. Recent partial windows had higher bias. | Opt-in research only. Prior tuning touched these years. |
 
 ## For each new comparison
 

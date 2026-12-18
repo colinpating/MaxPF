@@ -31,7 +31,7 @@ Replace the relevant entry with the date, branch or PR, last tested commit, goal
 - Merged in [#22](https://github.com/colinpating/MaxPF/pull/22). `fit/ktc/one_method.py` replaces the veterans' projections. Evidence, caveats and how to go back: [fit/ktc/README.md](fit/ktc/README.md), "One aging method for every position".
 - Checks · `refresh.sh` ran end to end on week 14 data. 620 players projected, picks and prospect-model rookies unchanged, Node trade checks passed in both leagues, page checked at 390 and 1280 pixels. A clean download of 2008-09 worked. Engine tests not run (no engine change).
 - Also Dec 17 · a discount on low-value seasons (`discounts` in `one_method.py`), mostly cheap receivers. The locked forecasts predate it, so score them without it.
-- Next · Score the Dec 17 locked forecasts after week 17 against the old projections and a plain regression. The private full-points trial (#21) still builds on the old projections.
+- Next · Score the Dec 17 locked forecasts after week 17 against the old projections and a plain regression. The private full-points trial (#21) keeps both old options. Local `codex/consistency-par` joins `1816dca` and master `365b7af` and adds [an optional raw PAR fit](fit/ktc/lineup_par/README.md) on December 18. Checked 620 veterans per format, the paired historical comparison, Python reconciliation and both Node checks. The preview used a test fixture for unavailable private annual replays. Its title scale is unverified. Keep the preview private and rerun with real replays before any release.
 
 ## Where KTC Redux's aging work stands · December 17, 2026
 

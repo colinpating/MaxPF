@@ -46,7 +46,17 @@ def check(folder,latest,prospect):
         f=b[(b.league==lg)&(b.draft_class==2027)]
         print(lg,len(c),'valued entries,',len(f),'rookies, top 12 overlap',
               len(f[(f.rank_par<=12)&(f.rank_before<=12)]))
-    if not new['full_features']:
+    if new.get('one_method'):
+        vets=pd.read_csv(folder/'veterans.csv')
+        assert not vets.duplicated(['league','player_id']).any()
+        for lg in ['sf','1qb']:
+            ref=pd.read_csv(K/'current'/('dynasty_title'+('_1qb' if lg=='1qb' else '')+'.csv'))
+            rows=vets[vets.league==lg]
+            assert set(rows.player_id)==set(ref.loc[ref.method=='one','player_id'])
+            annual=rows[[str(y) for y in range(2027,2032)]].to_numpy()
+            assert np.isfinite(annual).all() and (annual>=0).all()
+            np.testing.assert_allclose(annual@w, rows.estimate)
+    elif not new['full_features']:
         v=pd.read_csv(folder/'veteran_test.csv')
         v['age']=v.t-v.player_id.map(draft.season)+v.player_id.map(draft.age)
         v=v[v.age.notna()].copy()
