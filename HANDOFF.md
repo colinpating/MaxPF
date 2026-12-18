@@ -9,6 +9,9 @@ Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release ord
 ## Long-run adjustment · December 18, 2026
 
 [Matched study](fit/lifetime/longrun.md) on local `codex/longrun-adjust`. Keep five seasons everywhere. Years six through ten add relatively little to RBs, but boosting SF QBs overcorrected the gap. Pooled error tied and the calendar check hurt SF. Revisit with another complete ten-year window. No release, board or scoring changes.
+## Longer histories · December 18, 2026
+
+Local `codex/best-k-of-n`. [Tests and reproduction](fit/bestk/README.md). Keep live. The strongest early rule ignored current scoring after one to ten games. It ties overall, with worse receiver results and a fragile improvement for star backs. No release work pending.
 
 ## Horizon review · December 18, 2026
 

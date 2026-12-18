@@ -2,6 +2,10 @@
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
+## Longer histories · December 18
+
+Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The short-season rule ties overall. The star RB gain disappears without two careers and receiver error rises. Keep the live level.
+
 ## What is live
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
