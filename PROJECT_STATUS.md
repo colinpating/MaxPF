@@ -10,7 +10,7 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 
 ## Quarterback calibration · December 18
 
-Local `codex/qb-longrun`. [Plan](fit/lifetime/qb-plan.md) fixed. No live changes.
+Local `codex/qb-longrun`. [Results](fit/lifetime/qb-results.md) reject the combined adjustment. The early fit does not lower QB prices and SF five-season pool error rises. No live changes.
 
 ## Discounted long-run prices · December 18
 

@@ -41,6 +41,19 @@ def rebuild(folder):
             .values
         )
         assert tr.year.max() == 2012 and not tr.duplicated(["key", "h"]).any()
+        # Independent full-window diagnostic. No outcome after 2012 enters.
+        full = tr[(tr.t <= 2007) & (tr.pos == "QB")].copy()
+        assert full.groupby("key").size().eq(5).all()
+        full["v"] *= full.w
+        full["p"] *= full.w
+        total = full.groupby("key")[["p", "v"]].sum()
+        print(
+            lg,
+            "complete",
+            len(total),
+            total.p @ total.v / (total.p @ total.p),
+            total.v.sum() / total.p.sum(),
+        )
         rows[lg] = tr
     return rows
 
@@ -65,7 +78,9 @@ def choose(rows, mode):
         err = a.pop("err").values
         print(lg, len(a), np.sqrt(np.mean(err**2)), np.mean(err))
         metrics.append(
-            pd.DataFrame(dict(x=a.T @ err / (err @ err), y=(a**2).sum() / (err @ err)))
+            pd.DataFrame(
+                {"x": a.T @ err / (err @ err), "y": (a**2).sum() / (err @ err)}
+            )
         )
     loss = sum(metrics) / 2
     loss["strength"] = (-loss.x / loss.y).fillna(0).clip(0, 1)
@@ -77,7 +92,7 @@ def choose(rows, mode):
     for lg, tr in rows.items():
         m = recipes(tr)[best]
         rates[lg] = (1 + f * ((np.minimum(m, 1) if mode == "down" else m) - 1)).tolist()
-    return dict(recipe=best, strength=f, rates=rates, mode=mode)
+    return {"recipe": best, "strength": f, "rates": rates, "mode": mode}
 
 
 if __name__ == "__main__":

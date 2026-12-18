@@ -42,10 +42,9 @@ def recipes(a):
                 z = np.full((5, 4), slope, dtype=float)
                 for i, g in q.groupby(ix):
                     _, _, xy, den = totals(g)
-                    z[i, :] = (
-                        ratio(xy, den, prior, slope) if key == "horizon" else z[i, :]
-                    )
-                    if key == "size":
+                    if key == "horizon":
+                        z[i, :] = ratio(xy, den, prior, slope)
+                    else:
                         z[:, i] = ratio(xy, den, prior, slope)
                 result[f"{key}_{k}_{prior}"] = z
     return result
@@ -92,18 +91,7 @@ def select(folder):
                 pd.DataFrame(
                     {
                         "err": baseline - y[mask],
-                        **{
-                            k: (
-                                p
-                                * r[
-                                    np.arange(p.shape[1]),
-                                    np.searchsorted([0.5, 2, 5], p),
-                                ]
-                            )
-                            @ w
-                            - baseline
-                            for k, r in params.items()
-                        },
+                        **{k: adjust(p, r) @ w - baseline for k, r in params.items()},
                     }
                 )
             )
@@ -111,7 +99,10 @@ def select(folder):
         e = d.pop("err")
         metrics.append(
             pd.DataFrame(
-                dict(linear=d.T @ e.values / (e @ e), quadratic=(d**2).sum() / (e @ e))
+                {
+                    "linear": d.T @ e.values / (e @ e),
+                    "quadratic": (d**2).sum() / (e @ e),
+                }
             )
         )
         fit[lg] = year(2013)[0]
@@ -123,13 +114,13 @@ def select(folder):
     key = score.loss.idxmin()
     strength = float(score.loc[key, "fraction"])
     print(score.nsmallest(6, "loss"))
-    return dict(
-        recipe=key,
-        strength=strength,
-        rates={
+    return {
+        "recipe": key,
+        "strength": strength,
+        "rates": {
             lg: (1 + strength * np.minimum(0, fit[lg][key] - 1)).tolist() for lg in LG
         },
-    )
+    }
 
 
 def frozen(folder, lg, prod=False):

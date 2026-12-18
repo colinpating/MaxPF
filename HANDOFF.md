@@ -2,6 +2,10 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## QB calibration · December 18, 2026
+
+[Paired results](fit/lifetime/qb-results.md) on local `codex/qb-longrun`. Keep five-season pricing. The earlier rolling QB improvement does not transfer to the long-run test. No release work pending.
+
 ## Long-run adjustment · December 18, 2026
 
 [Matched study](fit/lifetime/longrun.md) on local `codex/longrun-adjust`. Keep five seasons everywhere. Years six through ten add relatively little to RBs, but boosting SF QBs overcorrected the gap. Pooled error tied and the calendar check hurt SF. Revisit with another complete ten-year window. No release, board or scoring changes.
