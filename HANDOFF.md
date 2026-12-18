@@ -2,6 +2,17 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Role retention · December 18, 2026
+
+Merged research branch `codex/role-retention` from `023c1a0`. [Results and reproduction](fit/retention/README.md) cover August information, both expert samples and two eras for xFP and role forecasts. No release changes. 63 tests and standalone lineup passed. Preserve the December 17 lock and January 6 scoring. Next compare completed-season results alone with roster updates from genuinely dated snapshots. Save team, injury, suspension and starter information as observed at the cutoff. Evaluate the December RB signal separately. Keep all source snapshots outside git. The expert archives supply no projected games.
+
+## Opportunity components · December 18, 2026
+
+Merged research branch `codex/opportunity-components` from `366438d`. [Research only](fit/opportunity/README.md). Keep the current model, December 17 lock and January 6 scoring. The early-selection grid was repeated after correcting TE premium. 57 tests plus standalone lineup passed. The 648-row lineup replay needs its original rows and scoring code. Raw season PAR is a proxy. See the role follow-up above for RB carry share. The external comparisons have months of extra information. Keep their source tables out of git.
+## Remaining accuracy · December 18, 2026
+
+Merged research branch `codex/gains-level` from `366438d`. The [replay at b064ce6](fit/gains/README.md) and published-weight sensitivity support keeping scoring unchanged. 51 checks and standalone lineup passed. The original regression rows for the reported Week 14 gap were unavailable. Use paired residuals if later available. Preserve the separate December 17 lock and January 6 scoring. No engine, page or export update. The private companion study records pick exposure.
+
 ## Rookie simulator · Dec 13, 2026
 
 - [MaxPF #13](https://github.com/colinpating/MaxPF/pull/13), branch `codex/rookie-draft-consistency`, tested engine `0f27ebf`. One draft rule feeds the pick report and next-season rosters. Conditional trade-back odds and separate rookie bye draws are included.
