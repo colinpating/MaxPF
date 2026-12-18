@@ -1,0 +1,17 @@
+# Long-run factor test · frozen before fitting
+
+Keep the five annual prices and 8% discount unchanged. Primary outcome is the sum of the first ten discounted replay additions, including negative contributions and zero for absences. Report the first five on exactly the same rows. Positive signed bias means too high.
+
+## Method and selection
+
+Use one function of league, position and age entering the first priced season for every player. Apply it to rookies before averaging them into picks. Pool earlier veteran Week 14 states from base 2001 on and earlier eligible rookies from 2008 on. Remove all of the subject's history from each ratio. The empirical factor is the ratio of sums of actual ten to actual five, avoiding division by individual zeros. Test position and position by age (bands or local smoothing one, two or four years wide). Shrink the position ratio toward the league ratio and the local ratio toward the position ratio with 0, 50, 200 or 800 discounted five-year value points of prior weight. Require positive denominators and fall back to the parent for empty cells. Test the literal ratio and a relative version divided by the same league-wide ratio to isolate redistribution from inflation. No manual RB or QB override.
+
+Freeze one recipe across formats minimizing the mean of validation MSE divided by live MSE for each league and source. Development uses the merged Week 14 forecasts for bases 2009–12 and nested whole-class-out rookie prices for 2008–11. For each validation year learn the ratio from earlier starts alone. Exclude the 2012 incoming players from 2012 veteran development. Keep the best of each structural family for comparison. Independently repeat selection on older Week 14 bases 2006–08 only, before a secondary confirmation on bases 2009–10 and classes 2010–11. The second test is part of primary development. Do not use it as independent replication of primary confirmation.
+
+## Decision
+
+Main confirmation uses 2013–15 veteran bases and the merged blocked 2012–16 rookie test. Fit ratios on earlier veteran bases through 2012 (exclude 2012 entrants) and 2008–11 rookies. Also run the calendar check with earlier-class rookie forecasts and only ten-season labels finalized before the date. These early dates allow veteran history only. Do not estimate any missing outcomes. Cohort splits have overlapping calendars and earlier studies reused the test cohorts. Treat small differences cautiously.
+
+Pair by player and resample whole bases or draft classes, using exact percentile 95% changes in RMSE. For prospects also show 10,000 resamples of players in round groups. The whole-class range governs. Pool starts 2014–16, one unit per veteran, rookie or slot, 48 slots and 4,000 matched draws per class. Match rookie and veteran peers at the mean of the two predicted prices within one point or 25% of the rookie midpoint. Score accuracy and signed gap on identical pairs, averaging peers first. Use the same procedures as the merged horizon comparison.
+
+Recommend adoption only with no whole-year loss for veterans or rookies in either league (lower bound above zero is a loss) and a reduction of RB tilt on ten-year outcomes. Measure tilt by the absolute RB minus WR and RB minus QB bias gaps on aligned players together in each league, excluding slots with no fixed position. Show signed changes separately by source as well. Inspect calendar robustness, fairness and the five-season cost. A tie on error favors the truer target when the tilt improves.
