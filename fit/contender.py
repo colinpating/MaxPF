@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEVELS = {'superflex': dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075),
+LEVELS = {'superflex': dict(QB=13.43071621, RB=7.84349131, WR=8.28816864, TE=7.73679126),
           '1qb': dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325)}
 GROUPS = ([0, 4, 10, 11, 12], ['1-4', '5-10', '11', '12'])
 CL = None

@@ -3,17 +3,15 @@
 
     title odds (percentage points) = 100 x k x (v / 100) ^ g,   v = season points above the curve's level x games, >= 0
 
-It rises faster than points for big seasons (g about 1.7). On the replays a straight line (0.0712 per 100 points in
-Super Dynasty) fits the middle but undervalues seasons worth 12 or more points of title odds by a fifth to a third, and
-gives nothing to the near-replacement seasons that still help a team now and then. Ranges from resampling the
-replays: Super Dynasty g 1.48-2.06, Die Nasty 1.54-2.26.
+The optional SF sensitivity uses the 1.00 replay in superflex_levels.json.
+The default player and pick paths use linear rates.
 """
 import numpy as np
 import pandas as pd
 
 CURVE = {
-    'sf': dict(k=0.034898163849550745, g=1.7152122792902063,
-               LV=dict(QB=11.269263194583703, RB=5.520405770307528, WR=6.32812455654035, TE=5.580071295677071)),
+    'sf': dict(k=0.04704420627904999, g=1.5502546335933467,
+               LV=dict(QB=12.823963833380983, RB=6.948220523201832, WR=7.299791450550725, TE=6.670786636565853)),
     '1qb': dict(k=0.04228040699798675, g=1.7712366606552856,
                 LV=dict(QB=15.239603314541082, RB=6.370931137209225, WR=7.0314308777707595, TE=5.088825191395005)),
 }

@@ -19,7 +19,7 @@ the best undrafted player at his position), and we record what that team gains: 
 95% ranges from refitting on whole seasons drawn with replacement.
 
 usage: python3 -I fit/calibrate_levels.py <nflverse_data_dir> <sleeper_dir> <league.json> <out_prefix> [drafts] [schedules]
-league.json: {"name": ..., "teams": 12, "slots": ["QB", "RB", ...], "playoff_teams": 6, "te_bonus": 0.75, "ppr": 0.5,
+league.json: {"name": ..., "teams": 12, "slots": ["QB", "RB", ...], "playoff_teams": 6, "te_bonus": 0.5, "ppr": 0.5,
               "rosters": [{"QB": 3, "RB": 9, "WR": 10, "TE": 4}, ...]}   (one per real team; see tools/publish.py)
 """
 import json

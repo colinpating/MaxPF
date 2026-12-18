@@ -118,7 +118,7 @@ O = recal.discount(O0)
 O['p1'] = O0.t2027                                         # next season, recalibrated, the page's unit
 
 # KTC that day and a year later
-tep = 1 if LGA == 'sf' else 0
+tep = 0  # standard SF and 1QB
 
 
 def ktc(path):

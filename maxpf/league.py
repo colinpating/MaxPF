@@ -153,6 +153,18 @@ def line_games(client, season, totals, check):
     return count if gp > 0 and line >= 0.7 * gp else None
 
 
+def super_dynasty(league):
+    return league.get('name') == 'Super Dynasty' and 'SUPER_FLEX' in (league.get('roster_positions') or [])
+
+
+def forecast_scoring(league):
+    """Use Super Dynasty's long-term catch rule throughout the model. Keep banked Sleeper results."""
+    scoring = league.get('scoring_settings') or {}
+    if super_dynasty(league):
+        return dict(scoring, rec=0.5, bonus_rec_te=0.5)
+    return scoring
+
+
 def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None, fetch_bytes=None, now=None):
     """fetch_csv() -> NFL games CSV text and fetch_bytes(url) -> bytes replace the downloads in tests; now (UTC) says
     which of a week under way's games are final (default: the clock)."""
@@ -166,7 +178,16 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     slots = parse_slots(league.get('roster_positions') or [])
     if slots.unsupported:
         notes.append(f"Slots this tool can't fill are left empty: {', '.join(sorted(set(slots.unsupported)))}.")
-    scoring = league.get('scoring_settings') or {}
+    scoring = forecast_scoring(league)
+
+    use_te_rule = super_dynasty(league)
+
+    def points(stats, pos):
+        # Some weekly projections omit the position-specific copy of receptions.
+        if use_te_rule and pos == 'TE' and stats and 'rec' in stats:
+            stats = dict(stats, bonus_rec_te=stats['rec'])
+        return sc.league_points(stats, scoring)
+
     pws = int(st.get('playoff_week_start') or 15)
     reg_end = pws - 1
     start_week = int(st.get('start_week') or 1)
@@ -226,7 +247,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         pos, _, _, _ = player_info(pid, db)
         g = past_games(1, pid, pos, x)
         if pos in CORE and g >= 4:
-            rows.append((pos, sc.league_points(x, scoring) / g))
+            rows.append((pos, points(x, pos) / g))
     pm = pd.DataFrame(rows, columns=['pos', 'ppg'])
     for pos in CORE:
         v = pm[pm.pos == pos].ppg.nlargest(pool_n[pos])
@@ -301,7 +322,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
             for pid, pj in (client.week_projections(S, last + 1) or {}).items():   # not `st`: that holds the league's settings
                 if isinstance(pj, dict):
                     pj = pj.get('stats', pj)
-                    proj_next[pid] = sc.league_points(pj, scoring)
+                    proj_next[pid] = points(pj, player_info(pid, db)[0])
                     proj_att[pid] = float(pj.get('pass_att') or 0.0)
                     proj_half[pid] = sc.league_points(pj, HALF_PRE)
         except Exception as e:
@@ -330,7 +351,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         for j in (1, 2, 3):
             x = (past[j] or {}).get(pid)
             g = past_games(j, pid, pos, x)
-            hist.append((sc.league_points(x, scoring) / g, g) if g > 0 else (0.0, 0.0))
+            hist.append((points(x, pos) / g, g) if g > 0 else (0.0, 0.0))
         gsis = match(pid, p)
         W = model.history_weight(pos, hist)
         rookie = pos in model.CORE and W == 0 and (yexp or 0) == 0
@@ -345,7 +366,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                 continue
             x = (weekly.get(w) or {}).get(pid)
             if played(x, pos):
-                gw[w] = sc.league_points(x, scoring)
+                gw[w] = points(x, pos)
         if pos in SOLO and not gw and pid in solo_pts:
             gw = dict(solo_pts[pid])
         games = [(w, gw[w], gw[w] - luck_w[(gsis, w)] if use_x and gsis and (gsis, w) in luck_w else None) for w in sorted(gw)]
@@ -521,7 +542,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         for pid, x in (weekly.get(w) or {}).items():
             if played(x, player_info(pid, db)[0]):
                 a = now.setdefault(pid, [0.0, 0])
-                a[0] += sc.league_points(x, scoring); a[1] += 1
+                a[0] += points(x, player_info(pid, db)[0]); a[1] += 1
     M_now = {}
     for pos in CORE:
         v = sorted([t / g for pid, (t, g) in now.items() if g >= 4 and player_info(pid, db)[0] == pos], reverse=True)[:pool_n[pos]]
@@ -539,7 +560,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
         for j in (1, 2):
             x = (past[j] or {}).get(pid)
             gg = past_games(j, pid, pos, x)
-            hist_next.append((sc.league_points(x, scoring) / gg, gg) if gg > 0 else (0.0, 0.0))
+            hist_next.append((points(x, pos) / gg, gg) if gg > 0 else (0.0, 0.0))
         age = age_at(p, S + 1)
         lv, _ = model.preseason_level(pos, hist_next, age, M_now[pos], (p.get('years_exp') or 0) + 1)
         fa[pos].append(lv)
