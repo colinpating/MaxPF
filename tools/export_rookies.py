@@ -7,8 +7,9 @@ the player and his projected NFL pick (consensus rank); his dynasty value by for
 the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m fields for backs, receivers and TEs,
 and each league's value for QBs), falling back to the snapshot's value; and the title odds each adds to an average
 team over his first five seasons, each after the first counting 8% less (the model's target since Dec 7, 2026; his
-first three before), by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_ fields). The
-values are over the same five seasons.
+first three before), by league (title_sf, title_1qb and title_tep_* with the TE premium). The
+draft values are over the same five seasons. With the PAR export, trade_sf and trade_1qb are the league-specific
+trade forecasts. Keep title_* on the original model for the simulated manager's draft order.
 
 Also writes rookies_<year>_consensus_sources.csv next to <out_csv>: the published rookie rankings and mocks behind
 everyone else's draft order, one row per player per list, from the prospect model's boards/dynasty_mocks_<year>.json
@@ -18,22 +19,34 @@ tools/consensus_board.py give the same order). Names are written after the model
 usage: python3 -I tools/export_rookies.py <prospect_model_dir> <year> <out_csv>
 """
 import glob, json, os, sys
+import numpy as np
 import pandas as pd
 
 SRC, YEAR, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+par = os.path.exists(os.path.join(SRC, 'boards', 'trade_par.json')) and int(YEAR) >= 2027
 rows = []
 for pos in ('qb', 'rb', 'wr', 'te'):
     files = sorted(glob.glob(os.path.join(SRC, 'forecasts', YEAR, f'{pos}_*.csv')),
                    key=lambda f: (os.path.basename(f).split('_')[1][:10], int((os.path.splitext(f)[0].split('_') + ['1'])[2])
                                   if len(os.path.splitext(os.path.basename(f))[0].split('_')) > 2 else 1))
     if not files:
+        if par:
+            raise ValueError(f"Missing {pos} board for {YEAR}")
         continue
     f = files[-1]
     d = pd.read_csv(f)
     op = os.path.join(SRC, 'outputs', f'{pos}_players.json')
     o = pd.DataFrame(json.load(open(op))['rows']) if os.path.exists(op) else pd.DataFrame(columns=['player', 'draft_class'])
-    o = o[o.draft_class == int(YEAR)].drop_duplicates('player').set_index('player')
+    o = o[o.draft_class == int(YEAR)]
+    if par and (o.player.duplicated().any() or d.player.duplicated().any() or set(o.player) != set(d.player)):
+        raise ValueError(f'PAR board does not match the {pos} {YEAR} snapshot')
+    o = o.drop_duplicates('player').set_index('player')
     g = lambda name, col, default: float(o.at[name, col]) if name in o.index and col in o and pd.notna(o.at[name, col]) else default
+    # A partial prospect refresh would mix pricing methods across positions. Keep archived boards readable.
+    if par:
+        required = ['par_superflex', 'par_1qb', 'title_tep_superflex' if pos == 'te' else 'title_superflex', 'title_1qb']
+        if o.reindex(columns=required).isna().any().any():
+            raise ValueError(f'Incomplete PAR export for {pos} {YEAR}. Rebuild the prospect outputs first.')
     for r in d.itertuples():
         v0 = float(r.model_value3)
         v = g(r.player, 'capcar_value3_m', v0) if pos != 'qb' else v0
@@ -53,6 +66,19 @@ for pos in ('qb', 'rb', 'wr', 'te'):
                      'title_tep_1qb': g(r.player, 'title_tep_1qb' if pos == 'te' else 'title_1qb', float('nan')),
                      'source': os.path.basename(f)})
 out = pd.DataFrame(rows).sort_values('value_sf', ascending=False)
+if par:
+    # Redux prices include the SF TE scoring change. The manager still drafts by the previous
+    # measured-level curve. Reproduce its rounding so consensus breaks exactly the same ties.
+    out['trade_sf'] = out.title_tep_sf
+    out['trade_1qb'] = out.title_1qb
+    curves = json.load(open(os.path.join(SRC, 'boards', 'title_odds.json')))
+    for fmt, league in [('sf', 'superflex'), ('1qb', '1qb')]:
+        c = curves[league]
+        for prefix in ('', 'tep_'):
+            v = out['value_' + fmt]
+            if prefix:
+                v = v.where(out.pos != 'TE', out.value_tep)
+            out['title_' + prefix + fmt] = np.round(c['c'] + c['a'] * (np.maximum(0., v) / 100) ** c['g'], 4)
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 out.to_csv(OUT, index=False)
 print(f'{len(out)} prospects from', sorted(set(out.source)))

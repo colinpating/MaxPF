@@ -15,7 +15,40 @@ but no time discount yet. The `old_t*`, Marcel and boosted columns describe the 
 `recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
 for comparison and roster totals. The roster JSON already contains discounted values.
 The trade box reports lineup value points. MaxPF's simulated title percentages appear separately.
-The 2027 pick and recent prospect estimates keep their own five-season calibration.
+The local December 18 candidate changes the prospect trade estimates as described below.
+
+## Rookie trade prices on veteran PAR
+
+Ready for review on `codex/prospect-par` from `aef9545`. Keep the Dec 17 locks and the Jan 6 scoring job intact.
+
+The prospect export fits the four position models with the veteran scoring rules, with positive seasonal points above replacement (PAR), the SF premium change in 2028, the same annual small-season adjustment and 8% discount. It calibrates one slope per league on rookie forecasts against replay value, 6.756 SF / 8.544 1QB per 100 PAR before the adjustment. The literal veteran rates underpriced rookie forecasts by 0.400 / 0.252 points. The prior nonlinear curves paid 9.279 / 9.274 at 100 points on a substantially higher replacement threshold.
+
+`tools/export_rookies.py` writes trade estimates as fractions in `trade_sf` (including SF TE scoring) and `trade_1qb`. The manager's draft estimates in `title_*` still use the earlier curve at the measured fantasy values. The 87-player board preserves every existing field. The weekly refresh also reads the prospect source’s league title fields for the historical pick response and 164 recent prospects. Refresh the public board and the source together. In `pick_values.py` multiply by 100 once, allocate over career years at fixed discounted total, then use the page’s discount. Simulate NFL slots and manager choices with the original draws. Historical estimates for the 19 missing prospects and generic 2028 picks stay on their earlier calibration. Recent players with fewer than four games still use the historical career shares for years 2–6 or 3–7. Do not add a second small-season adjustment.
+
+|2027 simulated rookie slot|Super Dynasty|Die Nasty|
+|---|---|---|
+|1.01|17.18 → 16.98|18.80 → 17.91|
+|1.06|6.56 → 7.37|5.25 → 6.22|
+|1.12|4.91 → 5.42|3.23 → 3.78|
+|2.06|3.66 → 3.90|2.27 → 2.63|
+|Round 1 mean|7.68 → 8.26|6.87 → 7.50|
+
+These are discounted slot values using the distribution after the NFL draft, before rounding for display. KTC tiers average four spots. Traded picks depend on their original team’s distribution. See [summary](current/summary.txt) for the largest changes among rostered rookies.
+
+### Evidence and scope
+
+The preselected loss was five-season RMSE against 100 times replay title odds added, including negative outcomes, over 531 players in seven complete 2015–21 draft classes. Exclude the test class throughout the prospect fit and price calibration. The old baseline refits its original curve and measured-value conversion. Use actual NFL slots for this retrospective test. It does not test pre-draft slot forecasts. Paired 95% changes from 10,000 resamples within rounds 1 / 2–3 / 4–7 and by whole class follow. Treat both as ties on the class range.
+
+|League|RMSE old → new|Bias|Within rounds|Whole classes|
+|---|---|---|---|---|
+|SF|5.685 → 5.582|+0.063 → +0.039|−0.285 to +0.046|−0.246 to +0.037|
+|1QB|5.740 → 5.531|+0.047 → +0.138|−0.698 to +0.097|−0.624 to +0.061|
+
+Five of seven SF classes and four of seven 1QB classes improved. Without 2018 the gains fall to 0.045 and 0.010. Among 4,055 Week 14 veteran forecasts over the same five replay seasons per class, mean bias was +0.286 and +0.254. Against similar-priced veterans, the same 529 rookies in each league picked the more valuable side 51.28% → 52.01% SF and 50.13% → 52.35% 1QB. Average across peers first. Using a post-draft order proxy with individual simulated outcomes the corresponding slot results were 51.88% → 52.41% and 51.16% → 52.59%, both uncertain. The recent few-games group still ran high in an NFL roster proxy. See the prospect study for complete methods and calibration.
+
+Changing the manager’s own picks is a separate decision. In a secondary replay with one model manager among 11 consensus managers, 4,000 paired four-round drafts per class and a common order proxy, SF first-round return per selection fell 14.52 → 13.17 (whole-class change −2.72 to −0.09). This test used later consensus patterns to reconstruct drafts. Keep draft preferences as they are. New trade prices alone left every selection unchanged in 4,000 matched drafts per league on the 2027 board.
+
+The full Week 14 run on cached inputs matched the baseline rerun's veteran files. For this review copy use the checked-in Dec 17 veteran tables and KTC comparisons, to isolate the change from annual differences up to 0.02 on a fresh run. With the previous prospect inputs those tables reproduce the original roster JSON byte for byte. With the new inputs only recent prospects, 2027 picks and their tiers or ordering change. The Phoenix build date is Dec 17. The simulation remains Dec 16.
 
 ## The unit in the earlier model
 

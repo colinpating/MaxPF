@@ -2,6 +2,12 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Trade PAR · December 18, 2026
+
+Local `codex/prospect-par`. [Pricing, evidence and limits](fit/ktc/README.md#rookie-trade-prices-on-veteran-par). Prospect exports first, this branch second, matching hub branch last. Rebuild on current inputs before publication. Do not run a new simulation against a partial update. Keep the closed Dec 17 forecasts and Jan 6 scorer unchanged.
+
+Both formats passed prices, consensus, the 49 engine tests, lineup check, Node trades and 390/1280 previews. The matched snapshot uses checked-in veterans. On [draft #27](https://github.com/colinpating/MaxPF/pull/27) retain the dynamic board paths in `pick_values.py` and year placeholders in `page/template.html` while applying the new price reader and explanation. The offline Week 14 scratch integration matched all 11 full-build outputs. The final split between manager and trade prices rechecked identically on #27. Keep the historical fallback until a new class has a matched board. Recalibrate the prospect rates separately when complete outcomes advance.
+
 ## Role retention · December 18, 2026
 
 Merged research branch `codex/role-retention` from `023c1a0`. [Results and reproduction](fit/retention/README.md) cover August information, both expert samples and two eras for xFP and role forecasts. No release changes. 63 tests and standalone lineup passed. Preserve the December 17 lock and January 6 scoring. Next compare completed-season results alone with roster updates from genuinely dated snapshots. Save team, injury, suspension and starter information as observed at the cutoff. Evaluate the December RB signal separately. Keep all source snapshots outside git. The expert archives supply no projected games.

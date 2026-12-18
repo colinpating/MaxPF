@@ -29,6 +29,19 @@ def boards():
 
 
 class TestRookieDraft(TestCase):
+    def test_trade_repricing_keeps_the_simulated_managers_draft_order(self):
+        board, own = boards()
+        slot = np.random.default_rng(18).random((50, 4)).argsort(axis=1)
+        for sf in (True, False):
+            league_settings = league()
+            league_settings.format = dict(superflex=sf, tep=sf)
+            changed = own.assign(trade_sf=1 - own.title_tep_sf, trade_1qb=1 - own.title_1qb)
+            draws = [ns.RookieDraft(league_settings, slot, board, m, 0, np.random.default_rng(18))
+                     for m in (own, changed)]
+            np.testing.assert_array_equal(draws[0].titles, draws[1].titles)
+            np.testing.assert_array_equal([who for *_, who, taken in draws[0].picks()],
+                                          [who for *_, who, taken in draws[1].picks()])
+
     def test_report_and_projected_roster_agree_by_format_on_a_traded_pick(self):
         L = league()
         L.picks[2027, 1, 0] = 2
