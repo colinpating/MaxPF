@@ -10,7 +10,7 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 
 ## Discounted long-run prices · December 18
 
-Local `codex/longrun-adjust` from `561281f`. [Evaluation plan](fit/lifetime/longrun-plan.md) frozen before selecting a multiplier. No live changes.
+Local `codex/longrun-adjust` from `561281f`. [Evaluation plan](fit/lifetime/longrun-plan.md) selected a smoothed position and age multiplier relative to the league. Confirmation pending. No live changes.
 
 ## Horizon review · December 18
 
