@@ -4,9 +4,9 @@ Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release ord
 
 ## Prospect pricing · December 18, 2026
 
-[Joint pricing and draft test](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Keep both uses on the current prospect basis. The local `codex/prospect-par` branch now differs from master only in research notes. No changes needed in draft #27 or the hub. Keep Dec 17 lock and Jan 6 scoring untouched.
+Local `codex/prospect-par`. [Joint annual PAR test](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Source exports first, engine second, hub last after approval. Rerun on fresh inputs before publishing. The saved Dec 16 simulation reflects the older board. The new ranking takes effect on the next simulation. Do not splice in new draft choices or relabel old odds. The planned release is separate from locked scoring.
 
-The restored 2027 export, recent class import and pick values match the checked-in files byte for byte. Both consensus handoffs, 48 tests, lineup check, Node trades and local previews at 390 and 1280 passed.
+Both consensus orders, import totals, 51 tests, lineup check, Node trades and local 390 and 1280 previews passed. A scratch Week 14 integration with rollover #27 reproduced pick prices, recent imports and roster JSON byte for byte. Resolve the template text using rollover's year placeholders. Retain its dynamic board paths, eligibility and fallback checks. Carry the annual handoff into all three scripts. The branch retains master's date logic until that integration.
 
 ## Role retention · December 18, 2026
 

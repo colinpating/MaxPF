@@ -1,6 +1,6 @@
 # MaxPF project status
 
-Checked December 18, 2026. **Week 14 is final. Keep current prospect prices for trades and drafts.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
+Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is local for review.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
 ## What is live
 
@@ -10,7 +10,7 @@ Checked December 18, 2026. **Week 14 is final. Keep current prospect prices for 
 
 ## Prospect pricing · December 18
 
-[One price for both uses](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) on local `codex/prospect-par` from `aef9545`. The position refit tied on trade RMSE but hurt four-round 1QB drafts. Withdraw the split proposal. No publication, schedule or rollover changes. Revisit with the complete 2022 class.
+[Annual PAR for drafts and trades](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) on local `codex/prospect-par` from `aef9545`. The proposal uses the same rookie price for both decisions. Price and draft changes tie on whole classes. Earlier SF losses depend on a few selections. No release. Coordinate prospect source, engine, then matching hub copies. Preserve the Dec 17 lock, Jan 6 evaluation and rollover #27.
 
 ## Local accuracy study · December 18
 

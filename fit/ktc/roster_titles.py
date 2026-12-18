@@ -24,8 +24,7 @@ team's projected 2027 rank, as a line under the trade, and leaves the headline i
 
 Rookies of the 2025 and 2026 classes with fewer than 4 NFL games take the prospect model's projection instead
 (prospect_recent.py, rookie_shares.py; Nov 30, 2026, Colin: "fix Mendoza and rookie problems"): its title odds over
-their first five seasons, each after the first counting 8% less (three until Dec 7, 2026), spread over 2027-31 the way
-past draftees' careers went at their position. From 4 games on,
+their remaining forecast seasons, with historical shares for years six and seven. From 4 games on,
 their NFL play: blending the prospect model in after that, fading as games pile up, was tested held out and didn't help
 (see README).
 
@@ -48,6 +47,7 @@ sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 import boosted
 import nflweek
 import recal
+from prospect_years import annual_prices, future
 from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
 
 MIN_GAMES = 4
@@ -117,10 +117,11 @@ def league_trades(L, rows):
     return out
 
 
-# rookies with fewer than 4 NFL games: the prospect model's title odds over their first five seasons (each after the first
-# counting 8% less), spread over 2027-31 by how past draftees' careers went at their position (rookie_shares.py), each
-# season then discounted like everyone's
+# Use the remaining career years of the model forecast and historical shares for years six and seven.
 PROSPECTS = pd.read_csv(os.environ.get('PROSPECTS_FILE') or '/home/claude/maxpf/fit/ktc/current/prospect_recent.csv')   # refresh.sh's (the first: prospect_recent_2026-11-30.csv)
+for _fmt in ('sf', '1qb'):
+    if len(PROSPECTS):
+        annual_prices(PROSPECTS, _fmt, PROSPECTS['title_' + _fmt])
 PROSPECTS['key'] = PROSPECTS.player.map(lambda v: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(v).lower())).strip())
 SHARES = {k: json.load(open(f'/home/claude/maxpf/fit/ktc/rookie_shares_{k}.json'))['shares'] for k in ('sf', '1qb')}
 
@@ -134,8 +135,7 @@ def prospect_value(name, pos, key, yrs):
     w = recal.weights([c[1:] for c in yrs])
     t = []
     for c, wt in zip(yrs, w):
-        s = int(c[1:]) - int(r.draft_class) + 1            # his NFL season number in that year
-        t.append(round(float(r['title_' + key]) * (sh[s - 1] if 1 <= s <= len(sh) else 0.0) * wt, 2))
+        t.append(round(future(r, key, int(c[1:]), sh) * wt, 2))
     return {'t': t, 't5': round(sum(t), 1), 'src': 'prospect', 'pick': None if pd.isna(r.pick) else int(r.pick), 'cls': int(r.draft_class)}
 
 
