@@ -1,4 +1,4 @@
-"""KTC (crowdsourced dynasty values, .5 PPR) against projected title odds over the next seasons in Colin's two leagues:
+"""KTC (crowdsourced dynasty values, .5 PPR) against projected value points over the next seasons in Colin's two leagues:
 Super Dynasty on KTC's standard superflex values, Die Nasty on its 1QB values. Veteran value points come
 from one_method.py, including the adjustment for small seasons. recal.apply preserves
 those rows and recal.discount applies the 8% annual discount.
@@ -8,16 +8,16 @@ ktc_2026-11-30.csv; until Nov 30, 2026 only the top 47 superflex players a page 
 
 Both comparisons use unmodified KTC prices. The optional --tep flag reproduces historical comparisons.
 
-What KTC pays: KTC's value against title odds isn't a straight line. Through every veteran KTC lists, it rises fastest
-at the bottom (a player with 1 point of title odds is already worth about 2,600 in superflex, 3,600 in 1QB) and keeps
-rising more slowly to the top; against the square root of title odds it is close to straight. pays() fits it there:
-a local straight-line fit at each point through the quarter of the veterans nearest in title odds (lowess, tricube
-weights), then made to only rise (isotonic). A player's gap is his KTC value minus the curve at his title odds.
+What KTC pays: KTC's value against value points isn't a straight line. Through every veteran KTC lists, it rises fastest
+at the bottom (many inexpensive players have nonzero market prices) and keeps
+rising more slowly to the top; against the square root of value points it is close to straight. pays() fits it there:
+a local straight-line fit at each point through the quarter of the veterans nearest in value points (lowess, tricube
+weights), then made to only rise (isotonic). A player's gap is his KTC value minus the curve at his value points.
 Rookies of the 2026 class (KTC marks them) and players with fewer than 4 games over 2025-26 stay out of the fit.
 
 usage: python3 compare_ktc.py [--league sf|1qb] [--tep 1|0]   (run where dynasty_title*.csv and dynasty_title_check*.csv are)
 Outputs: ktc_vs_dynasty_title_tep.csv (optional sensitivity), ktc_vs_dynasty_title.csv (Super Dynasty),
-ktc_vs_dynasty_title_1qb.csv (Die Nasty): every veteran in the fit, with his title odds, KTC value and gap.
+ktc_vs_dynasty_title_1qb.csv (Die Nasty): every veteran in the fit, with his value points, KTC value and gap.
 """
 import argparse
 import re
@@ -64,8 +64,8 @@ def load_ktc(league, tep=0):
 
 
 def pays(x, y, frac=FRAC, n=81):
-    """What KTC pays at each level of title odds: lowess in the square root of title odds, made to only rise.
-    Returns the curve on a grid of title odds (gx, gy); at() reads it."""
+    """What KTC pays at each level of value points: lowess in the square root of value points, made to only rise.
+    Returns the curve on a grid of value points (gx, gy); at() reads it."""
     from sklearn.isotonic import IsotonicRegression
     u = np.sqrt(np.asarray(x, float)); y = np.asarray(y, float)
     gu = np.linspace(0, u.max(), n)
@@ -80,7 +80,7 @@ def pays(x, y, frac=FRAC, n=81):
 
 
 def at(curve, x):
-    """The curve at title odds x (straight between grid points in the square root of title odds; flat past its ends)."""
+    """The curve at value points x (straight between grid points in the square root of value points; flat past its ends)."""
     gx, gy = curve
     return np.interp(np.sqrt(np.clip(np.asarray(x, float), 0, None)), np.sqrt(gx), gy)
 
@@ -122,14 +122,14 @@ def main():
     r = V.ktc - V.fair
     tss = ((V.ktc - V.ktc.mean()) ** 2).sum()
     b1 = np.polyfit(V.title5, V.ktc, 1); r1 = V.ktc - np.polyval(b1, V.title5)
-    print(f'what KTC pays (lowess on the square root of title odds): R2 {1 - (r @ r) / tss:.3f}, rank correlation '
+    print(f'what KTC pays (lowess on the square root of value points): R2 {1 - (r @ r) / tss:.3f}, rank correlation '
           f'{V.title5.corr(V.ktc, method="spearman"):.3f}; a straight line would be {b1[1]:.0f} + {b1[0]:.0f} a point, R2 {1 - (r1 @ r1) / tss:.3f}')
-    print('the curve at 0, 0.5, 1, 2, 5, 10, 15, 20 title odds:', np.round(at(curve, [0, 0.5, 1, 2, 5, 10, 15, 20])).astype(int).tolist())
+    print('the curve at 0, 0.5, 1, 2, 5, 10, 15, 20 value points:', np.round(at(curve, [0, 0.5, 1, 2, 5, 10, 15, 20])).astype(int).tolist())
     print('mean gap by position:', V.groupby('pos').gap.agg(['size', 'mean', 'median']).round(0).to_string().replace('\n', ' | '))
     V['ageb'] = pd.cut(V.age, [0, 24, 27, 30, 50], labels=['<24', '24-27', '27-30', '30+'])
     print('mean gap by age:', V.groupby('ageb', observed=True).gap.agg(['size', 'mean']).round(0).to_string().replace('\n', ' | '))
     cols = ['name', 'pos', 'age', 'ktc', 'title5', 'fair', 'gap']
-    print('KTC furthest above the curve (dearest for their title odds):'); print(V.sort_values('gap', ascending=False).head(12)[cols].round(1).to_string(index=False))
+    print('KTC furthest above the curve (dearest for their value points):'); print(V.sort_values('gap', ascending=False).head(12)[cols].round(1).to_string(index=False))
     print('KTC furthest below the curve (cheapest):'); print(V.sort_values('gap').head(12)[cols].round(1).to_string(index=False))
     out = 'ktc_vs_dynasty_title' + ('_1qb' if a.league == '1qb' else ('_tep' if tep else '')) + '.csv'
     V.drop(columns=['ageb']).to_csv(out, index=False)
@@ -143,7 +143,7 @@ def main():
         x = U[yrs].values @ recal.weights([c[1:] for c in yrs], rate)
         rr = U.ktc - at(pays(x, U.ktc), x)
         fit.append((rate, 1 - (rr @ rr) / ((U.ktc - U.ktc.mean()) ** 2).sum(), pd.Series(x).corr(U.ktc, method='spearman')))
-    print('KTC against five-season title odds at each discount rate (veterans, curve R2 and rank correlation):',
+    print('KTC against five-season value points at each discount rate (veterans, curve R2 and rank correlation):',
           '; '.join(f'{r:.0%}: {s:.3f}, {c:.3f}' for r, s, c in fit))
 
 

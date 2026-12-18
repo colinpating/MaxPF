@@ -1,4 +1,4 @@
-# Title odds over the next five seasons: KTC, rosters, picks and trades (Nov 29-30, 2026)
+# Value over the next five seasons in KTC, rosters, picks and trades (Nov 29-30, 2026)
 
 Colin asked whether KeepTradeCut reflects positional differences, then for every rostered player and pick valued in
 the same unit on a page for checking trades. Since Dec 1 the page is called KTC Redux (Colin: "Can we also add trade check to the
@@ -24,12 +24,12 @@ The trade box reports lineup value points. MaxPF's simulated title percentages a
 
 ## One price for trades and the rookie draft
 
-December 18 local proposal. The same prospect title forecasts drive the manager's picks and Redux. The other managers still follow consensus. The order of the prospective draft changes on the next run. No separate trade fields. The dated hub simulation remains the December 16 run.
+The [money-weighted proposal](../money/README.md) uses expected payout at the two league settings. One point equals $37. Each league has its own annual PAR rate for veterans and a separate rate calibrated across rookies. Both groups share replacement levels and small-season adjustments. The manager’s picks use the same five-season prices as Redux. Other teams follow consensus. Actual title probabilities on the page still come from MaxPF.
 
-The prospect model fits each career year on the existing draft inputs. It uses the veteran replacement levels, calendar, small-season adjustment and 8% discount. A shared rookie rate in each league matches the total predicted title return on the other classes after annual adjustments. These are 6.812 / 8.210 per 100 PAR on all seven classes. Applying the veteran coefficients directly led to substantial underpricing (bias −.395 / −.250). SF tight ends switch from 1.25 to 1.00 in 2028. The two simulated formats have full annual forecasts.
-
-- For Super Dynasty (1.00 per TE catch) use `title_tep_sf`, for 1QB without premium use `title_1qb`. In the board CSV those are discounted five-year probabilities. Recent-class totals in `prospect_recent.csv` are in percentage points. Both files carry undiscounted annual percentage points in `title_points_{sf,1qb}_{1..5}`. Check the weighted sum before use.
+- Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are five-year discounted payouts divided by $3,700. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
 - `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Recent players with fewer than four games take only the forecast seasons still ahead. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
+
+### Earlier annual title study, before the payout proposal
 
 The private study used 531 players across seven overlapping 2015–21 classes. Each supervised stage held out the test draft class. For the draft return test one manager picked by projected price against eleven managers following a reconstructed order with random scatter, four rounds, 4,000 paired seats per class. These are simulated choices. Signed bias is forecast minus observed. Intervals are paired changes resampling players within rounds or whole classes. Whole classes govern.
 

@@ -1,9 +1,9 @@
 """Checks a rebuilt trade check and says what changed since the last one, for the weekly refresh (refresh.sh).
 
-Checks each league: enough players valued, KTC values for nearly all, the KTC curve fit on enough veterans, title odds
+Checks each league: enough players valued, KTC values for nearly all, the KTC curve fit on enough veterans, value points
 in a sane range. A failed check prints CHECK FAILED and exits 1, so the refresh stops before anything is published.
 
-Then, for Colin: the data's dates; in each league his players whose 2027-31 title odds moved 1 point or more, the
+Then, for Colin: the data's dates; in each league his players whose 2027-31 value points moved 1 point or more, the
 league's five biggest moves (half a point or more), and players on or off his roster.
 
 usage: python3 refresh_summary.py <previous roster_titles.json or -> <new roster_titles.json>
@@ -33,7 +33,7 @@ def check(N):
         if not L.get('curve') or L['curve']['n'] < 200:
             bad.append(f"{L['name']}: the KTC curve has {L.get('curve', {}).get('n')} veterans")
         if not 5 <= top <= 60:
-            bad.append(f"{L['name']}: top title odds {top}")
+            bad.append(f"{L['name']}: top value points {top}")
         if not picks:
             bad.append(f"{L['name']}: no picks valued")
     return bad
@@ -57,7 +57,7 @@ def main():
         O = old_lg.get(L['key'])
         if O is None:
             continue
-        me, name = L['me'], L['teams']
+        me = L['me']
         was = {(p['n'], p['p']): p for p in O['players'] if p['p'] != 'PICK'}
         now = {(p['n'], p['p']): p for p in L['players'] if p['p'] != 'PICK'}
         mv = []
@@ -69,8 +69,8 @@ def main():
         top = sorted([m for m in mv if abs(m[0]) >= 0.5], key=lambda m: -abs(m[0]))[:5]
         f = lambda m: f"{m[1]['n']} {m[2]['t5']:.1f} -> {m[1]['t5']:.1f}"
         print(f"{L['name']}:")
-        print('  your players, 1+ point of 2027-31 title odds: ' + ('; '.join(map(f, mine)) if mine else 'none moved that much'))
-        print('  biggest moves in the league: ' + ('; '.join(f"{f(m)} ({name[m[1]['o']]})" for m in top) if top else 'no player moved half a point'))
+        print('  your players, 2027-31 value moves of 1+ point: ' + ('; '.join(map(f, mine)) if mine else 'none moved that much'))
+        print('  biggest moves in the league: ' + ('; '.join(map(f, top)) if top else 'no player moved half a point'))
         on = sorted(p['n'] for k, p in now.items() if p['o'] == me and (k not in was or was[k]['o'] != me))
         off = sorted(q['n'] for k, q in was.items() if q['o'] == me and (k not in now or now[k]['o'] != me))
         if on or off:

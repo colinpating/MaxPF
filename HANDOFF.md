@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## December 18 · local payout proposal
+
+Read [fit/money](fit/money/README.md) and the [decision rule](fit/money/plan.md). Use unadjusted clean payout prices on both boards. The tier correction misses elsewhere. The SF rookie WR versus QB2 loss is a live review risk. The 1.00 TE rule remains in every SF season.
+
+Worktrees only, no push. Merge the private prospect change first because MaxPF checks its unit marker. Rebuild stale snapshots before publishing the hub. For rollover #27 carry the new payout response reader into its dated rate and low-season fits, keep the observed-year guard and rerun its byte and replay checks. Do not move the locked forecast or change January 6 scoring.
+
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.

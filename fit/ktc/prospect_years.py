@@ -1,4 +1,4 @@
-"""Annual title percentage points, before time discounting. Older exports only carry a total."""
+"""Annual value points, before time discounting. Older exports only carry a total."""
 import numpy as np
 
 
@@ -16,7 +16,7 @@ def annual_prices(board, key, total):
     if not np.isfinite(values).all() or (values < 0).any():
         raise ValueError(f'Invalid {key} prospect seasons')
     if not np.allclose(values @ (1.08 ** -np.arange(5)), total, atol=.000051, rtol=0):
-        raise ValueError(f'{key} prospect seasons disagree with discounted title odds')
+        raise ValueError(f'{key} prospect seasons disagree with discounted price')
     return values
 
 

@@ -1,5 +1,9 @@
 # MaxPF project status
 
+## December 18 · payout pricing ready for review
+
+Local only on `codex/moneyweighted`. [Paired dollar results and Week 14 impact](fit/money/README.md) support the clean payout scale without the tier correction under Colin’s tie rule. The published scale still uses started levels. Keep the December 17 lock and January 6 scoring intact. Coordinate the three projects and the separate season rollover before publishing.
+
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.

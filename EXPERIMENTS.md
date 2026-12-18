@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 18 · money-weighted decisions](fit/money/README.md). $0.01 SF and $1.24 1QB per close decision, both class ties. Veteran RMSE improves against the matched control. The tier correction reduces the crossover loss but does not improve overall dollars. Local staging only.
+
 A short index to the original analyses. Results below come from the linked records.
 
 | Date | Question and evidence | Decision |
