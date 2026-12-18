@@ -2,11 +2,23 @@
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
 
+## Longer histories · December 18
+
+Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The short-season rule ties overall. The star RB gain disappears without two careers and receiver error rises. Keep the live level.
+
 ## What is live
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
 - [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
+
+## Quarterback calibration · December 18
+
+Local `codex/qb-longrun`. [Results](fit/lifetime/qb-results.md) reject the combined adjustment. The early fit does not lower QB prices and SF five-season pool error rises. No live changes.
+
+## Discounted long-run prices · December 18
+
+Local `codex/longrun-adjust` from `561281f`. [Long-run test](fit/lifetime/longrun.md) complete. Keep five. The multiplier reduced RB versus WR bias but overshot SF quarterbacks. No live or publishing changes.
 
 ## Horizon review · December 18
 
@@ -19,6 +31,10 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 ## Prospect pricing · December 18
 
 [Annual PAR](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) merged in MaxPF #28 with prospect #9 and hub #18. The manager’s draft and trade page use the same prices. Preserve the December 17 lock and January 6 evaluation.
+
+## Week 14 peak history · December 18
+
+Local [best two of three study](fit/best2/README.md) on `codex/best2of3` from `2409f32`. Keep recency weighting. The early winner raised trade RMSE in both eras and both leagues. Two careers drove nearly all the improvement for star backs with 1–4 games. MaxPF scoring tied. No release or hub change.
 
 ## Local accuracy study · December 18
 

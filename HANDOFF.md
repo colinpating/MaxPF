@@ -2,6 +2,17 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## QB calibration · December 18, 2026
+
+[Paired results](fit/lifetime/qb-results.md) on local `codex/qb-longrun`. Keep five-season pricing. The earlier rolling QB improvement does not transfer to the long-run test. No release work pending.
+
+## Long-run adjustment · December 18, 2026
+
+[Matched study](fit/lifetime/longrun.md) on local `codex/longrun-adjust`. Keep five seasons everywhere. Years six through ten add relatively little to RBs, but boosting SF QBs overcorrected the gap. Pooled error tied and the calendar check hurt SF. Revisit with another complete ten-year window. No release, board or scoring changes.
+## Longer histories · December 18, 2026
+
+Local `codex/best-k-of-n`. [Tests and reproduction](fit/bestk/README.md). Keep live. The strongest early rule ignored current scoring after one to ten games. It ties overall, with worse receiver results and a fragile improvement for star backs. No release work pending.
+
 ## Horizon review · December 18, 2026
 
 Local `codex/horizon-scale` builds on the earlier calibration work. [Scaled ten-year comparison](fit/lifetime/horizon.md) supersedes the raw horizon comparison. Keep five annual prices. The original short-horizon win drew on lower prices. Earlier-cohort scaling reverses it, while using only very old completed labels at each forecast gives a relative short-horizon win but badly inflated values. Retest with the 2016 base after 2026 and the matching next rookie class. No live or scoring changes.
@@ -69,5 +80,6 @@ Replace the relevant entry with the date, branch or PR, last tested commit, goal
 - **Left out, could be revisited** · Scaling past QB seasons to a common scoring level, 75% blended: QBs 28+ 2.531 → 2.287 and 1.020 → 0.887 on 2021-24, under-28s slightly worse, all QBs worse in 2023 and 2024, best of 93 versions. Judged too small to add. ChatGPT would add it.
 - **Expert rankings** · A 25% mix of December dynasty rankings (DynastyProcess archive, 2020-24) lowered error about 1-2%. The owner declined it: the page should stay independent of the market.
 - **Known soft spots** · Cheap receivers still run somewhat high. Former star backs in a down year can be too low (six players, so a caution and not a rule). Good receivers 28+ came in about 15-20% under in 2021-24.
+- **Best two of three · December 18** · [Week 14 replay](fit/best2/README.md) on local `codex/best2of3`. Among 101 recipes the 2009–14 winner substituted two ten-game season PAR totals for the recent level. It lost in both confirmation eras. The added peak gap tied. Removing McCaffrey and Barkley erased nearly all the small-sample gain for former star RBs with 1–4 games. Revisit with more independent injury returns. Leave Redux and MaxPF scoring as they are.
 - **Next** · On January 6, score the forecasts locked December 17 (they predate the low-value discount) against the old projections and a plain regression. The scoring is scheduled in the chat that made the lock, which also holds the lock file.
 - **How the owner likes to work** · ChatGPT runs the heavy tests and writes patches, Claude reviews, explains and publishes. Test each idea at its best version, and on years not used to pick it. Come back once both agree. Short, plain answers for a phone.
