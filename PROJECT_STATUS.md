@@ -4,7 +4,7 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 
 ## Longer histories · December 18
 
-Local `codex/best-k-of-n`. [Design](fit/bestk/design.md) fixed. Testing 220 configurations using the earlier replay. No live change.
+Local `codex/best-k-of-n`. [Design](fit/bestk/design.md) fixed. The 220 early fits are complete. The [shortlist](fit/bestk/selected.json) is frozen for both confirmations. No live change.
 
 ## What is live
 
