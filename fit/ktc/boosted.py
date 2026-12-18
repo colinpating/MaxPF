@@ -33,7 +33,11 @@ import os
 import numpy as np
 import pandas as pd
 
-RAW = '/tmp/nfl/raw'
+if __package__:
+    from . import nflweek
+else:
+    import nflweek
+RAW = nflweek.RAW
 POSL = ['QB', 'RB', 'WR', 'TE']
 SHARE = 0.5                    # the boosted model's share through week 12 (fair_test.py, Nov 30: 0.5 chosen in 6 of 7 seasons)
 # ...then a straight line down to a quarter at week 17, the whole fantasy season, where the page sits from late December
@@ -116,7 +120,7 @@ def use_qbjob(modes):
 def qbjob_cols(B, d, week_now):
     """A quarterback's own job inputs for base rows B (NaN for other positions)."""
     W = []
-    for y in range(2012, 2027):
+    for y in range(2012, nflweek.current().season + 1):
         s = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=['player_id', 'season', 'week', 'season_type', 'team', 'attempts'])
         W.append(s[(s.season_type == 'REG') & (s.week <= 17)])
     W = pd.concat(W, ignore_index=True)
@@ -161,7 +165,7 @@ def use_qb(modes):
 def qb_cols(B, d, LV, week_now):
     """The quarterback inputs for base rows B (needs B's QB rows at the same base seasons for their levels and ages)."""
     W = []
-    for y in range(2012, 2027):
+    for y in range(2012, nflweek.current().season + 1):
         s = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=['player_id', 'season', 'week', 'season_type', 'team', 'attempts'])
         W.append(s[(s.season_type == 'REG') & (s.week <= 17)])
     W = pd.concat(W, ignore_index=True)
@@ -238,7 +242,7 @@ def usage_rows(d, te_bonus, week_now):
     cols = ['player_id', 'season', 'week', 'season_type', 'team', 'targets', 'receptions', 'receiving_air_yards', 'carries',
             'rushing_yards', 'attempts', 'passing_yards']
     W = []
-    for y in range(2012, 2027):
+    for y in range(2012, nflweek.current().season + 1):
         s = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=cols)
         s = s[(s.season_type == 'REG') & (s.week <= 17)].drop(columns='season_type')
         tm = s.groupby(['team', 'week'])[['targets', 'carries', 'receiving_air_yards']].sum().add_prefix('tm_').reset_index()
@@ -263,7 +267,7 @@ def snap_rows(week_now):
     ids = pd.read_parquet(f'{RAW}/players.parquet', columns=['gsis_id', 'pfr_id']).dropna().drop_duplicates('pfr_id')
     ids = ids.set_index('pfr_id').gsis_id
     rows = []
-    for y in range(2013, 2027):
+    for y in range(2013, nflweek.current().season + 1):
         path = f'{RAW}/snap_counts_{y}.parquet'
         if not os.path.exists(path):
             continue
@@ -373,10 +377,11 @@ def folds(player_ids):
 
 
 def stacked(D, target='y'):
-    """One row per base row and season ahead (1-5) whose outcome season is complete (2025 the last)."""
+    """One row per base row and season ahead (1-5) whose outcome season is complete."""
+    through = nflweek.current().through
     rows = []
     for h in range(1, 6):
-        q = D[D.t <= 2025 - h] if target == 'y' else D[(D.t <= 2025 - h) & D[f'ar{h}']]
+        q = D[D.t <= through - h] if target == 'y' else D[(D.t <= through - h) & D[f'ar{h}']]
         rows.append(q.assign(h=h, yy=q[f'{target}{h}'].values))
     return pd.concat(rows)
 

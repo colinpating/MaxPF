@@ -30,12 +30,18 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+import os
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parent))
+import nflweek
+AGE_DIR = Path(os.environ.get('KTC_AGE_DIR', HERE))
+
 import recal
 
-import os
 # KTC's lists as of the latest refresh (refresh.sh writes current/ktc.csv; ktc_2026-11-30.csv was the first)
-KTC_FILE = os.environ.get('KTC_FILE') or '/home/claude/maxpf/fit/ktc/current/ktc.csv'
+KTC_FILE = os.environ.get('KTC_FILE') or f'{HERE}/current/ktc.csv'
 LIST_LEN = 500          # players and picks in KTC's list (the rank term moves a top TE by a few points at most)
 MIN_GAMES = 4
 FRAC = 0.25             # share of the veterans in each local fit
@@ -92,8 +98,8 @@ def at(curve, x):
 def projections(league):
     suf = '' if league == 'sf' else '_1qb'
     O0, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
-                                f'/home/claude/maxpf/fit/ktc/replay_title_odds_{league}.csv',
-                                f'/home/claude/maxpf/fit/ktc/season_age_{league}.json')
+                                f'{HERE}/replay_title_odds_{league}.csv',
+                                f'{AGE_DIR}/season_age_{league}.json')
     return O0, recal.discount(O0)
 
 
@@ -119,7 +125,7 @@ def main():
         te = K[(K.pos == 'TE')].head(8)
         print('TE values, base -> TE' + '+' * tep + ' (top 8):', {n: f'{b} -> {t:.0f}' for n, b, t in zip(te.name, te.ktc_base, te.ktc)})
     print(f'KTC lists {len(M)} players; {M.title5.notna().sum()} matched to projections; {len(V)} veterans with {MIN_GAMES}+ games in the fit')
-    print('not matched (no NFL games over 2025-26 in the projections, or named differently):',
+    print('not matched (no NFL games in the two latest seasons in the projections, or named differently):',
           M[M.title5.isna() & ~M.rookie].name.tolist())
     curve = pays(V.title5, V.ktc)
     V['fair'] = at(curve, V.title5); V['gap'] = V.ktc - V.fair

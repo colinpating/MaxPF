@@ -81,9 +81,10 @@ def check_stats(cut, raw=RAW):
     lines = pd.read_parquet(f'{raw}/stats_player_week_{cut.season}.parquet',
                             columns=['game_id', 'team', 'season_type', 'season', 'week'])
     lines = lines[(lines.season == cut.season) & (lines.season_type == 'REG') & (lines.week <= cut.week)]
-    observed = set(zip(lines.game_id, lines.team))
+    aliases = {'OAK': 'LV', 'SD': 'LAC', 'STL': 'LA'}
+    observed = set(zip(lines.game_id, lines.team.replace(aliases)))
     missing = [(g, team) for side in ('home_team', 'away_team') for g, team in zip(s.game_id, s[side])
-               if (g, team) not in observed]
+               if (g, aliases.get(team, team)) not in observed]
     if missing:
         raise ValueError(f'Incomplete player stats for {cut.season}, missing {missing[:4]}')
 

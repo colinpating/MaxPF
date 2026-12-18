@@ -121,7 +121,7 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
     if me is not None and L.sim.reg_weeks and L.last_scored < deadline:
         try:
             tk = sell_list(L, L.players, me, lambda q: simulate(q, L.teams, L.slots, L.sim, n_sims=sims, seed=seed), L.season + 1)
-            out['now']['tank'] = with_ktc(tk, L.name, me)
+            out['now']['tank'] = with_ktc(tk, L.name, me, first=L.season + 1)
         except Exception as e:
             out['now']['tank_error'] = f'{type(e).__name__}: {e}'
             traceback.print_exc()
@@ -195,7 +195,7 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         try:
             tk = sell_list(L, players, me, lambda q: ns.simulate_next(L, q, sims, seed=seed), L.season + 2,
                            waiver_ids={f'waiver.{me}.{p}' for p in ('QB', 'RB', 'WR', 'TE')})
-            out['next']['tank'] = with_ktc(tk, L.name, me)
+            out['next']['tank'] = with_ktc(tk, L.name, me, first=L.season + 1)
         except Exception as e:
             out['next']['tank_error'] = f'{type(e).__name__}: {e}'
             traceback.print_exc()
@@ -205,20 +205,28 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
 KTC_REDUX = os.path.join(ROOT, 'fit', 'ktc', 'current', 'roster_titles.json')
 
 
-def with_ktc(tk, league_name, me, path=KTC_REDUX):
+def with_ktc(tk, league_name, me, path=KTC_REDUX, *, first=None):
     """The sell list with each player's KTC Redux values (fit/ktc/current/roster_titles.json, rebuilt every Wednesday):
-    his title odds over 2027-31 (t5) and the part after next season (later: the seasons a fair return has to cover), and
+    his five-year value (t5) and the part after next season (later: the seasons a fair return has to cover), and
     on the ladder the later seasons sold so far. Players it doesn't list, or a missing file, get none."""
-    try:
-        lg = next(x for x in json.load(open(path))['leagues'] if x['name'] == league_name)
-    except Exception:
+    if not tk:
         return tk
-    first = tk['season'] - 1                                   # the season the sale makes him miss
+    try:
+        with open(path) as f:
+            source = json.load(f)
+        lg, = [x for x in source['leagues'] if x['name'] == league_name]
+    except (OSError, ValueError, KeyError):
+        return tk
     yrs = lg['years']
+    missed = tk['season'] - 1
+    first = missed if first is None else first
+    if (not yrs or yrs != list(range(first, first + len(yrs))) or
+            missed not in (first - 1, first) or lg.get('me') != me):
+        return tk
     vals = {}
     for p in lg['players']:
         if p['o'] == me and p['p'] != 'PICK' and p.get('t'):
-            vals[(p['n'], p['p'])] = {'t5': p.get('t5'), 'later': round(sum(v for y, v in zip(yrs, p['t']) if y > first), 2),
+            vals[(p['n'], p['p'])] = {'t5': p.get('t5'), 'later': round(sum(v for y, v in zip(yrs, p['t']) if y > missed), 2),
                                       'k': p.get('k')}
     sold = 0.0
     by_name = {}
@@ -230,7 +238,7 @@ def with_ktc(tk, league_name, me, path=KTC_REDUX):
     for s in tk.get('ladder', []):
         sold += (by_name.get(s['add']) or {}).get('later') or 0.0
         s['later_sold'] = round(sold, 1)
-    tk['ktc_asof'] = json.load(open(path)).get('built')
+    tk['ktc_asof'] = source.get('built')
     return tk
 
 

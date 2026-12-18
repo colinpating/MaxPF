@@ -66,7 +66,7 @@ def dated_weights(b, whole, folder):
                 prior = x[(x.season < t) & x.design & (x.position == pos)]
                 d = np.exp(nf.lev_fit(prior, pos)[0])
                 weights[(b.t == t) & (b.pos == pos)] += coef * (d - 0.5)
-    weekly = om.weekly()
+    weekly = om.weekly(2026)
     cut = om.seasons(weekly[weekly.week <= 14])
 
     def look(df, j):
@@ -81,7 +81,7 @@ def dated_weights(b, whole, folder):
 
 
 def prepare(rolling=False):
-    b, whole = om.panel(14, pd.read_csv(K / "current/dynasty_title.csv"))
+    b, whole = om.panel(14, pd.read_csv(K / "current/dynasty_title.csv"), base=2026)
     if rolling:
         dated_weights(b, whole, Path(os.environ["ROWS"]))
     b = b[b.t <= 2024].copy()
@@ -109,18 +109,14 @@ def prepare(rolling=False):
                 v.live, check.values[check.index.get_indexer(v.player_id), v.h - 1], atol=1.0e-7
             )
             v["title"] = title.reindex(pd.MultiIndex.from_arrays([v.player_id, v.t + v.h])).fillna(0).values
-            k = om.rate(whole[whole.index.get_level_values("season") < t], lg) if t > 2015 else 0.0
+            k = om.rate(whole[whole.index.get_level_values("season") < t], lg, base=2026) if t > 2015 else 0.0
             v["slope"] = k
             if t >= 2016:
                 past = pd.concat(rows)
                 disc = discount(past[past.t + past.h < t], k)
                 v["disc"] = v.pos.map(disc)
                 if t == 2024:
-                    try:
-                        om.NOW = t
-                        true = om.discounts(b, lg, k)
-                    finally:
-                        om.NOW = 2026
+                    true = om.discounts(b, lg, k, base=t)
                     assert all(np.isclose(disc[p], true[p]) for p in om.POS)
             rows.append(v)
         d = pd.concat(rows)

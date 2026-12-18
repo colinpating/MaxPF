@@ -31,15 +31,10 @@ def trends(weekly, week, col):
 def panel():
     # Request the end-of-2025 base as an additional *prediction* row, never a training label.
     cur = pd.read_csv(K / "current/dynasty_title.csv")
-    b, whole = om.panel(14, cur)
-    saved = om.NOW
-    try:
-        om.NOW = 2025
-        last, _ = om.panel(14, cur.iloc[:0])
-    finally:
-        om.NOW = saved
+    b, whole = om.panel(14, cur, base=2026)
+    last, _ = om.panel(14, cur.iloc[:0], base=2025)
     b = pd.concat([b[b.t < 2026], last[(last.t == 2025) & (last.h == 1)]], ignore_index=True)
-    w = om.weekly()
+    w = om.weekly(2026)
     for r in om.LV:
         b = b.join(trends(w, 14, r).add_suffix("_" + r), on=KEY)
     cols = [c for c in b if c.startswith("d")]
@@ -107,7 +102,7 @@ def scores(h, whole, league, opts, start, stop, end, fixed=False):
     for year in range(start, stop):
         past = h[h.t + h.h < year]
         now = h[(h.t == year) & (h.t + h.h <= end)].copy()
-        k = om.rate(whole if fixed else whole[whole.index.get_level_values("season") < year], league)
+        k = om.rate(whole if fixed else whole[whole.index.get_level_values("season") < year], league, base=2026)
         for name in opts:
             b = discount(past, name, k)
             f = now[name] * k
@@ -150,7 +145,7 @@ def report(z):
 
 
 def gap(h, league):
-    wk = om.weekly()
+    wk = om.weekly(2026)
     cutoff = om.seasons(wk[wk.week <= 14])
     history = []
     for year in range(2021, 2026):
@@ -237,7 +232,7 @@ def dated_weights(b, whole, folder):
                 prior = x[(x.season < t) & x.design & (x.position == pos)]
                 d = np.exp(nf.lev_fit(prior, pos)[0])
                 weights[(b.t == t) & (b.pos == pos)] += coef * (d - 0.5)
-    weekly = om.weekly()
+    weekly = om.weekly(2026)
     cut = om.seasons(weekly[weekly.week <= 14])
 
     def look(df, j):
@@ -256,7 +251,7 @@ def components(h, whole, lg):
     rows = []
     for t in range(2021, 2025):
         d = h[h.t == t].copy()
-        k = om.rate(whole[whole.index.get_level_values("season") < t], lg)
+        k = om.rate(whole[whole.index.get_level_values("season") < t], lg, base=2026)
         b = discount(h[h.t + h.h < t], "live", k)
         f = k * d.live
         estimate = f * (1 + d.pos.map(b) * (1 - f / 2).clip(lower=0))
@@ -285,7 +280,6 @@ def components(h, whole, lg):
 
 def run():
     b, whole = panel()
-    assert om.NOW == 2026, "This experiment uses the 2025 outcome cutoff"
     if len(sys.argv) > 2:
         dated_weights(b, whole, Path(sys.argv[2]))
     opts = {"live": None, **{f"h{h}s{s}": (h, s) for h in HALVES for s in (0.04, 0.2, 1.0, 3.0, 10.0)}}
@@ -314,13 +308,9 @@ def run():
         h = pd.concat([early[late.columns.intersection(early.columns)], late], ignore_index=True)
         print(lg)
         # Confirm the incremental discount cache against the original complete refit.
-        k = om.rate(whole[whole.index.get_level_values("season") < 2024], lg)
+        k = om.rate(whole[whole.index.get_level_values("season") < 2024], lg, base=2026)
         cached = discount(h[h.t + h.h < 2024], "live", k)
-        try:
-            om.NOW = 2024
-            full = om.discounts(b, lg, k)
-        finally:
-            om.NOW = 2026
+        full = om.discounts(b, lg, k, base=2024)
         assert all(np.isclose(cached[p], full[p]) for p in om.POS)
         z = scores(h, whole, lg, options, 2021, 2025, 2025)
         report(z)

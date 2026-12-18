@@ -178,8 +178,11 @@ def apply(O, C, replay=None, season_age=None):
     return O, cal, cell
 
 
-def weights(years, rate=DISCOUNT, first=2027):
+def weights(years, rate=DISCOUNT, first=None):
     """Each season's weight: 1 for the first, 1 / (1 + rate) a year after."""
+    years = list(map(int, years))
+    if first is None:
+        first = years[0]
     return np.array([(1 + rate) ** -(int(y) - first) for y in years])
 
 

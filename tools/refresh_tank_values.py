@@ -19,8 +19,12 @@ def refresh(snapshot, path=KTC_REDUX):
         if len(matches) != 1:
             raise ValueError("Expected one matching league")
         g = matches[0]
+        first = league['season'] + 1 if 'season' in league else g['years'][0]
+        if g['years'][0] != first or g['maxpf_next'].get('season', first) != first:
+            raise ValueError("MaxPF and Redux cover different seasons")
+        week = min(17, league['last_scored']) if source.get('complete') else league['last_scored']
         if (league.get('error') or league['next'].get('error') or league['updated'] != snapshot['generated']
-                or league['last_scored'] != source['week'] or g['teams'] != league['teams']
+                or week != source['week'] or g['teams'] != league['teams']
                 or g['me'] != league['me']):
             raise ValueError("League data stale or teams changed")
         # The date alone cannot distinguish two simulations on the same day.
@@ -34,6 +38,8 @@ def refresh(snapshot, path=KTC_REDUX):
             tank = league[tab].get('tank')
             if not tank:
                 continue
+            if tank['season'] != first + (tab == 'next'):
+                raise ValueError("Tank draft does not match the Redux window")
             if (tank.get('ktc_asof') or '') > source['built']:
                 raise ValueError("Refusing an older Redux build")
             ours = [(p['n'], p['p']) for p in g['players'] if p['o'] == g['me']]
@@ -42,7 +48,7 @@ def refresh(snapshot, path=KTC_REDUX):
                     raise ValueError("Check player identity and ownership before refreshing")
                 for field in ('t5', 'later', 'k'):
                     row.pop(field, None)
-            with_ktc(tank, g['name'], g['me'], path)
+            with_ktc(tank, g['name'], g['me'], path, first=first)
             if tank.get('ktc_asof') != source['built']:
                 raise ValueError("Redux join failed")
     return snapshot

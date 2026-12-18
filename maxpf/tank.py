@@ -29,22 +29,27 @@ import numpy as np
 
 from .sim import Player
 
-DISCOUNT = 0.08            # KTC Redux: each season after 2027 counts 8% less a year (fit/ktc/recal.py)
-FIRST_YEAR = 2027          # KTC Redux's first season
+DISCOUNT = 0.08            # same annual rate as fit/ktc/recal.py
 SELLABLE = ('QB', 'RB', 'WR', 'TE')
 PICK_VALUES = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, 'fit', 'ktc', 'current', 'pick_values.json')
 
 
-def spot_values(path, fmt, season):
+def spot_values(path, fmt, season, *, first=None):
     """Title odds of each spot (round-major, 1.01 first) in `season`'s rookie draft as KTC Redux values them: the spot's
-    seasons inside 2027-31, each counting 8% less a year after 2027. None if the file or that draft isn't there."""
+    seasons inside the five-year window, discounted from its first year. None if the file or that draft isn't there."""
     if not path or not os.path.exists(path):
         return None
     D = json.load(open(path)).get('sf' if fmt.get('superflex') else '1qb') or {}
     spots = D.get(f'spots_{season}')
     if not spots:
         return None
-    lag = season - FIRST_YEAR
+    # A stale second-draft table must never become the new first draft.
+    drafts = sorted(int(k[6:]) for k in D if k.startswith('spots_') and k[6:].isdigit())
+    if first is None:
+        first = drafts[0]
+    if drafts != [first, first + 1]:
+        return None
+    lag = season - first
     return np.array([sum(r[h] * (1 + DISCOUNT) ** -(h + lag) for h in range(len(r)) if 0 <= h + lag < 5) for r in spots])
 
 
@@ -105,7 +110,10 @@ def sell_list(L, players, me, run, season, pick_values=PICK_VALUES, ladder=24, w
     lever: not making those pickups. Title odds and pick value in percentage points of a title."""
     if me is None:
         return {}
-    vals = spot_values(pick_values, L.format, season)
+    vals = spot_values(pick_values, L.format, season, first=L.season + 1)
+    if vals is None:
+        # No advice based on zero-priced picks during the handoff between refreshes.
+        return {}
     m0 = _measure(L, run(players), me, season, vals)
     rows = []
     for k, p in enumerate(players):

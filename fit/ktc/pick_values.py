@@ -48,12 +48,18 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+import os
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parent))
+import nflweek
+
 from history import weekly
 import curve
 import recal
 
-DATA = '/home/claude/maxpf/data'
+DATA = nflweek.ROOT / 'data'
 LEAGUES = {'sf': dict(LV=dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075), K=0.0757, TE_BONUS=0.75, rank='sf'),
            '1qb': dict(LV=dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325), K=0.094, TE_BONUS=0.0, rank='1qb')}
 CLASSES = list(range(2013, 2022))
@@ -63,7 +69,7 @@ UDFA = 300.0                     # undrafted: valued like the latest picks, as M
 CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
 DISC = (1 + recal.DISCOUNT) ** -np.arange(H)
-PROSPECTS = '/home/claude/nfl-prospect-model/outputs'
+PROSPECTS = nflweek.ROOT.parent / 'nfl-prospect-model/outputs'
 # a prospect's NFL pick around his big-board rank: log pick - log rank, NFL Mock Draft Database's boards of 2016-26 against
 # the real picks of the QBs, RBs, WRs and TEs on them (pick_draft_test.py)
 BOARD_SHIFT, BOARD_SD = 0.04, dict(QB=0.78, RB=0.40, WR=0.42, TE=0.35)
@@ -116,7 +122,7 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
     # in the title odds the replays measured, like the players: each position's measured over straight-line title odds,
     # over the drafted rookies' seasons the replays cover (2015-2025)
     if not CURVE:
-        m = pd.read_csv(f'/home/claude/maxpf/fit/ktc/replay_title_odds_{lgkey}.csv').set_index(['pid', 'season']).d_title * 100
+        m = pd.read_csv(f'{HERE}/replay_title_odds_{lgkey}.csv').set_index(['pid', 'season']).d_title * 100
         top = R[R.spot <= CAL_N]
         num, den = {}, {}
         for _, x in top.iterrows():
@@ -193,11 +199,12 @@ def after_draft(x, T, avg, key, F, N, sims, rng):
     return V / sims, who / sims
 
 
-def model_spots(R, key, lg, N, F, sims=4000, seed=1):
+def model_spots(R, key, lg, N, F, sims=4000, seed=1, year=None):
     """(N, H) title odds a season for each spot of the 2027 rookie draft, from the prospect model, as the draft will go after
     the NFL draft (after_draft) and in today's consensus order; also who goes at each spot most often after the draft."""
-    rk = pd.read_csv(f'{DATA}/rookies_2027.csv')
-    m = pd.read_csv(f'{DATA}/prospect_model_2027.csv')
+    year = year or nflweek.current().season + 1
+    rk = pd.read_csv(f'{DATA}/rookies_{year}.csv')
+    m = pd.read_csv(f'{DATA}/prospect_model_{year}.csv')
     x = rk.merge(m[['player', 'pos', 'title_sf', 'title_1qb', 'title_tep_sf', 'title_tep_1qb']], on=['player', 'pos'], how='left')
     # the model's five-season title odds in this league (TE premium in Super Dynasty), percentage points: seasons 1-5, each
     # after the first counting 8% less, as the page discounts (since Dec 7, 2026; three seasons before)
@@ -229,11 +236,11 @@ def model_spots(R, key, lg, N, F, sims=4000, seed=1):
     return mono(V), names, share, mono(Vnow)
 
 
-def pick_rows(L, V27, V28):
+def pick_rows(L, upcoming, following):
     """Every pick of the next two drafts with its owner, where it should land and its title odds by season."""
     yrs = list(range(L['season'] + 1, L['season'] + 1 + H))
     probs = {L['season'] + 1: np.array(L['now']['probs']), L['season'] + 2: np.array(L['next']['probs'])}
-    V = {L['season'] + 1: V27, L['season'] + 2: V28}
+    V = {L['season'] + 1: upcoming, L['season'] + 2: following}
     out = []
     for po in L['pick_owners']:
         s, r, o = po['season'], po['round'], po['from']
@@ -256,11 +263,18 @@ def main():
     ex = open(args[3], 'w') if len(args) > 3 else None
     FR = pd.read_csv(ranks)
     D = json.load(open(latest))
-    d = weekly('/tmp/nfl/raw', 2012, 2026)
+    cut = nflweek.current()
+    nflweek.check_snapshot(D, cut)
+    first, second = cut.years[:2]
+    boards = [DATA / f'{kind}_{first}.csv' for kind in ('rookies', 'prospect_model')]
+    model = all(p.is_file() for p in boards)
+    if not model and any(p.is_file() for p in boards):
+        raise ValueError(f'Incomplete rookie board for {first}')
+    d = weekly(nflweek.RAW, 2012, cut.season)
     d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])]
-    P = pd.read_parquet('/tmp/nfl/raw/players.parquet').drop_duplicates('gsis_id')
+    P = pd.read_parquet(f'{nflweek.RAW}/players.parquet').drop_duplicates('gsis_id')
     # the position each player was drafted at (players lists today's: Cordarrelle Patterson is an RB there)
-    DP = pd.read_csv('/home/claude/nfl-prospect-model/data/nfl/draft_picks.csv', low_memory=False)
+    DP = pd.read_csv(PROSPECTS.parent / 'data/nfl/draft_picks.csv', low_memory=False)
     DP = DP.dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id').position
     P['position'] = P.gsis_id.map(DP).fillna(P.position).replace({'FB': 'RB'})
     res = {}
@@ -272,16 +286,21 @@ def main():
         N = rounds * TEAMS
         R = rebuilt_drafts(d, P, lg, FR[FR.league == key], key)
         Vh, raw = history_spots(R, N)
-        Vm, who, share, Vnow = model_spots(R, key, lg, N, FR[FR.league == key])
-        print(f"{L['name']}: seasons 1-5 against the five together (discounted), past rookies by position:",
-              {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
-        print('  five-season title odds by spot      past classes | 2027 class by the prospect model, after the NFL draft | in today\'s order')
+        if model:
+            Vm, who, share, Vnow = model_spots(R, key, lg, N, FR[FR.league == key], year=first)
+            print(f"{L['name']}: past rookies by position:",
+                  {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
+        else:
+            print(f"No {first} class board. Using historical draft spots for both drafts.")
+            Vm, Vnow = Vh, Vh
+            who = [[] for _ in range(N)]
+        print(f'  five-season title odds by spot      past classes | {first} draft | current order')
         for r in range(rounds):
             sl = slice(r * TEAMS, (r + 1) * TEAMS)
             print(f'  round {r + 1}', ' '.join(f'{v:4.1f}' for v in Vh[sl].sum(axis=1)), '|', ' '.join(f'{v:4.1f}' for v in Vm[sl].sum(axis=1)),
                   '|', ' '.join(f'{v:4.1f}' for v in Vnow[sl].sum(axis=1)))
         if ex:
-            ex.write(f"== {L['name']}: who goes at each 2027 spot most often after the NFL draft (share of simulated drafts, five-season title odds)\n")
+            ex.write(f"== {L['name']}: who goes at each {first} spot most often after the NFL draft (share of simulated drafts, five-season title odds)\n")
             for s in range(TEAMS * 2):
                 ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} {Vm[s].sum():5.1f}: " + '; '.join(
                     f"{n} {p} {int(100 * w)}% {v}{' (no model value)' if fb else ''}" for n, p, w, v, fb in who[s]) + '\n')
@@ -290,10 +309,15 @@ def main():
                 t = R[R.spot == s + 1].sort_values('y', ascending=False)
                 ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} raw {raw.iloc[s].sum():5.1f} smoothed {Vh[s].sum():5.1f}: " + '; '.join(
                     f"{n} {int(c)} {p} {y:.1f}" for n, c, p, y in zip(t.display_name, t.rookie_season, t.position, t.y)) + '\n')
-        res[key] = dict(spots_2027=[[round(float(v), 3) for v in row] for row in Vm],
-                        spots_2027_now=[[round(float(v), 3) for v in row] for row in Vnow],
-                        spots_2028=[[round(float(v), 3) for v in row] for row in Vh],
-                        picks=pick_rows(L, Vm, Vh))
+        def matrix(values):
+            return [[round(float(v), 3) for v in row] for row in values]
+        res[key] = {f'spots_{first}': matrix(Vm)}
+        if model:
+            res[key][f'spots_{first}_now'] = matrix(Vnow)
+        else:
+            res[key]['historical_first'] = True
+        res[key][f'spots_{second}'] = matrix(Vh)
+        res[key]['picks'] = pick_rows(L, Vm, Vh)
     json.dump(res, open(out, 'w'), separators=(',', ':'))
     print('wrote', out)
 
