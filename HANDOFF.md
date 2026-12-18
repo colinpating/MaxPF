@@ -2,17 +2,13 @@
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
-## Ten-year test · December 18, 2026
+## Five seasons and lifetime · December 18, 2026
 
-Local `codex/lifetime-value` from the annual PAR branch at `6d232f1`. [Full evidence and reproduction](fit/lifetime/README.md). Keep five years for both drafts and trades. The old classes expose an RB versus WR bias, but the extension fails on SF prospect pricing and veteran prices in both formats. Treat recent estimated endpoints separately. Next test first-five calibration and check the 2017 class after its tenth season. The experiment changes no published forecasts, boards, simulations, hub files or scoring. No release steps for this study.
-
-Both 2015 replay overlaps matched, 53 checks and standalone lineup passed. A scratch #27 comparison matched at Week 14 and after the prior completed season. Preserve the December 17 lock and January 6 scoring. The earlier annual proposal remains separate.
+Local `codex/base-calibration` includes the earlier [lifetime evaluation](fit/lifetime/README.md) and merged annual pricing through 2409f32. [Calibration and window checks](fit/lifetime/calibration.md) favor keeping the current five-year forecast. Check the QB cut independently before drawing a position-specific conclusion. Revisit ten seasons with another complete class. No changes to the page, board or January 6 scoring. The rollover draft has its own local branch.
 
 ## Prospect pricing · December 18, 2026
 
-Local `codex/prospect-par`. [Joint annual PAR test](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Source exports first, engine second, hub last after approval. Rerun on fresh inputs before publishing. The saved Dec 16 simulation reflects the older board. The new ranking takes effect on the next simulation. Do not splice in new draft choices or relabel old odds. The planned release is separate from locked scoring.
-
-Both consensus orders, import totals, 51 tests, lineup check, Node trades and local 390 and 1280 previews passed. A scratch Week 14 integration with rollover #27 reproduced pick prices, recent imports and roster JSON byte for byte. Resolve the template text using rollover's year placeholders. Retain its dynamic board paths, eligibility and fallback checks. Carry the annual handoff into all three scripts. The branch retains master's date logic until that integration.
+[Joint annual PAR study](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) merged in #28, alongside prospect #9 and hub #18. Keep the five-season prices and annual handoff. The historical SF draft loss depended on a few selections.
 
 ## Role retention · December 18, 2026
 

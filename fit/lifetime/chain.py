@@ -85,7 +85,14 @@ def predict(b, grid, base, limit, complete=False, exclude=(), historical=False, 
             play, games, hit, margin = [expit(T @ c) for c in co]
             p = play * (1 + 16 * games) * hit * margin * cap
             out.append(
-                d[["player_id", "t", "pos", "age", "exp", "h"]].assign(par=p, lg="1qb" if r == "50" else "sf")
+                d[["player_id", "t", "pos", "age", "exp", "h"]].assign(
+                    par=p,
+                    survival=play,
+                    games_if_active=1 + 16 * games,
+                    hit=hit,
+                    margin=margin * cap,
+                    lg="1qb" if r == "50" else "sf",
+                )
             )
     result = pd.concat(out, ignore_index=True)
     assert result.par.notna().all() and len(result) == len(te) * limit * 2

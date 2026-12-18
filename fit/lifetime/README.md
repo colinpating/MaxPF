@@ -1,5 +1,7 @@
 # Do seasons six through ten improve a trade price?
 
+See the [follow-up calibration, three- and four-season comparisons](calibration.md).
+
 December 18 research on annual PAR at `6d232f1`. The [pre-fit plan](plan.md) fixes the target, cohorts, holdouts and decision tests. No changes to the refresh, December 17 lock, January 6 evaluation or published assets.
 
 ## Measurement
