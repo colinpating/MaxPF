@@ -616,8 +616,8 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master, copies the page to the projects hub
-(`ktc-redux/index.html` in colinpating/vibe-projects-hub; Colin approved adding it on Dec 1) and sends Colin the
+current/index.html to the KTC Redux artifact, commits current/ to master, copies the page and its six Desk files to the projects hub with `tools/copy_redux.py`
+(see the paired release commands below) and sends Colin the
 summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
 publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
 Like the
@@ -1141,3 +1141,52 @@ weekly scrape of its lists. The top is pulled in by one fitted
 line (above), not by position or age; picks and prospect-model rookies keep that model's calibration. The Marcel-style
 fits are straight lines by position in level and age, so an unusual player (very young, very old, or far above the
 rest) leans on the line's ends.
+
+## Dynasty Desk reports
+
+`refresh.sh` needs Node 18 or newer. After the usual checks it generates six
+small JSON files under `current/desk/`. The template and report generator
+share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
+snapshot that supplied the rosters. Run from the repository root.
+
+```sh
+hub=../vibe-projects-hub
+node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/latest.json" fit/ktc/current/desk
+node fit/ktc/page/test_window.cjs
+python3 -I tools/copy_redux.py "$hub"
+(cd "$hub" && python3 tools/check_desk.py)
+```
+
+Use the copy command in the existing Wednesday publication step. It checks the
+input run, teams, player identities, next-season results and report dates. It
+copies the built page and six files to `ktc-redux/` and rejoins price labels
+to the hub's matching tank rows. It leaves simulated results and history
+intact. A changed parent needs a new export against the newer run.
+Commit `current/` at source and both updated hub paths together in the hub.
+
+The objective is risk-neutral discounted lifetime winnings. The only Desk
+window setting is `HORIZON` in `page/desk.cjs`, currently five years. The
+tests to date favor five over three or four and an estimated career tail.
+Extending it needs new annual inputs and evidence. The one- and three-year
+views truncate the already discounted 8% series. A lineup point is a proxy.
+Payouts and rebuild timing need validation. MaxPF season simulations still
+use nextmodel. Redux uses one_method for veteran values, annual prospect
+PAR for rookies and pick forecasts, and 1.00 per SF TE catch each year.
+
+The sole sale allowance is `HAIRCUT` in that file. The seller's minimum is
+97% of the adjusted KTC outgoing price, rounded to the nearest point. The 3% is a small assumed
+cost of finding a buyer, with no effect on the model or the other side's
+price. Screen priced players worth at least one projected point. Apply the
+Redux near-price test to adjusted one-for-one totals. Show the most expensive
+relative to the model first and prefer a same-position return at a close price.
+
+Needs adds each season's median starter by roster depth, including QB2 in SF,
+then refills starters and four quarter-weight reserves. A player counts as
+surplus if removing him costs at most 60% of his value and he projects for
+at least one point in the window. Show the largest receiving gain net of
+removal per incoming position and per outgoing player with a 0.05 minimum.
+For actual swaps require both gains of at least 0.05 and a return above or
+at the seller's minimum. Rank incoming fits by adjusted cost and reverse
+matches by the partner's improvement. These screens are unvalidated comparisons.
+The market notes are descriptive. See the earlier “KTC a year later” section
+and the seven-class draft check near the top.

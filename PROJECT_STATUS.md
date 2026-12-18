@@ -1,5 +1,8 @@
 # MaxPF project status
 
+## Dynasty Desk · local December 18 run
+4,000 simulations per league using seed 1, completed Week 14 and one final Week 15 game. The hub snapshot and Redux reports were rebuilt together. The 2027 playoff and title estimates for cpdodger moved from 37.7% and 3.6% to 43.3% and 4.3% in Super Dynasty, and from 52.8% and 6.0% to 52.0% and 6.1% in Die Nasty. Inputs and rosters also changed. This comparison cannot isolate the effect of the model. Payout and timing tests remain open.
+
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.

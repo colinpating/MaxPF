@@ -2,6 +2,7 @@
 # The trade check's weekly refresh (Colin, Nov 30, 2026: "add a regular refresh with the rest"): the latest NFL games,
 # rosters and draft-slot odds, prospect values and KTC values; the projections refitted on them, the page rebuilt.
 #
+# Requires Node 18+ for the shared lineup calculator and six public current/desk JSON files.
 # Needs this repo at /home/claude/maxpf and a clone of colinpating/nfl-prospect-model at /home/claude/nfl-prospect-model
 # (the scripts read both there). Works from an empty /tmp: it downloads everything else.
 #
@@ -27,6 +28,7 @@ cd "$W"
 rm -f "$W/previous_roster_titles.json"
 if [ -f "$K/current/roster_titles.json" ]; then cp "$K/current/roster_titles.json" "$W/previous_roster_titles.json"; fi
 
+node --version
 log "python packages"
 python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null \
   || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow
@@ -85,9 +87,12 @@ python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
 
+node "$K/page/desk.cjs" "$W/roster_titles.json" "$LATEST" "$W/desk"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt; do
   cp "$W/$f" "$K/current/$f"
 done
+mkdir -p "$K/current/desk"
+cp "$W"/desk/{insights,trades,needs}-{sf,1qb}.json "$K/current/desk/"
 log "done"
 cat "$W/summary.txt"

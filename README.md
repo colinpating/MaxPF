@@ -65,3 +65,14 @@ python -I tests/make_mock_league.py /path/to/nfl /path/to/mock
 python -I tests/run_mock.py /path/to/mock mock_sf /path/to/nfl/games.csv
 python -I tests/run_mock_next.py /path/to/mock mock_sf /path/to/downloads   # next season, end to end
 ```
+
+## Dynasty Desk
+
+The hub pins two approved league IDs in `maxpf/desk.json` beside the existing config. Its presence enables the Desk and bypasses discovery. The original config and workflow stay unchanged.
+The standard publish command writes `maxpf/data/desk-{sf,1qb}.json` beside
+latest and history. It stages validated files outside the job's commit directory.
+Check `tools/desk.py`, `fit/ktc/page/desk.cjs`, the hub companion file and the hub release check together at rollover. Past display names survive only in snapshots already published for that league.
+
+After the weekly Redux refresh run
+`python3 -I tools/copy_redux.py ../vibe-projects-hub` from this checkout.
+See [the copy and checks](fit/ktc/README.md#dynasty-desk-reports).
