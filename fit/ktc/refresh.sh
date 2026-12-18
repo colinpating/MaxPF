@@ -76,7 +76,6 @@ log "draft picks"
 python3 "$K/pick_values.py" "$LATEST" "$K/rookie_ranks_2021-2025.csv" "$W/pick_values.json"
 
 log "KTC against the projections"
-python3 "$K/compare_ktc.py" --league sf
 python3 "$K/compare_ktc.py" --league sf --tep 0
 python3 "$K/compare_ktc.py" --league 1qb
 
@@ -86,7 +85,7 @@ python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
 
-for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title_tep.csv ktc_vs_dynasty_title.csv \
+for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt; do
   cp "$W/$f" "$K/current/$f"
 done

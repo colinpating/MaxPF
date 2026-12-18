@@ -17,7 +17,7 @@ PAR becomes the page's value points by one rate a league, from the replays (repl
 through zero of a player-season's measured title odds on its PAR. Low-value seasons then take a discount learned from past
 misses (discounts). recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
-Scoring: TE catches 1.25 in Super Dynasty in 2027 and 1.00 from 2028, half PPR otherwise. The
+Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
 forecasts locked on Dec 17 (week 14) predate the low-value discount. Research: five-season walk-forward tests 2016-24.
 
 usage: python3 one_method.py <sf|1qb> <dynasty_title*.csv> [week]   rewrites that file's t2027-t2031 in place
@@ -40,11 +40,12 @@ NOW = 2026                                   # the season under way
 POS = ['QB', 'RB', 'WR', 'TE']
 KNOTS = (24, 27, 30, 33, 36)
 TYPICAL = dict(QB=12., RB=6., WR=6., TE=5.)
+# The 125 column remains available for reproducing old studies only.
 # replacement points a game by scoring rule (TE points a catch x 100), from the league replays
 LV = {'125': dict(QB=13.43019132, RB=7.92814717, WR=8.35968605, TE=8.00361247),
       '100': dict(QB=13.43071621, RB=7.84349131, WR=8.28816864, TE=7.73679126),
       '50': dict(QB=17.71895119, RB=8.53862916, WR=9.05269957, TE=7.47759043)}
-RULE = {'sf': ['125', '100', '100', '100', '100'], '1qb': ['50'] * 5}
+RULE = {'sf': ['100'] * 5, '1qb': ['50'] * 5}
 YEARS = [f't{y}' for y in range(NOW + 1, NOW + 6)]
 
 

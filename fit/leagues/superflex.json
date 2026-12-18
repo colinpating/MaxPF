@@ -1,6 +1,6 @@
 {
  "name": "superflex",
- "about": "Colin's superflex league (Super Dynasty): 12 teams, half PPR, TE catches 1.25; rosters as of Nov 29, 2026",
+ "about": "Colin's superflex league (Super Dynasty): 12 teams, half PPR, TE catches 1.00; rosters as of Nov 29, 2026",
  "teams": 12,
  "slots": [
   "QB",
@@ -15,7 +15,7 @@
   "SUPER_FLEX"
  ],
  "playoff_teams": 6,
- "te_bonus": 0.75,
+ "te_bonus": 0.5,
  "ppr": 0.5,
  "rosters": [
   {

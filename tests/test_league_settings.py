@@ -88,3 +88,33 @@ if __name__ == '__main__':
     test_divisions_median_and_rounds_survive_the_projection_loop()
     test_league_without_divisions()
     print('ok')
+
+
+def test_super_dynasty_catch_rule():
+    settings = dict(rec=0.5, bonus_rec_te=0.75, rec_yd=0.1)
+    league = dict(name='Super Dynasty', roster_positions=['SUPER_FLEX'], scoring_settings=settings)
+    catches = dict(rec=4, bonus_rec_te=4)
+    assert lg.sc.league_points(catches, lg.forecast_scoring(league)) == 4
+    assert lg.sc.league_points(dict(rec=4), lg.forecast_scoring(league)) == 2
+    assert lg.forecast_scoring(dict(league, name='Another league')) is settings
+    assert lg.forecast_scoring(dict(league, roster_positions=['QB'])) is settings
+    assert settings['bonus_rec_te'] == 0.75
+
+
+def test_super_dynasty_rescores_history_and_weekly_projection():
+    class Dynasty(FakeSleeper):
+        def league(self, lid):
+            values = super().league(lid)
+            values['name'] = 'Super Dynasty'
+            values['roster_positions'].insert(4, 'SUPER_FLEX')
+            values['scoring_settings']['bonus_rec_te'] = 0.75
+            return values
+
+    league = lg.load(Dynasty({}), 'fake', fetch_csv=offline, fetch_bytes=offline)
+    assert league.format['superflex'] and league.format['tep']
+    te = next(x for x in league.raw if x['pos'] == 'TE')
+    # No separate bonus_rec_te in this fixture, including in the projections.
+    assert te['hist'][0] == (170 / 16, 16)
+    assert te['c'] == 12
+    assert (league.table.loc[league.table.Pos == 'TE', 'Sleeper next wk'] == 10.5).all()
+    assert (league.table.loc[league.table.Pos == 'WR', 'Sleeper next wk'] == 9).all()

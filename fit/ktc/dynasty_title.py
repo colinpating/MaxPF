@@ -28,7 +28,7 @@ over the last three seasons, counted 3:2:1 from the latest), age and share of ga
 seasons later (nothing for a player out of the league) is averaged with those weights (locally linear in production, so
 the very best aren't pulled toward the middle). Each season is valued at the league's measured levels and turned into
 title odds at the replays' straight-line rate, the unit the prospect model and MaxPF use:
-  sf  (Super Dynasty): QB 15.47, RB 9.59, WR 10.16, TE 9.66 with the TE premium (+0.75 a catch); 0.0757 per 100 points
+  sf  (Super Dynasty): QB 13.43, RB 7.84, WR 8.29, TE 7.74 (1.00 per TE catch); 0.06070 per 100 points
   1qb (Die Nasty):     QB 18.59, RB 9.59, WR 10.16, TE 8.42, half PPR for everyone;              0.094 per 100 points
 --curve puts each season on the replays' big-season curve instead (curve.py), before averaging. Not adopted: tested in
 the prospect model on Nov 29, the curve's lower levels ranked players' title odds over three seasons slightly worse
@@ -82,6 +82,7 @@ import pandas as pd
 sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 from history import weekly
 import curve
+import one_method
 import nflweek
 
 CURVE = '--curve' in sys.argv
@@ -156,9 +157,9 @@ TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + (
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
-LV = dict(QB=15.47375, RB=9.5895, WR=10.164, TE=9.66075) if LG == 'sf' else dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325)
-K = 0.0757 if LG == 'sf' else 0.094
-TE_BONUS = 0.75 if LG == 'sf' else 0.0      # extra points a catch for tight ends
+LV = one_method.LV["100"] if LG == 'sf' else dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325)
+K = 0.06070 if LG == 'sf' else 0.094
+TE_BONUS = 0.50 if LG == 'sf' else 0.0      # extra points a catch for tight ends
 SUF = '' if LG == 'sf' else '_1qb'
 POSS = 16                      # games a full fantasy season (weeks 1-17, a bye)
 SHRINK = 12                    # weighted games (3:2:1) of the position's typical level mixed into each player's level
