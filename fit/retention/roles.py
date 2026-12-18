@@ -8,6 +8,7 @@ from scipy.special import expit
 from live import ID, live_rate, om
 from light import R, ERAS, design, rate
 from components import ridge_many
+from build import OUT
 
 BASE = "usage load oldload recent start_share usage_change opps receiving gone capital young older season_g past_g skill reserve released others incoming crowded".split()
 NEWS = "move bigmove draft first high threat swing".split()
@@ -75,7 +76,17 @@ def options(pos, aug):
 
 
 def run(confirm=False):
-    cfg = json.loads(Path(__file__).with_name("roles.json").read_text()) if confirm else {}
+    cfg = (
+        json.loads(
+            Path(__file__)
+            .with_name("roles_dated.json" if OUT.name == "historical" else "roles.json")
+            .read_text()
+        )
+        if confirm
+        else {}
+    )
+    if confirm:
+        assert cfg == json.loads((R / "roles.json").read_text())
     outputs = []
     for mode in ["week", "aug"]:
         aug = mode == "aug"
@@ -84,7 +95,10 @@ def run(confirm=False):
             d = b[b.pos == pos]
             for era, (first, last, start, end) in ERAS.items():
                 key = f"{mode}_{pos}_{era}"
-                chosen = cfg[key] if confirm else {}
+                chosen = cfg[key].copy() if confirm else {}
+                if confirm and aug and "role" in chosen:
+                    # Isolate the predicted role while holding the direct context penalty fixed.
+                    chosen["matched"] = "news_0_" + chosen["role"].split("_")[-1]
                 opts = list(dict.fromkeys(chosen.values())) if confirm else options(pos, aug)
                 scores = {}
                 for t in range(start if confirm else first, (end if confirm else last) + 1):

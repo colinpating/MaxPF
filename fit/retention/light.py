@@ -9,7 +9,7 @@ from scipy.special import expit
 from live import ID, om
 from build import OUT, POS
 
-R = Path(os.environ["ROLES"])
+R = Path(os.environ.get("ROLES", "/tmp/maxpf-retention"))
 ERAS = {"early": (2013, 2014, 2016, 2020), "late": (2016, 2019, 2021, 2024)}
 
 
@@ -71,7 +71,15 @@ def run(confirm):
         for d in [0.0, 0.4, 0.8]
         for s in [0.01, 0.04, 0.15, 0.6, 2.0]
     }
-    chosen = json.loads(Path(__file__).with_name("light.json").read_text()) if confirm else {}
+    chosen = (
+        json.loads(
+            Path(__file__)
+            .with_name("light_dated.json" if OUT.name == "historical" else "light.json")
+            .read_text()
+        )
+        if confirm
+        else {}
+    )
     if confirm:
         assert chosen == json.loads((R / "light.json").read_text())
     result = []

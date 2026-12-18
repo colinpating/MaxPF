@@ -18,7 +18,7 @@ Local research on `codex/opportunity-components` from `366438d`. [Confirmation](
 
 ## Role retention · December 18
 
-Local [study design](fit/retention/design.md) on `codex/role-retention` from `023c1a0`. Two era-specific configurations selected for held-out role, xFP and August checks.
+Local [study design](fit/retention/design.md) on `codex/role-retention` from `023c1a0`. Both splits, expert coverage audit and dated decay sensitivity ran. The recent August gain survived the sensitivity. Earlier 1QB trade error increased. Paired tables pending.
 
 ## Decisions and next steps
 

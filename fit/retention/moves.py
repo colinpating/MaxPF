@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from expert import clean
 from build import RAW
 
-R = Path(os.environ["ROLES"])
+R = Path(os.environ.get("ROLES", "/tmp/maxpf-retention"))
 TEAMS = dict(
     zip(
         "Cardinals Falcons Ravens Bills Panthers Bears Bengals Browns Cowboys Broncos Lions Packers Texans Colts Jaguars Chiefs Raiders Chargers Rams Dolphins Vikings Patriots Saints Giants Jets Eagles Steelers 49ers Seahawks Buccaneers Titans Commanders".split(),

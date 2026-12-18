@@ -10,7 +10,7 @@ from components import GRID, predict, adaptive
 from build import OUT, POS
 from live import ID
 
-R = Path(os.environ["ROLES"])
+R = Path(os.environ.get("ROLES", "/tmp/maxpf-retention"))
 
 
 def select():

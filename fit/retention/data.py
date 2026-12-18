@@ -15,6 +15,8 @@ def finish(b):
     whole = om.seasons(om.weekly())
     p = json.loads((FIT.parent / "maxpf/next_params.json").read_text())["by_cut"]["full"]["level"]
     d = b.pos.map({pos: p[pos]["plain"]["d"] for pos in om.POS})
+    if "full_decay" in b:
+        d = b.full_decay
     history = [
         whole.reindex(pd.MultiIndex.from_arrays([b.player_id, b.t - j]))
         .drop(columns="pos")

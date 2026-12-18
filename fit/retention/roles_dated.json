@@ -1,0 +1,42 @@
+{
+  "week_RB_early": {
+    "role": "role_2_2.0"
+  },
+  "week_RB_late": {
+    "role": "role_0_8.0"
+  },
+  "week_QB_early": {
+    "role": "role_2_2.0"
+  },
+  "week_QB_late": {
+    "role": "role_2_8.0"
+  },
+  "aug_QB_early": {
+    "news": "news_0_2.0",
+    "role": "both_2_2.0"
+  },
+  "aug_QB_late": {
+    "news": "news_0_2.0",
+    "role": "both_2_2.0"
+  },
+  "aug_RB_early": {
+    "news": "news_0_0.5",
+    "role": "both_2_0.5"
+  },
+  "aug_RB_late": {
+    "news": "news_0_2.0",
+    "role": "both_0_2.0"
+  },
+  "aug_WR_early": {
+    "news": "news_0_8.0"
+  },
+  "aug_WR_late": {
+    "news": "news_0_0.1"
+  },
+  "aug_TE_early": {
+    "news": "news_0_8.0"
+  },
+  "aug_TE_late": {
+    "news": "news_0_2.0"
+  }
+}
