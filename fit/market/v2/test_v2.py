@@ -99,6 +99,11 @@ def test_one_price_concession_and_missing_leg():
             "root": 1,
         }
     )
+    free = price(d, "market", 0)
+    np.testing.assert_allclose(free.adverse, [16, -84])
+    np.testing.assert_allclose(free.net, free.liquidate)
+    np.testing.assert_allclose(price(d, "winning", 0).net, 50)
+    np.testing.assert_allclose(price(d, "winning", 0).redraw, 40)
     a = price(d, "winning")
     np.testing.assert_allclose(
         a.net, 50 - 0.0003 * np.array([5970, 6010]) * sum(1 / 1.08**k for k in range(5))

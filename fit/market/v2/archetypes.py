@@ -103,14 +103,14 @@ def predict(data, lg, claim):
     return data.join(d[["fitted", "base"]]), logs
 
 
-def targets(raw, claim):
+def targets(raw, claim, friction=0.03):
     market = claim == "market"
     if market:
         gross = 100 * (raw.mark / raw.q - 1)
-        fee = 3.0
+        fee = friction * 100
     else:
         gross = raw.pay - raw.cost
-        fee = 0.03 * raw.cost
+        fee = friction * raw.cost
     return raw.assign(
         net=gross - fee, gross=gross, fee=fee, other=raw.redraw - raw.cost
     )
@@ -214,7 +214,7 @@ def year_result(p, claim):
     # Coefficients on a missing exit may appear on both sides.
     if claim == "market":
         w = p.weight * p.buy / a.weight.sum() - p.weight * p.rnd.eq(0) / b.weight.sum()
-        zero = w @ p.gross.fillna(-100) - 3
+        zero = w @ p.gross.fillna(-100) - mean(a, "fee")
         spans = w * p.mark.isna() * 100 * p.ceiling / p.q
         z.update(
             zero=zero,
@@ -303,9 +303,12 @@ def classify(x):
     return grade, lead
 
 
-def run():
+def run(*, no_cost=False):
     from archetype_panel import panel
 
+    output = BASE / "no_cost" if no_cost else BASE
+    output.mkdir(exist_ok=True)
+    friction = 0.0 if no_cost else 0.03
     coverage = []
     accuracy = []
     results = []
@@ -314,7 +317,7 @@ def run():
         raw, c = panel(lg)
         coverage.extend(c)
         for claim in ["winning", "market"]:
-            d, log = predict(targets(raw, claim), lg, claim)
+            d, log = predict(targets(raw, claim, friction), lg, claim)
             accuracy.extend(log)
             for h, mask in groups(d, lg).items():
                 r, y = contrast(d, lg, h, mask, claim)
@@ -335,7 +338,9 @@ def run():
         ("effects", out),
         ("years", pd.concat(years)),
     ]:
-        df.to_csv(BASE / f"archetype_{key}.csv", index=False, float_format="%.8g")
+        if no_cost and key == "coverage":
+            continue
+        df.to_csv(output / f"archetype_{key}.csv", index=False, float_format="%.8g")
 
 
 if __name__ == "__main__":

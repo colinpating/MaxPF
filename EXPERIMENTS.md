@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Removing the trading allowance changed no grade. Disagreement in 1QB remains player-sensitive. April firsts clear Holm for 1QB resale but fail prior-search, missing-mark and payout checks. A young-WR resale lead is exploratory only.
+
 [December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). First-round pick marks rose despite below-average rookie payouts. RBs aged 25–26 earned more and early-drafted young WRs less. No positive direction cleared all registered gates. The SF mark improvement did not replicate in forward testing.
 
 [December 19 · market evidence](fit/market/v2/RESULTS.md). Model disagreement won all seven 1QB seasons in replay. Holm p=.057 and the player range blocks a card. No supported offseason reversal. Older assets lost resale value in reused years. Two price-matched SF exchanges and zero 1QB exchanges cannot establish execution.

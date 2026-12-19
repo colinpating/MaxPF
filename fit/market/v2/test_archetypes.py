@@ -75,9 +75,13 @@ def test_concession_and_missing_bounds():
     r = arch.year_result(arch.targets(d, "winning"), "winning")
     assert np.isclose(r["effect"], 29.7 - 10 / 3)
     assert np.isclose(r["matched"], 39.7)
+    free = arch.year_result(arch.targets(d, "market", 0), "market")
+    assert np.isclose(free["worst"], 50 - 150 / 3)
+    assert np.isclose(free["best"], 50 + 50 / 3)
+    np.testing.assert_allclose(arch.targets(d, "winning", 0).net, [30, -10, -10])
 
 
-def test_gates_and_legacy_export():
+def test_gates_and_zero_cost_export():
     rec = pd.Series(
         {
             "h": "A",
@@ -117,11 +121,14 @@ def test_gates_and_legacy_export():
         assert arch.classify(modified)[0] != "Medium"
     for key in ["sf", "1qb"]:
         payload = build(key)
+        assert payload["tradingCost"] == 0
         leads = {row["id"]: row for row in payload["leads"]}
         assert len(leads) == len(payload["leads"])
         assert all(r["grade"] in ("Low", "Provisional") for r in leads.values())
         assert leads["prior-H3-market"]["value"] == (
-            "−28 pp" if key == "sf" else "−40 pp"
+            "−25 pp" if key == "sf" else "−37 pp"
         )
         if key == "1qb":
-            assert leads["prior-H1-winning"]["value"] == "+$17"
+            assert leads["prior-H1-winning"]["value"] == "+$22"
+            assert leads["A-market"]["grade"] == "Provisional"
+            assert leads["A-market"]["value"] == "+25 pp"

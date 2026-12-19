@@ -1,5 +1,7 @@
 # Can the Desk identify a better player at the same price?
 
+[December 19 amendment and current Desk results](no_cost/README.md). The original 3% analysis follows.
+
 **December 19, 2026 · No card qualifies.** Three rules, three claim types and two formats gave 18 slots. None reached Medium or High. The strongest lead is the 1QB model disagreement signal for next-season winnings. It earned **$17.19 per swap after friction** in replay, positive in all seven seasons. Its player-cluster range includes a loss, and its Holm-adjusted p-value is .057. It is worth tracking prospectively.
 
 [Design committed before scoring](DESIGN.md) at `3fe78cc`. Only the December 19 rules govern. No reversal of a losing direction, additional screen, threshold change or grade for a descriptive slice. The other 11 hypotheses were dropped at registration. The comparisons use DynastyProcess (DP). We found no eligible full KTC opening and closing pair among the 24 full SF captures, and no full historical 1QB series. The daily survivor panel cannot support a KTC claim.

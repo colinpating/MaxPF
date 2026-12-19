@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def read(name, league):
-    with (HERE / name).open() as stream:
+    with (HERE / "no_cost" / name).open() as stream:
         return {
             (r["h"], r["claim"]): r for r in csv.DictReader(stream) if r["lg"] == league
         }
@@ -18,9 +18,9 @@ def read(name, league):
 def build(league):
     rows = read("archetype_effects.csv", league)
     prev = read("results.csv", league)
-    assert all(r["grade"] in ("Provisional", "Low") for r in rows.values()), (
-        "Review new evidence before releasing a card"
-    )
+    assert all(
+        r["grade"] in ("Provisional", "Low") for r in (*rows.values(), *prev.values())
+    ), "Review new evidence before releasing a card"
     leads = []
 
     def add(r, title, note, context, when, earlier=False):
@@ -72,7 +72,7 @@ def build(league):
             r,
             "When the model preferred a player",
             f"Positive in {r['positive']} of {r['years']} seasons. A different mix of players could erase the gain.",
-            "At similar August prices, we chose the player our model ranked higher relative to DynastyProcess. We reconstructed prior December forecasts. The result fell short after accounting for multiple tests.",
+            "At similar August prices, we chose the player our model ranked higher relative to DynastyProcess. We reconstructed prior December forecasts. The result passed the correction for multiple tests, but the player range still includes a loss.",
             span,
             True,
         )
@@ -80,7 +80,7 @@ def build(league):
     add(
         prev["H3", "winning"],
         "Older players earned more right away",
-        "The payout gap could be chance. Those players also lost ground on resale.",
+        "The size of the gain depends on which players we sample. Older players also lost resale value.",
         older,
         span,
         True,
@@ -103,6 +103,10 @@ def build(league):
                 "This measures one season. Young receivers may take longer to pay off."
             )
             context = "August prices for receivers aged 21–23 drafted in NFL rounds one or two. The result ran against the original prediction. We need fresh seasons before treating it as a sell signal."
+            if mark:
+                title = "Young receivers gained resale value"
+                note = "Missing prices could erase the gain. These receivers also earned less in replay payouts."
+                context = "Receivers aged 21–23 drafted in NFL rounds one or two gained ground from August to August. The result fell short after accounting for multiple tests."
         elif h == "B":
             title = "Backs aged 25–26 earned more"
             note = (
@@ -137,6 +141,7 @@ def build(league):
         "prior-H3-winning",
         "prior-H3-market",
         "A-winning",
+        "A-market",
         "B-winning",
         "G-winning",
         "G-market",
@@ -144,7 +149,13 @@ def build(league):
         "F-market",
     ]
     leads.sort(key=lambda lead: order.index(lead["id"]))
-    return {"schema": 1, "league": league, "asof": "Dec 19, 2026", "leads": leads}
+    return {
+        "schema": 1,
+        "league": league,
+        "tradingCost": 0,
+        "asof": "Dec 19, 2026",
+        "leads": leads,
+    }
 
 
 if __name__ == "__main__":

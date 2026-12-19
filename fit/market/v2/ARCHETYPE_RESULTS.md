@@ -1,5 +1,7 @@
 # Which player profiles beat their price?
 
+[December 19 amendment and current Desk results](no_cost/README.md). The original 3% analysis follows.
+
 **December 19, 2026. No new Medium or High claim.** Pooling players helped prediction a little. It did not produce a reliable buy rule. The most interesting split is first-round picks. On average, their rookies gained resale value but earned fewer prize dollars than the cost implied for year one. The largest apparent winning advantage was for running backs aged 25–26. That extends an earlier age search, so keep it exploratory.
 
 [Registration](ARCHETYPES.md) committed at `577476c` before computing the new outcomes. The [earlier study](RESULTS.md) was known. We tested 12 directed comparisons per outcome with Holm correction across all 12, including reused or sparse groups. No exploratory slice got a separate vote. The two reasons to consider a trade can point in different directions. The dollar result covers the next full season, so a negative result for a young asset cannot establish lifetime overpricing.

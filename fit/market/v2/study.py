@@ -75,7 +75,7 @@ def combine(book, obs):
     return d
 
 
-def price(d, kind):
+def price(d, kind, friction=0.03):
     d = d.copy()
     if kind != "execution":
         d["root"] = 0
@@ -84,7 +84,9 @@ def price(d, kind):
     if kind == "winning":
         d["buy"] = d.pay_a
         d["give"] = d.pay_b
-        d["cost"] = 0.03 * d.mb * (5450 + 40 * np.where(d.year < 2021, 13, 14)) * ANN
+        d["cost"] = (
+            friction * d.mb * (5450 + 40 * np.where(d.year < 2021, 13, 14)) * ANN
+        )
         d["gross"] = d.buy - d.give
         d["net"] = d.gross - d.cost
         d["one_fee"] = d.gross - d.cost / ANN
@@ -95,13 +97,17 @@ def price(d, kind):
         delta = 0 if execution else d.entry
         d["buy"] = 100 * (d.mark_a - (0 if execution else d.ma)) / d.mb
         d["give"] = 100 * (d.mark_b - (0 if execution else d.mb)) / d.mb
-        d["cost"] = 3.0
+        d["cost"] = 100 * friction
         d["gross"] = d.buy - d.give
-        d["net"] = d.gross - 3
-        d["liquidate"] = d.net - 3 * d.mark_a / d.mb
-        d["zero"] = 100 * (d.mark_a.fillna(0) - d.mark_b.fillna(0)) / d.mb - delta - 3
+        d["net"] = d.gross - d.cost
+        d["liquidate"] = d.net - d.cost * d.mark_a / d.mb
+        d["zero"] = (
+            100 * (d.mark_a.fillna(0) - d.mark_b.fillna(0)) / d.mb - delta - d.cost
+        )
         d["adverse"] = (
-            100 * (d.mark_a.fillna(0) - d.mark_b.fillna(d.cap_b)) / d.mb - delta - 3
+            100 * (d.mark_a.fillna(0) - d.mark_b.fillna(d.cap_b)) / d.mb
+            - delta
+            - d.cost
         )
     return d
 
@@ -130,12 +136,12 @@ def brief(d):
     return z
 
 
-def bins(pairs, kind):
+def bins(pairs, kind, friction=0.03):
     a = pairs.assign(decile=pairs.da)
     b = pairs.assign(decile=pairs.db)
     for key in ["m", "q_", "pay_", "draw_", "mark_", "slope_", "cap_"]:
         b[key + "a"], b[key + "b"] = pairs[key + "b"], pairs[key + "a"]
-    t = price(pd.concat([a, b]), kind)
+    t = price(pd.concat([a, b]), kind, friction)
     return [
         {
             "bin": int(num),
@@ -153,7 +159,11 @@ def sensitivity(d):
     return {"n": d.net.count(), "years": len(s), "mean": s.mean(), "lo": lo, "hi": hi}
 
 
-def run():
+def run(*, no_cost=False):
+    output = HERE / "no_cost" if no_cost else HERE
+    output.mkdir(exist_ok=True)
+    friction = 0.0 if no_cost else 0.03
+    claims = ["winning", "market"] if no_cost else ["winning", "market", "execution"]
     results = []
     years = []
     bins_all = []
@@ -168,13 +178,15 @@ def run():
         for h in HS:
             group = d[d.h == h]
             pairs = group[group.book == "main"]
-            for claim in ["winning", "market", "execution"]:
+            for claim in claims:
                 print(lg, h, claim, flush=True)
                 exe = claim == "execution"
                 key = {"lg": lg, "h": h, "claim": claim}
-                main = price(group[group.book == "execution"] if exe else pairs, claim)
+                main = price(
+                    group[group.book == "execution"] if exe else pairs, claim, friction
+                )
                 tight = price(
-                    group[group.book == ("strict" if exe else "tight")], claim
+                    group[group.book == ("strict" if exe else "tight")], claim, friction
                 )
                 record = dict(**key, **stats(main, exe), **brief(main))
                 record.update({"tight_" + k: v for k, v in sensitivity(tight).items()})
@@ -208,8 +220,12 @@ def run():
                             )
                         )
                 elif h == "H1":
-                    bins_all.extend(dict(**key, **row) for row in bins(pairs, claim))
-                    annual = price(d[(d.h == "annual") & (d.book == "main")], claim)
+                    bins_all.extend(
+                        dict(**key, **row) for row in bins(pairs, claim, friction)
+                    )
+                    annual = price(
+                        d[(d.h == "annual") & (d.book == "main")], claim, friction
+                    )
                     # Historical explanatory slice only. No additional p value.
                     top = pairs[
                         pairs.spread
@@ -217,10 +233,13 @@ def run():
                             lambda v: v.quantile(0.9)
                         )
                     ]
-                    for label, x in [("first", annual), ("largest", price(top, claim))]:
+                    for label, x in [
+                        ("first", annual),
+                        ("largest", price(top, claim, friction)),
+                    ]:
                         checks.append(dict(**key, check=label, **sensitivity(x)))
     out = pd.DataFrame(results)
-    assert len(out) == 18
+    assert len(out) == 6 * len(claims)
     out["holm"] = out.groupby("claim").p.transform(holm)
     pay = out[out.claim == "winning"].set_index(["lg", "h"]).hi
     out = out.join(pay.rename("pay_hi"), on=["lg", "h"])
@@ -235,7 +254,9 @@ def run():
     }
     for name, frame in frames.items():
         assert {"a", "b", "id", "root", "name", "player_id"}.isdisjoint(frame)
-        frame.to_csv(HERE / f"{name}.csv", index=False, float_format="%.7g")
+        if no_cost and name in {"boards", "sleeper"}:
+            continue
+        frame.to_csv(output / f"{name}.csv", index=False, float_format="%.7g")
 
 
 if __name__ == "__main__":
