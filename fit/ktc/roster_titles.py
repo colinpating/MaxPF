@@ -22,14 +22,9 @@ Each league also carries the contender edge (fit/leagues/<league>_contender.json
 the title odds a point adds by the team's preseason rank, against an average team. The page applies it to 2027 at the
 team's projected 2027 rank, as a line under the trade, and leaves the headline in the average team's terms.
 
-Rookies of the 2025 and 2026 classes with fewer than 4 NFL games take the prospect model's projection instead
-(prospect_recent.py, rookie_shares.py; Nov 30, 2026, Colin: "fix Mendoza and rookie problems"): its value points over
-their remaining forecast seasons, with historical shares for years six and seven. From 4 games on,
-their NFL play: blending the prospect model in after that, fading as games pile up, was tested held out and didn't help
-(see README).
-
-A player needs 4 games over 2025-26 to be valued from his NFL play (the held-out check had the same floor); fewer and he shows as
-unvalued rather than taking a projection from one or two games.
+In NFL years one through four, one_method.py updates annual draft forecasts with
+NFL evidence. These players are priced even with zero games. Players without
+a draft forecast still need four statistical games over the two recent seasons.
 
 usage: python3 roster_titles.py <latest.json> <out.json>
 """
@@ -47,7 +42,6 @@ sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
 import boosted
 import nflweek
 import recal
-from prospect_years import annual_prices, future
 from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
 
 MIN_GAMES = 4
@@ -117,28 +111,6 @@ def league_trades(L, rows):
     return out
 
 
-# Use the remaining career years of the model forecast and historical shares for years six and seven.
-PROSPECTS = pd.read_csv(os.environ.get('PROSPECTS_FILE') or '/home/claude/maxpf/fit/ktc/current/prospect_recent.csv')   # refresh.sh's (the first: prospect_recent_2026-11-30.csv)
-for _fmt in ('sf', '1qb'):
-    if len(PROSPECTS):
-        annual_prices(PROSPECTS, _fmt, PROSPECTS['title_' + _fmt])
-PROSPECTS['key'] = PROSPECTS.player.map(lambda v: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(v).lower())).strip())
-SHARES = {k: json.load(open(f'/home/claude/maxpf/fit/ktc/rookie_shares_{k}.json'))['shares'] for k in ('sf', '1qb')}
-
-
-def prospect_value(name, pos, key, yrs):
-    m = PROSPECTS[(PROSPECTS.key == norm(name)) & (PROSPECTS.pos == pos)]
-    if len(m) != 1 or pos not in SHARES[key]:
-        return None
-    r = m.iloc[0]
-    sh = SHARES[key][pos]['share']
-    w = recal.weights([c[1:] for c in yrs])
-    t = []
-    for c, wt in zip(yrs, w):
-        t.append(round(future(r, key, int(c[1:]), sh) * wt, 2))
-    return {'t': t, 't5': round(sum(t), 1), 'src': 'prospect', 'pick': None if pd.isna(r.pick) else int(r.pick), 'cls': int(r.draft_class)}
-
-
 def tier_of(spot):
     """KTC's names for a pick's place in its round: Early (1-4), Mid (5-8), Late (9-12), by the expected spot."""
     s = round(spot)
@@ -193,17 +165,15 @@ def main():
             else:
                 g = int(x.g + x.g_prev)
                 row.update(age=float(x.age), g=g)
-                if g < MIN_GAMES:
+                prior = x.get('prior_weight')
+                if pd.notna(prior):
+                    row.update(src='blend', weight=round(float(prior), 6), cls=int(yrs[0][1:])-1-int(x.exp),
+                               career=int(x.career_games), pick=int(x.pick))
+                if g < MIN_GAMES and pd.isna(prior):
                     row['f'] = 'few'
                 else:
                     row['t'] = [round(float(x[c]), 2) for c in yrs]
                     row['t5'] = round(float(x.title5), 1)
-            if row.get('f'):                          # too few NFL games: a 2025 or 2026 rookie takes the prospect model's
-                pv = prospect_value(r['name'], r['pos'], 'sf' if sf else '1qb', yrs)
-                if pv:
-                    row.pop('f'); row.update(pv)
-                    if r['name'] in unmatched:
-                        unmatched.remove(r['name'])
             k = kv.get((canon(r['name']), r['pos']))
             if k is None:
                 noktc.append(r['name'])
@@ -260,7 +230,7 @@ def main():
                                'ktc': 'KTC SF' if sf else 'KTC 1QB',
                                'curve': {'x': [round(float(v), 3) for v in curve[0]], 'y': [int(round(v)) for v in curve[1]], 'n': len(G)}})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']
-        print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('src') == 'prospect' for z in rows)} from the prospect model, {sum(z.get('f') == 'few' for z in rows)} with few games, "
+        print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('src') == 'blend' for z in rows)} updated draft forecasts, {sum(z.get('f') == 'few' for z in rows)} with few games, "
               f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
         print(f"   KTC ({'standard superflex' if sf else '1QB'}): {sum('k' in z for z in rows if z['p'] != 'PICK')} players and {sum('k' in z for z in prow)} of {len(prow)} picks; "
               f"not in KTC's list: {', '.join(noktc)}; the curve through {len(G)} veterans, at 0/1/5/10/20 value points "

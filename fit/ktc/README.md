@@ -19,6 +19,10 @@ The [one-year review](../longrun/README.md) keeps the five annual PAR forecasts 
 
 Keep `adjacent.json` and `career_model.py` paired with the prospect version. Imports require `career-adjacent-2025`. Never apply another multiplier to those rows. Scale historical fallback players before averaging draft slots. The old `career.json` remains for the ratio study only.
 
+## Updating the draft forecast · December 19
+
+[The update study](../blend/README.md) replaces the change of source at game four. Run `prospect_recent.py` after downloading players.parquet and supply its file through PROSPECTS_FILE to both `one_method.py` runs. The merge uses actual NFL draft year and pick. In the price CSV, `prior_weight` applies to annual contributions where both estimates exist, `career_games` counts statistical games and `career_factor` and `tail_points` describe the NFL side before blending. Players without a prior retain the existing NFL eligibility rule. The separate four-game sample for drawing the KTC comparison curve stays fixed.
+
 ## Which values reach the page
 
 Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
@@ -33,7 +37,7 @@ The trade box reports lineup value points. MaxPF's simulated title percentages a
 The [money-weighted proposal](../money/README.md) uses expected payout at the two league settings. One base point equals $37. The five annual weights now allocate a relative career price. Each league has its own annual PAR rate for veterans and a separate rate calibrated across rookies. Both groups share replacement levels and small-season adjustments. The manager’s picks use the same five-season prices as Redux. Other teams follow consensus. Actual title probabilities on the page still come from MaxPF.
 
 - Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
-- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Recent players with fewer than four games take only the forecast seasons still ahead. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
+- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Only the forecast seasons still ahead contribute to an updated draft price. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
 
 ### Earlier annual title study, before the payout proposal
 

@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · prospect updating](fit/blend/README.md). Games alone left most of the prior on WRs with little NFL play. Elapsed time and games reduce SF bias for first-year WRs below four games from +1.003 to +.174. Seven-class trade gains are +$1.60 / +$.59. Both horizons tie overall. The independent early-class prior check reverses the ten-year point estimate within broad ranges. The mid-career RB and early TE losses need fresh tests before further adjustment.
+
 [December 19 · one-year aging and career prices](fit/longrun/README.md). Discounted ten-season pooled error moves 6.208 → 6.138 SF and 5.842 → 5.778 1QB. The simpler ratio rebounds at old ages and loses on the dated SF test. One-year transitions with a population anchor keep the gain. The individual slope check followed the original comparisons and needs new cohorts. Dollar intervals include zero overall, with a loss on 45 1QB rookies in the 7–15 tier.
 
 [December 19 · SF crossover audit](fit/money/audit.md). Receiver misses account for most of the loss. Partial QB credit wins 26 of 31 later changes and still loses $0.48 per eligible decision. Keep the original payout proposal.

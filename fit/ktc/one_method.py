@@ -16,6 +16,9 @@ Games past that week (a Thursday night's) are left out.
 PAR becomes the page's value points by one rate a league, from the replays (replay_payout_<league>.csv): the slope
 through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
+For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
+NFL forecast. The draft weight depends on position, games and elapsed time (credibility.py). Training still uses
+the historical four-game panel, including for the new forecasts made below four games.
 recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
 Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
@@ -139,9 +142,9 @@ def design(d, r, pos):
     recent = ((d['now' + r] - d['last' + r]) / scale).clip(-2, 2) * (d.g.clip(0, 8) / 8) * (d.prev.clip(0, 8) / 8)
     h = (d.h - 1) / 4
     cap, youth = np.log(301 / d.pick.clip(1, 300)) / 4, np.exp(-d.exp / 2)
-    avail, absent = d.avail.clip(0, 1), (d.g == 0).astype(float)
+    avail, absent = d.avail.clip(0, 1), (1 - d.g).clip(0, 1)
     catches = d.rec
-    if 'expanded_fit' in d:
+    if 'expanded_fit' in d:  # optional research alternative only, see fit/blend
         # Avoid a separate indicator step for the first observation.
         absent = np.exp(-d.g / 2)
         catches = d.rec * d.n / (d.n + 2)
@@ -271,7 +274,21 @@ def main():
     old = [c for c in O.columns if c.startswith('old_t')]
     if old:                                     # run twice: start again from the old projections
         O[YEARS] = O[old]; O = O.drop(columns=old + ['method'])
-    B, whole = panel(week, O)
+    # Keep training and the small-season calibration fixed. Add prediction
+    # rows for every prospect, including those with no statistical games.
+    from credibility import update
+    board = pd.read_csv(os.environ.get('PROSPECTS_FILE') or os.path.join(K, 'current/prospect_recent.csv'))
+    B, whole = panel(week, O, expanded=True, prospects=board)
+    B = B[(B.g + B.prev >= 4) | ((B.t == NOW) & B.player_id.isin(board.player_id))]
+    now = B[(B.t == NOW) & (B.h == 1)].set_index('player_id')
+    add = now[~now.index.isin(O.player_id)].reset_index()
+    if len(add):
+        add = add[['player_id', 'pos', 'age', 'pick', 'exp', 'g', 'prev', 'n']].rename(columns={'prev':'g_prev'})
+        add['name'] = add.player_id.map(board.set_index('player_id').player)
+        add['age'] = (add.age + .25).round(1)
+        O = pd.concat([O, add], ignore_index=True)
+    O['career_games'] = O.player_id.map(now.career)
+
     P, fifth = project(B, league, with_fifth=True)
     k = rate(whole, league)
     O = O.join(O[YEARS].add_prefix('old_'))
@@ -279,7 +296,7 @@ def main():
     b = discounts(B, league, k)
     V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
     # Fit rates and discounts on unscaled seasons. Apply only after all annual fits.
-    age = B[(B.t == NOW) & (B.h == 1)].set_index('player_id').age + 1
+    age = now.age + 1
     has = np.isfinite(V).all(axis=1)
     ids = O.player_id[has]
     assert ids.map(age).notna().all()
@@ -297,11 +314,12 @@ def main():
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
     O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
     O['method'] = np.where(has, 'one', 'old')
+    update(O, board, YEARS, league, NOW, week)
     O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
     O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)
     tr = B[B.t < NOW]
-    print(f'one_method {league}: week {week}, {has.sum()} players; {k:.5f} value points a point of PAR; low-value seasons x (1 + b(1 - f/2)), b ' +
+    print(f'one_method {league}: week {week}, {has.sum()} players, {len(board)} updated draft forecasts; {k:.5f} value points a point of PAR; low-value seasons x (1 + b(1 - f/2)), b ' +
           ', '.join(f'{p} {v:+.3f}' for p, v in b.items()) + f'; trained on {len(tr)} rows, '
           f'{len(tr.assign(s=tr.t + tr.h).drop_duplicates(["player_id", "s"]))} player-seasons, outcomes {int((tr.t + tr.h).min())}-{int((tr.t + tr.h).max())}')
 

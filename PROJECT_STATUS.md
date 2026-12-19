@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · updating prospect prices](fit/blend/README.md). Local `codex/prospect-blend` follows the published one-year hybrid. Stage the continuous update on the Week 14 data. The original seven-class close decisions improve by $1.60 SF and $0.59 1QB, with the latter a tie. No change to the draft board or picks. Publish MaxPF before the paired hub snapshot. No lock or scoring changes.
+
 [December 19 · one-year aging and career prices](fit/longrun/README.md). Local `codex/longrun-final` stages the hybrid with a 5% annual age limit. It improves pooled ten-season error and passes the calendar check. The 1QB middle tier still needs review. The earlier ratio proposal remains on `codex/longrun-money`. Publish the prospect source first, MaxPF second and the hub last. Locked forecasts and scoring stay separate.
 
 ## December 19 · money-weighted prices with Dynasty Desk
