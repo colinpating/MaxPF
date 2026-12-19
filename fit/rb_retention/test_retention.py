@@ -90,3 +90,28 @@ def test_results_match_decision():
     guard = pd.read_csv(HOME / "guard.csv")
     assert guard.query("segment=='wrqb'").flips.sum() == 0
     assert set(guard.lg) == {"sf", "1qb"}
+
+
+def test_rank_counts_each_player_once_within_checkpoint():
+    from evaluate_retention import rank
+    from scipy.stats import spearmanr
+
+    d = pd.DataFrame(
+        dict(
+            entry=[2009] * 7,
+            year=[1] * 4 + [2] * 3,
+            player_id=list("abcdabc"),
+            tier=[1] * 7,
+        )
+    )
+    p = np.array([4, 2, 3, 1, 1, 2, 3])
+    y = np.array([1, 2, 3, 4, 1, 2, 3])
+    # d has only one checkpoint. In the second draw b occurs twice and c drops out.
+    wc = np.repeat(weights(d)[0][:1], 2, axis=0)
+    wp = wc * np.array([[1] * 7, [1, 2, 0, 1, 1, 2, 0]])
+    cls, ply = rank(d, p[:, None], y, (wc, wp))
+    exact = (spearmanr(p[:4], y[:4]).statistic + 1) / 2
+    ix = [0, 1, 1, 3]
+    repeated = (spearmanr(p[ix], y[ix]).statistic + 1) / 2
+    np.testing.assert_allclose(cls[:, 0], exact)
+    np.testing.assert_allclose(ply[:, 0], [exact, repeated], atol=1e-14)

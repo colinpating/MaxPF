@@ -53,13 +53,16 @@ def wrank(scores, w):
 
 def rank(d, preds, y, weights_pair):
     wc, wp = weights_pair
+    # Price/error weights split a player's mass over checkpoints. Each
+    # checkpoint has its own ranking, so undo only that split before normalizing.
+    checkpoints = d.groupby("player_id").entry.transform("size").to_numpy()
     vals = []
     for _, g in d.groupby(["entry", "year"]):
         ix = g.index
         if len(ix) < 3:
             continue
-        w = wp[:, ix].copy()
-        w /= w.sum(1, keepdims=True)
+        w = wp[:, ix] * checkpoints[ix]
+        w /= np.maximum(w.sum(1, keepdims=True), 1e-30)
 
         def normalized(s, ix=ix, w=w):
             ranks = wrank(s[ix], w) - 0.5
