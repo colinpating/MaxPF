@@ -1,8 +1,7 @@
 Trade check rebuilt Dec 18: NFL through week 14, rosters as of Dec 18, KTC as of Dec 18.
 Super Dynasty:
-  your players, 1+ point of 2027-31 title odds: none moved that much
-  biggest moves in the league: no player moved half a point
-  your roster: added Raheim Sanders
+  your players, 2027-31 value moves of 1+ point: Ashton Jeanty 19.0 -> 22.2; Sam Darnold 5.4 -> 3.5; Justin Herbert 6.1 -> 4.2; Fernando Mendoza 3.5 -> 2.2; Jonah Coleman 10.1 -> 11.3; Eli Raridon 3.5 -> 4.5
+  biggest moves in the league: Jahmyr Gibbs 23.4 -> 27.3; Brock Bowers 19.1 -> 23.0; Trey McBride 20.1 -> 23.6; Bijan Robinson 21.8 -> 25.1; Jaxon Smith-Njigba 24.6 -> 27.8
 Die Nasty 🤮:
-  your players, 1+ point of 2027-31 title odds: none moved that much
-  biggest moves in the league: no player moved half a point
+  your players, 2027-31 value moves of 1+ point: Patrick Mahomes 3.8 -> 5.7; Luther Burden III 7.6 -> 6.6; Eli Raridon 2.0 -> 3.0
+  biggest moves in the league: Jahmyr Gibbs 25.7 -> 28.2; Brock Bowers 13.9 -> 16.2; Trey McBride 13.5 -> 15.6; Josh Allen 10.4 -> 12.5; Bijan Robinson 23.7 -> 25.7

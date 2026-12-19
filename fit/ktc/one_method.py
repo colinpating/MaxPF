@@ -13,8 +13,8 @@ seasons it was forecast from.
 Every past season is cut at the week the current one is at. Training: base seasons 2010 on, outcomes through last season.
 Games past that week (a Thursday night's) are left out.
 
-PAR becomes the page's value points by one rate a league, from the replays (replay_title_odds_<league>.csv): the slope
-through zero of a player-season's measured title odds on its PAR. Low-value seasons then take a discount learned from past
+PAR becomes the page's value points by one rate a league, from the replays (replay_payout_<league>.csv): the slope
+through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
 misses (discounts). recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
 Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
@@ -43,8 +43,8 @@ TYPICAL = dict(QB=12., RB=6., WR=6., TE=5.)
 # The 125 column remains available for reproducing old studies only.
 # replacement points a game by scoring rule (TE points a catch x 100), from the league replays
 LV = {'125': dict(QB=13.43019132, RB=7.92814717, WR=8.35968605, TE=8.00361247),
-      '100': dict(QB=13.43071621, RB=7.84349131, WR=8.28816864, TE=7.73679126),
-      '50': dict(QB=17.71895119, RB=8.53862916, WR=9.05269957, TE=7.47759043)}
+      '100': dict(QB=15.305364452296844, RB=8.437903582395217, WR=9.081342897893387, TE=8.222303430822937),
+      '50': dict(QB=17.644286157491166, RB=9.113088536103884, WR=9.869898789367449, TE=7.540608012277609)}
 RULE = {'sf': ['100'] * 5, '1qb': ['50'] * 5}
 YEARS = [f't{y}' for y in range(NOW + 1, NOW + 6)]
 
@@ -162,11 +162,19 @@ def project(B, league, base=NOW):
     return o.set_axis(YEARS[:o.shape[1]], axis=1)
 
 
+def replay_points(league):
+    """Incremental playoff prizes plus regular-season high scores. One point is $37."""
+    d = pd.read_csv(f'{K}/replay_payout_{league}.csv')
+    value = d.set_index(['pid', 'season']).cash / 37
+    assert value.index.is_unique and np.isfinite(value).all()
+    return value
+
+
 def rate(whole, league):
-    """Value points (title odds x 100) per point of PAR, from the replays of 2015 on, in the replays' own scoring."""
+    """Value points (expected dollars / 37) per point of PAR, from the replays of 2015 on, in the replays' own scoring."""
     r = RULE[league][0]
-    R = pd.read_csv(f'{K}/replay_title_odds_{league}.csv').set_index(['pid', 'season']).d_title * 100
-    a = whole.reset_index(); a = a[a.season.between(2015, NOW - 1)]
+    R = replay_points(league)
+    a = whole.reset_index(); a = a[(a.season < NOW) & a.season.isin(R.index.get_level_values('season'))]
     par = np.maximum(0, a[r] - a.g * a.pos.map(LV[r])).values
     y = R.reindex(pd.MultiIndex.from_arrays([a.player_id, a.season])).fillna(0).values
     return float(par @ y / (par @ par))
@@ -178,13 +186,13 @@ def discounts(B, league, k):
 
     Small projected seasons ran high at receiver: the PAR came in under its projection, and the replays pay less for a
     point of PAR in a small season than in a big one. b is learned from the forecasts this method would have made after
-    each season since 2014 against the replays' title odds, each player-season counted once, and pulled to zero: nothing
+    each season since 2014 against the replays' payout points, each player-season counted once, and pulled to zero: nothing
     unless the miss is two standard errors (clustered by player) from zero."""
-    R = pd.read_csv(f'{K}/replay_title_odds_{league}.csv').set_index(['pid', 'season']).d_title * 100
+    R = replay_points(league)
     H = []
     for t in range(2014, NOW - 1):
         o = project(B, league, t)
-        z = B[(B.t == t) & (B.t + B.h >= 2015) & (B.t + B.h < NOW)][['player_id', 'pos', 't', 'h']]
+        z = B[(B.t == t) & (B.t + B.h).isin(R.index.get_level_values('season')) & (B.t + B.h < NOW)][['player_id', 'pos', 't', 'h']]
         z = z.assign(f=o.values[o.index.get_indexer(z.player_id), z.h.values - 1] * k)
         H.append(z.assign(v=R.reindex(pd.MultiIndex.from_arrays([z.player_id, z.t + z.h])).fillna(0).values))
     H = pd.concat(H)

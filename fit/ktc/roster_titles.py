@@ -5,9 +5,9 @@ Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) after one_method.py upd
 recal.py preserves those rows, recalibrates the baseline and discounts later seasons. Other inputs include KTC's
 values in each league's format (ktc_2026-11-30.csv by compare_ktc.load_ktc: standard superflex in Super
 Dynasty, 1QB in Die Nasty) and the veterans what KTC pays is fit on (compare_ktc.py's ktc_vs_dynasty_title.csv and
-ktc_vs_dynasty_title_1qb.csv). Each player's and pick's gap is his KTC value minus that curve at his title odds,
+ktc_vs_dynasty_title_1qb.csv). Each player's and pick's gap is his KTC value minus that curve at his value points,
 rookies included (they are left out of the fit only). Rosters come from the MaxPF page's latest.json
-(tools/publish.py); draft picks, with their title odds, from pick_values.py (pick_values.json beside the projections,
+(tools/publish.py); draft picks, with their value points, from pick_values.py (pick_values.json beside the projections,
 if it is there).
 
 Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
@@ -23,7 +23,7 @@ the title odds a point adds by the team's preseason rank, against an average tea
 team's projected 2027 rank, as a line under the trade, and leaves the headline in the average team's terms.
 
 Rookies of the 2025 and 2026 classes with fewer than 4 NFL games take the prospect model's projection instead
-(prospect_recent.py, rookie_shares.py; Nov 30, 2026, Colin: "fix Mendoza and rookie problems"): its title odds over
+(prospect_recent.py, rookie_shares.py; Nov 30, 2026, Colin: "fix Mendoza and rookie problems"): its value points over
 their remaining forecast seasons, with historical shares for years six and seven. From 4 games on,
 their NFL play: blending the prospect model in after that, fading as games pile up, was tested held out and didn't help
 (see README).
@@ -164,7 +164,7 @@ def main():
         sf = 'superflex' in L['slots']
         key = 'sf' if sf else '1qb'
         O = league_values('' if sf else '_1qb')
-        # KTC in the league's format, and what it pays for title odds (the curve through its veterans, compare_ktc.py)
+        # KTC in the league's format, and what it pays for value points (the curve through its veterans, compare_ktc.py)
         K = load_ktc(key, 0)
         K = K[K.pos != 'PICK'].drop_duplicates(['key', 'pos'], keep=False)
         kv = {(k, p): int(v) for k, p, v in zip(K.key, K.pos, K.ktc)}
@@ -213,8 +213,8 @@ def main():
                     row['gap'] = gap(k, row['t5'])
             rows.append(row)
         prow = pick_rows(L, key)
-        # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's title
-        # odds, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no title odds yet
+        # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's value
+        # points, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no value points yet
         kpicks = []
         if PICKS.get(key):
             w = recal.weights(range(2027, 2032))
@@ -263,10 +263,10 @@ def main():
         print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('src') == 'prospect' for z in rows)} from the prospect model, {sum(z.get('f') == 'few' for z in rows)} with few games, "
               f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
         print(f"   KTC ({'standard superflex' if sf else '1QB'}): {sum('k' in z for z in rows if z['p'] != 'PICK')} players and {sum('k' in z for z in prow)} of {len(prow)} picks; "
-              f"not in KTC's list: {', '.join(noktc)}; the curve through {len(G)} veterans, at 0/1/5/10/20 title odds "
+              f"not in KTC's list: {', '.join(noktc)}; the curve through {len(G)} veterans, at 0/1/5/10/20 value points "
               f"{', '.join(str(int(round(float(at(curve, x))))) for x in (0, 1, 5, 10, 20))}")
         tot = pd.DataFrame(v).groupby('o').t5.sum().sort_values(ascending=False)
-        print('   five-season title odds by team:', ', '.join(f"{L['teams'][i]} {s:.0f}" for i, s in tot.items()))
+        print('   five-season value points by team:', ', '.join(f"{L['teams'][i]} {s:.0f}" for i, s in tot.items()))
         mine = sorted([z for z in v if z['o'] == L['me']], key=lambda z: -z['t5'])
         print('   yours:', ', '.join(f"{z['n']} {z['t5']}" for z in mine[:14]))
     json.dump(res, open(out, 'w'), separators=(',', ':'))

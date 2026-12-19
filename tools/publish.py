@@ -172,6 +172,9 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         board = pd.read_csv(path) if os.path.exists(path) else None
         op = os.path.join(ROOT, 'data', f'prospect_model_{L.season + 1}.csv')
         own = pd.read_csv(op) if os.path.exists(op) else None           # your picks go down your own board
+        if (own is not None and 'price_unit' in own and own.price_unit.eq('payout37').all()
+                and bool(L.format.get('superflex')) == bool(L.format.get('tep'))):
+            out['board_unit'] = 'payout37'
         # who is likely there at each of your picks in the coming draft (maxpf/board.py)
         try:
             out['now']['board'] = at_my_picks(L, res.slot, board, own, me, seed=seed)
@@ -207,7 +210,7 @@ KTC_REDUX = os.path.join(ROOT, 'fit', 'ktc', 'current', 'roster_titles.json')
 
 def with_ktc(tk, league_name, me, path=KTC_REDUX):
     """The sell list with each player's KTC Redux values (fit/ktc/current/roster_titles.json, rebuilt every Wednesday):
-    his title odds over 2027-31 (t5) and the part after next season (later: the seasons a fair return has to cover), and
+    his value points over 2027-31 (t5) and the part after next season (later: the seasons a fair return has to cover), and
     on the ladder the later seasons sold so far. Players it doesn't list, or a missing file, get none."""
     try:
         lg = next(x for x in json.load(open(path))['leagues'] if x['name'] == league_name)

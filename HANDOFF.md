@@ -1,7 +1,10 @@
 # MaxPF handoff
 
-## December 18 · Dynasty Desk
-Local `claude/dynasty-desk` adds the two-league publisher and shared lineup reports. Use [the paired copy step](fit/ktc/README.md#dynasty-desk-reports). Land this source before the hub. The next Tuesday run reads the new companion file. No launch rerun is needed. No engine scoring, schedule or lock changes.
+## December 19 · payout prices on Dynasty Desk
+
+Review [the crossover audit](fit/money/audit.md) and [Week 14 impact](fit/money/README.md). Use the money model as staged, without an extra QB or WR adjustment. The older December 16 simulation comparison has been superseded by the matching December 18 snapshot from master c8485b1.
+
+Local only. Land the private prospect source before MaxPF and the hub last. Follow [the paired copy procedure](fit/ktc/README.md#dynasty-desk-reports) on any newer snapshot. The saved run keeps its original draft units. No simulation rerun, lock change or January 6 scoring change. Coordinate the rollover draft separately before merging its generated files.
 
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 

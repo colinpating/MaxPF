@@ -84,15 +84,15 @@ def board_values(board, fmt):
 
 
 def own_titles(board, own, fmt):
-    """The manager's board's title odds (board_titles), lined up with `board`'s players; NaN where it has none."""
+    """The manager's board values (board_titles), lined up with `board`'s players; NaN where it has none."""
     v = pd.Series(board_titles(own, fmt).values, index=own.player.values)
     v = v[~v.index.duplicated()]
     return board.player.map(v).astype(float).values
 
 
 def board_titles(board, fmt):
-    """The prospect model's title odds added over five seasons, each after the first counting 8% less (three until Dec 7,
-    2026), for the league's format (NaN where it has none)."""
+    """Discounted five-year board value. With price_unit=payout37, the two league fields are in units of $3,700.
+    Other TE settings and legacy exports use title probabilities. Missing prices remain NaN."""
     sf, tep = bool(fmt.get('superflex')), bool(fmt.get('tep'))
     col = f"title{'_tep' if tep else ''}_{'sf' if sf else '1qb'}"
     return board[col].astype(float) if col in board else pd.Series(np.nan, index=board.index)

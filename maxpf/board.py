@@ -5,7 +5,7 @@ Each simulated season's draft order (this season's simulation) is played out pic
 best player left in the consensus of published rookie rankings and mocks for the league's format, with the same shuffle
 the next-season projection uses (managers rank differently, roughly as much as those sources disagree: rank plus a
 normal draw with sd 1.5 + 0.2 x rank), and the manager takes the best player left on the NFL prospect model's board for
-the league (its title odds over a player's first five seasons, each after the first counting 8% less). So at each of
+the league (its value over a player's first five seasons, each after the first counting 8% less). So at each of
 the manager's picks: how often each player is still there, how often the model's board would take him, and where the
 consensus usually takes him, which is what says whether there's room to trade back or a reason to trade up.
 """

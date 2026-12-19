@@ -1,4 +1,4 @@
-"""The NFL prospect model's projections for the 2025 and 2026 draft classes (title odds over a player's first five
+"""The NFL prospect model's projections for the 2025 and 2026 draft classes (payout values over a player's first five
 NFL seasons, each after the first counting 8% less, since Dec 7, 2026; three before; by league; TEs at 1.00 per catch in
 Super Dynasty), for rookies with too few NFL games to project
 (roster_titles.py). Reads a clone of colinpating/NFL-prospect-model.
@@ -14,7 +14,10 @@ import pandas as pd
 src, out = sys.argv[1:3]
 rows = []
 for pos in ('qb', 'rb', 'wr', 'te'):
-    for r in json.load(open(os.path.join(src, 'outputs', f'{pos}_players.json')))['rows']:
+    doc = json.load(open(os.path.join(src, 'outputs', f'{pos}_players.json')))
+    if not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
+        raise ValueError(f'{pos}: expected payout prices. Refresh the prospect exports first.')
+    for r in doc['rows']:
         if str(r.get('draft_class')) in ('2025', '2026') and r.get('title_superflex') is not None:
             rows.append({'player': r['player'], 'pos': pos.upper(), 'draft_class': int(r['draft_class']), 'pick': r.get('pick'),
                          'title_sf': 100 * float(r['title_tep_superflex'] if pos == 'te' else r['title_superflex']),

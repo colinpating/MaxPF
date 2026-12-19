@@ -5,10 +5,11 @@ for Colin's team); tools/consensus_board.py builds everyone else's draft order (
 Takes the newest forecasts/<year>/<pos>_<date>.csv for each position from a clone of colinpating/NFL-prospect-model:
 the player and his projected NFL pick (consensus rank); his dynasty value by format comes from the model's outputs at
 the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m fields for backs, receivers and TEs,
-and each league's value for QBs), falling back to the snapshot's value; and the title odds each adds to an average
+and each league's value for QBs), falling back to the snapshot's value; and the value each adds to an average
 team over his first five seasons, each after the first counting 8% less (the model's target since Dec 7, 2026; his
 first three before), by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_ fields). The
-values are over the same five seasons. title_points_* fields carry annual undiscounted percentage points.
+two league prices are expected payouts divided by 3700. title_points_* carry annual undiscounted $37 units.
+Alternate TE settings retain title probabilities.
 
 Also writes rookies_<year>_consensus_sources.csv next to <out_csv>: the published rookie rankings and mocks behind
 everyone else's draft order, one row per player per list, from the prospect model's boards/dynasty_mocks_<year>.json
@@ -31,7 +32,10 @@ for pos in ('qb', 'rb', 'wr', 'te'):
     f = files[-1]
     d = pd.read_csv(f)
     op = os.path.join(SRC, 'outputs', f'{pos}_players.json')
-    o = pd.DataFrame(json.load(open(op))['rows']) if os.path.exists(op) else pd.DataFrame(columns=['player', 'draft_class'])
+    doc = json.load(open(op)) if os.path.exists(op) else {}
+    o = pd.DataFrame(doc['rows']) if doc else pd.DataFrame(columns=['player', 'draft_class'])
+    if 'title_points_sf_1' in o and not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
+        raise ValueError(f'{pos}: update the prospect repo before importing its payout prices')
     o = o[o.draft_class == int(YEAR)].drop_duplicates('player').set_index('player')
     g = lambda name, col, default: float(o.at[name, col]) if name in o.index and col in o and pd.notna(o.at[name, col]) else default
     for r in d.itertuples():
@@ -45,7 +49,7 @@ for pos in ('qb', 'rb', 'wr', 'te'):
                      'value_sf': vsf,
                      'value_1qb': g(r.player, 'value_1qb', float(getattr(r, 'value_1qb', v))) if pos == 'qb' else v,
                      'value_tep': g(r.player, 'value_tep_m', float(getattr(r, 'value_tep', v))) if pos == 'te' else vsf,
-                     # title odds added to an average team over his first five seasons, each after the first counting 8%
+                     # Five-year value added to an average team, each season after the first counting 8%
                      # less (three until Dec 7, 2026), by league (TEs with and without the TE premium), from the model's
                      # title_ fields (since Nov 29, 2026)
                      'title_sf': g(r.player, 'title_superflex', float('nan')), 'title_1qb': g(r.player, 'title_1qb', float('nan')),
@@ -63,6 +67,7 @@ if any(c.startswith('title_points_') for c in out):
     from prospect_years import annual_prices
     annual_prices(out, 'sf', 100 * out.title_tep_sf)
     annual_prices(out, '1qb', 100 * out.title_1qb)
+    out['price_unit'] = 'payout37'
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 out.to_csv(OUT, index=False)
 print(f'{len(out)} prospects from', sorted(set(out.source)))
