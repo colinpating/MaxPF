@@ -1,5 +1,6 @@
 # MaxPF project status
 
+[December 19 · continuous RB draft position](fit/rb_retention/PLAN4.md). Fourth study registered. Freeze the forward rule before later scoring. Research only.
 [December 19 · opportunity blend](fit/rb_retention/RESULTS3.md). Third study on overlapping cohorts. Keep live prices. Opportunity evidence lost $1.54 [−2.59,−0.65] SF and $1.18 [−2.08,−0.19] 1QB per years 2–3 decision. Most of the loss came from TEs with at least 25 opportunities. Capital gradients shrank to zero. Local research on `codex/rb-retention`.
 
 [December 19 · ordered RB retention](fit/rb_retention/RESULTS2.md). Keep live prices. All three selected fits shrink the extra premium to zero. Forced full pooling chosen for early dollars gave −$0.012 SF and +$0.315 1QB per 2016–23 decision, and raised five-season SF Rounds 2–3 RMSE $0.69 [0.09,1.20]. The [first residual test](fit/rb_retention/README.md) also failed. Corrected #38 ranking weights changed only rank diagnostics. Retest the frozen comparisons after January 2027 payout replays add 2024 year 3 and 2025 year 2. Local research only on `codex/rb-retention`.
