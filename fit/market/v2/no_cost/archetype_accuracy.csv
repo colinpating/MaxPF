@@ -1,0 +1,17 @@
+lg,claim,split,full,n,years,rmse,delta_lo,delta_hi,improved
+sf,winning,loso,False,2733,5,115.22083,,,
+sf,winning,prior,False,1173,2,125.39533,,,
+sf,winning,loso,True,2733,5,112.72448,-5.9422069,1.4039387,4
+sf,winning,prior,True,1173,2,121.7062,-4.3547289,-3.0058897,2
+sf,market,loso,False,2713,5,144.49864,,,
+sf,market,prior,False,1168,2,114.28747,,,
+sf,market,loso,True,2713,5,140.69495,-6.9998677,-0.64621919,5
+sf,market,prior,True,1168,2,114.70512,-0.074434569,0.9256524,1
+1qb,winning,loso,False,3501,7,111.07376,,,
+1qb,winning,prior,False,2349,4,109.65463,,,
+1qb,winning,loso,True,3501,7,109.01293,-3.9006249,-0.24306254,5
+1qb,winning,prior,True,2349,4,107.6019,-3.3762702,-0.58513018,4
+1qb,market,loso,False,3462,7,187.11874,,,
+1qb,market,prior,False,2333,4,191.68332,,,
+1qb,market,loso,True,3462,7,179.34042,-12.391001,-2.7550026,6
+1qb,market,prior,True,2333,4,187.35443,-11.816159,1.2644892,2
