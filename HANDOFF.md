@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+[Mover check](fit/blend/MOVERS.md) on the same branch. Leave the first-round protection out. The only two zero-game first-round QB examples with complete outcomes in the prospect history are Mahomes and Jordan Love. Flag Simpson and Jeremiyah Love as particularly uncertain. Recheck the 2024 sitters after 2029.
+
+[December 19 · prospect update](fit/blend/README.md). Local review on `codex/prospect-blend`. The December 19 hybrid is merged. The refresh now needs the four recent classes matched to NFL IDs from the downloaded player file. Use the current `career-adjacent-2025` prospect exports. Keep `fit/blend/frozen.json` with the code. Recheck the TE 4–8 and RB 17+ groups on new classes. The January scoring inputs stay separate.
+
 [December 19 · one-year aging and career prices](fit/longrun/README.md). Staged on `codex/longrun-final` against the December 18 Week 14 data. Use the matching `career-adjacent-2025` exports and identical inference module in both projects. See [age support](fit/longrun/multipliers.csv) and [the paired copy procedure](fit/ktc/README.md#dynasty-desk-reports). Revisit 1QB middle prices and the individual age limit with new classes. The saved simulation is unchanged.
 
 ## December 19 · payout prices on Dynasty Desk

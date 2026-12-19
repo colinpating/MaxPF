@@ -16,6 +16,9 @@ Games past that week (a Thursday night's) are left out.
 PAR becomes the page's value points by one rate a league, from the replays (replay_payout_<league>.csv): the slope
 through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
+For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
+NFL forecast. The draft weight depends on position, games and elapsed time (credibility.py). Training still uses
+the historical four-game panel, including for the new forecasts made below four games.
 recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
 Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
@@ -69,7 +72,7 @@ def seasons(d):
                                                   **{r: (r, 'sum') for r in LV})
 
 
-def panel(week, cur):
+def panel(week, cur, *, expanded=False, prospects=None):
     """One row per player and base season, as he stood after `week`; cur: this season's dynasty_title.csv (pos, exp, pick)."""
     d = weekly()
     assert d[d.season == NOW].week.max() >= week, ('raw data only reaches week', d[d.season == NOW].week.max(), 'not', week)
@@ -80,6 +83,17 @@ def panel(week, cur):
     b = pd.concat([cut.reset_index()[['player_id', 'season', 'pos']], prev]).drop_duplicates(['player_id', 'season']).rename(columns={'season': 't'})
     b = b[b.t.between(2010, NOW)].reset_index(drop=True)
     info = pd.read_parquet(f'{RAW}/players.parquet').dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id')
+    if expanded:
+        # Include missing observations explicitly. A drafted player need never have
+        # appeared on a stat sheet. Use the same data at both sides of game four.
+        entry = info[info.position.isin(POS) & info.draft_year.notna()][['position', 'draft_year']].reset_index()
+        entry = entry.rename(columns={'gsis_id':'player_id', 'position':'pos', 'draft_year':'draft_class'})
+        if prospects is not None:
+            entry = pd.concat([prospects[entry.columns], entry]).drop_duplicates('player_id')
+        starts = pd.concat([entry.assign(t=entry.draft_class + j) for j in range(4)])
+        starts = starts[starts.t.between(b.t.min(), NOW)]
+        b = pd.concat([b, starts[b.columns]]).drop_duplicates(['player_id', 't']).reset_index(drop=True)
+        b['t'] = b.t.astype(int)
     first = whole.reset_index().groupby('player_id').season.min()
     b['exp'] = b.t - b.player_id.map(info.draft_year).fillna(b.player_id.map(first))
     b['pick'] = b.player_id.map(info.draft_pick).fillna(300)
@@ -99,7 +113,16 @@ def panel(week, cur):
         b[k] = (a0[k] + a1[k] * w + a2[k] * w * w) / b.n.clip(lower=.01)
         if k != 'rec':
             b['now' + k], b['last' + k] = a0[k] / a0.g.clip(lower=1), a1[k] / a1.g.clip(lower=1)
-    b = b[(b.g + b.prev >= 4) & (b.exp >= 0)].reset_index(drop=True)
+    if expanded:
+        # Career evidence never forgets games from an older season. Do not count
+        # later weeks of the present base in a past Week 14 forecast.
+        ix = pd.MultiIndex.from_arrays([b.player_id, b.t])
+        tab = whole.g.unstack(fill_value=0).cumsum(axis=1).shift(axis=1, fill_value=0)
+        b['career'] = b.g + tab.stack().reindex(ix).fillna(0).values
+        keep = (b.g + b.prev >= 4) | (b.exp.between(0, 3) & b.pick.lt(300))
+    else:
+        keep = b.g + b.prev >= 4
+    b = b[keep & (b.exp >= 0)].reset_index(drop=True)
     out = []
     for h in range(1, 6):
         z = b.assign(h=h)
@@ -119,9 +142,14 @@ def design(d, r, pos):
     recent = ((d['now' + r] - d['last' + r]) / scale).clip(-2, 2) * (d.g.clip(0, 8) / 8) * (d.prev.clip(0, 8) / 8)
     h = (d.h - 1) / 4
     cap, youth = np.log(301 / d.pick.clip(1, 300)) / 4, np.exp(-d.exp / 2)
-    avail, absent = d.avail.clip(0, 1), (d.g == 0).astype(float)
+    avail, absent = d.avail.clip(0, 1), (1 - d.g).clip(0, 1)
+    catches = d.rec
+    if 'expanded_fit' in d:  # optional research alternative only, see fit/blend
+        # Avoid a separate indicator step for the first observation.
+        absent = np.exp(-d.g / 2)
+        catches = d.rec * d.n / (d.n + 2)
     X = np.column_stack([np.ones(len(d)), skill, skill.clip(lower=0), (skill - 1).clip(lower=0), recent, avail, absent,
-                         d.g / 14, d.prev / 16, np.log1p(d.n) / 3, cap, cap * youth, youth, (d.rec / 4).clip(0, 2), h, h * skill,
+                         d.g / 14, d.prev / 16, np.log1p(d.n) / 3, cap, cap * youth, youth, (catches / 4).clip(0, 2), h, h * skill,
                          h * avail, h * absent, h * cap, h * youth] + [(d.age + d.h - k).clip(lower=0) / 4 for k in KNOTS])
     assert np.isfinite(X).all()
     return X.astype(float)
@@ -246,7 +274,21 @@ def main():
     old = [c for c in O.columns if c.startswith('old_t')]
     if old:                                     # run twice: start again from the old projections
         O[YEARS] = O[old]; O = O.drop(columns=old + ['method'])
-    B, whole = panel(week, O)
+    # Keep training and the small-season calibration fixed. Add prediction
+    # rows for every prospect, including those with no statistical games.
+    from credibility import update
+    board = pd.read_csv(os.environ.get('PROSPECTS_FILE') or os.path.join(K, 'current/prospect_recent.csv'))
+    B, whole = panel(week, O, expanded=True, prospects=board)
+    B = B[(B.g + B.prev >= 4) | ((B.t == NOW) & B.player_id.isin(board.player_id))]
+    now = B[(B.t == NOW) & (B.h == 1)].set_index('player_id')
+    add = now[~now.index.isin(O.player_id)].reset_index()
+    if len(add):
+        add = add[['player_id', 'pos', 'age', 'pick', 'exp', 'g', 'prev', 'n']].rename(columns={'prev':'g_prev'})
+        add['name'] = add.player_id.map(board.set_index('player_id').player)
+        add['age'] = (add.age + .25).round(1)
+        O = pd.concat([O, add], ignore_index=True)
+    O['career_games'] = O.player_id.map(now.career)
+
     P, fifth = project(B, league, with_fifth=True)
     k = rate(whole, league)
     O = O.join(O[YEARS].add_prefix('old_'))
@@ -254,7 +296,7 @@ def main():
     b = discounts(B, league, k)
     V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
     # Fit rates and discounts on unscaled seasons. Apply only after all annual fits.
-    age = B[(B.t == NOW) & (B.h == 1)].set_index('player_id').age + 1
+    age = now.age + 1
     has = np.isfinite(V).all(axis=1)
     ids = O.player_id[has]
     assert ids.map(age).notna().all()
@@ -272,11 +314,12 @@ def main():
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
     O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
     O['method'] = np.where(has, 'one', 'old')
+    update(O, board, YEARS, league, NOW, week)
     O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
     O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)
     tr = B[B.t < NOW]
-    print(f'one_method {league}: week {week}, {has.sum()} players; {k:.5f} value points a point of PAR; low-value seasons x (1 + b(1 - f/2)), b ' +
+    print(f'one_method {league}: week {week}, {has.sum()} players, {len(board)} updated draft forecasts; {k:.5f} value points a point of PAR; low-value seasons x (1 + b(1 - f/2)), b ' +
           ', '.join(f'{p} {v:+.3f}' for p, v in b.items()) + f'; trained on {len(tr)} rows, '
           f'{len(tr.assign(s=tr.t + tr.h).drop_duplicates(["player_id", "s"]))} player-seasons, outcomes {int((tr.t + tr.h).min())}-{int((tr.t + tr.h).max())}')
 

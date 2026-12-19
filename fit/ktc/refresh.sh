@@ -55,7 +55,7 @@ else
   echo "  KTC: the scrape is missing, broken or more than 4 days old; keeping the last good list (scraped $(python3 -I -c "import pandas as pd; print(pd.read_csv('$W/ktc.csv').scraped.iloc[0])"))"
 fi
 
-log "prospect values for the 2025 and 2026 classes (the prospect model's outputs)"
+log "prospect values for the four most recent classes (the prospect model's outputs)"
 python3 "$K/prospect_recent.py" "$PROS" "$W/prospect_recent.csv"
 export PROSPECTS_FILE=$W/prospect_recent.csv
 
