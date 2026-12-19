@@ -18,6 +18,7 @@ December 19, 2026. A base is the forecast year. An entry is the NFL draft class.
 | Levels, steepness, snake vs real, payouts, active leagues, corrected money levels and trade fixes | 2015–25 replay seasons. Veteran bases 2016–20 and 2021–24, rookie classes 2015–21. New draws and new league samples reuse NFL years. |
 | Smooth handoff, sitter and early-week checks | Early 2008–11 plus a 2004–07 slot-only sitter check, later 2012–20 for five years and 2012–15 for ten, plus seven-class decisions. Weeks 1, 4, 8 and 14 on overlapping players. |
 | Companion RB capital and retention tests 1–4 | Side history 1999–2007, early 2008–14 with outcomes through 2015, repeated 2016–22/23, short 2023–25 returns including 2024 entrants. Recent frozen correction trained on 2016–23. |
+| [Position history and WR check](market/v2/POSITION-REVIEW.md) | February 2019 to December 2026 boards where available. Retrospective description. NFL through Week 14 of 2026, payouts through 2025, season and role decomposition on August to December 2025. No fresh validation. |
 | Market cells, disagreement, resale, archetypes and actual trades on research branches | Repeated 2019/20–25 market boards, market closes into 2026 and historical completed seasons through 2025. Prior leads and no-cost regrades are not new holdouts. |
 | [Reasons for missing games](absence/PLAN.md) | Early 2009–14, repeated 2016–23, five-year bases 2016–20 and short windows through 2025. |
 

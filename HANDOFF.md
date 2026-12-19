@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Pair this branch with the private prospect history and then the hub on `codex/positional-insights`. The hub checks both aggregate files against MaxPF and embeds the updated theme event. Use its reviewed D3 view under Insights. The weekly jobs, Dec 17 lock and January scoring stay unchanged. Show Colin before publishing.
+
 ## December 19 integration
 
 Local `codex/publish-dec19` combines the executed trade audit, research process and Desk on the merged RB notes. No changes to the December 17 lock, January scoring or model inputs. The Week 14 publication steps reproduced the reviewed standalone HTML, price rows and both trade aggregates. The engine suite, lineup solver, Redux tests, 22 market and absence tests and [advisory report](tests/sanity/SANITY.md) passed locally. Keep the registered results separate from the live pricing pipeline.
