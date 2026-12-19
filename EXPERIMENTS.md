@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
+
 [December 19 · QB sitters and running back analogs](fit/blend/MOVERS.md). Early round-based protection has a fragile five-year result driven by Mahomes, a ten-year loss and no clear cash benefit. The WR improvement from the continuous blend remains. The private study keeps individual examples.
 
 [December 19 · prospect updating](fit/blend/README.md). Games alone left most of the prior on WRs with little NFL play. Elapsed time and games reduce SF bias for first-year WRs below four games from +1.003 to +.174. Seven-class trade gains are +$1.60 / +$.59. Both horizons tie overall. The independent early-class prior check reverses the ten-year point estimate within broad ranges. The mid-career RB and early TE losses need fresh tests before further adjustment.

@@ -54,7 +54,7 @@ def test_continuous(pos):
 
 @pytest.mark.parametrize("league", ["sf", "1qb"])
 def test_annual_alignment(league):
-    yrs = [f"t{2027+i}" for i in range(5)]
+    yrs = [f"t{2027 + i}" for i in range(5)]
     draft = pd.DataFrame(
         {"player_id": ["a", "b"], "pos": ["WR", "QB"], "draft_class": [2026, 2023]}
     )
@@ -115,3 +115,21 @@ def test_export(key):
                 )[0],
                 abs=1e-6,
             )
+
+
+@pytest.mark.parametrize("pos", POSITIONS)
+def test_first_season_knots(pos):
+    def w(week, exp=0):
+        return weekly_weight([pos], [0.0], exp, week, SPEC)[0]
+
+    price = [w(i) for i in range(15)]
+    total = 1 - price[-1]
+    assert np.max(-np.diff(price)) <= 2 * total / 14 + 1e-10
+    for week, part in [(0, 0), (1, 1 / 7), (4, 4 / 7), (8, 1), (14, 1)]:
+        assert w(week) == pytest.approx(1 - total * part)
+        if week:
+            assert w(week - 1e-8) == pytest.approx(w(week + 1e-8))
+    for week in (0, 1, 4, 8, 14, 17):
+        assert w(week, 1) == pytest.approx(
+            1 / (1 + np.exp(SPEC["coefficients"][pos][1]) * (1 + week / 17))
+        )

@@ -1,5 +1,9 @@
 """Continuous draft-to-NFL pricing. Inputs must be known at the forecast cutoff."""
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
 import numpy as np
 
 POSITIONS = ("QB", "RB", "WR", "TE")
@@ -53,8 +57,26 @@ def mix(prior, nfl, weight, correction):
     return np.where(np.isfinite(prior), w * prior + (1 - w) * nfl, nfl)
 
 
+@lru_cache(maxsize=1)
+def _progress():
+    """Normalized share of the full draft-to-Week-14 change, at fixed games."""
+    path = Path(__file__).resolve().parents[1] / "blend/dated.json"
+    fit = json.loads(path.read_text())
+    x = np.asarray([0, *fit["weeks"], 14], float)
+    if not np.all(np.diff(x) > 0):
+        raise ValueError("Invalid checkpoint weeks")
+    curves = {}
+    for pos in POSITIONS:
+        y = np.asarray([0, *fit["progress"][pos], 1], float)
+        slopes = 14 * np.diff(y) / np.diff(x)
+        if not np.all((slopes >= 0) & (slopes <= 2 + 1e-9)):
+            raise ValueError("Invalid checkpoint progression")
+        curves[pos] = (x, y)
+    return curves
+
+
 def weekly_weight(pos, games, experience, week, spec):
-    """Anchor at draft day and the first observed update. Extrapolate in NFL time thereafter."""
+    """Interpolate a bounded fraction of the Week 14 precision update in year one."""
     if not 0 <= week <= 18:
         raise ValueError("Week outside regular season")
     if (
@@ -73,13 +95,16 @@ def weekly_weight(pos, games, experience, week, spec):
     elapsed = np.asarray(experience) + min(week, 17) / 17
     first = 14 / 17
     rate = np.exp(pars[:, 0]) * g / 16 + np.exp(pars[:, 1]) * np.maximum(first, elapsed)
-    return 1 - np.minimum(1, elapsed / first) * rate / (1 + rate)
+    progress = np.minimum(1, elapsed / first)
+    if week < 14 and np.any(np.asarray(experience) == 0):
+        path = _progress()
+        fraction = np.array([np.interp(week, *path[p]) for p in pos])
+        progress = np.where(np.asarray(experience) == 0, fraction, progress)
+    return 1 - progress * rate / (1 + rate)
 
 
 def update(frame, board, years, league, season, week):
     """Apply once to undiscounted forecasts after both career adjustments."""
-    import json
-    from pathlib import Path
     from prospect_years import annual_prices, future
 
     home = Path(__file__).resolve().parent

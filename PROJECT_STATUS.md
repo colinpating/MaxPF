@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
+
 [December 19 · mover check](fit/blend/MOVERS.md). Retain the staged prospect update. The QB protection test loses ten-year accuracy versus that blend. No additional page, board or hub changes.
 
 [December 19 · updating prospect prices](fit/blend/README.md). Local `codex/prospect-blend` follows the published one-year hybrid. Stage the continuous update on the Week 14 data. The original seven-class close decisions improve by $1.60 SF and $0.59 1QB, with the latter a tie. No change to the draft board or picks. Publish MaxPF before the paired hub snapshot. No lock or scoring changes.

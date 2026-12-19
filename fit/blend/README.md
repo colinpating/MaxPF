@@ -1,5 +1,7 @@
 # Updating the draft forecast as NFL evidence arrives
 
+[December 19 · early rookie checkpoints](../blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
+
 **Recommendation for review.** Use the selected blend in both formats. It passes the [decision rule](PLAN.md). The surplus on low-game receivers falls by about four fifths. Some overpricing remains. Overall forecast differences are small relative to uncertainty. The SF dollar gain is sensitive to the earliest comparison year.
 
 See the [review of quarterback sitters and running back comparisons](MOVERS.md) before interpreting the largest Week 14 movements.
@@ -17,7 +19,7 @@ At Week 14, write G for career games, E for previous NFL seasons plus 14/17, and
 |WR|5.43%|5.41%|2.52%|1.64%|
 |TE|35.42%|34.75%|19.41%|13.37%|
 
-Most of the decline is from **time since the draft**. At the draft the prior has 100% weight. We connected that anchor linearly to the first observed Week 14 weight at each game count. This implementation choice limits the first-week change. Earlier-week predictive performance has not been independently validated. After that, elapsed time advances by 1/17 per week. The active week and completed-season count meet at the season boundary.
+Most of the decline is from **time since the draft**. At the draft the prior has 100% weight. We connected that anchor linearly to the first observed Week 14 weight at each game count. This implementation choice limits the first-week change. The December 19 checkpoint study above supersedes that interpolation for year one. After that, elapsed time advances by 1/17 per week. The active week and completed-season count meet at the season boundary.
 
 * Use the annual draft contribution corresponding to the actual calendar year. For a second-year player the first forecast uses career year three. Years six and seven retain the position shares from the existing method. If only the NFL model covers a year, use the NFL forecast for that entire year. The career scale is already in both inputs. Apply the 8% discount once after mixing.
 * Match actual NFL draft class and pick to the public player identifier. Cover the classes with at least one of their original five forecasts still ahead, currently 2023–26. Even a player with no stats gets a prediction row. The regular NFL training population, price conversion and low-season fit stay fixed. Estimating below four games therefore extrapolates. The wider training alternative did less well early. Players without a prior still have the existing four-game eligibility rule. KTC's separate veteran comparison sample is unchanged.
