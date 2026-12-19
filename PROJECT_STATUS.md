@@ -1,5 +1,9 @@
 # MaxPF project status
 
+[Dynasty Desk](fit/ktc/README.md#dynasty-desk-reports) is ready for local review on `codex/desk5`. Public reports now use stable team labels, the shared calculator and per-league price projections. The Week 14 quotes and season results are unchanged. Coordinate both source repos and the anonymized hub snapshot before any weekly refresh. No publication.
+
+[December 19 · Desk display](fit/ktc/README.md#dynasty-desk-reports) on local `codex/desk-metrics`. Adds the engine’s replacement levels, discounted blend quotes and RB study flags. Same Week 14 fit and all prices. Pair with the new prospect builder and hub after owner review. No publication.
+
 [December 19 · football sense](PRINCIPLES.md). [34 advisory checks](tests/sanity/SANITY.md) and a [holdout ledger](fit/HOLDOUTS.md) are ready for review. [Missed games](fit/absence/README.md) did not support a slower fade. All 114 current Desk comparisons keep the same higher standalone price. Research only.
 
 [December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Local research on 2,967 completed trades. Both forecasts and a full outcome were available on 1,824. All nine deal types remain Provisional. No live, Desk, lock or scoring changes.

@@ -1,5 +1,13 @@
 # MaxPF handoff
 
+## Dynasty Desk, December 19
+
+Local review on `codex/desk5`. The [Wednesday copy](fit/ktc/README.md#dynasty-desk-reports) generates two values files and the shared lineup script for the hub. The [trade page](fit/ktc/page/README.md#shared-front-office) includes the new navigation and theme for standalone use. Public runs skip manager profiles and reject old labels. Deploy the paired hub including its relabeled history in the same gap as the sources, before the next scheduled job. No schedule, price or simulation changes. No hosted update.
+
+## December 19 · Desk metrics
+
+Local `codex/desk-metrics` exports [display metadata](fit/ktc/README.md#dynasty-desk-reports) with the six Wednesday reports. The [study](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md) supports caveats only. Check new reports against both source repos. No change to price, selection, schedule, lock or simulation.
+
 [December 19 · why didn’t he play?](fit/absence/README.md) Local `codex/research-process`. Read [the principles](PRINCIPLES.md) and [the player review](fit/absence/FIELD_NOTES.md). Keep the current blend. Check for a real succession plan before treating an inactive QB as a bargain. Keep the 2026 finish [sealed](fit/HOLDOUTS.md) for January. The prospect and hub changes are review guidance only. Land the principles first so their links resolve.
 
 [December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.

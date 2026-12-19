@@ -628,7 +628,7 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master, copies the page and its six Desk files to the projects hub with `tools/copy_redux.py`
+current/index.html to the KTC Redux artifact, commits current/ to master, copies the page, six reports, lineup script and two values files to the projects hub with `tools/copy_redux.py`
 (see the paired release commands below) and sends Colin the
 summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
 publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
@@ -1156,6 +1156,26 @@ rest) leans on the line's ends.
 
 ## Dynasty Desk reports
 
+The weekly script runs `display.py` after fitting. It reads this engine's
+`one_method.LV` and `RULE`. For recent prospects it matches NFL IDs to
+actual draft year and overall pick, including players who switched positions.
+It calls `recal.discount` on annual one_method prices and checks the total
+against every matched roster quote. The fit CSV's own total is undiscounted.
+
+The compact `current/display.json` lets Node rebuild offline. To regenerate
+it from the same NFL cache, set `RAW` to the player and weekly parquet
+directory and run `python3 -I fit/ktc/display.py fit/ktc/current`. Keep it in
+the normal source commit. The six generated reports contain flags keyed by player name. Needs also contains
+replacement levels and a current price per actual NFL class and pick.
+
+[Study 4](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md)
+measured years two and three from rookie Week 14. Flag those two entering
+years only. Round 1–3 backs get the low caution. Later picks and undrafted
+backs require eight statistical games and positive signed rookie PAR in
+that league through Week 14. Floor each weekly score at zero before
+subtracting replacement for every statistical game. No quote or trade filter
+uses a flag. Applying this result to year three alone is less certain.
+
 `refresh.sh` needs Node 18 or newer. After the usual checks it generates six
 small JSON files under `current/desk/`. The template and report generator
 share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
@@ -1171,10 +1191,16 @@ python3 -I tools/copy_redux.py "$hub"
 
 Use the copy command in the existing Wednesday publication step. It checks the
 input run, teams, player identities, next-season results and report dates. It
-copies the built page and six files to `ktc-redux/` and rejoins price labels
+copies the built page and six reports to `ktc-redux/` and rejoins price labels
 to the hub's matching tank rows. It leaves simulated results and history
 intact. A changed parent needs a new export against the newer run.
-Commit `current/` at source and both updated hub paths together in the hub.
+It also writes `ktc-redux/lineup.js` from the shared calculation source and
+`ktc-redux/values-{sf,1qb}.json` from the embedded price inputs, needs and
+up to four prior local KTC quotes. Commit `current/` at source and stage all
+of `ktc-redux/` with `maxpf/data/latest.json` in the hub. No schedule change.
+Public rosters use cpdodger and Team N in sorted roster order. The paired
+hub includes the one-time conversion of history and the previous snapshot.
+Update all three sources together before the next refresh.
 
 The objective is risk-neutral discounted lifetime winnings. The only Desk
 window setting is `HORIZON` in `page/desk.cjs`, currently five years. The

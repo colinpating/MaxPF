@@ -165,7 +165,7 @@ def forecast_scoring(league):
     return scoring
 
 
-def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None, fetch_bytes=None, now=None):
+def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg: None, fetch_bytes=None, now=None, public_owner=None):
     """fetch_csv() -> NFL games CSV text and fetch_bytes(url) -> bytes replace the downloads in tests; now (UTC) says
     which of a week under way's games are final (default: the clock)."""
     league = client.league(league_id)
@@ -201,8 +201,14 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
 
     progress('Rosters and players')
     rosters = sorted(client.rosters(league_id), key=lambda r: r.get('roster_id', 0))
-    users = client.users(league_id)
-    names = team_names(rosters, users)
+    if public_owner is None:
+        names = team_names(rosters, client.users(league_id))
+    else:
+        # Public Desk uses the same stable roster order as picks and history.
+        names = ['cpdodger' if public_owner == r.get('owner_id') or public_owner in (r.get('co_owners') or [])
+                 else f'Team {i + 1}' for i, r in enumerate(rosters)]
+        if names.count('cpdodger') != 1:
+            raise ValueError('Cannot identify the Desk roster')
     rid_index = {r['roster_id']: i for i, r in enumerate(rosters)}
     db = client.players()
 
