@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · injury, depth and draft weight](fit/absence/README.md). MaxPF `98d20cf`, [registration](fit/absence/PLAN.md) `8d4afaf`, [freeze](fit/absence/SELECTION.md) `d60a193`. Week 14 classes 2009–14 → 2016–23, 10,000 paired draws, seed 191219. Every active rule increased early squared error. The least harmful setting lost $0.0003 SF and $0.0037 1QB per close decision, both class ranges crossing zero. Leave prices alone. Revisit with dated job openings and new classes.
+
 [December 19 · executed trade audit](fit/market/v2/TRADES-RESULTS.md). First-season model disagreements returned +$76 SF and −$11 1QB with equal season and history weights. The raw 1QB mean was +$21. Sparse early years, divergent horizons and no Holm pass prevent a trading rule. Track the 2026 cohort separately.
 
 [December 19 · no trading costs](fit/market/v2/no_cost/README.md). Removing the trading allowance changed no grade. Disagreement in 1QB remains player-sensitive. April firsts clear Holm for 1QB resale but fail prior-search, missing-mark and payout checks. A young-WR resale lead is exploratory only.

@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · why didn’t he play?](fit/absence/README.md) Local `codex/research-process`. Read [the principles](PRINCIPLES.md) and [the player review](fit/absence/FIELD_NOTES.md). Keep the current blend. Check for a real succession plan before treating an inactive QB as a bargain. Keep the 2026 finish [sealed](fit/HOLDOUTS.md) for January. The prospect and hub changes are review guidance only. Land the principles first so their links resolve.
+
 [December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.
 
 [December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. Eight SF and nine 1QB leads, no Medium card. Recheck January and August 2027.
