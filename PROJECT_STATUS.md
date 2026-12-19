@@ -1,6 +1,6 @@
 # MaxPF project status
 
-[Front office](fit/ktc/page/README.md#shared-front-office) is ready for local review on `codex/desk-metrics`. Same price data, shared league navigation and standalone page. Pair the two source builds with the hub. No release.
+[Dynasty Desk](fit/ktc/README.md#dynasty-desk-reports) is ready for local review on `codex/desk5`. Public reports now use stable team labels, the shared calculator and per-league price projections. The Week 14 quotes and season results are unchanged. Coordinate both source repos and the anonymized hub snapshot before any weekly refresh. No publication.
 
 [December 19 · Desk display](fit/ktc/README.md#dynasty-desk-reports) on local `codex/desk-metrics`. Adds the engine’s replacement levels, discounted blend quotes and RB study flags. Same Week 14 fit and all prices. Pair with the new prospect builder and hub after owner review. No publication.
 

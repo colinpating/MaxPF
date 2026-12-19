@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KTC Redux</title>
 <meta name="claude:search" content="KTC Redux compares dynasty trades by projected lineup value, team strength and KeepTradeCut prices. See preseason championship probabilities from MaxPF separately.">
-<meta name="theme-color" content="#172139">
+<meta name="theme-color" content="#18191c">
 <style>
 :root{--bg:var(--night);--ink:var(--text);--mute:var(--mist);--rule:var(--hair);--panel:var(--surface);--turf:var(--surface);--turf2:var(--hair);--pylon:var(--gold);--chalk:var(--text)}
 *{box-sizing:border-box;min-width:0}
@@ -23,7 +23,7 @@ h3{font-size:17px;margin:0 0 6px}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
 .seg button{font:600 15px var(--body);min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed=true]{background:var(--turf);color:#fff}
+.seg button[aria-pressed=true]{background:var(--turf);color:var(--text)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pylon);outline-offset:2px}
 .trade{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px 28px}
 .sides{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
@@ -48,11 +48,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .lane-l{display:inline-block;margin:6px 0 4px 8px;padding:0 6px;border-radius:4px;background:var(--surface);font-weight:600;font-size:15px}
 .barrow{position:relative;height:34px}
 .bar{position:absolute;inset:0 auto 0 0;display:flex;border-radius:0 4px 4px 0;overflow:hidden;transition:width .4s ease}
-.bar i{flex:none;height:100%}
-.bar i+i{border-left:2px solid var(--turf)}
 .tot{position:absolute;top:50%;transform:translateY(-50%);font-size:21px;font-weight:700;white-space:nowrap;padding:0 6px;border-radius:4px;background:var(--surface);transition:left .4s ease}
 .tot.in{background:none}
-.cap{margin:4px 0 0;font-size:13px;color:rgb(255 255 255/.9)}
+.cap{margin:4px 0 0;font-size:13px;color:var(--mute)}
 .net{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--rule);padding-left:28px}
 .big{font-size:clamp(56px,7vw,80px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .net p{margin:8px 0 0;color:var(--mute);font-size:15px}
@@ -83,7 +81,7 @@ input[type=search]{width:220px}
 .list tbody tr:hover td{background:var(--panel)}
 tr.on td{background:var(--panel)}
 tr.on.give .add button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--pylon)}
+tr.on.get .add button{background:var(--pylon);color:var(--night);border-color:var(--pylon)}
 .list th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 .list th[aria-sort]{color:var(--ink)}
 .rk{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;font-size:12px;font-weight:600;background:var(--panel);color:var(--mute);vertical-align:1px}
@@ -103,10 +101,10 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .lv{width:auto;margin:4px 0 12px}
 .lv td,.lv th{padding:4px 10px 4px 0;font-size:14px}
 .foot{margin:18px 0 0;color:var(--mute);font-size:13px}
-.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;background:var(--turf);color:#fff;font:600 16px var(--body)}
+.sticky{position:fixed;left:0;right:0;bottom:var(--bottom);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;background:var(--turf);color:var(--text);font:600 16px var(--body)}
 .sticky[hidden]{display:none}
 .sticky b{font:700 22px var(--score)}
-.sticky button{min-height:40px;padding:0 14px;border-radius:4px;border:1px solid rgb(255 255 255/.7);background:transparent;color:#fff;font:600 15px var(--body);cursor:pointer}
+.sticky button{min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--mute);background:transparent;color:var(--text);font:600 15px var(--body);cursor:pointer}
 .seg[hidden]{display:none}
 .rt{grid-column:1/-1;margin-top:2px}
 .rt[hidden]{display:none}
@@ -119,7 +117,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .rtb b{font-weight:600}
 .tf-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .tf-chk{font:600 15px var(--body);min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
-.tf-chk[aria-pressed=true]{background:var(--turf);border-color:var(--turf);color:#fff}
+.tf-chk[aria-pressed=true]{background:var(--turf);border-color:var(--turf);color:var(--text)}
 .tf-chk[aria-pressed=true]::before{content:'✓ '}
 .tf-s{margin:0 0 8px;font-size:14px;color:var(--mute)}
 .tf-s:empty{display:none}
@@ -160,7 +158,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .key i.ln{width:18px;height:2px;border-radius:0;background:var(--pylon)}
 .ch-n{margin:8px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
 .lhead [hidden]{display:none!important}
- :root{--c-QB:var(--ice);--c-RB:var(--gold);--c-WR:var(--text);--c-TE:var(--edge);--c-PICK:color-mix(in srgb,var(--ice) 50%,var(--gold))}
+ :root{--c-QB:var(--qb);--c-RB:var(--rb);--c-WR:var(--wr);--c-TE:var(--te);--c-PICK:var(--pick)}
 .tvh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px}
 .tv{position:relative;margin-top:10px;max-width:980px}
 .tvr{display:grid;grid-template-columns:minmax(84px,150px) minmax(0,1fr);align-items:center;gap:10px;height:34px;border-radius:4px;outline:none}
@@ -232,14 +230,17 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 .jump {display:flex;align-items:center;gap:clamp(12px,3vw,32px);margin:16px 0 0;border-bottom:1px solid var(--hair)}
 .jump .link {font-size:15px;text-decoration:none;min-height:42px;display:inline-flex;align-items:center}
 .trade {gap:20px 32px}
-.trade .big {font-size:54px}
-.chips {gap:8px}
+.trade .big {font:600 19px var(--body)}
+.chips {gap:0;display:grid;grid-template-columns:1fr;align-content:start}
 .sides .ex {margin:0;color:var(--mist);font-size:14px;grid-column:1/-1}
 .tot.in {background:var(--text)}
 .trade {grid-template-columns:minmax(0,1fr) 320px}
 @media(max-width:860px){.trade{grid-template-columns:minmax(0,1fr)}}
-.chip {border-color:var(--ice);padding:8px 12px;background:var(--panel)}
-.chip.get {border-color:var(--gold)}
+.chip,.chip.get {width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;background:var(--panel)}
+.chip span {margin-left:auto}
+.barrow,.bar {height:23px}
+.bar {border-radius:0;transition:none}
+.tot {font:600 15px/23px var(--body);border-radius:0;transition:none}
 .field {border-radius:0;padding:12px 16px}
 .track {background:none}
 .yl {width:1px;background:var(--edge)}
@@ -266,7 +267,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
  .jump .link {font-size:14px}
  .sides {gap:14px}
  .trade {gap:16px;margin-top:14px}
- .trade .big {font-size:40px}
+ .trade .big {font-size:18px}
  .net .np {font-size:14px}
  .net .ex {flex-basis:100%}
  .chip {min-height:38px;font-size:14px;padding:6px 9px}
@@ -416,7 +417,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
   <p class="key" id="tvKey"></p>
   <div class="tv" id="tvWrap"><div id="tv" role="list"></div><div class="tip" id="tvTip" hidden></div></div>
   <div class="scroll"><table class="list tvt" id="tvT"></table></div>
-  <p class="ch-n">Bars show lineup value points for starters and 25% of the four best reserves. The five-year view adds discounted seasons. KTC prices the same lineup using the gold curve below and our season weights. Players missing from KTC keep our values. Tap a bar for the breakdown.</p>
+  <p class="ch-n">Bars show lineup value points for starters and 25% of the four best reserves. The five-year view adds discounted seasons. KTC prices the same lineup using the market curve below and our season weights. Players missing from KTC keep our values. Tap a bar for the breakdown.</p>
 </div>
 </section>
 <section class="band card" id="chartCard" aria-labelledby="chh2">
@@ -425,7 +426,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
   <p class="ch-s" id="chS"></p>
   <div class="sc" id="sc"></div>
   <p class="key"><span><i></i>Player</span><span><i class="rk"></i>Rookie (not in the curve's fit)</span><span><i class="pk"></i>Pick (its tier's average)</span><span><i class="ln"></i>What KTC pays on average</span><span id="scOff"></span></p>
-  <p class="ch-n">The gold curve is what KTC pays on average at each level of value points, a smoothed average through the <span id="scN">364</span> veterans on KTC's list; a dot's height above or below it is the table's vs KTC. The value points axis is stretched at the low end (a square-root scale), where most players are. The dashed lines are the middle of each axis. The Players filters work here too: a position filters the chart (RB, say, to spread it out); a team or a search highlights its players, named where there's room. Tap a dot for the numbers.</p>
+  <p class="ch-n">The market curve is what KTC pays on average at each level of value points, a smoothed average through the <span id="scN">364</span> veterans on KTC's list; a dot's height above or below it is the table's vs KTC. The value points axis is stretched at the low end (a square-root scale), where most players are. The dashed lines are the middle of each axis. The Players filters work here too: a position filters the chart (RB, say, to spread it out); a team or a search highlights its players, named where there's room. Tap a dot for the numbers.</p>
 </div>
 </section>
 </main>
@@ -468,7 +469,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
         <li>During a drafted player’s first four NFL seasons, the model updates his draft forecast as weeks and games accumulate. The draft weight falls at a different rate for each position. Even a season without a game counts as evidence. Each future season uses its own draft and NFL estimates, with historical position shares for career years six and seven. Beyond that only the NFL estimate is available. Players without a draft forecast need four games across this season and last.</li>
         <li>2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028 picks use historical estimates with 1.00 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.</li>
         <li>KTC is KTC's crowdsourced dynasty value from its full lists of <span id="kAsof">Nov 30, 2026</span>: standard superflex for Super Dynasty, 1QB for Die Nasty, players down to a value of about 450 in superflex and 200 in 1QB, and every pick tier for 2027–29. A page fetch of KTC's site shows only its top 50, so the lists come from a public scrape of all its pages, the values KTC's own. Picks are named KTC's way, by the expected spot in the round: Early 1–4, Mid 5–8, Late 9–12. Tight ends use the unadjusted KTC list for each format.</li>
-        <li>vs KTC: KTC's value minus what KTC pays on average for his projected value, the gold curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over 2025–26 (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his projected value. On average KTC prices receivers above the curve in both leagues, and tight ends below it.</li>
+        <li>vs KTC: KTC's value minus what KTC pays on average for his projected value, the market curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over 2025–26 (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his projected value. On average KTC prices receivers above the curve in both leagues, and tight ends below it.</li>
       </ul>
     </div>
   </div>
@@ -524,10 +525,7 @@ function sides(L) {
 function bar(el, lab, T, mx, side) {
   const w = T.t5 / mx * 100;
   el.style.width = w + '%';
-  el.innerHTML = T.t5 > 0 ? T.t.map((v, i) => {
-    const c = side === 'give' ? `color-mix(in srgb, var(--ice) ${100 - i * 17}%, var(--text))` : `color-mix(in srgb, var(--pylon) ${100 - i * 17}%, #ffffff)`;
-    return `<i style="width:${v / T.t5 * 100}%;background:${c}"></i>`;
-  }).join('') : '';
+  el.style.background = side === 'give' ? 'var(--sub)' : 'var(--control)';
   lab.textContent = f1(T.t5);
   const inside = w > 80;
   lab.classList.toggle('in', inside);
@@ -565,7 +563,6 @@ function renderTrade(L) {
   const froms = [...new Set(X.get.map(p => L.teams[own(L, p)]))];
   $('from').textContent = froms.length ? 'from ' + froms.join(', ') : '';
   const top = Math.max(X.G.t5, X.R.t5, 10), step = top > 40 ? 10 : 5, mx = Math.ceil(top / step) * step;
-  $('track').style.setProperty('--u', (step / mx * 100) + '%');
   let lines = '';
   for (let v = 0; v <= mx + 1e-9; v += step) {
     const x = v / mx * 100;
@@ -1024,7 +1021,7 @@ function renderPicks(L) {
   const P = Object.fromEntries((L.ktc_picks || []).map(x => [x.n, x]));
   const y0 = L.years[0], y1 = y0 + 1, t = S.as[L.key];
   const ordn1 = r => ({1: '1st', 2: '2nd', 3: '3rd'})[r] || r + 'th';
-  // the team's own picks by year and tier, as the page names them ("2027 Mid 1st (Rb Factory)")
+  // the team's own picks by year and tier, as the page names them ("2027 Mid 1st (Team 7)")
   const own = {};
   for (const p of L.players) if (p.p === 'PICK' && p.o === t) {
     const m = pkRe.exec(p.n); if (m) { const k = `${m[1]} ${m[2]} ${m[3]}`; own[k] = (own[k] || 0) + 1; }

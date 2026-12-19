@@ -19,4 +19,4 @@ python3 fit/ktc/page/build.py fit/ktc/current/roster_titles.json fit/ktc/current
 node fit/ktc/page/test_window.cjs
 ```
 
-Copy the verified HTML to the hub's `ktc-redux/index.html`. Rebuild against any newer input snapshot before merging.
+Use [the paired copy step](../README.md#dynasty-desk-reports) for the HTML, reports, values and lineup script. Rebuild against any newer input snapshot before merging.

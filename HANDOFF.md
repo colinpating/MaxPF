@@ -1,8 +1,8 @@
 # MaxPF handoff
 
-## December 19 · Front office
+## Dynasty Desk, December 19
 
-Local review on `codex/desk-metrics`. The [trade page](fit/ktc/page/README.md#shared-front-office) inlines the shared header and styles. The roster data is unchanged. The copy step checks the page against the paired hub. Pair all three sources before the next refresh. No push, workflow edit or hosted change.
+Local review on `codex/desk5`. The [Wednesday copy](fit/ktc/README.md#dynasty-desk-reports) generates two values files and the shared lineup script for the hub. The [trade page](fit/ktc/page/README.md#shared-front-office) includes the new navigation and theme for standalone use. Public runs skip manager profiles and reject old labels. Deploy the paired hub including its relabeled history in the same gap as the sources, before the next scheduled job. No schedule, price or simulation changes. No hosted update.
 
 ## December 19 · Desk metrics
 

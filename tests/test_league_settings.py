@@ -118,3 +118,14 @@ def test_super_dynasty_rescores_history_and_weekly_projection():
     assert te['c'] == 12
     assert (league.table.loc[league.table.Pos == 'TE', 'Sleeper next wk'] == 10.5).all()
     assert (league.table.loc[league.table.Pos == 'WR', 'Sleeper next wk'] == 9).all()
+
+
+def test_public_desk_uses_roster_order_without_fetching_usernames():
+    client = FakeSleeper({})
+
+    def forbidden(_):
+        raise AssertionError("The public export must not request manager profiles")
+
+    client.users = forbidden
+    league = lg.load(client, 'fake', fetch_csv=offline, fetch_bytes=offline, public_owner='1')
+    assert [t.name for t in league.teams] == ['cpdodger' if i == 2 else f'Team {i}' for i in range(1, 13)]

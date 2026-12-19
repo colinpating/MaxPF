@@ -1,4 +1,4 @@
-"""Copy the current Redux page and both Desk reports to a local Pages checkout."""
+"""Publish the matched Redux page, price rows, lineup logic and reports to a local Pages checkout."""
 import json
 from pathlib import Path
 import sys
@@ -7,6 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.desk import LEAGUES
+from tools.desk_values import values
 from tools.refresh_tank_values import refresh
 
 
@@ -27,6 +28,7 @@ def copy(hub):
         raise ValueError("Rebuild the HTML from current rosters first")
     refresh(snapshot)
     files = [page]
+    extra = {}
     display = json.loads((source / "display.json").read_text())
     for key in LEAGUES.values():
         flags = {p["name"]: display[key]["flags"][p["gsis"]]
@@ -42,10 +44,21 @@ def copy(hub):
                 raise ValueError("Rebuild all reports with the same RB cohorts")
             if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends")):
                 raise ValueError("Rebuild the prospect display metadata")
+            if tab == "needs":
+                league, = [x for x in embedded["leagues"] if x["key"] == key]
+                extra[f"values-{key}.json"] = json.dumps(values(league, report), allow_nan=False,
+                                                          separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
         for file in files:
             Path(temp, file.name).write_bytes(file.read_bytes())
+        extra["lineup.js"] = (source.parent / "page/lineup.cjs").read_text().split("function upgradeRoles")[0]
+        if "function teamValue(" not in extra["lineup.js"] or extra["lineup.js"] not in page.read_text():
+            raise ValueError("Rebuild Redux with the current lineup calculations")
+        for name, content in extra.items():
+            file = Path(temp, name)
+            file.write_text(content)
+            files.append(file)
         updated = Path(temp, "latest.json")
         updated.write_text(json.dumps(snapshot, allow_nan=False, separators=(",", ":")))
         if original != season.read_bytes():
