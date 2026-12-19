@@ -1,14 +1,17 @@
 """Synthetic release and dating checks. No cache or private data required."""
 
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import archetypes as arch
-from export_leads import build
+from export_leads import HERE, build, read
+from lead_dollars import marked
 
 
 def test_weights_one_band_and_equal_calendar():
@@ -119,16 +122,63 @@ def test_gates_and_zero_cost_export():
         modified = rec.copy()
         modified[field] = value
         assert arch.classify(modified)[0] != "Medium"
-    for key in ["sf", "1qb"]:
+
+
+def test_paired_cards_are_faithful_to_published_estimates():
+    for key in ("sf", "1qb"):
         payload = build(key)
+        assert json.loads((HERE / f"research-{key}.json").read_text()) == payload
+        rows = read("archetype_effects.csv", key) | read("results.csv", key)
+        cards = payload["leads"]
         assert payload["tradingCost"] == 0
-        leads = {row["id"]: row for row in payload["leads"]}
-        assert len(leads) == len(payload["leads"])
-        assert all(r["grade"] in ("Low", "Provisional") for r in leads.values())
-        assert leads["prior-H3-market"]["value"] == (
-            "−25 pp" if key == "sf" else "−37 pp"
+        assert len({x["id"] for x in cards}) == len(cards)
+        codes = ["H3"] + (["H1"] if key == "1qb" else []) + ["A", "B", "G", "F"]
+        lines = [line for x in cards for line in x["lines"]]
+        assert [line["id"] for line in lines] == codes
+        assert len(cards[-1]["lines"]) == 2
+        assert lines[0]["net"] == pytest.approx(
+            13.17 if key == "sf" else -0.46, abs=0.005
         )
-        if key == "1qb":
-            assert leads["prior-H1-winning"]["value"] == "+$22"
-            assert leads["A-market"]["grade"] == "Provisional"
-            assert leads["A-market"]["value"] == "+25 pp"
+        for line in lines:
+            h = line["id"]
+            for kind, k in (("winning", "payout"), ("market", "market")):
+                x = rows[h, kind]
+                d = line[k]
+                assert d["grade"] == x["grade"]
+                assert d["n"] == int(x["n"])
+                assert d["value"] == float(x.get("effect", x.get("estimate")))
+                assert d["seasons"] == [float(x[t]) for t in ("lo", "hi")]
+                assert d["players"] == [
+                    float(x[t])
+                    for t in (
+                        ("players_lo", "players_hi")
+                        if h.startswith("H")
+                        else ("plo", "phi")
+                    )
+                ]
+                assert d["sides"][0] - d["sides"][1] == pytest.approx(
+                    d["value"], abs=1e-4
+                )
+            assert line["net"] == pytest.approx(
+                line["payout"]["value"] + line["resale"], abs=1e-7
+            )
+            assert line["common"] <= min(line["payout"]["n"], line["market"]["n"])
+
+
+def test_convert_before_averaging_and_preserve_missing_quotes():
+    # Equal and opposite percentages still lose $5 on average at these prices.
+    d = pd.DataFrame(
+        {
+            "cost": [100.0, 200.0, 50.0],
+            "q": [0.1, 0.2, 0.05],
+            "mark": [0.11, 0.18, np.nan],
+        }
+    )
+    np.testing.assert_allclose(marked(d), [10.0, -20.0, np.nan])
+    assert marked(d).mean() == pytest.approx(-5.0)
+    # Proportional moves in opening dollar rates apply equally to the whole board.
+    np.testing.assert_allclose(
+        marked(d.assign(cost=d.cost * 1.5)), [15.0, -30.0, np.nan]
+    )
+    with pytest.raises(AssertionError):
+        marked(d.assign(cost=[100.0, 250.0, 50.0]))

@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**Dec 19 · [Desk lead comparisons](fit/market/v2/no_cost/CLEAR.md)** ready locally for Colin’s review on `codex/clear-insights`. Four SF and five 1QB cards show replay prizes alongside one-year trade value. Grades and player prices are unchanged. Review MaxPF first, then the paired hub branch.
+
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Reviewed month by month. The sharp WR move was in late 2025. One dated method now extends to the close. Aggregate files and a matching Desk view are staged locally. No pricing change.
 
 **December 19 release candidate** on local `codex/publish-dec19`. The [football checks](tests/sanity/SANITY.md), [trade study](fit/market/v2/TRADES-RESULTS.md), RB holdout notes and [Desk exports](fit/ktc/README.md#dynasty-desk-reports) are integrated. All 34 checks reproduced. No price changes. The 14 items marked Look are review questions. Ship both sources and the paired hub between refreshes. Nothing has been published from this branch.

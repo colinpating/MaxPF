@@ -1,9 +1,13 @@
-"""Generate the research-only payload separately from weekly roster exports."""
+"""Pair tested outcomes by subject. No raw archive is needed to refresh the copy."""
 
+import argparse
 import csv
 import json
-import sys
+from math import isclose
 from pathlib import Path
+from statistics import fmean
+
+from inference import whole
 
 HERE = Path(__file__).resolve().parent
 
@@ -15,140 +19,121 @@ def read(name, league):
         }
 
 
+def evidence(row):
+    pair = row["h"].startswith("H")
+    prefix = "players_" if pair else "p"
+    return {
+        "grade": row["grade"],
+        "n": int(row["n"]),
+        "positive": int(row["positive"]),
+        "years": int(row["years"]),
+        "value": float(row["estimate" if pair else "effect"]),
+        "seasons": [float(row["lo"]), float(row["hi"])],
+        "players": [float(row[prefix + "lo"]), float(row[prefix + "hi"])],
+        "sides": [
+            float(row[k])
+            for k in (("buy", "give") if pair else ("absolute", "average"))
+        ],
+        "context": row.get("lead") == "False"
+        or (row["h"], row["claim"]) == ("H1", "market"),
+    }
+
+
 def build(league):
-    rows = read("archetype_effects.csv", league)
-    prev = read("results.csv", league)
-    assert all(
-        r["grade"] in ("Provisional", "Low") for r in (*rows.values(), *prev.values())
-    ), "Review new evidence before releasing a card"
+    if league not in ("sf", "1qb"):
+        raise ValueError(league)
+    rows = read("archetype_effects.csv", league) | read("results.csv", league)
+    assert all(r["grade"] in ("Provisional", "Low") for r in rows.values()), (
+        "Review new evidence before release"
+    )
+    annual = json.loads((HERE / "no_cost" / "lead_years.json").read_text())
+    span = "2021–25" if league == "sf" else "2019–25"
+
+    def line(h):
+        years = sorted(
+            [r for r in annual if (r["lg"], r["h"]) == (league, h)],
+            key=lambda r: r["year"],
+        )
+        start = 2022 if h == "F" else int(span[:4])
+        assert [r["year"] for r in years] == list(range(start, 2026))
+        cash, mark = [evidence(rows[h, k]) for k in ("winning", "market")]
+        for item, field, n in [(cash, "payout", "n"), (mark, "pct", "marks")]:
+            assert len(years) == item["years"] and sum(r[n] for r in years) == item["n"]
+            assert item["positive"] == sum(r[field] > 0 for r in years)
+            assert isclose(fmean(r[field] for r in years), item["value"], abs_tol=1e-5)
+        resale = [r["resale"] for r in years]
+        delta = fmean(resale)
+        assert (
+            delta * mark["value"] > 0
+        )  # review wording if converting quotes changes direction
+        joint = fmean(r["joint"] for r in years)
+        net = cash["value"] + delta
+        assert joint * net > 0 or max(abs(joint), abs(net)) < 1
+        return {
+            "id": h,
+            "month": {"F": "November", "G": "April"}.get(h, "August"),
+            "period": "2021–24" if h == "F" else span,
+            "payout": cash,
+            "market": mark,
+            "resale": round(delta, 8),
+            "range": [round(x, 6) for x in whole(resale)],
+            "net": round(net, 8),
+            "common": sum(r["common"] for r in years),
+            "joint": round(joint, 6),
+        }
+
     leads = []
 
-    def add(r, title, note, context, when, earlier=False):
-        mark = r["claim"] == "market"
-        value = float(r["estimate" if earlier else "effect"])
-        if earlier:
-            n = f"{r['n']} comparisons"
-        elif r["h"] == "F":
-            n = f"{int(r['years']) * 3} pick bands"
-        else:
-            n = f"{r['n']} observations"
-
-        def fmt(x):
-            precision = 1 if abs(x) < 1 else 0
-            amount = f"{abs(x):.{precision}f}"
-            return ("−" if x < 0 else "+") + (amount + " pp" if mark else "$" + amount)
-
-        def span(a, b):
-            return fmt(float(r[a])) + " to " + fmt(float(r[b]))
-
+    def add(key, title, meaning, detail, *codes):
         leads.append(
             {
-                "id": ("prior-" if earlier else "") + r["h"] + "-" + r["claim"],
-                "claim": "Market value" if mark else "Winning",
-                "grade": r["grade"],
+                "id": key,
                 "title": title,
-                "value": fmt(value),
-                "unit": ("vs. similar prices" if earlier else "vs. average player")
-                if mark
-                else ("per swap" if earlier else "vs. average player"),
-                "caveat": note,
-                "detail": context,
-                "period": when,
-                "count": n,
-                "positive": int(r["positive"]),
-                "years": int(r["years"]),
-                "seasons": span("lo", "hi"),
-                "players": span("players_lo", "players_hi")
-                if earlier
-                else span("plo", "phi"),
-                "recheck": "Aug 31, 2027" if mark else "Jan 31, 2027",
+                "meaning": meaning,
+                "detail": detail,
+                "lines": [line(h) for h in codes],
             }
         )
 
-    span = "2021–25" if league == "sf" else "2019–25"
+    add(
+        "older",
+        "At similar August prices, older players paid out more that NFL season but lost more trade value over a year.",
+        "Contending? Check that the veteran still starts. Rebuilding? The younger player held value better."
+        if league == "sf"
+        else "The two differences nearly cancel. Choose the veteran for points now or the younger player for resale.",
+        "We measured age against the typical age at each position. Players could play different positions. Changing the mix of players could erase the payout advantage.",
+        "H3",
+    )
     if league == "1qb":
-        r = prev["H1", "winning"]
         add(
-            r,
-            "When the model preferred a player",
-            f"Positive in {r['positive']} of {r['years']} seasons. A different mix of players could erase the gain.",
-            "At similar August prices, we chose the player our model ranked higher relative to DynastyProcess. We reconstructed prior December forecasts. The result passed the correction for multiple tests, but the player range still includes a loss.",
-            span,
-            True,
+            "model",
+            "At similar August prices, the better bargain by our rankings paid out more that NFL season.",
+            "Contending? Check for injuries and lost starting jobs since our December rankings. The resale gain is uncertain.",
+            "We compared returning players by how far our previous December ranking moved them up relative to August market ranks. Even a smaller downgrade counted. Payouts favored that side in all seven seasons, but a different mix of players could erase the gain. Resale is uncertain.",
+            "H1",
         )
-    older = "We compared similarly priced players in August. Age was measured relative to the typical age at each position."
     add(
-        prev["H3", "winning"],
-        "Older players earned more right away",
-        "The size of the gain depends on which players we sample. Older players also lost resale value.",
-        older,
-        span,
-        True,
+        "receivers",
+        "For their August price, receivers aged 21–23 drafted in rounds 1–2 paid out less than the market that season.",
+        "A rebuilder can wait for a breakout. One season is too short to call these receivers bad buys.",
+        "These are NFL draft rounds. Some receivers had already played in the NFL. Buyers may pay for a larger role before the targets arrive. The payout result went against our prediction. Missing prices could change the resale result.",
+        "A",
     )
     add(
-        prev["H3", "market"],
-        "Older players lost resale value",
-        "Earlier research used these seasons. Better immediate payouts may offset part of the decline.",
-        older,
-        span,
-        True,
+        "backs",
+        "For their August price, running backs aged 25–26 paid out more than the market that season.",
+        "A contender can use a back who still gets the carries. Don’t count on selling him for the same price.",
+        "Age concerns may lower the asking price while a starter still has the workload. We have studied similar ages before. The original percentage range allows a gain or a loss.",
+        "B",
     )
-    for (h, claim), r in rows.items():
-        if r["lead"] != "True":
-            continue
-        mark = claim == "market"
-        if h == "A":
-            title = "WRs aged 21–23 drafted in rounds 1–2"
-            note = (
-                "This measures one season. Young receivers may take longer to pay off."
-            )
-            context = "August prices for receivers aged 21–23 drafted in NFL rounds one or two. The result ran against the original prediction. We need fresh seasons before treating it as a sell signal."
-            if mark:
-                title = "Young receivers gained resale value"
-                note = "Missing prices could erase the gain. These receivers also earned less in replay payouts."
-                context = "Receivers aged 21–23 drafted in NFL rounds one or two gained ground from August to August. The result fell short after accounting for multiple tests."
-        elif h == "B":
-            title = "Backs aged 25–26 earned more"
-            note = (
-                "We studied similar age groups before. This payout gain may not repeat."
-            )
-            context = "Running backs aged 25–26 at the August price. The apparent advantage did not clear the correction for multiple tests."
-        else:
-            assert h in ["F", "G"]
-            month = "November" if h == "F" else "April"
-            title = f"{month} first-round picks " + (
-                "rose on the board" if mark else "trailed in payouts"
-            )
-            if mark:
-                note = "A buyer might pay less than the quoted price. Rookie payouts also lagged."
-                if h == "G" and league == "1qb":
-                    note = "Missing resale prices could erase the gap. Rookie payouts also lagged."
-            else:
-                note = "Only the rookie season counts here. The same picks gained market value."
-            context = (
-                (
-                    "We split early, middle and late prices equally across four slots each."
-                    if h == "F"
-                    else "We used the quoted price for each of the 12 slots."
-                )
-                + " Each pick became the rookie in that slot on the first June consensus board. The same years were used in a previous pick study."
-            )
-            if mark:
-                context += " The rookies trailed on average in payout dollars. This compares published quotes, with no verified sale."
-        add(r, title, note, context, "2022–25" if h == "F" else span)
-    order = [
-        "prior-H1-winning",
-        "prior-H3-winning",
-        "prior-H3-market",
-        "A-winning",
-        "A-market",
-        "B-winning",
-        "G-winning",
-        "G-market",
-        "F-winning",
-        "F-market",
-    ]
-    leads.sort(key=lambda lead: order.index(lead["id"]))
+    add(
+        "firsts",
+        "For their price, first-round picks trailed the market in rookie payouts but gained more trade value over a year.",
+        "A contender may need help sooner. We tracked each rookie for one season, so this can’t tell you when to sell a pick.",
+        "We followed each slot to the rookie ranked there on the first June consensus list. November used three prices for 12 slots, April one per slot. November resale falls during the rookie season, April resale after it. We count full rookie payouts for both. The samples share draft classes, so don’t use them to choose a month.",
+        "G",
+        "F",
+    )
     return {
         "schema": 1,
         "league": league,
@@ -159,6 +144,18 @@ def build(league):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     for lg in ("sf", "1qb"):
-        path = Path(sys.argv[1]) / "dynasty" / f"research-{lg}.json"
-        path.write_text(json.dumps(build(lg), ensure_ascii=False, indent=2) + "\n")
+        path = HERE / f"research-{lg}.json"
+        text = (
+            json.dumps(
+                build(lg), ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            )
+            + "\n"
+        )
+        if not args.check:
+            path.write_text(text)
+        if path.read_text() != text:
+            raise SystemExit(f"Stale {path.name}")
