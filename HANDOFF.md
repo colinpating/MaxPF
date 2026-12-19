@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## December 19 integration
+
+Local `codex/publish-dec19` combines the executed trade audit, research process and Desk on the merged RB notes. No changes to the December 17 lock, January scoring or model inputs. The Week 14 publication steps reproduced the reviewed standalone HTML, price rows and both trade aggregates. The engine suite, lineup solver, Redux tests, 22 market and absence tests and [advisory report](tests/sanity/SANITY.md) passed locally. Keep the registered results separate from the live pricing pipeline.
+
+The public team labels also replace names in the November 30 roster export and older worked examples. All numeric fields match. Take this branch and the private prospect integration before the linked hub release, in one interval between jobs. The new public history guard requires the relabeled hub snapshot. No live task or hosted artifact changed here.
+
 ## Dynasty Desk, December 19
 
 Local review on `codex/desk5`. The [Wednesday copy](fit/ktc/README.md#dynasty-desk-reports) generates two values files and the shared lineup script for the hub. The [trade page](fit/ktc/page/README.md#shared-front-office) includes the new navigation and theme for standalone use. Public runs skip manager profiles and reject old labels. Deploy the paired hub including its relabeled history in the same gap as the sources, before the next scheduled job. No schedule, price or simulation changes. No hosted update.

@@ -338,8 +338,8 @@ with no tag, 6.67 games projected against 7.02 played, 0.35 a player), which the
   team pick 8 and the 6th-place team pick 7. The replay scores the default; swapping the two slots in both the forecast
   and the outcome leaves every score above unchanged, so only the scores against the real drafts move (slot log score
   after week 14: −1.36 before, −1.33 now; the 5th-place game is still to play then, so the odds of 7 and 8 are close).
-- Die Nasty's draft after 2023 went by record at picks 5 and 6 (mohtani808, 6-8 and 1,903 MaxPF, picked 5th; ianoya,
-  7-7 and 1,814, picked 6th); every other pick in all four drafts fits the MaxPF rule. That season's last-place team
+- Die Nasty used record for picks 5 and 6 after 2023. The team at 6–8 with 1,903 MaxPF picked fifth.
+  The team at 7–7 with 1,814 MaxPF picked sixth. Every other pick in all four drafts fits the MaxPF rule. That season's last-place team
   scored 233 points all year against a 1,117 MaxPF, so the MaxPF rule likely started with the next draft. The replay
   scores every season by the current rule.
 

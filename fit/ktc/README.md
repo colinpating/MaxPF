@@ -966,8 +966,8 @@ teams, 40 schedules each), each team scored by the rule from its players' measur
 real title odds. 27% of teams had a non-QB in the superflex spot as built; 8% score differently. Rank correlation 0.6452
 as built, 0.6454 with the QB first (+0.0002, -0.0004 to +0.0006); title odds at stake between pairs of teams on the right
 side 0.9165 and 0.9164. A tie, which the rule set in advance gave to the QB, as lineups are set. On the page: Colin's
-QBs 2.4 -> 4.1 and his total 81.3 -> 79.3 (8th -> 9th), since the picks it benches had counted for more; Jojigly 99.1
--> 96.5, mohtani808 76.0 -> 74.6, tmunetake 65.3 -> 64.6; the rest unchanged.
+QBs 2.4 -> 4.1 and his total 81.3 -> 79.3 (8th -> 9th), since the picks it benches had counted for more; Team 3 99.1
+-> 96.5, Team 12 76.0 -> 74.6, Team 8 65.3 -> 64.6; the rest unchanged.
 
 ## Contend or rebuild, Needs, and the finder by position (Dec 12; Colin: "1-4 and 6" from ideas to make the dashboards more actionable)
 Two cards above the team view, both following the team picked as "you" in the trade box.
@@ -1009,7 +1009,7 @@ pick instead would count deep benches in full.
 MaxPF's `tools/publish.py` now writes each league's completed trades this season into latest.json (Sleeper's
 transactions, newest first; the hub's weekly job runs it, since Sleeper isn't reachable from a Claude session), and
 `roster_titles.py` maps them to the page's players and picks (`league_trades`). Under the trade box the page lists them
-("Nov 14 · cpdodger gets F. Mendoza, J. Coleman, ... · Rb Factory gets C. McCaffrey, J. Allen"); a tap loads one as it
+("Nov 14 · cpdodger gets F. Mendoza, J. Coleman, ... · Team 7 gets C. McCaffrey, J. Allen"); a tap loads one as it
 happened: as your team if you were in it, else the first team, with the rosters as they were before it (its players
 and picks count as their old teams', `S.over` in the page), so the lineups and the contender line read as on the day.
 What the page can't value (a player since dropped, a pick from a draft already held or past 2028) is listed, not
