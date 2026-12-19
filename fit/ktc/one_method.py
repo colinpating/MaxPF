@@ -15,7 +15,8 @@ Games past that week (a Thursday night's) are left out.
 
 PAR becomes the page's value points by one rate a league, from the replays (replay_payout_<league>.csv): the slope
 through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
-misses (discounts). recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
+misses (discounts). Scale the five prices once by the relative career factor at next September age.
+recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
 Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
 forecasts locked on Dec 17 (week 14) predate the low-value discount. Research: five-season walk-forward tests 2016-24.
@@ -210,6 +211,16 @@ def discounts(B, league, k):
     return out
 
 
+def career_scale(league, positions, ages, ids):
+    """Relative ten/five payout ratios. Same factor across all five annual price weights."""
+    with open(os.path.join(K, 'career.json')) as fp:
+        table = json.load(fp)[league]
+    return np.array([
+        table['excluded'].get(pid, table['live'][pos])[str(int(age))]
+        for pos, age, pid in zip(positions, ages, ids, strict=True)
+    ])
+
+
 def main():
     league, path = sys.argv[1:3]
     sys.path.insert(0, K)
@@ -225,7 +236,13 @@ def main():
     V = P.reindex(O.player_id).values * k
     b = discounts(B, league, k)
     V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
+    # Fit rates and discounts on unscaled seasons. Apply only after all annual fits.
+    age = B[(B.t == NOW) & (B.h == 1)].set_index('player_id').age + 1
+    scale = pd.Series(career_scale(league, O.pos, O.player_id.map(age).fillna(23), O.player_id), index=O.index)
     has = np.isfinite(V).all(axis=1)
+    assert O.player_id.map(age)[has].notna().all()
+    O['career_factor'] = scale.where(has, 1.)
+    V *= O.career_factor.values[:, None]
     need = O.g + O.g_prev >= 4
     assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))

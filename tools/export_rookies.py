@@ -8,7 +8,8 @@ the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m 
 and each league's value for QBs), falling back to the snapshot's value; and the value each adds to an average
 team over his first five seasons, each after the first counting 8% less (the model's target since Dec 7, 2026; his
 first three before), by league (title_sf, title_1qb; title_tep_* with the TE premium; the model's title_ fields). The
-two league prices are expected payouts divided by 3700. title_points_* carry annual undiscounted $37 units.
+two league prices include the relative career adjustment in $3,700 units. title_points_* carry the five
+undiscounted contributions to those prices in $37 units.
 Alternate TE settings retain title probabilities.
 
 Also writes rookies_<year>_consensus_sources.csv next to <out_csv>: the published rookie rankings and mocks behind
@@ -34,6 +35,8 @@ for pos in ('qb', 'rb', 'wr', 'te'):
     op = os.path.join(SRC, 'outputs', f'{pos}_players.json')
     doc = json.load(open(op)) if os.path.exists(op) else {}
     o = pd.DataFrame(doc['rows']) if doc else pd.DataFrame(columns=['player', 'draft_class'])
+    if 'title_points_sf_1' in o and doc.get('price_basis') != 'career-relative-2025':
+        raise ValueError(f'{pos}: refresh the prospect exports with career pricing first')
     if 'title_points_sf_1' in o and not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
         raise ValueError(f'{pos}: update the prospect repo before importing its payout prices')
     o = o[o.draft_class == int(YEAR)].drop_duplicates('player').set_index('player')

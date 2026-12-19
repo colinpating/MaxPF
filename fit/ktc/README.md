@@ -13,10 +13,14 @@ Use the 2028 rule from the first year of every forecast, including 2027. A TE re
 and other catches score 0.50. Use standard KTC superflex for all players. The historical experiments below
 describe their original inputs. See [the rerun](SF_100.md) for calibration, the independent payout check and the draft rollover.
 
+## Relative career pricing · December 19, 2026
+
+The [ten-season review](../money/extension.md) retains the five-season forecasts. After the rate and small-season adjustment, `one_method.py` multiplies each price contribution by the same `career_factor`. It measures discounted ten-season payout divided by five-season payout, relative to the league ratio, smoothed by position and age at the start of the first season. Keep `career.json` paired with the private prospect tables. Regenerate them together after another ten-season class completes. The prospect imports require `career-relative-2025`. Never apply another multiplier to those rows. Historical fallback players are scaled before averaging draft slots.
+
 ## Which values reach the page
 
 Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
-For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value adjustment
+For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value and relative career adjustments
 but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
 `recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
 for comparison and roster totals. The roster JSON already contains discounted values.
@@ -24,9 +28,9 @@ The trade box reports lineup value points. MaxPF's simulated title percentages a
 
 ## One price for trades and the rookie draft
 
-The [money-weighted proposal](../money/README.md) uses expected payout at the two league settings. One point equals $37. Each league has its own annual PAR rate for veterans and a separate rate calibrated across rookies. Both groups share replacement levels and small-season adjustments. The manager’s picks use the same five-season prices as Redux. Other teams follow consensus. Actual title probabilities on the page still come from MaxPF.
+The [money-weighted proposal](../money/README.md) uses expected payout at the two league settings. One base point equals $37. The five annual weights now allocate a relative career price. Each league has its own annual PAR rate for veterans and a separate rate calibrated across rookies. Both groups share replacement levels and small-season adjustments. The manager’s picks use the same five-season prices as Redux. Other teams follow consensus. Actual title probabilities on the page still come from MaxPF.
 
-- Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are five-year discounted payouts divided by $3,700. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
+- Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
 - `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Recent players with fewer than four games take only the forecast seasons still ahead. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
 
 ### Earlier annual title study, before the payout proposal

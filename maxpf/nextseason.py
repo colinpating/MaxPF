@@ -91,7 +91,7 @@ def own_titles(board, own, fmt):
 
 
 def board_titles(board, fmt):
-    """Discounted five-year board value. With price_unit=payout37, the two league fields are in units of $3,700.
+    """Discounted board price, including the career adjustment on new exports. With price_unit=payout37, the two league fields are in units of $3,700.
     Other TE settings and legacy exports use title probabilities. Missing prices remain NaN."""
     sf, tep = bool(fmt.get('superflex')), bool(fmt.get('tep'))
     col = f"title{'_tep' if tep else ''}_{'sf' if sf else '1qb'}"

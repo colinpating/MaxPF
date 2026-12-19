@@ -1,6 +1,6 @@
 # MaxPF handoff
 
-[December 19 · long-run payout study](fit/money/extension.md). The QB overshoot clears. Five-year rookie errors increase. Keep the published prices. Local research only.
+[December 19 · career pricing](fit/money/extension.md). The review chose ten completed seasons to judge career prices. Rebuild the four private prospect datasets together before importing the 2027 board and recent classes. The local hub copy uses the December 18 Week 14 snapshot. For newer data use the [paired copy procedure](fit/ktc/README.md#dynasty-desk-reports). Recheck SF QB error as another ten-season cohort matures.
 
 ## December 19 · payout prices on Dynasty Desk
 

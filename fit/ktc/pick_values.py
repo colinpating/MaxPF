@@ -129,6 +129,12 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
         print(f'  past rookies, measured over straight-line value points: ' + ', '.join(f'{p} {r:.2f}' for p, r in sorted(ratio.items())))
         for c in YS:
             R[c] = R[c] * R.position.map(ratio).values
+        # For later draft classes and unpriced prospects, scale each historical
+        # player before averaging slots. The exported board already has its factor.
+        entry = pd.to_datetime(R.rookie_season.astype(int).astype(str) + '-09-01')
+        age = ((entry - pd.to_datetime(R.birth_date)).dt.days / 365.25).fillna(23)
+        factors = one_method.career_scale(lgkey, R.position, age, R.gsis_id)
+        R[YS] = R[YS].values * factors[:, None]
         R['y'] = R[YS].sum(axis=1)
     return R
 
