@@ -127,8 +127,8 @@ tr.on.get .add button{background:var(--pylon);color:var(--night);border-color:va
 .rtb b span{font-weight:400;color:var(--mute)}
 .jump{margin:10px 0 0}
 .link{font:600 15px var(--body);color:var(--ice);background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.ch-t{font:700 clamp(28px,4.4vw,40px)/1 var(--score);text-transform:uppercase;font-style:italic;letter-spacing:-.01em;margin:6px 0 0}
-.ch-s{margin:6px 0 0;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ch-t{font:700 clamp(28px,4.4vw,40px)/1 var(--score);margin:6px 0 0}
+.ch-s{margin:6px 0 0;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:normal}
 .sc{position:relative;margin-top:10px;max-width:980px}
 .sc svg{display:block;overflow:visible}
 .sc .gr{stroke:var(--rule);stroke-width:1}
@@ -833,7 +833,7 @@ const CONTEND = 4;
 function windowRows(L, rosterOf) {
   const v = L.teams.map((_, i) => {
     const roster = rosterOf(i);
-    return L.years.map((_, h) => teamValue(L, roster, h));
+    return L.years.map((_, h) => windowValue(L, roster, h));
   });
   const mean = L.years.map((_, h) => v.reduce((s, row) => s + row[h], 0) / v.length);
   const index = v.map(row => row.map((x,h) => mean[h] > 0 ? 100 * x / mean[h] : null));

@@ -1,6 +1,7 @@
 // node fit/ktc/page/test_window.cjs [path to a built Redux page]
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { windowValue, teamValue } = require('./lineup.cjs');
 const html = fs.readFileSync(process.argv[2] || __dirname + '/../current/index.html', 'utf8');
 const data = html.split('id="data">')[1].split('</script>')[0];
 const script = html.split('<script>')[1].split('</script>')[0];
@@ -27,6 +28,15 @@ for (const L of Object.values(api.LG)) {
   const X=api.sides(L), A=api.windowTrade(L,me,X);
   const check = (a,b)=>assert(Math.abs(a-b)<1e-8);
   for (const [h] of L.years.entries()) {
+    assert.equal(windowValue(L, [], h), 0);
+    const future = {p:'PICK', season:L.years[1], t:L.years.map(()=>2)};
+    assert.equal(windowValue(L, [future], h), h === 0 ? 0 : 2);
+    assert.equal(windowValue(L, [{p:'TE', t:L.years.map(()=>-1)}], h), 0);
+    for (const i of L.teams.keys()) {
+      const roster = L.players.filter(p => p.o === i);
+      check(B.v[i][h], windowValue(L, roster, h));
+      check(B.v[i][h], teamValue(L, roster, h));
+    }
     for (const table of [A,B]) {
       check(table.index.reduce((n,v)=>n+v[h],0),100*L.teams.length);
       check(table.rank[me][h],1+table.v.filter(row=>row[h]>table.v[me][h]+1e-9).length);

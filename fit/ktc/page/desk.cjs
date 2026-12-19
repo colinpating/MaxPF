@@ -144,7 +144,8 @@ function build(L, season, meta) {
     .map((p) => [p.n, p.gap]);
   const tiers = L.ktc_picks.map(({ n, k, gap, t5 }) => ({ n, k, gap, t5 }));
   // Keep NFL IDs inside the engine. Never attach manager or roster data to draft prices.
-  const { flags, blends, levels } = display[L.key];
+  const { flags, blends, levels, hiddenRB } = display[L.key];
+  assert(Array.isArray(hiddenRB));
   const rbFlags = {};
   for (const r of season.rosters) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
@@ -152,7 +153,7 @@ function build(L, season, meta) {
   const header = { ...meta, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
     insights: { ...header, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
-    needs: { ...header, needs, levels, blends },
+    needs: { ...header, needs, levels, blends, hiddenRB },
     trades: { ...header, comparisons },
   };
 }

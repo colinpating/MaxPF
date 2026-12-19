@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## December 19 lineup ranks and forecast warnings
+
+Use [windowValue](fit/ktc/page/lineup.cjs) for the window. It fills empty slots at zero above replacement and keeps a pick out until its draft season. The original calculator already counted projected rookies and priced picks. Zero fill makes the baseline explicit. The [window test](fit/ktc/page/test_window.cjs) compares each team and year against the calculator, also testing empty rosters, negative values and future picks.
+
+[Display generation](fit/ktc/display.py) hides an early RB warning when the KTC equivalent of model value is at least 120% of the KTC quote. This is a presentation threshold. Prices, lineup trade math and the small-sample late RB warning stay unchanged. Keep the hidden draft keys in the needs exports so the prospect UI applies the same rule. The usual weekly commands still generate and copy these files. Pair the synced system styles and exports with the prospect source, then the hub, between refreshes.
+
 ## December 19 roster and Insights follow-up
 
 The approved public labels come from [the two-league projection](maxpf/desk_names.py). The regular publish step rekeys earlier odds by roster order. [The migration](tools/relabel_desk.py) only refreshes a matching frozen pair. It takes private Sleeper responses outside the repository. No new scheduled command is needed. The release uses the December 18 simulation and prices, including the same picks. Do not replace the reviewed trade study with raw transactions.

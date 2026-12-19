@@ -8,14 +8,12 @@ const folder = join(output, "positional");
 mkdirSync(folder, { recursive: true });
 for (const file of ["positions.css", "positions.js", "index.html"])
   copyFileSync(join(__dirname, file), join(folder, file));
-for (const f of ["vendor", "fonts"])
-  cpSync(join(style, f), join(folder, f), { recursive: true });
+cpSync(join(style, "vendor"), join(folder, "vendor"), { recursive: true });
 const types = {
   json: "application/json",
   html: "text/html",
   js: "text/javascript",
   css: "text/css",
-  woff2: "font/woff2",
 };
 (async () => {
   const browser = await chromium.launch({ args: ["--no-sandbox"] });

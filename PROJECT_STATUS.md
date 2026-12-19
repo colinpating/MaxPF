@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 19 local preview** on `codex/clear-insights`. [Redux and Desk](fit/ktc/page/lineup.cjs) share a five-season lineup rank with owned picks and replacement fill. All 120 scores match the December 18 basis. [RB warnings](fit/ktc/display.py) now account for an existing model premium. Coordinate the system font copies with the prospect dashboard and hub before the next refresh.
+
 **December 19 follow-up on codex/clear-insights**. The local preview pairs the unchanged [lifetime leads](fit/market/v2/LIFETIME-RESULTS.md) with [current roster comparisons](tools/desk_values.py). The two approved Sleeper leagues now use team and owner display names. Trade research stays anonymous. Prices and simulation results match the previous preview. Land this source before the hub.
 
 **December 19 · [Lifetime Insights](fit/market/v2/LIFETIME-RESULTS.md)** ready locally on `codex/clear-insights` for Colin’s review before the paired hub release. Three SF and four 1QB cards. All provisional. The comparison uses discounted replay payouts through 2025 plus August 2026 market value. No pricing or scoring changes.
