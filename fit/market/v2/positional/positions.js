@@ -6,7 +6,7 @@ const percent = (x) => (Number.isFinite(x) ? x.toFixed(1) + "%" : "—");
 const multiple = (x) => (Number.isFinite(x) ? x.toFixed(2) + "×" : "—");
 const money = (x) =>
   Number.isFinite(x)
-    ? (x < 0 ? "−" : x > 0 ? "+" : "") + "$" + Math.abs(Math.round(x))
+    ? (x < 0 ? "−" : x > 0 ? "+" : "") + "$" + Math.round(Math.abs(x))
     : "—";
 const month = (d) => d3.utcFormat("%b %Y")(d);
 const toDate = (m) => new Date(m + "-01T00:00:00Z");
@@ -75,7 +75,7 @@ function chart(elem, primary, comparison, captures = [], ratio = false) {
       .attr("x", t)
       .attr("y", h - 6)
       .attr("text-anchor", "middle")
-      .text(year);
+      .text("Jan ’" + String(year).slice(2));
   }
   const guide = svg
     .append("line")
@@ -145,7 +145,7 @@ function select(i) {
   plots.forEach((draw) => draw(i));
   const now = i === data.months.length - 1;
   const cash = now
-    ? data.today[street + "-" + data.players][key === "then" ? "current" : key]
+    ? data.today[street + "-" + data.players][key]
     : null;
   roles.forEach((p) => {
     const elem = $("#r" + p),
@@ -192,9 +192,7 @@ function select(i) {
   const note =
     !q || q[key]
       ? ""
-      : key === "then"
-        ? " League settings unavailable."
-        : " Replay window incomplete.";
+      : " Replay window incomplete.";
   const quoteNote =
     street === "ktc" && row.pickBridgeDate
       ? " Unquoted picks use the prior DP ladder from " +
@@ -276,7 +274,6 @@ async function load() {
   const options = {
     live: lg === "sf" ? "2028 · TE 1.00" : "1QB · Half PPR",
     ...(lg === "sf" ? { current: "Current · TE 1.25" } : {}),
-    then: "Rules at the time",
     paid1: "Next season",
     paid3: "Next 3 seasons",
     paid5: "Next 5 seasons",

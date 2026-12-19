@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 from pos_boards import LIVE, NOW, PICKS, ROLES, SIZE, T, live, shares
 from pos_context import nfl
 
@@ -40,9 +39,10 @@ def vintage(rule, lg, base, week):
     return pd.concat([a.set_index("player_id")[V], p])
 
 
-def price_vector(d, row, rule, lg):
+def price_vector(d, row, rule, lg, published=False):
     a = vintage(rule, lg, row["base"], row["week"]).reindex(d.index)
-    if row["month"] == TODAY:
+    if published:
+        assert row["month"] == TODAY
         exact = closing(lg).reindex(d.index)
         if rule == 125:
             # Anchor the scoring scenario to the published W14 player and pick prices.
@@ -174,9 +174,9 @@ def gaps(d, annual, interval):
     return out
 
 
-def today(d, row, lg, interval):
-    base = price_vector(d, row, 100 if lg == "sf" else 50, lg)[0]
-    c = price_vector(d, row, 125, lg)[0] if lg == "sf" else base
+def today(d, row, lg, interval, published=False):
+    base = price_vector(d, row, 100 if lg == "sf" else 50, lg, published)[0]
+    c = price_vector(d, row, 125, lg, published)[0] if lg == "sf" else base
     path = base.copy()
     path[:, 0] = c[:, 0]
     return {
@@ -238,6 +238,8 @@ def make(lg):
         "months": rows,
         "captures": json.loads((T / f"captures-{lg}.json").read_text()),
         "today": current,
+        "basis": "Same dated refit and generic slot ladder through the last month. Published Redux and class-specific prices are a separate closing check.",
+        "published": today(tables[TODAY, "ktc", SIZE[lg]], rows[-1], lg, True, True),
     }
     (HERE / f"positional-{lg}.json").write_text(
         json.dumps(out, allow_nan=False, indent=1) + "\n"

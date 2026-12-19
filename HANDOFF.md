@@ -1,6 +1,6 @@
 # MaxPF handoff
 
-[December 19 · position history](fit/market/v2/POSITIONS.md). Private price build 39ca9fd. The standalone preview lives in /home/claude/design/poshist/. Show Colin before considering integration. No live pricing, lock or January scoring changes.
+[December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Pair this branch with the private prospect history and then the hub on `codex/positional-insights`. The hub checks both aggregate files against MaxPF and embeds the updated theme event. Use its reviewed D3 view under Insights. The weekly jobs, Dec 17 lock and January scoring stay unchanged. Show Colin before publishing.
 
 ## December 19 integration
 

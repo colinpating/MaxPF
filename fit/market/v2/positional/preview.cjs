@@ -64,7 +64,7 @@ const types = {
           await page.locator(".month").first().textContent(),
           "Aug 2023",
         );
-        await page.selectOption("#rule", "then");
+        await page.selectOption("#rule", "live");
         await page.click('[data-board="dp"]');
         assert.equal(
           await page.locator("[aria-pressed=true]").textContent(),

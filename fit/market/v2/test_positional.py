@@ -91,6 +91,17 @@ def test_exports(lg, n):
     data = json.loads(text)
     assert data["players"] == n and data["slots"] == 48 and data["week"] == 14
     assert len(data["months"]) == 95
+    assert "generic" in data["basis"]
+    assert set(data["published"]["live"]["composition95"]) == {
+        "QB",
+        "RB",
+        "WR",
+        "TE",
+        "PICK",
+    }
+    assert (
+        data["published"]["live"]["total"] != data["today"][f"ktc-{n}"]["live"]["total"]
+    )
     for row in data["months"]:
         assert row["first"] == row["base"] + 1
         if row["base"] == 2026:
@@ -112,6 +123,8 @@ def test_exports(lg, n):
                 if isinstance(v, dict) and k != "ratio":
                     assert abs(sum(v.values()) - 100) < 0.005
             for h in [1, 3, 5]:
+                if lg == "sf":
+                    assert (f"premiumPaid{h}" in q) == (f"paid{h}" in q)
                 assert (f"paid{h}" in q) == (row["first"] + h <= 2026)
     last = data["months"][-1]
     assert last["ktc"]["direct"] == n and last["ktc"]["pickDirect"] == 48
@@ -136,3 +149,38 @@ def test_flat_dp_prices_never_overwrite_observed_ktc():
             assert r["flatDP"] and r["ktc"]["pickDirect"] == 0
             assert r["pickBridgeDate"] < r["dpDate"]
             assert r["unadjustedKTC"]["PICK"] > r["ktc"]["share"]["PICK"]
+
+
+def test_no_last_month_splice(mod, monkeypatch):
+    b, p = mod
+    d = pd.DataFrame({"pos": "PICK", "price": 1}, index=b.PICKS)
+    z = pd.DataFrame(1.0, index=d.index, columns=p.V)
+    monkeypatch.setattr(p, "vintage", lambda *args: z)
+    monkeypatch.setattr(p, "closing", lambda *args: 3 * z)
+    r = {"month": p.TODAY, "base": 2026, "week": 14, "draft": 2027, "first": 2027}
+    for lg, rule in [("sf", 100), ("sf", 125), ("1qb", 50)]:
+        series = p.price_vector(d, r, rule, lg)[0]
+        np.testing.assert_allclose(series[:, 0], 37)
+        np.testing.assert_allclose(p.price_vector(d, r, rule, lg, True)[0], 3 * series)
+
+
+def test_attribution_reconciles_to_adjacent_quotes():
+    a = pd.read_csv(HERE / "position_audit.csv")
+    assert len(a) == 36 * 3 * 2
+    for (lg, rule, pos), d in a.groupby(["league", "rule", "pos"]):
+        q = json.loads((HERE / f"positional-{lg}.json").read_text())
+        marks = {
+            r["month"]: r["ktc"]["current" if rule == 125 else "live"][pos]
+            for r in q["months"]
+            if r["ktc"]
+        }
+        np.testing.assert_allclose(d.share, d.month.map(marks), atol=0.0006)
+        moves = d.filter(regex="_pp$").sum(axis=1)
+        previous = d.share.shift(fill_value=marks["2023-12"])
+        np.testing.assert_allclose(d.share - previous, moves, atol=0.001)
+        np.testing.assert_allclose(
+            d.dollars,
+            d[["nfl", "low", "tail", "entrants", "blend"]].sum(axis=1),
+            atol=0.0005,
+        )
+        assert d.loc[~d.month.str.endswith("-09"), "roll_pp"].eq(0).all()
