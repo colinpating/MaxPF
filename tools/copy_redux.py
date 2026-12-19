@@ -23,13 +23,21 @@ def copy(hub):
         raise ValueError("Rebuild the HTML from current rosters first")
     refresh(snapshot)
     files = [page]
+    display = json.loads((source / "display.json").read_text())
     for key in LEAGUES.values():
+        flags = {p["name"]: display[key]["flags"][p["gsis"]]
+                 for league in snapshot["leagues"] if LEAGUES[league["id"]] == key
+                 for p in league["rosters"] if p["pos"] == "RB" and p.get("gsis") in display[key]["flags"]}
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
             if (report["run"] != snapshot["generated"] or report["league"] != key
                     or report["market"] != embedded["ktc_asof"] or report["built"] != embedded["built"]):
                 raise ValueError("Refresh Redux against the current MaxPF run first")
+            if report.get("rbFlags") != flags:
+                raise ValueError("Rebuild all reports with the same RB cohorts")
+            if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends")):
+                raise ValueError("Rebuild the prospect display metadata")
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
         for file in files:

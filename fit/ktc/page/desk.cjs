@@ -143,10 +143,16 @@ function build(L, season, meta) {
     .slice(0, 6)
     .map((p) => [p.n, p.gap]);
   const tiers = L.ktc_picks.map(({ n, k, gap, t5 }) => ({ n, k, gap, t5 }));
-  const header = { ...meta, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
+  // Keep NFL IDs inside the engine. Never attach manager or roster data to draft prices.
+  const { flags, blends, levels } = display[L.key];
+  const rbFlags = {};
+  for (const r of season.rosters) {
+    if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
+  }
+  const header = { ...meta, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
     insights: { ...header, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
-    needs: { ...header, needs },
+    needs: { ...header, needs, levels, blends },
     trades: { ...header, comparisons },
   };
 }
@@ -155,6 +161,10 @@ const [file, latest, out] = process.argv.slice(2);
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const D = read(file),
   S = read(latest);
+const display = read(path.join(path.dirname(file), 'display.json'));
+assert.equal(display.week, D.week);
+assert.equal(display.built, D.built);
+assert(S.leagues.every((l) => l.season === display.season));
 assert.equal(S.username, 'cpdodger');
 assert.equal(D.asof, S.generated.slice(0, 10));
 assert.deepEqual(S.leagues.map((l) => l.id).sort(), Object.values(ids).sort());

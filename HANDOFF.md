@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 19 · Desk metrics
+
+Local `codex/desk-metrics` exports [display metadata](fit/ktc/README.md#dynasty-desk-reports) with the six Wednesday reports. The [study](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md) supports caveats only. Check new reports against both source repos. No change to price, selection, schedule, lock or simulation.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [Mover check](fit/blend/MOVERS.md) on the same branch. Leave the first-round protection out. The only two zero-game first-round QB examples with complete outcomes in the prospect history are Mahomes and Jordan Love. Flag Simpson and Jeremiyah Love as particularly uncertain. Recheck the 2024 sitters after 2029.

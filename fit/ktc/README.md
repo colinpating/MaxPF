@@ -1156,6 +1156,27 @@ rest) leans on the line's ends.
 
 ## Dynasty Desk reports
 
+The weekly script runs `display.py` after fitting. It reads this engine's
+`one_method.LV` and `RULE`. For recent prospects it matches NFL IDs to
+actual draft year and overall pick, including players who switched positions.
+It calls `recal.discount` on annual one_method prices and checks the total
+against every matched roster quote. The fit CSV's own total is undiscounted.
+
+The compact `current/display.json` lets Node rebuild offline. To regenerate
+it from the same NFL cache, set `RAW` to the player and weekly parquet
+directory and run `python3 -I fit/ktc/display.py fit/ktc/current`. Keep it in
+the normal source commit. Only the six Desk files go to Pages with the
+legacy page. Each has flags keyed by roster name. Needs also contains
+replacement levels and a current price per actual NFL class and pick.
+
+[Study 4](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md)
+measured years two and three from rookie Week 14. Flag those two entering
+years only. Round 1–3 backs get the low caution. Later picks and undrafted
+backs require eight statistical games and positive signed rookie PAR in
+that league through Week 14. Floor each weekly score at zero before
+subtracting replacement for every statistical game. No quote or trade filter
+uses a flag. Applying this result to year three alone is less certain.
+
 `refresh.sh` needs Node 18 or newer. After the usual checks it generates six
 small JSON files under `current/desk/`. The template and report generator
 share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
