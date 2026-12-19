@@ -13,7 +13,8 @@ Use both leagues. Super Dynasty has superflex and the 2028 TE rules in every mod
 ## How to judge an idea
 
 Give the challenger its strongest honest test. Ask what football mechanism it captures, what else could explain the pattern, and which awkward player or trade might disprove it. Tune on earlier data. Compare against live on the same later players, seasons, peers and draws with information available at the time. Keep a record of where we've already looked in [the holdout ledger](fit/HOLDOUTS.md).
-See [the football sanity report](tests/sanity/SANITY.md) for examples. Run `python tests/sanity/report.py` for a fresh read. The weekly context rows use the optional local absence data. These prompts never gate a release.
+
+See [the football sanity report](tests/sanity/SANITY.md) for examples. Run `python tests/sanity/report.py` for a fresh read. The weekly context rows use the dated NFL coverage table when available. These prompts never gate a release.
 
 For trade decisions, ask how many discounted dollars the changed calls gained or lost. Check team valuation errors and who gets systematically overpriced. Show the uncertainty and how much rests on one class or player. On a genuine tie, prefer the truer, consistent approach if it causes no harm. Describe why a surprising result deserves belief or what information is missing.
 

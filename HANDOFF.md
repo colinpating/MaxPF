@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · why didn’t he play?](fit/absence/README.md) Local `codex/research-process`. Read [the principles](PRINCIPLES.md) and [the player review](fit/absence/FIELD_NOTES.md). Keep the current blend. Check for a real succession plan before treating an inactive QB as a bargain. Keep the 2026 finish [sealed](fit/HOLDOUTS.md) for January. The prospect and hub changes are review guidance only. Land the principles first so their links resolve.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [Mover check](fit/blend/MOVERS.md) on the same branch. Leave the first-round protection out. The only two zero-game first-round QB examples with complete outcomes in the prospect history are Mahomes and Jordan Love. Flag Simpson and Jeremiyah Love as particularly uncertain. Recheck the 2024 sitters after 2029.

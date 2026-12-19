@@ -103,7 +103,8 @@ def season(y, players):
     s = schedule(y, limit)
 
     def read(typ):
-        d = pd.read_parquet(RAW / f"{typ}_{y}.parquet")
+        file = f"{typ}_{y}.parquet"
+        d = pd.read_parquet(RAW / file if (RAW / file).exists() else T / file)
         return d[
             (d["season_type" if typ == "stats_player_week" else "game_type"] == "REG")
             & (d.week <= limit)
@@ -118,19 +119,36 @@ def season(y, players):
         d["team"] = d.team.replace(TEAMS)
         return d.drop_duplicates(KEY).set_index(KEY)
 
-    r = read("roster_weekly").rename(columns={"status_description_abbr": "code"})
-    i = read("injuries").copy()
+    r = (
+        read("roster_weekly").rename(columns={"status_description_abbr": "code"})
+        if y >= 2002
+        else pd.DataFrame(columns=[*KEY, "status", "code"])
+    )
+    i = (
+        read("injuries").copy()
+        if y >= 2009
+        else pd.DataFrame(
+            columns=[*KEY, "report_status", "report_primary_injury"], dtype=str
+        )
+    )
     i["medical"] = i.report_primary_injury.fillna("").str.strip().ne(
         ""
     ) & ~i.report_primary_injury.str.contains(
         "rest|personal|not injury|non.injury", case=False, na=False
     )
+    stats = read("stats_player_week")
+    if 2003 <= y <= 2008:
+        # The archived target column is nearly empty even though catches are present.
+        # Catches give a lower bound for proving ordinary usage. Do not infer low usage.
+        stats = stats.assign(targets=stats[["targets", "receptions"]].max(axis=1))
     frames = [
-        keyed(r, ["status", "code"]),
-        keyed(i, ["report_status", "medical"]),
         keyed(depth(y, s), ["depth", "role"]),
-        keyed(read("stats_player_week"), ["carries", "targets", "attempts"]),
+        keyed(stats, ["carries", "targets", "attempts"]),
     ]
+    if y >= 2009:
+        frames.insert(0, keyed(i, ["report_status", "medical"]))
+    if y >= 2002:
+        frames.insert(0, keyed(r, ["status", "code"]))
     if y >= 2012:
         ids = (
             pd.concat([players[["pfr_id", "gsis_id"]], r[["pfr_id", "gsis_id"]]])
@@ -154,10 +172,19 @@ def season(y, players):
         on="player_id",
         validate="many_to_one",
     )
+    if y < 2009:
+        d["report_status"] = np.nan
+        d["medical"] = False
+    if y < 2002:
+        d["code"] = np.nan
+        d["status"] = np.nan
     d["medical"] = d.medical.eq(True)
     d.loc[d.role.notna() & d.role.ne(d.pos), "depth"] = np.nan
     d = d.drop_duplicates(["player_id", "week"], keep=False).copy()
     d = classify(d)
+    if 2003 <= y <= 2008:
+        unknown = d.pos.ne("QB") & d.small & d.reason.isin(["low", "blocked"])
+        d.loc[unknown, "reason"] = "unknown"
     d["season"] = y
     d["week"] = d.week.astype(int)
     return d[d.entry.between(y - 3, y)].drop(columns=["starter", "kick", "pfr_id"])
@@ -180,7 +207,24 @@ def main():
     assert not allweeks.duplicated(["season", "week", "player_id"]).any()
     allweeks.to_parquet(T / "weeks.parquet")
     a = allweeks[allweeks.season - allweeks.entry <= 1]
-    print(pd.crosstab(a.season, a.reason))
+    archive = pd.concat([season(y, p) for y in range(2001, 2009)], ignore_index=True)
+    archive.to_parquet(T / "pre-injury-weeks.parquet")
+    a = pd.concat([archive[archive.season - archive.entry <= 1], a], ignore_index=True)
+    counts = pd.crosstab(a.season, a.reason)
+    counts["depth_listed"] = a.groupby("season").depth.count()
+    counts["snaps_observed"] = a.groupby("season").offense_pct.count()
+    counts["players"] = a.groupby("season").player_id.nunique()
+    counts["last_week"] = a.groupby("season").week.max()
+    early_rb = a[a.pos.eq("RB") & a.draft_pick.le(100) & a.reason.eq("blocked")]
+    counts["early_rb_blocks"] = (
+        early_rb.groupby("season").size().reindex(counts.index, fill_value=0)
+    )
+    hurt = a[a.reason.eq("injured")].groupby(["season", "player_id"]).size()
+    counts["six_medical_weeks"] = (
+        hurt.ge(6).groupby(level=0).sum().reindex(counts.index, fill_value=0)
+    )
+    counts.to_csv(Path(__file__).with_name("coverage.csv"))
+    print(counts)
     print(
         a.groupby("season").agg(
             charts=("depth", "count"),

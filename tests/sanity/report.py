@@ -1,7 +1,6 @@
 """Run manually. Every question is advisory, including missing evidence."""
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -24,10 +23,13 @@ def read(path):
 
 
 def report():
+    stamp = read(C / "desk/trades-sf.json")
+    cut = stamp["week"]
+    now = stamp["years"][0] - 1
     lines = [
         "# Football sanity report",
         "",
-        "Published Week 14 snapshot · December 19, 2026 · advisory only. SF first. A price point is $37. Prices use the discounted annual columns. Flags start a conversation, thresholds are illustrations. Historical trade checks use their own recorded comparisons.",
+        f"Week {cut} snapshot built {stamp['built']} · advisory only. SF first. A price point is $37. Prices use the discounted annual columns. Flags start a conversation, thresholds are illustrations. Historical trade checks use their own recorded comparisons. Fixed-game examples use Week 14.",
         "",
         "| Question | Read | Evidence and interpretation |",
         "|---|---|---|",
@@ -45,7 +47,7 @@ def report():
             )
 
     spec = read(ROOT / "fit/blend/frozen.json")["winner"]
-    years = om.YEARS
+    years = [f"t{y}" for y in stamp["years"]]
     w = 1.08 ** -np.arange(5)
 
     def price(s):
@@ -60,7 +62,10 @@ def report():
 
     @section
     def rookie_questions():
-        r = sf.query("name=='Ty Simpson'").iloc[0]
+        sitters = sf.query(
+            "pos=='QB' and exp==0 and prior_weight==prior_weight"
+        ).sort_values(["g", "pick"])
+        r = sitters.iloc[0]
         show(
             "Sitting QB",
             r.prior_weight < 0.2,
@@ -76,10 +81,11 @@ def report():
         show(
             "Blocked early back",
             diff < 0.03,
-            f"A blocked second-round RB and a 13-game regular differ by {100 * diff:.2f} points of draft weight. Check who took the carries.",
+            f"A blocked second-round RB and a 13-game regular differ by {100 * diff:.2f} percentage points of draft weight. Check who took the carries.",
         )
+        bar = om.LV[om.RULE["sf"][0]]["RB"]
         d = sf.query(
-            "pos=='RB' and exp==0 and pick>100 and g>=8 and level>8.44"
+            f"pos=='RB' and exp==0 and pick>100 and g>=8 and level>{bar}"
         ).sort_values("level", ascending=False)
         if len(d):
             r = d.iloc[0]
@@ -143,19 +149,18 @@ def report():
 
     @section
     def context():
-        a = pd.read_parquet(Path(os.environ.get("T", "/tmp/absence")) / "weeks.parquet")
-        a = a[(a.season == om.NOW) & (a.week <= 14) & (a.entry >= om.NOW - 1)]
-        b = a[a.reason.eq("blocked") & a.draft_pick.le(100) & a.pos.eq("RB")]
+        x = pd.read_csv(ROOT / "fit/absence/coverage.csv").set_index("season").loc[now]
+        if x.last_week != cut:
+            raise ValueError("Dated NFL context unavailable")
         show(
             "RB competition",
-            len(b) > 0,
-            f"{len(b)} low weeks for top-100 backs behind a first option who played. Chart rank alone cannot assign blame.",
+            x.early_rb_blocks > 0,
+            f"{x.early_rb_blocks} low weeks for top-100 backs behind a first option who played. Chart rank alone cannot assign blame.",
         )
-        b = a[a.reason.eq("injured")].display_name.value_counts()
         show(
             "Repeated injury reports",
-            b.max() >= 6,
-            f"{(b >= 6).sum()} young players have at least six medical weeks. Check clearance before extrapolating missed games.",
+            x.six_medical_weeks > 0,
+            f"{x.six_medical_weeks} young players have at least six medical weeks. Check clearance before extrapolating missed games.",
         )
 
     @section
@@ -256,7 +261,7 @@ def report():
             f"Annual columns reconcile for {len(h)} prospects in both formats.",
         )
         for lg in om.RULE:
-            p = np.array(read(C / "pick_values.json")[lg]["spots_2027"]) @ w
+            p = np.array(read(C / "pick_values.json")[lg][f"spots_{now + 1}"]) @ w
             show(
                 lg + " slot order",
                 max(np.diff(p)) > 0.02,

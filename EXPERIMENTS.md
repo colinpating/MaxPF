@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · injury, depth and draft weight](fit/absence/README.md). MaxPF `98d20cf`, [registration](fit/absence/PLAN.md) `8d4afaf`, [freeze](fit/absence/SELECTION.md) `d60a193`. Week 14 classes 2009–14 → 2016–23, 10,000 paired draws, seed 191219. Every active rule increased early squared error. The least harmful setting lost $0.0003 SF and $0.0037 1QB per close decision, both class ranges crossing zero. Leave prices alone. Revisit with dated job openings and new classes.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [December 19 · QB sitters and running back analogs](fit/blend/MOVERS.md). Early round-based protection has a fragile five-year result driven by Mahomes, a ten-year loss and no clear cash benefit. The WR improvement from the continuous blend remains. The private study keeps individual examples.

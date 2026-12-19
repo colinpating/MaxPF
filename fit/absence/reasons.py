@@ -140,37 +140,42 @@ def prediction(d, settings):
     return arr(d, "base") + delta[:, None] * (arr(d, "p") - arr(d, "n"))
 
 
+def evidence(g, stage):
+    n = np.minimum(2, (2015 if stage == "early" else 2025) - g.t)
+    w = prices(g, n)
+    # Put the last partial training class on a two-year equivalent scale.
+    scale = 37 * (1 + 1 / 1.08) / w.sum(axis=1)
+    base = (arr(g, "base") * w).sum(axis=1) * scale
+    y = (np.nan_to_num(arr(g, "cash")) * w).sum(axis=1) * scale - base
+    h, b, i = g.injured.values / 8, g.blocked.values / 8, g.inactive.values / 8
+    total = h + b + i + g.low.values / 8
+    cap = np.log(np.clip(g.pick.values, 1, 300) / 100)
+    x = np.column_stack(
+        [
+            cap,
+            g.age,
+            g.g,
+            g.opp,
+            g.pg,
+            base,
+            total,
+            g.unknown,
+            h,
+            b,
+            i,
+            h * cap,
+            b * cap,
+        ]
+    )
+    assert np.isfinite(x).all()
+    return x, y
+
+
 def mechanism(d, stage, lg, variant="main"):
     """Within-class regression, reweight class sufficient statistics together."""
     first = d[(d.year == 1) & (d.entry <= (2014 if stage == "early" else 2023))]
     for pos, g in first.groupby("pos"):
-        n = np.minimum(2, (2015 if stage == "early" else 2025) - g.t)
-        w = prices(g, n)
-        # Put the last partial training class on a two-year equivalent scale.
-        scale = 37 * (1 + 1 / 1.08) / w.sum(axis=1)
-        base = (arr(g, "base") * w).sum(axis=1) * scale
-        y = (np.nan_to_num(arr(g, "cash")) * w).sum(axis=1) * scale - base
-        h, b, i = g.injured.values / 8, g.blocked.values / 8, g.inactive.values / 8
-        total = h + b + i + g.low.values / 8
-        cap = np.log(np.clip(g.pick.values, 1, 300) / 100)
-        x = np.column_stack(
-            [
-                cap,
-                g.age,
-                g.g,
-                g.opp,
-                g.pg,
-                base,
-                total,
-                g.unknown,
-                h,
-                b,
-                i,
-                h * cap,
-                b * cap,
-            ]
-        )
-        assert np.isfinite(x).all()
+        x, y = evidence(g, stage)
         idx = g.entry.to_numpy()
         classes = np.unique(idx)
         # Remove unpenalized class intercepts before standardizing the controls.
@@ -194,8 +199,13 @@ def mechanism(d, stage, lg, variant="main"):
             / std
         )
         for name, j in [("injured", 8), ("blocked", 9), ("inactive", 10)]:
-            for pick in [16, 150] if j < 10 else [100]:
-                effect = co[:, j] + (co[:, j + 3] * np.log(pick / 100) if j < 10 else 0)
+            for pick in [16, 150, "16 minus 150"] if j < 10 else [100]:
+                if isinstance(pick, str):
+                    effect = co[:, j + 3] * np.log(16 / 150)
+                else:
+                    effect = co[:, j] + (
+                        co[:, j + 3] * np.log(pick / 100) if j < 10 else 0
+                    )
                 lo, hi = np.quantile(effect[1:], [0.025, 0.975])
                 yield {
                     "stage": stage,
@@ -260,7 +270,12 @@ if __name__ == "__main__":
                         variant,
                     )
                 )
-    pd.DataFrame(rows).to_csv(
+    contrasts = pd.DataFrame(rows)
+    paired = contrasts.pick.eq("16 minus 150")
+    contrasts[paired].to_csv(
+        HOME / f"capital-{stage}.csv", index=False, float_format="%.4f"
+    )
+    contrasts[~paired].to_csv(
         HOME / f"mechanism-{stage}.csv", index=False, float_format="%.4f"
     )
     pd.DataFrame(counts).to_csv(

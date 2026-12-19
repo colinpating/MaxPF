@@ -1,12 +1,12 @@
 # Football sanity report
 
-Published Week 14 snapshot · December 19, 2026 · advisory only. SF first. A price point is $37. Prices use the discounted annual columns. Flags start a conversation, thresholds are illustrations. Historical trade checks use their own recorded comparisons.
+Week 14 snapshot built 2026-12-18 · advisory only. SF first. A price point is $37. Prices use the discounted annual columns. Flags start a conversation, thresholds are illustrations. Historical trade checks use their own recorded comparisons. Fixed-game examples use Week 14.
 
 | Question | Read | Evidence and interpretation |
 |---|---|---|
 | Sitting QB | Look | Ty Simpson, 0 statistical games, 8.2% draft weight and 0.79 points. A plan to sit could look like failure. |
 | Job vs clock | Look | A rookie QB playing 13 games instead of zero loses only 0.06 extra percentage points of draft weight. The calendar does most of the work. |
-| Blocked early back | Look | A blocked second-round RB and a 13-game regular differ by 2.04 points of draft weight. Check who took the carries. |
+| Blocked early back | Look | A blocked second-round RB and a 13-game regular differ by 2.04 percentage points of draft weight. Check who took the carries. |
 | Late RB with a role | Look | Jonah Coleman at pick 108 has a 14.1 scoring level but still 52% draft weight. Ask whether the job survives free agency. |
 | Investment vs breakout | Look | Jeremiyah Love costs 19.9 despite scoring at a 8.0 level in 6 games. Check the price against the route back to touches. |
 | First TE target | OK | At a fixed date the first statistical game costs 0.09 percentage points. A target itself has no separate coefficient. |
