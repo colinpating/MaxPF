@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Local research on 2,967 completed trades. Both forecasts and a full outcome were available on 1,824. All nine deal types remain Provisional. No live, Desk, lock or scoring changes.
+
 [December 19 · no trading costs](fit/market/v2/no_cost/README.md). All 36 research grades held. The 1QB disagreement lead is now +$21.75 with Holm .019 but its player interval includes losses. Local Desk leads updated. No live price or offer changes.
 
 [December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). The pooled model modestly improves held-out prediction. No qualified purchase rule. Local Desk copy prepared with exploratory leads only.

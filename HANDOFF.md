@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.
+
 [December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. Eight SF and nine 1QB leads, no Medium card. Recheck January and August 2027.
 
 [December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). Frozen rules at 577476c. Recheck annual winnings Jan 31 and resale Aug 31, 2027. Regenerate the separate hub research files with fit/market/v2/export_leads.py only after review.
