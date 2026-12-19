@@ -85,7 +85,9 @@ def rank(d, preds, y, weights_pair):
     return [(mass.T @ a[:, 0]) / mass.sum(0)[:, None], np.nanmean(a, axis=0)]
 
 
-def summary(d, lg, test, prior, n, gain, count, flips, b, z, y, width):
+def summary(d, lg, test, prior, n, gain, count, flips, b, z, y, width, *, rules=None):
+    if rules is None:
+        rules = [spec[0] for spec in OPTIONS]
     header = {
         "lg": lg,
         "sample": test,
@@ -109,7 +111,7 @@ def summary(d, lg, test, prior, n, gain, count, flips, b, z, y, width):
         l2, h2 = np.nanpercentile(sec[1:], [2.5, 97.5])
         return {
             **header,
-            "rule": OPTIONS[j][0],
+            "rule": rules[j],
             "metric": metric,
             "old": u[0, 0],
             "new": u[0, j + 1],
@@ -124,7 +126,7 @@ def summary(d, lg, test, prior, n, gain, count, flips, b, z, y, width):
     if valid.any():
         m = d.loc[valid].reset_index(drop=True)
         agg = [w @ gain[valid] for w in weights(m)]
-        for j in range(len(OPTIONS)):
+        for j in range(len(rules)):
             res = row(
                 "decision", [np.column_stack([np.zeros(len(a)), a]) for a in agg], j
             )
@@ -175,11 +177,11 @@ def summary(d, lg, test, prior, n, gain, count, flips, b, z, y, width):
             ("width", w @ (2 * radius)),
         ]:
             metrics.setdefault(key, []).append(val)
-    if test in ["primary", "two", "one", "forward", "forward_two"]:
+    if test in ["primary", "two", "one", "forward", "forward_two", "five", "recent"]:
         metrics["spearman"] = rank(d, prices, y, wts)
     for key, pair in metrics.items():
         if len(pair):
-            for j in range(len(OPTIONS)):
+            for j in range(len(rules)):
                 yield row(key, pair, j)
 
 

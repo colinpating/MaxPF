@@ -93,16 +93,17 @@ def test_results_match_decision():
 
 
 def test_rank_counts_each_player_once_within_checkpoint():
-    from evaluate_retention import rank
     from scipy.stats import spearmanr
 
+    from evaluate_retention import rank
+
     d = pd.DataFrame(
-        dict(
-            entry=[2009] * 7,
-            year=[1] * 4 + [2] * 3,
-            player_id=list("abcdabc"),
-            tier=[1] * 7,
-        )
+        {
+            "entry": [2009] * 7,
+            "year": [1] * 4 + [2] * 3,
+            "player_id": list("abcdabc"),
+            "tier": [1] * 7,
+        }
     )
     p = np.array([4, 2, 3, 1, 1, 2, 3])
     y = np.array([1, 2, 3, 4, 1, 2, 3])

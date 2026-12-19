@@ -8,7 +8,7 @@ import pandas as pd
 from scipy.optimize import nnls
 
 from era2 import attach, future, weekly
-from study import E, HOME, LG, W, aggregate, arr, book, load, scope, slot
+from study import HOME, LG, E, W, aggregate, arr, book, load, scope, slot
 
 BORROW = [0.0, 0.1, 0.25, 0.5, 1.0]
 FORM = list(itertools.product(["tiers", "log"], ["constant", "fade", "volume"]))
@@ -103,15 +103,15 @@ def fit(q, older, form):
                 )[0]
                 / sd
             )
-            yield dict(
-                form=form,
-                old=weight,
-                penalty=lam,
-                rate=rate,
-                implied=implied.tolist(),
-                ref=ref.tolist(),
-                beta=beta.tolist(),
-            )
+            yield {
+                "form": form,
+                "old": weight,
+                "penalty": lam,
+                "rate": rate,
+                "implied": implied.tolist(),
+                "ref": ref.tolist(),
+                "beta": beta.tolist(),
+            }
 
 
 def apply_rule(d, model, week=14):
@@ -185,13 +185,13 @@ def oof(d, peers, pred):
 
     mse = aggregate(d, err**2)
     bias = by(first, err)
-    return dict(
-        gain=by(rookie, gain),
-        mse=mse[1:],
-        change=mse[1:] - mse[0],
-        first=bias[1:],
-        abs_delta=abs(bias[1:]) - abs(bias[0]),
-    )
+    return {
+        "gain": by(rookie, gain),
+        "mse": mse[1:],
+        "change": mse[1:] - mse[0],
+        "first": bias[1:],
+        "abs_delta": abs(bias[1:]) - abs(bias[0]),
+    }
 
 
 def widths(d, pred):
@@ -248,7 +248,7 @@ def run():
     d, peers = load("early")
     scores = pd.DataFrame(
         [
-            dict(shape=form[0], path=form[1], old=b, penalty=l, strength=s)
+            {"shape": form[0], "path": form[1], "old": b, "penalty": l, "strength": s}
             for form, b, l, s in GRID
         ]
     )
@@ -276,7 +276,7 @@ def run():
     print(scores[scores.weight_winner].round(4).to_string())
     print(picks, winner)
     scores.to_csv(HOME / "grid2.csv", float_format="%.12g", index_label="id")
-    lock = dict(winner=winner, choices=picks, models={}, widths={})
+    lock = {"winner": winner, "choices": picks, "models": {}, "widths": {}}
     for lg in LG:
         lock["models"][lg] = {label: models[lg][i] for label, i in picks.items()}
         q, pred = results[lg]

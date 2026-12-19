@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from study import B, E, HOME, SEED
+from study import HOME, SEED, B, E
 
 sys.path.insert(0, str(HOME.parent / "market/rb_capital"))
 from outcome import second, solve, within
@@ -21,7 +21,17 @@ def weekly(last):
     for year in range(1999, last + 1):
         a = pd.read_parquet(
             RAW / f"stats_player_week_{year}.parquet",
-            columns="season_type player_id team week position carries receptions targets fantasy_points_ppr".split(),
+            columns=[
+                "season_type",
+                "player_id",
+                "team",
+                "week",
+                "position",
+                "carries",
+                "receptions",
+                "targets",
+                "fantasy_points_ppr",
+            ],
         )
         a = a[
             a.season_type.eq("REG")
@@ -157,6 +167,7 @@ def compare(d, full, start, end, last):
     a["retention"] = 100 * (future(a, full, 1, "share") - a.rshare)
     results = []
     trend = []
+    by_tier = []
     for metric in ("par23", "retention"):
         keep = a.entry + (2 if metric == "par23" else 1) <= last
         g = a[keep].reset_index(drop=True)
@@ -205,21 +216,36 @@ def compare(d, full, start, end, last):
                         ),
                     )
                 )
-            if not tiers:
-                beta = solve(m.sum(0), np.eye(X.shape[1]))
-                g["resid"] = (y - x @ beta[1:]).ravel()
+            beta = solve(m.sum(0), np.eye(X.shape[1]))
+            g["resid"] = (y - x @ beta[z.shape[1] :]).ravel()
+            if tiers:
+                for entry, f in g.groupby("entry"):
+                    means = f.groupby("tier").resid.mean().reindex([1, 2, 4])
+                    by_tier.append(
+                        {
+                            "entry": entry,
+                            "metric": metric,
+                            "r1": sum(f.tier == 1),
+                            "r23": sum(f.tier == 2),
+                            "late": sum(f.tier == 4),
+                            "r1_minus_late": means[1] - means[4],
+                            "r23_minus_late": means[2] - means[4],
+                            "r1_minus_r23": means[1] - means[2],
+                        }
+                    )
+            else:
                 for entry, f in g.groupby("entry"):
                     group = f.groupby("high").resid.mean()
                     trend.append(
-                        dict(
-                            entry=entry,
-                            metric=metric,
-                            n=len(f),
-                            high=f.high.sum(),
-                            gap=group[1] - group[0],
-                        )
+                        {
+                            "entry": entry,
+                            "metric": metric,
+                            "n": len(f),
+                            "high": f.high.sum(),
+                            "gap": group[1] - group[0],
+                        }
                     )
-    return results, trend
+    return results, trend, by_tier
 
 
 def eras(w, full, early):
@@ -227,13 +253,18 @@ def eras(w, full, early):
     d = panel(w, full, end)
     out = []
     annual = []
+    tiers = []
     for lo, hi in (
         [(1999, 2007), (2008, 2014)] if early else [(2008, 2014), (2016, 2023)]
     ):
-        res, t = compare(d, full, lo, hi, 2015 if early else 2025)
+        res, t, by_tier = compare(d, full, lo, hi, 2015 if early else 2025)
         out += res
         annual += t
+        tiers += by_tier
     name = "train" if early else "confirm"
+    pd.DataFrame(tiers).to_csv(
+        HOME / f"tiers2_{name}.csv", index=False, float_format="%.8g"
+    )
     df = pd.DataFrame(out)
     df.to_csv(HOME / f"era2_{name}.csv", index=False, float_format="%.8g")
     pd.DataFrame(annual).to_csv(
