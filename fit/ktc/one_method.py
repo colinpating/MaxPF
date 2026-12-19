@@ -69,7 +69,7 @@ def seasons(d):
                                                   **{r: (r, 'sum') for r in LV})
 
 
-def panel(week, cur):
+def panel(week, cur, *, expanded=False, prospects=None):
     """One row per player and base season, as he stood after `week`; cur: this season's dynasty_title.csv (pos, exp, pick)."""
     d = weekly()
     assert d[d.season == NOW].week.max() >= week, ('raw data only reaches week', d[d.season == NOW].week.max(), 'not', week)
@@ -80,6 +80,17 @@ def panel(week, cur):
     b = pd.concat([cut.reset_index()[['player_id', 'season', 'pos']], prev]).drop_duplicates(['player_id', 'season']).rename(columns={'season': 't'})
     b = b[b.t.between(2010, NOW)].reset_index(drop=True)
     info = pd.read_parquet(f'{RAW}/players.parquet').dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id')
+    if expanded:
+        # Include missing observations explicitly. A drafted player need never have
+        # appeared on a stat sheet. Use the same data at both sides of game four.
+        entry = info[info.position.isin(POS) & info.draft_year.notna()][['position', 'draft_year']].reset_index()
+        entry = entry.rename(columns={'gsis_id':'player_id', 'position':'pos', 'draft_year':'draft_class'})
+        if prospects is not None:
+            entry = pd.concat([prospects[entry.columns], entry]).drop_duplicates('player_id')
+        starts = pd.concat([entry.assign(t=entry.draft_class + j) for j in range(4)])
+        starts = starts[starts.t.between(b.t.min(), NOW)]
+        b = pd.concat([b, starts[b.columns]]).drop_duplicates(['player_id', 't']).reset_index(drop=True)
+        b['t'] = b.t.astype(int)
     first = whole.reset_index().groupby('player_id').season.min()
     b['exp'] = b.t - b.player_id.map(info.draft_year).fillna(b.player_id.map(first))
     b['pick'] = b.player_id.map(info.draft_pick).fillna(300)
@@ -99,7 +110,16 @@ def panel(week, cur):
         b[k] = (a0[k] + a1[k] * w + a2[k] * w * w) / b.n.clip(lower=.01)
         if k != 'rec':
             b['now' + k], b['last' + k] = a0[k] / a0.g.clip(lower=1), a1[k] / a1.g.clip(lower=1)
-    b = b[(b.g + b.prev >= 4) & (b.exp >= 0)].reset_index(drop=True)
+    if expanded:
+        # Career evidence never forgets games from an older season. Do not count
+        # later weeks of the present base in a past Week 14 forecast.
+        ix = pd.MultiIndex.from_arrays([b.player_id, b.t])
+        tab = whole.g.unstack(fill_value=0).cumsum(axis=1).shift(axis=1, fill_value=0)
+        b['career'] = b.g + tab.stack().reindex(ix).fillna(0).values
+        keep = (b.g + b.prev >= 4) | (b.exp.between(0, 3) & b.pick.lt(300))
+    else:
+        keep = b.g + b.prev >= 4
+    b = b[keep & (b.exp >= 0)].reset_index(drop=True)
     out = []
     for h in range(1, 6):
         z = b.assign(h=h)
@@ -120,8 +140,13 @@ def design(d, r, pos):
     h = (d.h - 1) / 4
     cap, youth = np.log(301 / d.pick.clip(1, 300)) / 4, np.exp(-d.exp / 2)
     avail, absent = d.avail.clip(0, 1), (d.g == 0).astype(float)
+    catches = d.rec
+    if 'expanded_fit' in d:
+        # Avoid a separate indicator step for the first observation.
+        absent = np.exp(-d.g / 2)
+        catches = d.rec * d.n / (d.n + 2)
     X = np.column_stack([np.ones(len(d)), skill, skill.clip(lower=0), (skill - 1).clip(lower=0), recent, avail, absent,
-                         d.g / 14, d.prev / 16, np.log1p(d.n) / 3, cap, cap * youth, youth, (d.rec / 4).clip(0, 2), h, h * skill,
+                         d.g / 14, d.prev / 16, np.log1p(d.n) / 3, cap, cap * youth, youth, (catches / 4).clip(0, 2), h, h * skill,
                          h * avail, h * absent, h * cap, h * youth] + [(d.age + d.h - k).clip(lower=0) / 4 for k in KNOTS])
     assert np.isfinite(X).all()
     return X.astype(float)
