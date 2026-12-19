@@ -1,7 +1,7 @@
 Trade check rebuilt Dec 18: NFL through week 14, rosters as of Dec 18, KTC as of Dec 18.
 Super Dynasty:
-  your players, 2027-31 value moves of 1+ point: KC Concepcion Jr. 10.3 -> 12.0
-  biggest moves in the league: Carnell Tate 18.2 -> 21.1; Brock Purdy 14.9 -> 17.7; Jahmyr Gibbs 27.3 -> 24.6; Bijan Robinson 25.1 -> 22.7; Drake Maye 11.2 -> 13.4
+  your players, 2027-31 value moves of 1+ point: Ashton Jeanty 22.2 -> 21.2; Chris Olave 11.1 -> 10.1
+  biggest moves in the league: Jahmyr Gibbs 27.3 -> 25.4; Bijan Robinson 25.1 -> 23.2; Puka Nacua 22.8 -> 20.9; Ja'Marr Chase 20.0 -> 18.2; Jaxon Smith-Njigba 27.8 -> 26.1
 Die Nasty 🤮:
-  your players, 2027-31 value moves of 1+ point: Carnell Tate 17.3 -> 20.4; KC Concepcion Jr. 9.2 -> 10.9
-  biggest moves in the league: Carnell Tate 17.3 -> 20.4; Jahmyr Gibbs 28.2 -> 25.7; Bijan Robinson 25.7 -> 23.4; Chuba Hubbard 15.0 -> 13.1; KC Concepcion Jr. 9.2 -> 10.9
+  your players, 2027-31 value moves of 1+ point: Chris Olave 10.2 -> 9.2
+  biggest moves in the league: Puka Nacua 23.0 -> 21.1; Bijan Robinson 25.7 -> 23.9; Ja'Marr Chase 19.4 -> 17.6; Jaxon Smith-Njigba 27.6 -> 25.9; Jahmyr Gibbs 28.2 -> 26.5

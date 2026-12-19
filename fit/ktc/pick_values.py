@@ -133,7 +133,13 @@ def rebuilt_drafts(d, P, lg, F, lgkey):
         # player before averaging slots. The exported board already has its factor.
         entry = pd.to_datetime(R.rookie_season.astype(int).astype(str) + '-09-01')
         age = ((entry - pd.to_datetime(R.birth_date)).dt.days / 365.25).fillna(23)
-        factors = one_method.career_scale(lgkey, R.position, age, R.gsis_id)
+        # Historical fallback cash already includes its fitted positional rate.
+        # Recover the year-five PAR without applying that conversion a second time.
+        rate = lg['K'] * R.position.map(ratio)
+        frame = pd.DataFrame(dict(player_id=R.gsis_id, pos=R.position, age=age,
+                                  k=rate, beta=0., par=R[YS[-1]] / rate,
+                                  live=R[YS].values @ DISC))
+        factors, _ = one_method.extend_prices(lgkey, frame)
         R[YS] = R[YS].values * factors[:, None]
         R['y'] = R[YS].sum(axis=1)
     return R

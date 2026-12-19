@@ -35,7 +35,7 @@ for pos in ('qb', 'rb', 'wr', 'te'):
     op = os.path.join(SRC, 'outputs', f'{pos}_players.json')
     doc = json.load(open(op)) if os.path.exists(op) else {}
     o = pd.DataFrame(doc['rows']) if doc else pd.DataFrame(columns=['player', 'draft_class'])
-    if 'title_points_sf_1' in o and doc.get('price_basis') != 'career-relative-2025':
+    if 'title_points_sf_1' in o and doc.get('price_basis') != 'career-adjacent-2025':
         raise ValueError(f'{pos}: refresh the prospect exports with career pricing first')
     if 'title_points_sf_1' in o and not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
         raise ValueError(f'{pos}: update the prospect repo before importing its payout prices')

@@ -139,11 +139,11 @@ def fit(X, y, w, ridge):
     return f.x
 
 
-def project(B, league, base=NOW):
+def project(B, league, base=NOW, with_fifth=False):
     """PAR for the five seasons after `base`, from outcomes before it: a frame by player_id, one column a season."""
     train = B[(B.t < base) & (B.t + B.h < base)].copy()
     train['w'] = 1 / train.groupby(['player_id', train.t + train.h, 'pos']).h.transform('size')
-    now, out = B[B.t == base], []
+    now, out, fifth = B[B.t == base], [], []
     for pos in POS:
         for r in sorted(set(RULE[league])):
             tr = train[train.pos == pos]
@@ -157,10 +157,17 @@ def project(B, league, base=NOW):
             c = [fit(X, y, w * u, q) for y, w, q in (((g > 0) * 1., np.ones(len(g)), 4), ((g - 1) / 16, (g > 0) * 1., 3),
                                                     (above, gw, 3), (np.maximum(0, s - lv) / cap, gw * above, 1.))]
             play, games, hit, margin = [expit(T @ b) for b in c]
+            if with_fifth:
+                state = te[['player_id', 'h']].assign(
+                    survival=play, games_if_active=1 + 16 * games, hit=hit, margin=margin * cap)
+                fifth.append(state[state.h == 5])
             out.append(te[['player_id', 'h']].assign(par=play * (1 + 16 * games) * hit * margin * cap))
     o = pd.concat(out).pivot(index='player_id', columns='h', values='par')
     assert (o.notna().all().all() or base < NOW) and not (o.values < 0).any()
-    return o.set_axis(YEARS[:o.shape[1]], axis=1)
+    result = o.set_axis(YEARS[:o.shape[1]], axis=1)
+    if with_fifth:
+        return result, pd.concat(fifth).set_index('player_id').loc[result.index]
+    return result
 
 
 def replay_points(league):
@@ -212,13 +219,22 @@ def discounts(B, league, k):
 
 
 def career_scale(league, positions, ages, ids):
-    """Relative ten/five payout ratios. Same factor across all five annual price weights."""
+    """Earlier ratio-only proposal retained for the age audit."""
     with open(os.path.join(K, 'career.json')) as fp:
         table = json.load(fp)[league]
     return np.array([
         table['excluded'].get(pid, table['live'][pos])[str(int(age))]
         for pos, age, pid in zip(positions, ages, ids, strict=True)
     ])
+
+
+def extend_prices(league, frame):
+    """The relative career price uses the year-five distribution only once."""
+    from career_model import extend
+    with open(os.path.join(K, 'adjacent.json')) as fp:
+        config = json.load(fp)[league]
+    excess = frame.player_id.map(config['excluded']).fillna(config['excess'])
+    return extend(frame.assign(excess=excess), config)
 
 
 def main():
@@ -231,17 +247,25 @@ def main():
     if old:                                     # run twice: start again from the old projections
         O[YEARS] = O[old]; O = O.drop(columns=old + ['method'])
     B, whole = panel(week, O)
-    P, k = project(B, league), rate(whole, league)
+    P, fifth = project(B, league, with_fifth=True)
+    k = rate(whole, league)
     O = O.join(O[YEARS].add_prefix('old_'))
     V = P.reindex(O.player_id).values * k
     b = discounts(B, league, k)
     V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
     # Fit rates and discounts on unscaled seasons. Apply only after all annual fits.
     age = B[(B.t == NOW) & (B.h == 1)].set_index('player_id').age + 1
-    scale = pd.Series(career_scale(league, O.pos, O.player_id.map(age).fillna(23), O.player_id), index=O.index)
     has = np.isfinite(V).all(axis=1)
-    assert O.player_id.map(age)[has].notna().all()
-    O['career_factor'] = scale.where(has, 1.)
+    ids = O.player_id[has]
+    assert ids.map(age).notna().all()
+    rows = fifth.loc[ids].reset_index().assign(
+        age=ids.map(age).values, pos=O.pos[has].values, par=P.loc[ids].iloc[:, -1].values,
+        k=k, beta=O.pos[has].map(b).values, live=V[has] @ (1.08 ** -np.arange(5)))
+    scale, tail = extend_prices(league, rows)
+    O['career_factor'] = 1.
+    O['tail_points'] = 0.
+    O.loc[has, 'career_factor'] = scale
+    O.loc[has, 'tail_points'] = tail
     V *= O.career_factor.values[:, None]
     need = O.g + O.g_prev >= 4
     assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())

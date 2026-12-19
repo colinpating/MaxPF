@@ -1,6 +1,6 @@
 # MaxPF experiment log
 
-[December 19 · career pricing](fit/money/extension.md). Earlier veto withdrawn. The shorter target counts later earnings as error. Close-trade dollars tie. Ten-season rookie RMSE changes by +.021 [−.057, +.102] SF and +.014 [−.055, +.099] 1QB. Matched relative bias improves. The three-start pooled gain reverses with calendar-restricted training, so test again on new cohorts.
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Discounted ten-season pooled error moves 6.208 → 6.138 SF and 5.842 → 5.778 1QB. The simpler ratio rebounds at old ages and loses on the dated SF test. One-year transitions with a population anchor keep the gain. The individual slope check followed the original comparisons and needs new cohorts. Dollar intervals include zero overall, with a loss on 45 1QB rookies in the 7–15 tier.
 
 [December 19 · SF crossover audit](fit/money/audit.md). Receiver misses account for most of the loss. Partial QB credit wins 26 of 31 later changes and still loses $0.48 per eligible decision. Keep the original payout proposal.
 

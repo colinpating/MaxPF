@@ -13,9 +13,11 @@ Use the 2028 rule from the first year of every forecast, including 2027. A TE re
 and other catches score 0.50. Use standard KTC superflex for all players. The historical experiments below
 describe their original inputs. See [the rerun](SF_100.md) for calibration, the independent payout check and the draft rollover.
 
-## Relative career pricing · December 19, 2026
+## Career pricing · December 19, 2026
 
-The [ten-season review](../money/extension.md) retains the five-season forecasts. After the rate and small-season adjustment, `one_method.py` multiplies each price contribution by the same `career_factor`. It measures discounted ten-season payout divided by five-season payout, relative to the league ratio, smoothed by position and age at the start of the first season. Keep `career.json` paired with the private prospect tables. Regenerate them together after another ten-season class completes. The prospect imports require `career-relative-2025`. Never apply another multiplier to those rows. Historical fallback players are scaled before averaging draft slots.
+The [one-year review](../longrun/README.md) keeps the five annual PAR forecasts and adds an estimate for years six through ten. From the fifth forecast, `career_model.py` follows the annual distribution of scoring and playing time. An aggregate share from completed careers scales the later years. Apply three quarters of the relative price change, then limit the age effect at a fixed state to a 5% annual decline. The total is allocated over the five price weights. The raw calibrated `tail_points` at the integer age is for diagnostics only.
+
+Keep `adjacent.json` and `career_model.py` paired with the prospect version. Imports require `career-adjacent-2025`. Never apply another multiplier to those rows. Scale historical fallback players before averaging draft slots. The old `career.json` remains for the ratio study only.
 
 ## Which values reach the page
 

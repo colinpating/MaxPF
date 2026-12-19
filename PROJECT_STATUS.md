@@ -1,6 +1,6 @@
 # MaxPF project status
 
-[December 19 · career pricing](fit/money/extension.md). Staged on local `codex/longrun-money` for review. The relative ten-season factor reduces both RB bias gaps in both leagues. Week 14 Redux, the draft board and Dynasty Desk use the same adjustment. Publish prospect, MaxPF and hub in that order. The saved simulations and locked forecasts are unchanged.
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Local `codex/longrun-final` stages the hybrid with a 5% annual age limit. It improves pooled ten-season error and passes the calendar check. The 1QB middle tier still needs review. The earlier ratio proposal remains on `codex/longrun-money`. Publish the prospect source first, MaxPF second and the hub last. Locked forecasts and scoring stay separate.
 
 ## December 19 · money-weighted prices with Dynasty Desk
 

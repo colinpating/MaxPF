@@ -15,7 +15,7 @@ src, out = sys.argv[1:3]
 rows = []
 for pos in ('qb', 'rb', 'wr', 'te'):
     doc = json.load(open(os.path.join(src, 'outputs', f'{pos}_players.json')))
-    if doc.get('price_basis') != 'career-relative-2025':
+    if doc.get('price_basis') != 'career-adjacent-2025':
         raise ValueError(f'{pos}: refresh the prospect exports with career pricing first')
     if not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
         raise ValueError(f'{pos}: expected payout prices. Refresh the prospect exports first.')
