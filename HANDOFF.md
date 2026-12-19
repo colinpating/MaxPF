@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · long-run payout study](fit/money/extension.md). The QB overshoot clears. Five-year rookie errors increase. Keep the published prices. Local research only.
+
 ## December 19 · payout prices on Dynasty Desk
 
 Review [the crossover audit](fit/money/audit.md) and [Week 14 impact](fit/money/README.md). Use the money model as staged, without an extra QB or WR adjustment. The older December 16 simulation comparison has been superseded by the matching December 18 snapshot from master c8485b1.
