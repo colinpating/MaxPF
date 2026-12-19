@@ -1,7 +1,7 @@
 Trade check rebuilt Dec 18: NFL through week 14, rosters as of Dec 18, KTC as of Dec 18.
 Super Dynasty:
-  your players, 2027-31 value moves of 1+ point: Ashton Jeanty 19.0 -> 22.2; Sam Darnold 5.4 -> 3.5; Justin Herbert 6.1 -> 4.2; Fernando Mendoza 3.5 -> 2.2; Jonah Coleman 10.1 -> 11.3; Eli Raridon 3.5 -> 4.5
-  biggest moves in the league: Jahmyr Gibbs 23.4 -> 27.3; Brock Bowers 19.1 -> 23.0; Trey McBride 20.1 -> 23.6; Bijan Robinson 21.8 -> 25.1; Jaxon Smith-Njigba 24.6 -> 27.8
+  your players, 2027-31 value moves of 1+ point: Ashton Jeanty 22.2 -> 21.2; Chris Olave 11.1 -> 10.1
+  biggest moves in the league: Jahmyr Gibbs 27.3 -> 25.4; Bijan Robinson 25.1 -> 23.2; Puka Nacua 22.8 -> 20.9; Ja'Marr Chase 20.0 -> 18.2; Jaxon Smith-Njigba 27.8 -> 26.1
 Die Nasty 🤮:
-  your players, 2027-31 value moves of 1+ point: Patrick Mahomes 3.8 -> 5.7; Luther Burden III 7.6 -> 6.6; Eli Raridon 2.0 -> 3.0
-  biggest moves in the league: Jahmyr Gibbs 25.7 -> 28.2; Brock Bowers 13.9 -> 16.2; Trey McBride 13.5 -> 15.6; Josh Allen 10.4 -> 12.5; Bijan Robinson 23.7 -> 25.7
+  your players, 2027-31 value moves of 1+ point: Chris Olave 10.2 -> 9.2
+  biggest moves in the league: Puka Nacua 23.0 -> 21.1; Bijan Robinson 25.7 -> 23.9; Ja'Marr Chase 19.4 -> 17.6; Jaxon Smith-Njigba 27.6 -> 25.9; Jahmyr Gibbs 28.2 -> 26.5

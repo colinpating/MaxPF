@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Local `codex/longrun-final` stages the hybrid with a 5% annual age limit. It improves pooled ten-season error and passes the calendar check. The 1QB middle tier still needs review. The earlier ratio proposal remains on `codex/longrun-money`. Publish the prospect source first, MaxPF second and the hub last. Locked forecasts and scoring stay separate.
+
 ## December 19 · money-weighted prices with Dynasty Desk
 
 Local review on `codex/moneyweighted` includes master c8485b1. [Dollar checks](fit/money/README.md) support the cash scale on a tie. The [WR versus QB2 audit](fit/money/audit.md) found no repeatable improvement. Rebuilt the Week 14 page and Desk reports on the December 18 inputs. The saved 4,000-simulation run and historical scoring files stay unchanged. No push.

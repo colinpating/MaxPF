@@ -1,4 +1,4 @@
-"""The NFL prospect model's projections for the 2025 and 2026 draft classes (payout values over a player's first five
+"""The NFL prospect model's projections for the 2025 and 2026 draft classes (career prices allocated over a player's first five
 NFL seasons, each after the first counting 8% less, since Dec 7, 2026; three before; by league; TEs at 1.00 per catch in
 Super Dynasty), for rookies with too few NFL games to project
 (roster_titles.py). Reads a clone of colinpating/NFL-prospect-model.
@@ -15,6 +15,8 @@ src, out = sys.argv[1:3]
 rows = []
 for pos in ('qb', 'rb', 'wr', 'te'):
     doc = json.load(open(os.path.join(src, 'outputs', f'{pos}_players.json')))
+    if doc.get('price_basis') != 'career-adjacent-2025':
+        raise ValueError(f'{pos}: refresh the prospect exports with career pricing first')
     if not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
         raise ValueError(f'{pos}: expected payout prices. Refresh the prospect exports first.')
     for r in doc['rows']:

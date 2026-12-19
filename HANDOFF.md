@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Staged on `codex/longrun-final` against the December 18 Week 14 data. Use the matching `career-adjacent-2025` exports and identical inference module in both projects. See [age support](fit/longrun/multipliers.csv) and [the paired copy procedure](fit/ktc/README.md#dynasty-desk-reports). Revisit 1QB middle prices and the individual age limit with new classes. The saved simulation is unchanged.
+
 ## December 19 · payout prices on Dynasty Desk
 
 Review [the crossover audit](fit/money/audit.md) and [Week 14 impact](fit/money/README.md). Use the money model as staged, without an extra QB or WR adjustment. The older December 16 simulation comparison has been superseded by the matching December 18 snapshot from master c8485b1.
