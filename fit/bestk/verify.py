@@ -23,7 +23,7 @@ def check(archive, folder):
         name = "dynasty_title" + suffix + ".csv"
         O = pd.read_csv(K / "current" / name)
         b, s = panel(archive, False)
-        original, _ = om.panel(14, O)
+        original, _ = om.panel(14, O, base=2026)
         pd.testing.assert_frame_equal(b[original.columns], original)
         snapshots = {}
         for key, fn in [("live", old), (winner, selected)]:
@@ -38,7 +38,7 @@ def check(archive, folder):
                     np.testing.assert_allclose(
                         p.to_numpy(), pred.to_numpy(), rtol=1e-7, atol=1e-7
                     )
-                k = om.rate(s, lg)
+                k = om.rate(s, lg, base=2026)
                 coeff = om.discounts(b, lg, k)
             v = p.reindex(O.player_id).values * k
             v *= 1 + O.pos.map(coeff).values[:, None] * np.maximum(0, 1 - v / 2)
@@ -48,13 +48,13 @@ def check(archive, folder):
             prices = rows.pivot(index="player_id", columns="h", values="value")
             np.testing.assert_allclose(v, prices.reindex(O.player_id[mask]), atol=1e-7)
             if key == "live":
-                np.testing.assert_allclose(v, O.loc[mask, om.YEARS], atol=1e-7)
+                np.testing.assert_allclose(v, O.loc[mask, p.columns], atol=1e-7)
             else:
                 assert folder.resolve() != (K / "current").resolve()
                 out = O.copy()
-                out.loc[mask, om.YEARS] = v
+                out.loc[mask, p.columns] = v
                 for h in (3, 5):
-                    out[f"title{h}"] = out[om.YEARS[:h]].sum(axis=1).round(1)
+                    out[f"title{h}"] = out[p.columns[:h]].sum(axis=1).round(1)
                 out.sort_values("title5", ascending=False).to_csv(
                     folder / name, index=False
                 )

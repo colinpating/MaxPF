@@ -16,7 +16,7 @@ Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Ne
 
 ## Super Dynasty scoring · December 18
 
-Local review on `codex/sf-te-2028-rules` in the three checkouts. The [Week 14 rebuild](fit/ktc/SF_100.md) uses 1.00 per TE reception in every SF season and standard KTC SF. Retain started-point levels. The cash fit improves overall errors but loses close trades on independent draws. Die Nasty unchanged. Resolve #27 against these rules when ready. Preserve the December 17 lock and January 6 scoring.
+Published in #31 with prospect #12 and hub #19. The [Week 14 rebuild](fit/ktc/SF_100.md) uses 1.00 per TE reception in every SF season and standard KTC SF. Retain started-point levels. The cash fit improves overall errors but loses close trades on independent draws. Die Nasty unchanged. The local #27 merge incorporates these rules. Preserve the December 17 lock and January 6 scoring.
 
 ## Longer histories · December 18
 
@@ -26,7 +26,11 @@ Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The sh
 
 - [MaxPF](https://colinpating.github.io/vibe-projects-hub/maxpf/) uses the [December 16 snapshot](https://github.com/colinpating/vibe-projects-hub/blob/e9b7d493689191beab000b34fb7b4b98a6086622/maxpf/data/latest.json). The [scheduled run](https://github.com/colinpating/vibe-projects-hub/actions/runs/49745776431) completed and requested a Pages rebuild. Both leagues have scores through Week 14, with no league or next-season errors. An independent 4,000-path run reproduced playoff odds, title odds and MaxPF for all 24 teams to display precision.
 - The engine includes [return from injury](https://github.com/colinpating/MaxPF/pull/15) and [one rookie draft for both reports](https://github.com/colinpating/MaxPF/pull/13). The previous [handoff update](https://github.com/colinpating/MaxPF/pull/18) is on master.
-- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. Picks and prospect-model rookies are unchanged.
+- [KTC Redux](https://colinpating.github.io/vibe-projects-hub/ktc-redux/) shows lineup strength and trade value separately from simulated 2027 playoff and title chances. Since December 17 its veterans use [one aging method for every position](fit/ktc/README.md), with a discount on low-value seasons, rebuilt on Week 14 data. The post-#31 board uses annual PAR and SF 1.00 scoring throughout.
+
+## Season rollover · ready for review
+
+[Draft #27](fit/ktc/ROLLOVER.md) follows master through #36 with payouts, the annual career adjustment, four-class blend and Desk outputs. Pair with hub #17. The payout replay moves 3.144 → 3.093 SF and 2.963 → 2.918 1QB on recent bases. Earlier 1QB worsens slightly. No change to the lock or grading. Wait for the January 6 scoring and Colin’s approval. Check the schedule, approved leagues and boards before the new season.
 
 ## Quarterback calibration · December 18
 
@@ -58,7 +62,7 @@ Local [best two of three study](fit/best2/README.md) on `codex/best2of3` from `2
 
 ## Local review · December 18
 
-`codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `49bf87d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.
+`codex/consistency-method` from `365b7af` keeps engine forecasts unchanged. The [scoring check](fit/README.md#december-18-next-season-aging-check) found slightly higher error and bias. Redux HTML matched hub `ea108f6` (blob `1129c6d`), including 24 simulated team rows. The separate hub patch updates the December 9 tank annotations to December 17 on the December 16 simulation. Neither patch is published.
 
 ## Opportunity study · December 18
 

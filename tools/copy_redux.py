@@ -24,10 +24,13 @@ def copy(hub):
     refresh(snapshot)
     files = [page]
     for key in LEAGUES.values():
+        model, = [league for league in embedded["leagues"] if league["key"] == key]
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
-            if (report["run"] != snapshot["generated"] or report["league"] != key
+            if (report["years"] != model["years"] or report["week"] != embedded["week"]
+                    or report["rosters"] != embedded["asof"]
+                    or report["run"] != snapshot["generated"] or report["league"] != key
                     or report["market"] != embedded["ktc_asof"] or report["built"] != embedded["built"]):
                 raise ValueError("Refresh Redux against the current MaxPF run first")
             files.append(file)

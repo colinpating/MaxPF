@@ -27,23 +27,23 @@ def panel(folder, early):
                 .replace("between(2010,", "between(2001,"),
                 ns,
             )
-        b, whole = ns["panel"](14, cur)
+        b, whole = ns["panel"](14, cur, base=2026)
         b = b[b.t + b.h <= 2015].copy()
         whole = whole[whole.index.get_level_values("season") <= 2015]
         assert (
             b.t.min() == 2001 and whole.index.get_level_values("season").min() == 1999
         )
     else:
-        b, whole = om.panel(14, cur)
+        b, whole = om.panel(14, cur, base=2026)
     # Extend feature history only. Keep production age, experience and conversion unchanged.
     hist = whole
     if not early:
         ns = dict(vars(om), RAW=str(folder / "raw"))
         source = inspect.getsource(om.weekly).replace(
-            "range(2008, NOW + 1)", "range(2006, 2008)"
+            "range(2008, base + 1)", "range(2006, 2008)"
         )
         exec(source, ns)  # noqa: S102
-        extra = om.seasons(ns["weekly"]())
+        extra = om.seasons(ns["weekly"](2026))
         assert set(extra.index.get_level_values("season")) == {2006, 2007}
         hist = pd.concat([extra, whole], verify_integrity=True)
     return history(b.reset_index(drop=True), hist), whole
@@ -133,7 +133,7 @@ class Replay:
         v = truth(folder, lg, early)
         h = b.loc[b.t >= start - 1, [*KEY, "pos", "age", "exp", "g", "prev"]].copy()
         h["v"] = lookup(v, h.player_id, h.t + h.h)
-        h.loc[h.t == om.NOW, "v"] = np.nan
+        h.loc[h.t == 2026, "v"] = np.nan
         self.h = h
         self.k = {t: rate(whole, v, lg, start, t) for t in years}
 
@@ -195,7 +195,7 @@ def main():
             z = replay.run(cfg)
             if not early:
                 z.to_parquet(out / f"{lg}_{name}.parquet")
-            a = collapse(z[z.t != om.NOW])
+            a = collapse(z[z.t != 2026])
             e = (a.value - a.v).values
             row[lg] = np.sqrt(np.mean(e**2))
             row[lg + "_bias"] = e.mean()

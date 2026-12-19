@@ -16,9 +16,15 @@ Local only. Land the private prospect source before MaxPF and the hub last. Foll
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
+## Season rollover · December 19, 2026
+
+Draft [#27](https://github.com/colinpating/MaxPF/pull/27) integrates master through #36. See [the release checks](fit/ktc/ROLLOVER.md). The untouched December 17 forecasts are the January 6 score input. Wait for that scoring and Colin’s approval. Land the engine before hub #17. No fixture or new scheduled job belongs in the release.
+
+After every regular game has a result, train through 2026 using Week 17 as the fantasy cut. January 13 is the first expected Wednesday for this. The 2027–31 window remains until eight Week 1 finals in 2027. Review renewed Sleeper IDs in the Desk allowlists, actual draft slots, next board and task schedule before the September switch. Repeat the Tuesday run after the first Wednesday prices if tank results are pending. The separately staged first-year checkpoints do not affect the December build.
+
 ## Super Dynasty scoring · December 18, 2026
 
-Ready for local review alongside the prospect and hub branches of the same name. [Numbers and rollover resolution](fit/ktc/SF_100.md). Keep the same TE scoring in the archived replays used for the active model and in the prospect handoff. The higher TE field now means 1.00 per catch. Use the standard KTC list. The SF weekly working snapshot is distinct from the original locked forecasts. No grading change. The December 16 simulation retains its timestamp and results, with updated Redux prices on the hub.
+Merged with prospect #12 and hub #19. [Numbers and rollover resolution](fit/ktc/SF_100.md). Keep the same TE scoring in the archived replays used for the active model and in the prospect handoff. The higher TE field now means 1.00 per catch. Use the standard KTC list. The SF weekly working snapshot is distinct from the original locked forecasts. No grading change. The December 16 simulation retains its timestamp and results, with updated Redux prices on the hub.
 
 ## QB calibration · December 18, 2026
 
@@ -76,7 +82,7 @@ Replace the relevant entry with the date, branch or PR, last tested commit, goal
 ## Consistency review · December 18, 2026
 
 - Local `codex/consistency-method` at base `365b7af`. [Next-season scoring check](fit/README.md#december-18-next-season-aging-check) supports retaining the blend. No change to weekly scores, availability, picks or odds. The #16 historical comparison predates the veteran update. Keep the #21 points trial separate.
-- Both 620-player refits reproduced all five annual columns. Rebuilt HTML matches hub blob `49bf87d`. 48 tests, standalone lineup and both Node trade checks passed.
+- Both 620-player refits reproduced all five annual columns. Rebuilt HTML matches hub blob `1129c6d`. 48 tests, standalone lineup and both Node trade checks passed.
 - Land the source first. Hub `codex/consistency-maxpf` uses [the tank refresh](tools/refresh_tank_values.py) only for the same December 16 rosters. If another simulation lands, check its Redux date and regenerate from matching inputs instead of overwriting the newer run.
 
 ## KTC Redux · December 16, 2026 (superseded snapshot)

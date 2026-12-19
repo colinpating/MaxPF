@@ -6,6 +6,8 @@
 
 [December 19 · one-year aging and career prices](fit/longrun/README.md). Discounted ten-season pooled error moves 6.208 → 6.138 SF and 5.842 → 5.778 1QB. The simpler ratio rebounds at old ages and loses on the dated SF test. One-year transitions with a population anchor keep the gain. The individual slope check followed the original comparisons and needs new cohorts. Dollar intervals include zero overall, with a loss on 45 1QB rookies in the 7–15 tier.
 
+[December 19 · rollover after #36](fit/ktc/ROLLOVER.md). The completed-season refit lowers payout-point error in all four recent bases in both formats. Earlier bases remain mixed. This is a dated veteran check with separate integration tests of the career adjustment and draft update.
+
 [December 19 · SF crossover audit](fit/money/audit.md). Receiver misses account for most of the loss. Partial QB credit wins 26 of 31 later changes and still loses $0.48 per eligible decision. Keep the original payout proposal.
 
 [December 18 · money-weighted decisions](fit/money/README.md). $0.01 SF and $1.24 1QB per close decision, both class ties. Veteran RMSE improves against the matched control. The tier correction reduces the crossover loss but does not improve overall dollars. Local staging only.
@@ -14,6 +16,7 @@ A short index to the original analyses. Results below come from the linked recor
 
 | Date | Question and evidence | Decision |
 | --- | --- | --- |
+| 2026-12-18 | [Season rollover](fit/ktc/ROLLOVER.md). The matched refit reproduced the retention replay. With page metadata, eligibility and low-value factors refreshed, recent SF RMSE moved 3.048 → 3.002 and 1QB 2.998 → 2.967. Bias rose in both. Earlier SF 4.569 → 4.550, 1QB 4.239 → 4.248. | Hold for January 6 scoring and Colin’s approval. |
 | 2026-12-18 | [Replacement, steepness, replay realism, payout and close decisions](fit/dec18.md) | Historical tests. No release. |
 | 2026-12-18 | [SF 1.00 per TE reception](fit/ktc/SF_100.md). Rescored 49 validation histories and 2015–25 replays. Corrected $2.74 per PAR versus $2.68 observed. | Stage the requested scoring change. Keep the 100 started levels. Adjusted payout prices lose 1.27 percentage points on the independent clean close-trade redraw. |
 | 2026-12-18 | [QB calibration before the career multiplier](fit/lifetime/qb-results.md). Early QB markdown is zero. SF pool RMSE against five seasons rises 4.882 → 4.953. | Keep current prices. |

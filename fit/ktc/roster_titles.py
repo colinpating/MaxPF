@@ -10,7 +10,7 @@ rookies included (they are left out of the fit only). Rosters come from the MaxP
 (tools/publish.py); draft picks, with their value points, from pick_values.py (pick_values.json beside the projections,
 if it is there).
 
-Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
+Every season after the first counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
 
 Picks are named the way KTC names them, by the expected spot in the round: Early (1-4), Mid (5-8), Late (9-12), e.g.
 "2027 Mid 1st (Rb Factory)" for a pick expected at 1.06, and take KTC's value for that tier.
@@ -38,9 +38,14 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
-import boosted
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parent))
 import nflweek
+AGE_DIR = Path(os.environ.get('KTC_AGE_DIR', HERE))
+
+import boosted
 import recal
 from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
 
@@ -51,7 +56,7 @@ norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', s
 def league_values(suf):
     key = 'sf' if suf == '' else '1qb'
     O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
-                               f'/home/claude/maxpf/fit/ktc/replay_title_odds_{key}.csv', f'/home/claude/maxpf/fit/ktc/season_age_{key}.json')
+                               f'{HERE}/replay_title_odds_{key}.csv', f'{AGE_DIR}/season_age_{key}.json')
     return recal.discount(O)
 
 
@@ -68,7 +73,7 @@ def pick_rows(L, key):
         except FileNotFoundError:
             PICKS = {}
     out = []
-    w = recal.weights(range(2027, 2032))
+    w = recal.weights(range(L['season'] + 1, L['season'] + 6))
     for p in PICKS.get(key, {}).get('picks', []):
         r = p['round']
         t = [round(v * x, 2) for v, x in zip(p['t'], w)]          # the same discount as the players'
@@ -129,9 +134,13 @@ def main():
     latest, out = sys.argv[1:3]
     D = json.load(open(latest))
     kf = pd.read_csv(KTC_FILE, usecols=lambda c: c == 'scraped', nrows=1)
-    week, _ = nflweek.week_now()
+    cut = nflweek.current()
+    nflweek.check_snapshot(D, cut)
+    week = cut.week
     res = {'asof': D['generated'][:10], 'week': week, 'boost': boosted.share_at(week), 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
            'ktc_asof': kf.scraped.iloc[0][:10] if 'scraped' in kf else re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
+    if cut.complete or cut.season != 2026:
+        res.update(season=cut.season, complete=cut.complete, trained_through=cut.through)
     for L in D['leagues']:
         sf = 'superflex' in L['slots']
         key = 'sf' if sf else '1qb'
@@ -145,6 +154,8 @@ def main():
         gap = lambda k, t5: int(round(k - float(at(curve, t5))))
         noktc = []
         yrs = [c for c in O.columns if re.fullmatch(r't20\d\d', c)]
+        if yrs != [f't{y}' for y in cut.years]:
+            raise ValueError('Player values do not match the MaxPF window')
         by_id = O.set_index('player_id')
         O['key'] = O.name.map(norm)
         by_name = O.drop_duplicates(['key', 'pos'], keep=False).set_index(['key', 'pos'])
@@ -183,16 +194,20 @@ def main():
                     row['gap'] = gap(k, row['t5'])
             rows.append(row)
         prow = pick_rows(L, key)
+        if PICKS[key].get('historical_first'):
+            res['historical_first'] = True
+        if {p['season'] for p in prow} != set(cut.years[:2]):
+            raise ValueError('Draft values do not match the MaxPF window')
         # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's value
-        # points, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no value points yet
+        # points, discounted from the start of the shared forecast window.
         kpicks = []
         if PICKS.get(key):
-            w = recal.weights(range(2027, 2032))
+            w = recal.weights(cut.years)
             for (season, tier, rnd), kp in sorted(KTC_PICKS[key].items()):
                 spots = PICKS[key].get(f'spots_{season}')
                 if not spots:
                     continue
-                lag = season - 2027
+                lag = season - cut.years[0]
                 first = 12 * (rnd - 1) + {'Early': 0, 'Mid': 4, 'Late': 8}[tier]
                 vals = [sum(spots[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)]
                 t5 = round(float(np.mean(vals)), 1)
@@ -201,7 +216,7 @@ def main():
                 if now:
                     kp_row['t5_now'] = round(float(np.mean([sum(now[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)])), 1)
                 if lag:                                           # a later pick's own five seasons, past 2031 too, for the 2027-or-2028 card
-                    wa = recal.weights(range(2027, 2032 + lag))
+                    wa = recal.weights(range(cut.years[0], cut.years[-1] + 1 + lag))
                     kp_row['t5_all'] = round(float(np.mean([sum(spots[i][h] * wa[h + lag] for h in range(5)) for i in range(first, first + 4)])), 1)
                 kpicks.append(kp_row)
         for z in prow:
@@ -217,7 +232,7 @@ def main():
             if key in lineup:
                 lineup[key] += int(n)
         # the contender edge from the replays (fit/contender.py): title odds per point by preseason rank, against average
-        cj = f"/home/claude/maxpf/fit/leagues/{'superflex' if sf else '1qb'}_contender.json"
+        cj = f"{HERE.parent}/leagues/{'superflex' if sf else '1qb'}_contender.json"
         contend = json.load(open(cj))['multiplier'] if os.path.exists(cj) else None
         # MaxPF's next-season simulation as rosters stand (tools/publish.py): each team's playoff and title odds and where
         # its own pick in the draft after lands, for the page's contend-or-rebuild card
@@ -231,7 +246,7 @@ def main():
                                'curve': {'x': [round(float(v), 3) for v in curve[0]], 'y': [int(round(v)) for v in curve[1]], 'n': len(G)}})
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']
         print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('src') == 'blend' for z in rows)} updated draft forecasts, {sum(z.get('f') == 'few' for z in rows)} with few games, "
-              f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
+              f"{len(unmatched)} without NFL games in {cut.season-1}-{cut.season} ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
         print(f"   KTC ({'standard superflex' if sf else '1QB'}): {sum('k' in z for z in rows if z['p'] != 'PICK')} players and {sum('k' in z for z in prow)} of {len(prow)} picks; "
               f"not in KTC's list: {', '.join(noktc)}; the curve through {len(G)} veterans, at 0/1/5/10/20 value points "
               f"{', '.join(str(int(round(float(at(curve, x))))) for x in (0, 1, 5, 10, 20))}")

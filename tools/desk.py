@@ -13,6 +13,13 @@ def validate_config(config):
         raise ValueError("Desk requires both approved leagues. Review IDs at rollover.")
 
 
+def check_season(data, expected):
+    """Never republish a prior league as the first simulation of a new year."""
+    for lg in data["leagues"]:
+        if not lg.get("error") and lg["season"] != expected:
+            raise ValueError(f"Desk needs the approved {expected} Sleeper leagues. Review rollover.")
+
+
 def public_run(data, history, directory):
     """The Pages job stages the entire directory even after failure."""
     if data.get("username") != "cpdodger" or not history.keys() <= LEAGUES.keys():
@@ -61,6 +68,8 @@ def export(data, directory):
             report.update(season=lg["season"], week=lg["last_scored"], sims=lg["sims"],
                           deadline=lg.get("trade_deadline"), owner=me,
                           picks=lg["now"]["mine"]["picks"], fifthFirst=lg["fifth_winner_first"])
+            if lg.get("next", {}).get("board", "") is None:
+                report["noRookieBoard"] = True
             # A rounded average is not ownership of an exact slot. Only mark
             # final non-playoff rights fixed once the regular season is banked.
             report["picks"] = [{k: p[k] for k in ("round", "from", "own", "exp")}

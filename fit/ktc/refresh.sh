@@ -3,8 +3,7 @@
 # rosters and draft-slot odds, prospect values and KTC values; the projections refitted on them, the page rebuilt.
 #
 # Requires Node 18+ for the shared lineup calculator and six public current/desk JSON files.
-# Needs this repo at /home/claude/maxpf and a clone of colinpating/nfl-prospect-model at /home/claude/nfl-prospect-model
-# (the scripts read both there). Works from an empty /tmp: it downloads everything else.
+# Needs sibling maxpf and nfl-prospect-model clones. Online mode downloads all other inputs.
 #
 # Writes the record to fit/ktc/current/ (ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 # dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html, summary.txt) and the fitted
@@ -12,48 +11,62 @@
 # note for Colin is fit/ktc/current/summary.txt. Exits non-zero, with current/ left as the last good build's, if any
 # step or the final check (refresh_summary.py) fails.
 #
-# usage: bash fit/ktc/refresh.sh
+# usage: bash fit/ktc/refresh.sh [--offline RAW LATEST KTC_CSV NEW_OUTPUT_DIR]
 set -euo pipefail
-REPO=/home/claude/maxpf
-K=$REPO/fit/ktc
-W=/tmp/nfl/ktc                  # work folder: the scripts read and write their files here
-SRC=/tmp/nfl/src                # other repos' files: the hub's rosters, the KTC scrape (data only, never run)
-PROS=/home/claude/nfl-prospect-model
+export OMP_WAIT_POLICY=${OMP_WAIT_POLICY:-PASSIVE}
+K=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO=$(cd "$K/../.." && pwd)
+PROS=$(dirname "$REPO")/nfl-prospect-model
+PINNED=
+RAW=/tmp/nfl/raw
+DEST=$K/current
+AGE_DEST=$K
+if (( $# )); then
+  [[ $# == 5 && $1 == --offline ]] || { echo "usage: $0 [--offline RAW LATEST KTC_CSV NEW_OUTPUT_DIR]"; exit 2; }
+  RAW=$(realpath "$2")
+  LATEST=$(realpath "$3")
+  PINNED=$(realpath "$4")
+  mkdir "$5"  # refuse to replace a snapshot in offline mode
+  DEST=$(realpath "$5")
+  AGE_DEST=$DEST
+fi
+export RAW
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+export KTC_WORK=$W KTC_AGE_DIR=$W
+SRC=$W/src
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
 [ -d "$PROS/outputs" ] || { echo "missing $PROS: clone colinpating/nfl-prospect-model there"; exit 2; }
 [ -d "$K" ] || { echo "missing $K: clone colinpating/maxpf to $REPO"; exit 2; }
-mkdir -p "$W" "$SRC" "$K/current"
+mkdir -p "$SRC" "$DEST"
 cd "$W"
 rm -f "$W/previous_roster_titles.json"
 if [ -f "$K/current/roster_titles.json" ]; then cp "$K/current/roster_titles.json" "$W/previous_roster_titles.json"; fi
 
 node --version
 log "python packages"
-python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null \
-  || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow
+python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow, requests" 2>/dev/null \
+  || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow requests
 
-log "nflverse data (this season's files fresh)"
-python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh
-log "2026 through (week, games): $(python3 "$K/nflweek.py")"
-
-log "rosters and draft-slot odds: the MaxPF page's latest.json (vibe-projects-hub, refreshed Tuesdays)"
-rm -rf "$SRC/hub"
-GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/colinpating/vibe-projects-hub "$SRC/hub"
-LATEST=$SRC/hub/maxpf/data/latest.json
-python3 -I -c "import json,sys; D=json.load(open(sys.argv[1])); assert len(D['leagues']) == 2 and all(not L.get('error') for L in D['leagues']), [L.get('error') for L in D['leagues']]; print('  rosters generated', D['generated'])" "$LATEST"
-
-log "KTC's lists (flamjammy/dynastykit-ktc-scraper, scraped twice a day)"
-rm -rf "$SRC/ktc"
-GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/flamjammy/dynastykit-ktc-scraper "$SRC/ktc"
-if python3 -I "$K/ktc_lists.py" "$SRC/ktc/docs/ktc_sf.csv" "$SRC/ktc/docs/ktc_1qb.csv" "$W/ktc.csv" \
-   && python3 -I -c "import pandas as pd,sys; from datetime import datetime,timezone; t=pd.Timestamp(pd.read_csv(sys.argv[1]).scraped.iloc[0]); a=(datetime.now(timezone.utc)-t).days; print('  scrape', a, 'days old'); sys.exit(a > 4)" "$W/ktc.csv"; then
-  export KTC_FILE=$W/ktc.csv
+if [[ -z ${PINNED:-} ]]; then
+  log "nflverse data (season from the fresh schedule)"
+  python3 -I "$REPO/fit/download.py" "$RAW" 2008 --scheduled --fresh
+  log "rosters and draft-slot odds from MaxPF"
+  GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/colinpating/vibe-projects-hub "$SRC/hub"
+  LATEST=$SRC/hub/maxpf/data/latest.json
+  log "KTC lists"
+  GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/flamjammy/dynastykit-ktc-scraper "$SRC/ktc"
+  if ! python3 -I "$K/ktc_lists.py" "$SRC/ktc/docs/ktc_sf.csv" "$SRC/ktc/docs/ktc_1qb.csv" "$W/ktc.csv" \
+     || ! python3 -I -c "import pandas as pd,sys; from datetime import datetime,timezone; t=pd.Timestamp(pd.read_csv(sys.argv[1]).scraped.iloc[0]); a=(datetime.now(timezone.utc)-t).days; print('  scrape', a, 'days old'); sys.exit(a > 4)" "$W/ktc.csv"; then
+    cp "$K/current/ktc.csv" "$W/ktc.csv"
+    log "KTC unavailable or stale, kept the last good list"
+  fi
 else
-  cp "$K/current/ktc.csv" "$W/ktc.csv"
-  export KTC_FILE=$W/ktc.csv
-  echo "  KTC: the scrape is missing, broken or more than 4 days old; keeping the last good list (scraped $(python3 -I -c "import pandas as pd; print(pd.read_csv('$W/ktc.csv').scraped.iloc[0])"))"
+  cp "$PINNED" "$W/ktc.csv"
 fi
+export KTC_FILE=$W/ktc.csv
+python3 "$K/nflweek.py" "$LATEST"
 
 log "prospect values for the four most recent classes (the prospect model's outputs)"
 python3 "$K/prospect_recent.py" "$PROS" "$W/prospect_recent.csv"
@@ -69,7 +82,7 @@ log "projections: Die Nasty"
 python3 "$K/dynasty_title.py" 1qb $STARTERS_ARG
 
 # since Dec 17, 2026 (Colin): one aging method for every position replaces the season-by-season values; the old
-# projections stay in old_t2027-old_t2031. To go back, drop these three lines.
+# projections stay in old_tYYYY columns. To go back, drop these three lines.
 log "one aging method, every position"
 python3 "$K/one_method.py" sf "$W/dynasty_title.csv"
 python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv"
@@ -90,9 +103,10 @@ python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.tx
 node "$K/page/desk.cjs" "$W/roster_titles.json" "$LATEST" "$W/desk"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt; do
-  cp "$W/$f" "$K/current/$f"
+  cp "$W/$f" "$DEST/$f"
 done
-mkdir -p "$K/current/desk"
-cp "$W"/desk/{insights,trades,needs}-{sf,1qb}.json "$K/current/desk/"
+cp "$W"/season_age_{sf,1qb}.json "$AGE_DEST/"
+mkdir -p "$DEST/desk"
+cp "$W"/desk/{insights,trades,needs}-{sf,1qb}.json "$DEST/desk/"
 log "done"
 cat "$W/summary.txt"

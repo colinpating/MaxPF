@@ -7,6 +7,10 @@ vibe code hub. Can we name it something like ktc redux"), as the claude.ai artif
 data in /tmp/nfl/raw; their inputs and outputs are kept here, dated. The page is a claude.ai artifact ("Dynasty trade
 check"), built from `page/` with the latest `roster_titles_*.json`.
 
+## Season rollover · pending review
+
+[Boundary rules, replay and validation](ROLLOVER.md). Keep the December 17 forecasts with their original January 6 scorer. Release the automatic refresh only after that scoring and Colin’s approval.
+
 ## Super Dynasty scoring · December 18, 2026
 
 Use the 2028 rule from the first year of every forecast, including 2027. A TE reception scores 1.00 total,
@@ -26,9 +30,9 @@ Keep `adjacent.json` and `career_model.py` paired with the prospect version. Imp
 ## Which values reach the page
 
 Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
-For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value and relative career adjustments
+For rows marked `method=one`, use the next five `tYYYY` fields. They include the low-value and relative career adjustments
 but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
-`recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
+`recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after the first projected season
 for comparison and roster totals. The roster JSON already contains discounted values.
 The trade box reports lineup value points. MaxPF's simulated title percentages appear separately.
 
@@ -606,16 +610,17 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 ## Weekly refresh (Nov 30, night; Colin: "add a regular refresh with the rest")
 
 `bash fit/ktc/refresh.sh` rebuilds the whole page from an empty workspace in about four minutes: nflverse's data
-(`fit/download.py --fresh`, which also gets OverTheCap's contracts, read by the tests since Dec 2), the rosters and
+(`fit/download.py --scheduled --fresh`, which also gets OverTheCap's contracts, read by the tests since Dec 2), the rosters and
 draft-slot odds in the MaxPF page's latest.json (colinpating/vibe-projects-hub, refreshed Tuesday mornings), KTC's
 lists (the public scrape above; a scrape more than four days old or broken keeps the last good list), the prospect
-model's values for the 2025 and 2026 classes (a clone of colinpating/nfl-prospect-model at
+model's values for the four latest drafted classes (a clone of colinpating/nfl-prospect-model at
 /home/claude/nfl-prospect-model, refreshed Wednesday mornings); then both leagues' projections refitted, the picks,
 the KTC curves, the page data and the page. The season goes as far as the data does: `nflweek.py` takes the latest
 regular-season week with at least half its games final and the games a team had played by then (12 and 11 on Nov 30,
-as they were fixed before), and dynasty_title.py cuts every base season there. `refresh_summary.py` checks the result
-(players valued, KTC coverage, the curves, title odds in range; a failed check stops the refresh before anything is
-published) and writes a note for Colin: the data's dates, his players whose 2027-31 title odds moved a point or more,
+as they were fixed before). After the NFL finale the veteran fit admits that season’s outcomes through the fantasy
+finale. The projected years stay in place until the first eligible Week 1. Both leagues must use the same base. `refresh_summary.py` checks the result
+(players valued, KTC coverage, the curves, payout values in range; a failed check stops the refresh before anything is
+published) and writes a note for Colin: the data's dates, his players whose five-year values moved a point or more,
 each league's five biggest moves, and players on or off his rosters.
 
 The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
@@ -630,9 +635,8 @@ current/index.html to the KTC Redux artifact, commits current/ to master, copies
 (see the paired release commands below) and sends Colin the
 summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
 publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
-Like the
-prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
-rookie class drafted, a new horizon), which is a rebuild, not a refresh.
+The existing task still stops after January 20, 2027. A restart is a separate scheduling decision. See
+[the rollover checklist](ROLLOVER.md) for the next base and the required class data.
 
 ## Earlier KTC TE+ comparison (superseded December 18)
 

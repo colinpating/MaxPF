@@ -9,11 +9,13 @@ import sys
 
 import pandas as pd
 
-from one_method import NOW, RAW
+import nflweek
+from nflweek import RAW
 from prospect_years import annual_prices
 
 src, out = sys.argv[1:3]
 rows = []
+NOW = nflweek.current().season
 classes = {str(NOW - j) for j in range(4)}
 for pos in ("qb", "rb", "wr", "te"):
     doc = json.load(open(os.path.join(src, "outputs", f"{pos}_players.json")))
@@ -50,9 +52,12 @@ for pos in ("qb", "rb", "wr", "te"):
             )
 
 data = pd.DataFrame(rows)
+if data.empty or set(data.draft_class.astype(str)) != classes:
+    raise ValueError("Missing a recent draft class in the prospect exports")
 for key in ("sf", "1qb"):
-    if len(data):
-        annual_prices(data, key, data["title_" + key])
+    annual_prices(data, key, data["title_" + key])
+if data["pick"].isna().any():
+    raise ValueError("The new class needs post-draft NFL slots before the Week 1 refresh")
 info = pd.read_parquet(
     os.path.join(RAW, "players.parquet"),
     columns=["draft_year", "draft_pick", "gsis_id"],

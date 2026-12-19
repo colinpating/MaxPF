@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from maxpf.schedule import counted_week
 from tools.publish import KTC_REDUX, with_ktc
 
 
@@ -19,11 +20,17 @@ def refresh(snapshot, path=KTC_REDUX):
         if len(matches) != 1:
             raise ValueError("Expected one matching league")
         g = matches[0]
-        # Sleeper counts playoff legs. Redux's NFL window stops at week 17.
-        # Compare the completed regular season, still checking the exact run below.
+        first = league['season'] + 1 if 'season' in league else g['years'][0]
+        if (g['years'][0] != first or g['maxpf_next'].get('season', first) != first
+                or source.get('season', first - 1) != first - 1
+                or ('season' in league and g['years'] != list(range(first, first + 5)))):
+            raise ValueError("MaxPF and Redux cover different seasons")
         end = league.get('reg_end', max(league['last_scored'], source['week']))
+        week = league['last_scored']
+        if source.get('complete'):
+            week = min(counted_week(first - 1), week)
         if (league.get('error') or league['next'].get('error') or league['updated'] != snapshot['generated']
-                or min(league['last_scored'], end) != min(source['week'], end) or g['teams'] != league['teams']
+                or min(week, end) != min(source['week'], end) or g['teams'] != league['teams']
                 or g['me'] != league['me']):
             raise ValueError("League data stale or teams changed")
         # The date alone cannot distinguish two simulations on the same day.
@@ -37,6 +44,8 @@ def refresh(snapshot, path=KTC_REDUX):
             tank = league[tab].get('tank')
             if not tank:
                 continue
+            if tank['season'] != first + (tab == 'next'):
+                raise ValueError("Tank draft does not match the Redux window")
             if (tank.get('ktc_asof') or '') > source['built']:
                 raise ValueError("Refusing an older Redux build")
             ours = [(p['n'], p['p']) for p in g['players'] if p['o'] == g['me']]
@@ -45,7 +54,7 @@ def refresh(snapshot, path=KTC_REDUX):
                     raise ValueError("Check player identity and ownership before refreshing")
                 for field in ('t5', 'later', 'k'):
                     row.pop(field, None)
-            with_ktc(tank, g['name'], g['me'], path)
+            with_ktc(tank, g['name'], g['me'], path, first=first)
             if tank.get('ktc_asof') != source['built']:
                 raise ValueError("Redux join failed")
     return snapshot
