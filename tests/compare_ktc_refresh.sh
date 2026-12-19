@@ -12,7 +12,7 @@ trap 'rm -rf "$scratch"' EXIT
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_WAIT_POLICY=PASSIVE PYTHONHASHSEED=0
 cd "$repo"
 mkdir "$scratch/maxpf" "$scratch/work"
-git archive 74e46f5 | tar -x -C "$scratch/maxpf"
+git archive d818715 | tar -x -C "$scratch/maxpf"
 K=$scratch/maxpf/fit/ktc
 W=$scratch/work
 PROS=$scratch/nfl-prospect-model
@@ -30,13 +30,14 @@ ln -s "$raw" "$scratch/raw"
   log() { echo "master $*"; }
   sed -n '/^log "prospect values/,$p' "$K/refresh.sh" > steps.sh
   test -s steps.sh
-  source ./steps.sh
+  REPO=$scratch/maxpf; source ./steps.sh
 )
 bash fit/ktc/refresh.sh --offline "$raw" "$LATEST" "$prices" "$scratch/candidate"
-files=("$K"/current/* "$K"/season_age_{sf,1qb}.json)
-[[ ${#files[@]} == 12 ]]
+files=("$K"/current/*.* "$K"/current/desk/*.json "$K"/season_age_{sf,1qb}.json)
+[[ ${#files[@]} == 18 ]]
 for file in "${files[@]}"; do
-  cmp "$file" "$scratch/candidate/$(basename "$file")"
+  rel=${file#"$K/"}
+  cmp "$file" "$scratch/candidate/${rel#current/}"
 done
-echo "All 12 files are byte-identical."
+echo "All 18 files are byte-identical."
 cat "${files[@]}" | sha256sum

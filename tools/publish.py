@@ -122,6 +122,9 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         try:
             tk = sell_list(L, L.players, me, lambda q: simulate(q, L.teams, L.slots, L.sim, n_sims=sims, seed=seed), L.season + 1)
             out['now']['tank'] = with_ktc(tk, L.name, me, first=L.season + 1)
+            if not tk:
+                # First Tuesday of a new window can precede its first Wednesday price file.
+                out['now']['pending_draft_prices'] = L.season + 1
         except Exception as e:
             out['now']['tank_error'] = f'{type(e).__name__}: {e}'
             traceback.print_exc()
@@ -172,6 +175,9 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         board = pd.read_csv(path) if os.path.exists(path) else None
         op = os.path.join(ROOT, 'data', f'prospect_model_{L.season + 1}.csv')
         own = pd.read_csv(op) if os.path.exists(op) else None           # your picks go down your own board
+        if (own is not None and 'price_unit' in own and own.price_unit.eq('payout37').all()
+                and bool(L.format.get('superflex')) == bool(L.format.get('tep'))):
+            out['board_unit'] = 'payout37'
         # who is likely there at each of your picks in the coming draft (maxpf/board.py)
         try:
             out['now']['board'] = at_my_picks(L, res.slot, board, own, me, seed=seed)
@@ -196,6 +202,9 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
             tk = sell_list(L, players, me, lambda q: ns.simulate_next(L, q, sims, seed=seed), L.season + 2,
                            waiver_ids={f'waiver.{me}.{p}' for p in ('QB', 'RB', 'WR', 'TE')})
             out['next']['tank'] = with_ktc(tk, L.name, me, first=L.season + 1)
+            if not tk:
+                # First Tuesday of a new window can precede its first Wednesday price file.
+                out['next']['pending_draft_prices'] = L.season + 1
         except Exception as e:
             out['next']['tank_error'] = f'{type(e).__name__}: {e}'
             traceback.print_exc()
@@ -301,6 +310,19 @@ def main():
     ap.add_argument('--mock'); ap.add_argument('--games-csv'); ap.add_argument('--usage-dir')
     a = ap.parse_args()
     cfg = json.load(open(a.config))
+    # Companion file keeps the existing hub workflow and its trigger path intact.
+    companion = os.path.join(os.path.dirname(a.config), "desk.json")
+    if os.path.isfile(companion):
+        with open(companion) as f:
+            cfg.update(dynasty_desk=True, leagues=json.load(f)["leagues"])
+    if cfg.get("dynasty_desk"):
+        from tools import desk
+        desk.validate_config(cfg)
+        # The Desk's approved IDs override username discovery. A renewed league
+        # can already exist in February and the old league still exists in fall.
+        # Require an explicit ID review at the opening-week switch.
+        fetch = (lambda: open(a.games_csv).read()) if a.games_csv else None
+        expected, _ = schedule.forecast_week(schedule.games(fetch))
     c = mock_client(a.mock) if a.mock else Sleeper()
     sims, seed = int(cfg.get('sims', 4000)), int(cfg.get('seed', 1))
     user_id = None
@@ -326,6 +348,8 @@ def main():
     prev = json.load(open(p_latest)) if os.path.exists(p_latest) else {'leagues': []}
     prev_by_id = {d['id']: d for d in prev.get('leagues', [])}
     hist = json.load(open(p_hist)) if os.path.exists(p_hist) else {}
+    if cfg.get("dynasty_desk"):
+        hist = {k: v for k, v in hist.items() if k in desk.LEAGUES}
     at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     out, failures = [], 0
     for lid in leagues:
@@ -348,8 +372,13 @@ def main():
             d['error'] = f'{type(e).__name__}: {e}'
             d['error_at'] = at
         out.append(d)
-    json.dump({'generated': at, 'username': cfg.get('username'), 'leagues': out}, open(p_latest, 'w'), separators=(',', ':'))
-    json.dump(hist, open(p_hist, 'w'), separators=(',', ':'))
+    data = {"generated": at, "username": cfg.get("username"), "leagues": out}
+    if cfg.get("dynasty_desk"):
+        desk.check_season(data, expected)
+        desk.public_run(data, hist, a.out)
+    else:
+        json.dump(data, open(p_latest, 'w'), separators=(',', ':'))
+        json.dump(hist, open(p_hist, 'w'), separators=(',', ':'))
     print(f'wrote {p_latest} and {p_hist}; {len(out) - failures} of {len(out)} leagues updated')
     if failures == len(out):
         sys.exit(1)

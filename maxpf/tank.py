@@ -7,12 +7,13 @@ in as usual), on the same random draws as the roster as it stands, so the two ru
 
 - MaxPF, and the points the lineups he'd really start score (points for): a player who rarely starts can still post
   the bench weeks MaxPF counts, so selling him lowers MaxPF while the real lineup barely changes;
-- the slots of the draft and with them what the picks the manager owns in it are worth, in the title odds KTC Redux
-  gives each spot (fit/ktc/current/pick_values.json: a pick's seasons inside 2027-31, each after 2027 counting 8% less,
+- the slots of the draft and with them what the picks the manager owns in it are worth, in the value points KTC Redux
+  gives each spot (fit/ktc/current/pick_values.json: a pick's seasons inside the next five seasons, discounted annually at 8%,
   as on that page), whichever team they came from;
 - his team's chance of winning the title that season, from the same simulated seasons.
 
-Net = pick value gained - title odds lost that season. It prices only the season he'd miss: selling him for a return
+Net = pick value gained - title odds lost that season. One percentage point of first prize equals $37.
+Only pick gains include ancillary prizes. The lost side remains a title-only cost. It prices only the season he'd miss: selling him for a return
 worth his later seasons (KTC Redux's trade box checks that) keeps the rest even. It assumes whatever comes back doesn't
 score that season, as with picks and prospects.
 
@@ -35,7 +36,7 @@ PICK_VALUES = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir
 
 
 def spot_values(path, fmt, season, *, first=None):
-    """Title odds of each spot (round-major, 1.01 first) in `season`'s rookie draft as KTC Redux values them: the spot's
+    """Value points of each spot (round-major, 1.01 first) in `season`'s rookie draft as KTC Redux values them: the spot's
     seasons inside the five-year window, discounted from its first year. None if the file or that draft isn't there."""
     if not path or not os.path.exists(path):
         return None
@@ -59,7 +60,7 @@ def _valued_rounds(L, vals):
 
 
 def owned_value(L, slot, me, season, vals):
-    """(n_sims,) title odds of the picks `me` owns in `season`'s draft, at the slots their original teams drew."""
+    """(n_sims,) value points of the picks `me` owns in `season`'s draft, at the slots their original teams drew."""
     T = len(L.teams)
     snake = getattr(L, 'draft_type', 'linear') == 'snake'
     v = np.zeros(slot.shape[0])
@@ -107,7 +108,7 @@ def _diff(m, m0):
 def sell_list(L, players, me, run, season, pick_values=PICK_VALUES, ladder=24, waiver_ids=()):
     """The sell list and the ladder for team `me`. run(players) -> sim.Result for the season (the same seed every call);
     season: the draft whose picks it moves. waiver_ids: the team's waiver-floor players (next season), tried as one more
-    lever: not making those pickups. Title odds and pick value in percentage points of a title."""
+    lever: not making those pickups. One pick point and one percentage point of first prize both represent $37."""
     if me is None:
         return {}
     vals = spot_values(pick_values, L.format, season, first=L.season + 1)

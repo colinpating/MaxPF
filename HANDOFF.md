@@ -1,18 +1,26 @@
 # MaxPF handoff
 
+[Mover check](fit/blend/MOVERS.md) on the same branch. Leave the first-round protection out. The only two zero-game first-round QB examples with complete outcomes in the prospect history are Mahomes and Jordan Love. Flag Simpson and Jeremiyah Love as particularly uncertain. Recheck the 2024 sitters after 2029.
+
+[December 19 · prospect update](fit/blend/README.md). Local review on `codex/prospect-blend`. The December 19 hybrid is merged. The refresh now needs the four recent classes matched to NFL IDs from the downloaded player file. Use the current `career-adjacent-2025` prospect exports. Keep `fit/blend/frozen.json` with the code. Recheck the TE 4–8 and RB 17+ groups on new classes. The January scoring inputs stay separate.
+
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Staged on `codex/longrun-final` against the December 18 Week 14 data. Use the matching `career-adjacent-2025` exports and identical inference module in both projects. See [age support](fit/longrun/multipliers.csv) and [the paired copy procedure](fit/ktc/README.md#dynasty-desk-reports). Revisit 1QB middle prices and the individual age limit with new classes. The saved simulation is unchanged.
+
+## December 19 · payout prices on Dynasty Desk
+
+Review [the crossover audit](fit/money/audit.md) and [Week 14 impact](fit/money/README.md). Use the money model as staged, without an extra QB or WR adjustment. The older December 16 simulation comparison has been superseded by the matching December 18 snapshot from master c8485b1.
+
+Local only. Land the private prospect source before MaxPF and the hub last. Follow [the paired copy procedure](fit/ktc/README.md#dynasty-desk-reports) on any newer snapshot. The saved run keeps its original draft units. No simulation rerun, lock change or January 6 scoring change. Coordinate the rollover draft separately before merging its generated files.
+
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 
 Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for open research, release order and the next test. The entries below preserve engine checks.
 
-## Season rollover · ready for review · December 18, 2026
+## Season rollover · December 19, 2026
 
-Local `codex/season-rollover` includes master through #31 (`74e46f5`). [Rules, reproduction and results](fit/ktc/ROLLOVER.md). Keep the live outputs. On January 6 use the **December 17 sealed forecasts** in their original scoring chat, before the low-value adjustment. Never reconstruct them from `current/`. Go live only after that score and Colin’s explicit yes.
+Draft [#27](https://github.com/colinpating/MaxPF/pull/27) integrates master through #36. See [the release checks](fit/ktc/ROLLOVER.md). The untouched December 17 forecasts are the January 6 score input. Wait for that scoring and Colin’s approval. Land the engine before hub #17. No fixture or new scheduled job belongs in the release.
 
-The final NFL week admits the completed fantasy season to training. January 10 is the scheduled final day, so January 13 is the first possible Wednesday refit. Keep pricing 2027–31 until eight Week 1 games are final in 2027. Check both leagues, dates, drafts, prospect classes and the summary before publishing. The scheduled task still stops January 20. Confirm restart timing separately. Automatic discovery follows the completed Sleeper league until Week 1, so check roster provenance before using it for offseason decisions.
-
-All 12 outputs matched master for the actual Week 14 and simulated Weeks 15–17. In both leagues the completion fixture added only 2026 labels to the veteran panel. The opener switched years, discounts, drafts, classes and tank joins. The previous 13-file test included the obsolete KTC TE+ table. See the rerun linked above. No future live data or external scorer was available.
-
-Land MaxPF before the companion hub tank label (`codex/season-rollover`, `6515b50`). The current Redux HTML matches the hub. Copy the verified new build when published and use `tools/refresh_tank_values.py` only on a matching snapshot. A missing tank simulation needs a new MaxPF run with aligned draft prices. Keep all fixtures outside git.
+After every regular game has a result, train through 2026 using Week 17 as the fantasy cut. January 13 is the first expected Wednesday for this. The 2027–31 window remains until eight Week 1 finals in 2027. Review renewed Sleeper IDs in the Desk allowlists, actual draft slots, next board and task schedule before the September switch. Repeat the Tuesday run after the first Wednesday prices if tank results are pending. The separately staged first-year checkpoints do not affect the December build.
 
 ## Super Dynasty scoring · December 18, 2026
 

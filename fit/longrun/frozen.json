@@ -1,0 +1,31 @@
+{
+  "original": [
+    1,
+    50,
+    "none",
+    0
+  ],
+  "smooth": [
+    1,
+    50,
+    "peak",
+    0.05
+  ],
+  "hybrid": [
+    "direct",
+    "annual",
+    "relative",
+    0.75
+  ],
+  "chain": [
+    "direct",
+    "annual",
+    "relative",
+    0.75
+  ],
+  "survival": [
+    0.4,
+    0.0,
+    false
+  ]
+}

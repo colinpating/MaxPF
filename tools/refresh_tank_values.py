@@ -25,11 +25,12 @@ def refresh(snapshot, path=KTC_REDUX):
                 or source.get('season', first - 1) != first - 1
                 or ('season' in league and g['years'] != list(range(first, first + 5)))):
             raise ValueError("MaxPF and Redux cover different seasons")
+        end = league.get('reg_end', max(league['last_scored'], source['week']))
         week = league['last_scored']
         if source.get('complete'):
             week = min(counted_week(first - 1), week)
         if (league.get('error') or league['next'].get('error') or league['updated'] != snapshot['generated']
-                or week != source['week'] or g['teams'] != league['teams']
+                or min(week, end) != min(source['week'], end) or g['teams'] != league['teams']
                 or g['me'] != league['me']):
             raise ValueError("League data stale or teams changed")
         # The date alone cannot distinguish two simulations on the same day.

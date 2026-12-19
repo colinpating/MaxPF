@@ -48,7 +48,7 @@ def replay(base, schedule, titles, lines):
     assert (before.t + before.h)[before.games.notna()].max() == base - 1
     assert (after.t + after.h)[after.games.notna()].max() == base
     for league, title in titles.items():
-        # Identical, dated title mapping for the matched comparison, as in the original replay.
+        # Identical, dated payout mapping for the matched comparison, as in the original replay.
         slope = model.rate(whole, league, base=base)
         disc = model.discounts(before, league, slope, base=base)
         p = model.project(before, league, base)
@@ -85,7 +85,7 @@ def main():
     lines = lines[lines.week <= 17]
     print('RMSE (bias) in study Week 14, matched refit, page Week 14, page refit order')
     title = {
-        lg: pd.read_csv(Path(model.K) / f'replay_title_odds_{lg}.csv').set_index(['pid', 'season']).d_title * 100
+        lg: model.replay_points(lg)
         for lg in model.RULE
     }
     for bases in [range(2021, 2025), range(2016, 2021)]:

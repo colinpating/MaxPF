@@ -243,7 +243,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>KTC Redux</h1>
+      <a class="link" id="desk">← Dynasty Desk</a><h1>KTC Redux</h1>
       <p class="lede">Build a trade with players and picks. The net shows the change in lineup value over @@window, with later seasons discounted at 8% a year. Compare teams and simulated title chances below.</p>
       <p class="jump"><a class="link" href="#winCard">Lineup strength &amp; title chances ↓</a> · <button type="button" class="link" id="toChart">KTC vs. value ↓</button></p>
     </div>
@@ -321,7 +321,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <p class="win-v" id="winV"></p>
   <div id="baseline"></div>
   <p class="ch-n" id="oddsNote"></p>
-  <p class="ch-n"><a href="../maxpf/">See the full MaxPF simulation →</a></p>
+  <p class="ch-n"><a id="full-season" href="../maxpf/">See the full MaxPF simulation →</a></p>
   <div id="impact" aria-live="polite"></div>
   <details id="paired" hidden>
     <summary>Experimental trade simulation</summary>
@@ -387,7 +387,7 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
   <div class="cols">
     <div>
       <h3>How to read the numbers</h3>
-      <p>Value points measure projected contributions above replacement. Historical replays estimate how individual players helped teams win titles. Those contributions overlap when combined. A lineup score of 20 does not mean a 20% title chance. We discount future value by dividing by 1.08 for each year after @@first.</p>
+      <p>We start with five seasons of extra payouts to an average team, in $37 units. From the fifth season we estimate years six to ten one year at a time. We account for age, position, production and the chance of leaving the league. We match the overall share earned later to completed careers, keep prices on the original league scale and apply three quarters of the adjustment. Holding the forecast fixed, the age adjustment can lower the price by at most 5% per year. The annual bars show shares of that career price. Replays award $3,700 for first, $1,250 for second, $500 for third and $40 for each regular-season weekly high score. Player contributions overlap, so a lineup total cannot predict your winnings. We discount future value by dividing by 1.08 for each year after @@first.</p>
       <p>The lineup index divides a team’s value points by that season’s league average and multiplies by 100. A positive trade net means a higher lineup score. MaxPF separately simulates games and playoffs to estimate championship probabilities.</p>
       <p>We fill the starting slots each season, prioritizing a second starting quarterback in superflex, then count a quarter of each of the four best reserves. Picks can fill flex slots. A two-for-one trade may promote a reserve, so the lineup change can differ from the sum of the pieces. KTC’s calculator adjusts packages separately.</p>
       <h3>Trade finder</h3>
@@ -401,22 +401,22 @@ tr.on.get .add button{background:var(--pylon);color:#141414;border-color:var(--p
       <h3>How it's built</h3>
       <p>Since December 17, 2026, quarterbacks, backs, receivers and tight ends are all projected by one method, fitted separately on each position's own players. So every position ages its own way: quarterbacks hold their value longest and backs lose it fastest.</p>
       <p>Each player starts from his points a game over his last three seasons (the latest counted most), @@basis. A short run counts for less: his points a game are pulled toward the position's typical level by four games' weight, so a back's or receiver's 14.9 a game over six games counts as about 11. The method also looks at this season against last, games played, NFL experience, draft pick, catches and age.</p>
-      <p>For each season ahead it estimates four things: whether he plays at all, how many games, how much of that comes in a season above replacement, and by how much. Multiplied together, they give his points above replacement. Getting older can only lower an estimate. The decline can steepen at 24, 27, 30, 33 and 36 at every position, and past players at each position decide by how much. Production beyond a star level adds nothing further, because almost no one in the history has been there.</p>
-      <p>@@training Forecasts rebuilt from 2021–24, each fitted only on earlier seasons and scored on every season played since, missed by about 6% less than the page's earlier method in both leagues, and less in each of the four years. Receivers improved only slightly.</p>
+      <p>For each season ahead it estimates four things: whether he plays at all, how many games, how much of that comes in a season above replacement, and by how much. Multiplied together, they give his points above replacement. Age can only lower the underlying production forecast. The decline can steepen at 24, 27, 30, 33 and 36 at every position, and past players at each position decide by how much. Production beyond a star level adds nothing further, because almost no one in the history has been there.</p>
+      <p>@@training We checked the underlying forecasts on 2016–24 and the career adjustment on older groups with ten completed seasons.</p>
       <p>Super Dynasty awards 1.00 point per tight end catch in every projected season. Other catches and all Die Nasty catches earn 0.50. Replacement levels are in points per game.</p>
-      <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td>@@sfBars</tr><tr><td>Die Nasty</td><td>17.7</td><td>8.5</td><td>9.1</td><td>7.5</td></tr></tbody></table>
-      <p>Replays of the league formats from 2015–25 turn those points into value points: 6.07 per 100 in Super Dynasty and 7.3 in Die Nasty.</p>
-      <p>Seasons worth less than 2 value points then take a discount where past forecasts of them ran high. The rule is the same at every position and only applies where the evidence is strong@@positions. It's learned again at each refresh.</p>
+      <table class="lv"><thead><tr><th></th><th>QB</th><th>RB</th><th>WR</th><th>TE</th></tr></thead><tbody><tr><td>Super Dynasty</td><td>15.3</td><td>8.4</td><td>9.1</td><td>8.2</td></tr><tr><td>Die Nasty</td><td>17.6</td><td>9.1</td><td>9.9</td><td>7.5</td></tr></tbody></table>
+      <p>Replays of the league formats from 2015–25 turn those points into value points: 7.64 per 100 in Super Dynasty and 8.65 in Die Nasty.</p>
+      <p>For seasons below 2 value points, forecasts adjust for past misses by position. This lowers both leagues’ receiver values and raises low quarterback values in Die Nasty. The adjustment is learned again at each refresh.</p>
     </div>
     <div>
       <h3>Read with care</h3>
       <ul>
         <li>The method knows production, age, experience, games, catches and draft pick. It knows nothing about usage, team or coaching changes, or injuries beyond games missed.</li>
-        <li>Cheap receivers are long shots. Among 2021–24 forecasts of receivers worth 0.25 to 1 value point a season, about three in four went on to return 0.25 or less in total, and the method can't tell which ones will hit. Even after the discount they ran somewhat high. Third-round rookies were the exception, on a small sample.</li>
+        <li>Close trades between rookie receivers and second-tier superflex quarterbacks have been especially difficult. Check how each fits your lineup before trading.</li>
         <li>It barely lowers a quarterback's scoring with age, because mostly good ones keep playing into their 30s. Read older quarterbacks with extra care.</li>
         <li>It was chosen after looking at past seasons. @@lock</li>
-        <li>The prospect model now estimates points above the same replacement levels as veterans for each of five career years. Rookie forecasts have their own rates from the replays, 6.81 and 8.21 value points per 100 in Super Dynasty and Die Nasty before the small-season discount. The same prices guide the MaxPF manager’s rookie draft. Seven historical draft classes leave the change in accuracy uncertain.</li>
-        <li>Rookies of the @@previous and @@season classes with fewer than 4 NFL games use the remaining seasons of their prospect forecast, with historical position shares for years six and seven. From 4 games on, NFL play drives the estimate. Older players with fewer than 4 games have no estimate.</li>
+        <li>The prospect model now estimates points above the same replacement levels as veterans for each of five career years. Rookie forecasts have their own rates from the replays, 8.85 and 10.32 value points per 100 in Super Dynasty and Die Nasty before the small-season adjustment. The same prices guide the MaxPF manager’s rookie draft. The career adjustment reduced average rookie underpricing. With only five complete draft classes, we cannot tell whether it improved individual rookie forecasts.</li>
+        <li>During a drafted player’s first four NFL seasons, the model updates his draft forecast as weeks and games accumulate. The draft weight falls at a different rate for each position. Even a season without a game counts as evidence. Each future season uses its own draft and NFL estimates, with historical position shares for career years six and seven. Beyond that only the NFL estimate is available. Players without a draft forecast need four games across this season and last.</li>
         <li>@@draftNote</li>
         <li>KTC is KTC's crowdsourced dynasty value from its full lists of <span id="kAsof">@@kAsof</span>: standard superflex for Super Dynasty, 1QB for Die Nasty, players down to a value of about 450 in superflex and 200 in 1QB, and every pick tier for @@pickRange. A page fetch of KTC's site shows only its top 50, so the lists come from a public scrape of all its pages, the values KTC's own. Picks are named KTC's way, by the expected spot in the round: Early 1–4, Mid 5–8, Late 9–12. Tight ends use the unadjusted KTC list for each format.</li>
         <li>vs KTC: KTC's value minus what KTC pays on average for his projected value, the orange curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over @@recent (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his projected value. On average KTC prices receivers above the curve in both leagues, and tight ends below it.</li>
@@ -451,44 +451,7 @@ for (const L of D.leagues) {
 // best piece in the trade; the gap between the two sides' scores is turned back into "a player worth X", which goes
 // to the side getting more. one / two: KTC values of what each side gets; top: KTC's #1 value. KTC calls a trade
 // even when the adjusted totals are within 5% of each other.
-const ktcNear = (x, y) => { x = Math.max(0, x); y = Math.max(0, y); return !(Math.round(10 * Math.min(100, Math.abs(x - y) / (x + y) * 100)) / 10 > 5); };
-function ktcCalc(one, two, top) {
-  const T1 = one.reduce((a, b) => a + b, 0), T2 = two.reduce((a, b) => a + b, 0);
-  let a1 = 0, a2 = 0;
-  if (one.length && two.length) {
-    const t = top + 100, r = Math.max(...one, ...two);
-    const pv = p => (0.1 * Math.pow(p / t, 1.4) + 0.7 * Math.pow(p / (1.05 * r), 1.25) + 0.2) * p;
-    const inv = s => {
-      let x = 5 * s;
-      for (let i = 0; i < 50; i++) {
-        const d = 0.24 * Math.pow(x / t, 1.4) + 1.575 * Math.pow(x / (1.05 * r), 1.25) + 0.2, n = x - (pv(x) - s) / d;
-        if (Math.abs(n - x) < 1e-8) return Math.round(n);
-        x = n;
-      }
-      return Math.round(x);
-    };
-    const e = one.reduce((a, p) => a + pv(p), 0), f = two.reduce((a, p) => a + pv(p), 0), c = Math.floor(Math.abs(e - f));
-    const toHigher = () => {
-      if (e > f) { const b = T2 + inv(c) - T1; if (b > 0) a1 = b; else a2 = -b; }
-      else if (f > e) { const b = T1 + inv(c) - T2; if (b > 0) a2 = b; else a1 = -b; }
-    };
-    if (ktcNear(T1, T2) && ktcNear(e, f)) toHigher();
-    else if (e / T1 > f / T2 ? e > f : f > e) toHigher();
-    else {
-      const g = T1 < T2 ? 1 : T2 < T1 ? 2 : -1, w = inv(Math.abs(e - f));
-      if (w > 0 && g > 0) {
-        if (e / T1 > f / T2) {
-          if (g === 2) a2 = w - (T1 - T2);
-          else { const T = w - (T2 - T1); if (T > 0) { if (T <= 1e4) a2 = T; } else a1 = -T; }
-        } else {
-          if (g === 1) a1 = w - (T2 - T1);
-          else { const T = w - (T1 - T2); if (T > 0) { if (T <= 1e4) a1 = T; } else a2 = -T; }
-        }
-      }
-    }
-  }
-  return {t1: Math.max(0, T1 + a1), t2: Math.max(0, T2 + a2), a1, a2};
-}
+/*LINEUP*/
 const EX = {sf: ['Ashton Jeanty|RB', 'Chris Olave|WR', 'Puka Nacua|WR'], '1qb': ['Tetairoa McMillan|WR', 'Cam Skattebo|RB', "Ja'Marr Chase|WR"]};
 const STORE = 'tradecheck.v1';
 let S = null, panelSeen = true;
@@ -531,27 +494,9 @@ function bar(el, lab, T, mx, side) {
 // had been losing the spot to a back or a pick (Colin's lineup: picks took it every season). On MaxPF's superflex
 // replays the rule tracks teams' value points as well as before (fit/ktc/sflex_test.py: rank correlation 0.6454 v
 // 0.6452, 8% of teams scored differently).
-const BENCH_SHARE = 0.25, BENCH_N = 4, SF_START = 0.1;
-function fillSuper(fill, used, v, n) {
-  const n0 = used.size;
-  fill(p => p.p === 'QB' && v(p) >= SF_START, n);
-  fill(() => true, n - (used.size - n0));
-}
-function teamValue(L, roster, h) {
-  const lu = L.lineup, v = p => (p.t ? p.t[h] : 0);
-  const pool = roster.slice().sort((a, b) => v(b) - v(a)), used = new Set();
-  let start = 0;
-  const fill = (ok, n) => { for (const p of pool) { if (n <= 0) return; if (!used.has(p) && ok(p)) { used.add(p); start += v(p); n--; } } };
-  fill(p => p.p === 'QB', lu.QB); fill(p => p.p === 'RB', lu.RB); fill(p => p.p === 'WR', lu.WR); fill(p => p.p === 'TE', lu.TE);
-  fill(p => p.p === 'RB' || p.p === 'WR' || p.p === 'TE' || p.p === 'PICK', lu.FLEX);
-  fillSuper(fill, used, v, lu.SFLEX);
-  let bench = 0, k = 0;
-  for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
-  return start + BENCH_SHARE * bench;
-}
 // The contender edge (MaxPF fit/contender.py): in the replays the same points added more value points to a team that
 // started the season among the strongest (L.contend, by preseason rank). Applied to @@first at each team's projected rank.
-function ranks@@first(L) {
+function ranks2027(L) {
   const v = L.teams.map((_, t) => teamValue(L, L.players.filter(p => own(L, p) === t), 0)), r = [];
   v.map((x, t) => [x, t]).sort((a, b) => b[0] - a[0]).forEach(([, t], i) => { r[t] = i + 1; });
   return r;
@@ -593,7 +538,7 @@ function renderTrade(L) {
   $('nt').textContent = dP ? `${L.teams[partners[0]]}'s lineup: ${sg(dP.reduce((a, b) => a + b, 0))}` : '';
   let ctd = '';
   if (L.contend && (X.give.length || X.get.length)) {
-    const r = ranks@@first(L)[me], m = L.contend[r - 1], d = Math.round((m - 1) * 100);
+    const r = ranks2027(L)[me], m = L.contend[r - 1], d = Math.round((m - 1) * 100);
     ctd = Math.abs(d) < 3 ? 'The @@first contender adjustment is negligible.' :
       `Weighting @@first for a team ranked ${ordn(r)} gives ${sg(lnet+(m-1)*dMe[0])} total value points.`;
 
@@ -978,53 +923,35 @@ async function importResult(e) {
   }
 }
 
-// Needs (Dec 12, 2026; Colin: "what needs are and how team could be improved"): for the team you trade as, each
-// position's rank in the league (the lineup value points its players supply, flex spots included), and what adding a
-// typical starter there would add to its lineup each season (the median starter at that position's own slots across the
-// league, put through teamValue, so a hole shows up wherever the lineup would use him). Depth you could trade from:
-// players whose own values are well above what the lineup loses without them.
-const NEED_POS = ['QB', 'RB', 'WR', 'TE'];
+// Shared with the Desk. Rank remains position-wide, while upgrades are by role.
 function renderNeeds(L) {
-  const t = S.as[L.key], H = L.years.length, T = L.teams.length, lu = L.lineup;
+  const t = S.as[L.key], H = L.years.length, T = L.teams.length;
   const R = L.teams.map((_, i) => L.players.filter(p => p.o === i));
   const v = (p, h) => (p.t ? p.t[h] || 0 : 0);
-  // the median starter at each position's own slots, each season
-  const typ = {};
-  for (const pos of NEED_POS) typ[pos] = L.years.map((_, h) => {
-    const xs = [];
-    for (const r of R) xs.push(...r.filter(p => p.p === pos).map(p => v(p, h)).sort((a, b) => b - a).slice(0, lu[pos]));
-    xs.sort((a, b) => a - b);
-    const k = xs.length >> 1;
-    return xs.length ? (xs.length % 2 ? xs[k] : (xs[k - 1] + xs[k]) / 2) : 0;
-  });
+  const fmt = n => (Math.round((n + 1e-9) * 100) / 100).toFixed(2);
   const base = L.years.map((_, h) => teamValue(L, R[t], h));
   const parts = R.map(r => L.years.map((_, h) => teamParts(L, r, p => v(p, h))));
-  const rows = NEED_POS.map(pos => {
-    const x = {p: pos, n: 'typical ' + pos, t: typ[pos]};
-    const add = L.years.map((_, h) => teamValue(L, R[t].concat([x]), h) - base[h]);
+  const rows = upgradeRoles(L,R,t,L.years).map(({role,pos,delta:add}) => {
     const rank = L.years.map((_, h) => 1 + parts.filter((P, i) => i !== t && P[h][pos] > parts[t][h][pos]).length);
-    return {pos, add, add5: add.reduce((a, b) => a + b, 0), rank};
-  }).sort((a, b) => b.add5 - a.add5);
+    return {role,pos,add,add5:add.reduce((a,b)=>a+b,0),rank};
+  }).sort((a,b)=>b.add5-a.add5);
   $('needS').textContent = `${L.teams[t]}${t === L.me ? ' (you)' : ''} · ${L.name} · by position`;
-  const need = rows[0], strong = rows.slice().sort((a, b) => a.rank[0] - b.rank[0])[0];
-  let txt = `<b>Biggest need: ${need.pos}</b>, ${ordn(need.rank[0])} in the league in ${L.years[0]}: a typical starting ${need.pos} would add ${f1(need.add[0])} to ${t === L.me ? 'your' : 'its'} ${L.years[0]} lineup and ${f1(need.add5)} over ${L.years[0]}–${String(L.years[H - 1]).slice(2)}.`;
-  if (rows[1] && rows[1].add5 > 0.6 * need.add5) txt += ` Next: ${rows[1].pos} (${f1(rows[1].add5)}).`;
-  if (strong && strong.pos !== need.pos && strong.rank[0] <= 3) txt += ` Strength: ${strong.pos}, ${ordn(strong.rank[0])} in ${L.years[0]}, where a typical starter would add only ${f1(strong.add5)} over ${L.years[0]}–${String(L.years[H - 1]).slice(2)}.`;
-  $('needV').innerHTML = txt;
-  $('needT').innerHTML = `<thead><tr><th class="pl">Position</th>${L.years.map(y => `<th>Rank ${y}</th>`).join('')}<th>A typical starter adds, ${L.years[0]}</th><th>${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th></th></tr></thead><tbody>`
-    + rows.map((r, i) => `<tr class="${i === 0 ? 'me' : ''}"><td class="pl">${r.pos}</td>${r.rank.map((k, h) => `<td>${ordn(k)}<small>${f1(parts[t][h][r.pos])}</small></td>`).join('')}<td>${sg(r.add[0])}</td><td><b>${sg(r.add5)}</b></td>`
+  const need = rows[0];
+  $('needV').innerHTML = `<b>Biggest upgrade · ${need.role}</b> adds ${fmt(need.add[0])} lineup points in ${L.years[0]} and ${fmt(need.add5)} over ${H} years before trade costs.`;
+  $('needT').innerHTML = `<thead><tr><th class="pl">Role</th>${L.years.map(y => `<th>Rank ${y}</th>`).join('')}<th>A typical starter adds, ${L.years[0]}</th><th>${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th></th></tr></thead><tbody>`
+    + rows.map((r, i) => `<tr class="${i === 0 ? 'me' : ''}"><td class="pl">${r.role}</td>${r.rank.map((k, h) => `<td>${ordn(k)}<small>${f1(parts[t][h][r.pos])}</small></td>`).join('')}<td>${fmt(r.add[0])}</td><td><b>${fmt(r.add5)}</b></td>`
       + `<td>${L.curve ? `<button type="button" data-need="${r.pos}">Find ${r.pos} deals</button>` : ''}</td></tr>`).join('') + '</tbody>';
   // depth: what the lineup loses without each player, against his own value points
-  const sur = R[t].filter(p => p.p !== 'PICK' && p.t5 != null && p.t5 >= 1).map(p => {
+  const sur = R[t].filter(p => p.p !== 'PICK' && p.t && p.k > 0 && Number.isFinite(p.gap) && p.t.reduce((a,b)=>a+b,0) >= 1).map(p => {
     const without = R[t].filter(q => q !== p);
     const loss = L.years.reduce((a, _, h) => a + base[h] - teamValue(L, without, h), 0);
-    return {p, loss, spare: p.t5 - loss};
-  }).filter(z => z.loss <= 0.6 * z.p.t5).sort((a, b) => b.spare - a.spare).slice(0, 6);
+    return {p, loss, value: p.t.reduce((a,b)=>a+b,0)};
+  }).filter(z => z.loss <= 0.6 * z.value).sort((a,b)=>b.value-a.value).slice(0, 5);
   const kc = !!L.curve;
   $('surT').innerHTML = sur.length ? `<thead><tr><th class="pl">Player</th><th>Pos</th><th>Value points, ${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th>Your lineup loses</th>${kc ? `<th>${esc(L.ktc)}</th><th>vs KTC</th>` : ''}</tr></thead><tbody>`
-    + sur.map(z => `<tr data-id="${esc(z.p.id)}"><td class="pl"><b>${esc(z.p.n)}</b></td><td>${esc(z.p.p)}</td><td>${f1(z.p.t5)}</td><td>${f1(z.loss)}</td>${kc ? `<td>${kf(z.p.k)}</td><td>${ks(z.p.gap)}</td>` : ''}</tr>`).join('') + '</tbody>'
+    + sur.map(z => `<tr data-id="${esc(z.p.id)}"><td class="pl"><b>${esc(z.p.n)}</b></td><td>${esc(z.p.p)}</td><td>${f1(z.p.t5)}</td><td>${fmt(z.loss)}</td>${kc ? `<td>${kf(z.p.k)}</td><td>${ks(z.p.gap)}</td>` : ''}</tr>`).join('') + '</tbody>'
     : '<tbody><tr><td class="pl dim">No player is worth much more than he adds to this lineup.</td></tr></tbody>';
-  $('needN').textContent = `Rank: where the value points ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. A typical starter is the median starter at that position's own lineup spots across the league that season; adding one is put through the lineup like a trade, so a hole shows wherever he would play. Depth: players whose own values are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
+  $('needN').textContent = `Rank: where the value points ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. Ranks cover the whole position. Upgrades use the league median for each roster spot. WR2 means each team’s second-best receiver. Depth: players whose own values are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
 }
 
 // @@first or @@second picks (Dec 12, 2026; Colin: yes to a @@first-vs-@@second comparison that corrects for @@first picks being valued
@@ -1244,7 +1171,7 @@ function renderTable(L) {
     const on = inT.has(p.id), side = own(L, p) === me ? 'give' : 'get';
     const pick = p.p === 'PICK';
     const sub = pick ? `projected pick ${p.x}${p.lo !== p.hi ? ` (${p.lo} to ${p.hi})` : ''}`
-      : [p.nfl, p.age != null ? p.age.toFixed(1) : null, p.g ? p.g + ' games' : null, p.src === 'prospect' ? 'valued from the prospect model' : null,
+      : [p.nfl, p.age != null ? p.age.toFixed(1) : null, (p.src === 'blend' ? p.career + ' career games' : p.g ? p.g + ' games' : null), p.src === 'blend' ? (100 * p.weight).toFixed(1) + '% draft weight where available' : null,
          p.t5 == null ? (p.f === 'few' ? 'too few to value' : 'no NFL games yet') : null].filter(Boolean).join(', ');
     const v5 = f1(p.t5);
     const team = esc(L.teams[p.o]) + (p.o === L.me ? ' (you)' : '');
@@ -1260,6 +1187,8 @@ function renderTable(L) {
 
 function render() {
   const L = LG[S.lg];
+  $('desk').href = '../dynasty/#/' + S.lg + '/trades';
+  $('full-season').href = '../maxpf/?league=' + S.lg;
   $('lgs').innerHTML = KEYS.map(k => `<button type="button" data-lg="${k}" aria-pressed="${k === S.lg}">${esc(LG[k].name)}</button>`).join('');
   $('as').innerHTML = L.teams.map((t, i) => `<option value="${i}"${i === S.as[S.lg] ? ' selected' : ''}>${esc(t)}${i === L.me ? ' (you)' : ''}</option>`).join('');
   renderTrade(L); renderList(L); renderWindow(L); renderNeeds(L); renderPicks(L); renderTeams(L); renderFinder(L); saveLocal();
@@ -1336,6 +1265,8 @@ function start(saved) {
   const s = saved && saved.trade ? saved : (loadLocal() || {});
   S = {lg: LG[s.lg] ? s.lg : KEYS[0], team: 'all', pos: 'All', q: '', sort: 't5', dir: -1, as: {}, trade: {}, example: {}, listAll: false, tvYr: typeof s.tvYr === 'string' ? s.tvYr : 'all',
        over: {}, loaded: {}, rtAll: false, tfTeam: 'all', tfShape: 'all', tfBoth: true, tfN: TF_STEP, tfPos: 'all'};
+  const requested = new URLSearchParams(location.search).get('league');
+  if (KEYS.includes(requested)) S.lg = requested;
   if (['t5', 't1', 'k', 'gap', 'n'].includes(s.sort)) { S.sort = s.sort; S.dir = s.dir === 1 ? 1 : -1; }
   for (const k of KEYS) {
     const L = LG[k];

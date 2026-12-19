@@ -161,7 +161,7 @@ def test_page_uses_window_and_retains_historical_dates():
     for text in (
         "2028–32",
         "2028 or 2029",
-        "2026 and 2027 classes",
+        "first four NFL seasons",
         "December 17, 2026",
         "2027 Week 1",
         "1.00 point per tight end catch in every projected season",
@@ -246,9 +246,9 @@ def test_only_completed_outcomes_are_admitted(tmp_path, monkeypatch):
         method.panel(14, cur, base=2026, complete=True)
 
 
-def test_title_conversion_requires_actual_replay_years(tmp_path, monkeypatch):
-    pd.DataFrame([dict(pid="X", season=2025, d_title=0.1)]).to_csv(
-        tmp_path / "replay_title_odds_sf.csv", index=False
+def test_payout_conversion_requires_actual_replay_years(tmp_path, monkeypatch):
+    pd.DataFrame([dict(pid="X", season=2025, cash=370.)]).to_csv(
+        tmp_path / "replay_payout_sf.csv", index=False
     )
     monkeypatch.setattr(method, "K", str(tmp_path))
     whole = pd.DataFrame(
@@ -306,20 +306,103 @@ def test_opener_keeps_annual_forecasts_for_the_new_recent_classes(tmp_path, monk
     src.mkdir()
     prices = np.arange(1, 6)
     total = float(prices @ (1.08 ** -np.arange(5))) / 100
-    for pos in ("qb", "rb", "wr", "te"):
+    for slot, pos in enumerate(("qb", "rb", "wr", "te"), 1):
         rows = []
-        for year in range(2025, 2029):
-            r = dict(player=f"Test {year}", draft_class=year, pick=15, title_superflex=total,
+        for year in range(2024, 2029):
+            r = dict(player=f"Test {year}", draft_class=year, pick=slot, title_superflex=total,
                      title_tep_superflex=total, title_1qb=total)
             for fmt in ("sf", "1qb"):
                 r.update(zip(fields(fmt), prices.tolist()))
             rows.append(r)
-        (src / f"{pos}_players.json").write_text(json.dumps(dict(rows=rows)))
+        (src / f"{pos}_players.json").write_text(json.dumps(dict(rows=rows,price_basis="career-adjacent-2025",meta=[{"label":"Payout value"}])))
+    pd.DataFrame([dict(draft_year=y, draft_pick=i, gsis_id=f"test-{y}-{i}")
+                  for y in range(2024, 2028) for i in range(1, 5)]).to_parquet(tmp_path / "players.parquet")
     out = tmp_path / "recent.csv"
     script = Path(nflweek.__file__).with_name("prospect_recent.py")
     subprocess.run([sys.executable, str(script), str(tmp_path), str(out)], check=True)
     data = pd.read_csv(out)
-    assert data.draft_class.value_counts().to_dict() == {2026: 4, 2027: 4}
+    assert data.draft_class.value_counts().to_dict() == {year: 4 for year in range(2024, 2028)}
     for fmt in ("sf", "1qb"):
         for _, r in data.iterrows():
             assert future(r, fmt, 2028, [0] * 7) == 2029 - r.draft_class
+
+
+def test_pinned_desk_leagues_switch_on_nfl_time():
+    from tools.desk import check_season
+
+    old = dict(leagues=[dict(season=2026), dict(season=2026)])
+    new = dict(leagues=[dict(season=2027), dict(season=2027)])
+    for finals, valid, stale in [(7, old, new), (8, new, old)]:
+        base, _ = forecast_week(schedule(2026, 18, opening=finals))
+        check_season(valid, base)
+        with pytest.raises(ValueError, match="Review rollover"):
+            check_season(stale, base)
+
+
+def test_stale_spots_defer_the_opener_simulation(tmp_path):
+    from types import SimpleNamespace
+    from maxpf.tank import sell_list
+
+    path = tmp_path / "pick_values.json"
+    path.write_text(json.dumps({"sf": {"spots_2027": [[1]*5], "spots_2028": [[1]*5]}}))
+    league = SimpleNamespace(season=2027, format={"superflex": True})
+    for draft in (2028, 2029):
+        assert sell_list(league, [], 0, lambda _: pytest.fail("used stale prices"), draft, path) == {}
+
+
+def test_wednesday_copy_rejects_an_old_price_window(tmp_path, monkeypatch):
+    from tools import copy_redux
+
+    # In-memory report with matching dates and a stale year. No private inputs.
+    ids = list(copy_redux.LEAGUES)
+    source = tmp_path / "fit/ktc/current"
+    latest = tmp_path / "maxpf/data/latest.json"
+    (source / "desk").mkdir(parents=True)
+    latest.parent.mkdir(parents=True)
+    latest.write_text(json.dumps({"leagues": [{"id": i} for i in ids], "generated": "date"}))
+    page = dict(leagues=[dict(key=k, years=list(range(2028, 2033))) for k in copy_redux.LEAGUES.values()],
+                week=1, built="date", ktc_asof="date", asof="date")
+    (source / "roster_titles.json").write_text(json.dumps(page))
+    (source / "index.html").write_text('<script id="data">' + json.dumps(page) + '</script>')
+    for key in copy_redux.LEAGUES.values():
+        (source / "desk" / f"needs-{key}.json").write_text(json.dumps(
+            dict(years=list(range(2027, 2032)), week=1, run="date", league=key,
+                 market="date", built="date", rosters="date")
+        ))
+    monkeypatch.setattr(copy_redux, "ROOT", tmp_path)
+    monkeypatch.setattr(copy_redux, "refresh", lambda snapshot: snapshot)
+    with pytest.raises(ValueError, match="Refresh Redux"):
+        copy_redux.copy(tmp_path)
+    assert not (tmp_path / "ktc-redux").exists()
+
+
+@pytest.mark.parametrize("opening,base", [(7, 2026), (8, 2027)])
+def test_scheduled_download_refreshes_both_years(monkeypatch, tmp_path, opening, base):
+    from fit import download
+
+    recent = []
+    def local_get(url, name, fresh):
+        if name.endswith("sched.parquet"):
+            schedule(2026, 18, opening=opening).to_parquet(name)
+        if fresh and "stats_player_week_" in name:
+            recent.append(int(Path(name).stem.split("_")[-1]))
+
+    monkeypatch.setattr(download, "get", local_get)
+    monkeypatch.setattr(sys, "argv", ["download", str(tmp_path), "2024", "--scheduled", "--fresh"])
+    download.main()
+    assert recent == [base - 1, base]
+
+
+def test_desk_labels_missing_board_only_when_omitted(tmp_path):
+    from tools import desk
+
+    teams = ["cpdodger"] + [f"Test {i}" for i in range(1, 12)]
+    league = dict(season=2027, last_scored=1, sims=100, me=0, teams=teams,
+                  reg_end=14, fifth_winner_first=True, pick_owners=[],
+                  now={"mine": {"picks": []}}, updated="date")
+    leagues = [dict(league, id=lid, slots=["superflex"] if key == "sf" else [],
+                    next={"board": None if key == "sf" else "2028 consensus"})
+               for lid, key in desk.LEAGUES.items()]
+    desk.export(dict(generated="date", leagues=leagues), tmp_path)
+    assert json.loads((tmp_path / "desk-sf.json").read_text())["noRookieBoard"]
+    assert "noRookieBoard" not in json.loads((tmp_path / "desk-1qb.json").read_text())

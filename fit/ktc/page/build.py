@@ -15,8 +15,6 @@ class Page(Template):
 ORIGINAL = {
     'basis': 'with past forecasts cut at week <span class="wk">12</span> of their season, where 2026 is now',
     'training': 'It learns from 2010–24 forecasts and what players did in 2011–25: 1,986 players and about 13,700 player-seasons.',
-    'sfBars': '<td>13.4</td><td>7.8</td><td>8.3</td><td>7.7</td>',
-    'positions': ': currently receivers and tight ends',
     'lock': 'Forecasts locked on December 17, 2026, before the low-value discount was added, will be scored on the 2026 season through week 17 (14 weeks were already played) and on 2027.',
     'stats': 'through week <span class="wk">12</span>',
     'schedule': ', every Wednesday morning during the season',
@@ -61,7 +59,6 @@ def render(data):
                 else f"with each base season cut at Week {data['week']}"
             ),
             training=f'It learns from forecasts since 2010 and completed seasons through {through}.',
-            positions='',
             lock='The separate December 17, 2026 forecasts were locked before the low-value discount for scoring through Week 17 of 2026 and on 2027.',
             stats=f"through {season} Week {data['week']}"
             + (' (full fantasy season)' if data['complete'] else ''),
@@ -77,6 +74,8 @@ def render(data):
             draftJs="`${y0} picks use the same historical classes as ${y1}, with five seasons counted. `",
         )
     html = Page(Path(__file__).with_name('template.html').read_text()).substitute(text)
+    core = Path(__file__).with_name('lineup.cjs').read_text().split('// Node exports')[0]
+    html = html.replace('/*LINEUP*/', core)
     assert html.count('/*DATA*/') == 1
     blob = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     return html.replace('/*DATA*/', blob)

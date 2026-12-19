@@ -1,5 +1,15 @@
 # MaxPF project status
 
+[December 19 · mover check](fit/blend/MOVERS.md). Retain the staged prospect update. The QB protection test loses ten-year accuracy versus that blend. No additional page, board or hub changes.
+
+[December 19 · updating prospect prices](fit/blend/README.md). Local `codex/prospect-blend` follows the published one-year hybrid. Stage the continuous update on the Week 14 data. The original seven-class close decisions improve by $1.60 SF and $0.59 1QB, with the latter a tie. No change to the draft board or picks. Publish MaxPF before the paired hub snapshot. No lock or scoring changes.
+
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Local `codex/longrun-final` stages the hybrid with a 5% annual age limit. It improves pooled ten-season error and passes the calendar check. The 1QB middle tier still needs review. The earlier ratio proposal remains on `codex/longrun-money`. Publish the prospect source first, MaxPF second and the hub last. Locked forecasts and scoring stay separate.
+
+## December 19 · money-weighted prices with Dynasty Desk
+
+Local review on `codex/moneyweighted` includes master c8485b1. [Dollar checks](fit/money/README.md) support the cash scale on a tie. The [WR versus QB2 audit](fit/money/audit.md) found no repeatable improvement. Rebuilt the Week 14 page and Desk reports on the December 18 inputs. The saved 4,000-simulation run and historical scoring files stay unchanged. No push.
+
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 
 Checked December 18, 2026. **Week 14 is final. Annual rookie PAR is merged.** Next, test how well the multi-year simulator predicts historical playoff and championship rates. The KTC Redux release is merged.
@@ -20,7 +30,7 @@ Local `codex/best-k-of-n`. [Paired tests](fit/bestk/results.md) complete. The sh
 
 ## Season rollover · ready for review
 
-Local `codex/season-rollover` includes master through #31 (`74e46f5`). [Rollover results and release checks](fit/ktc/ROLLOVER.md). All 12 files matched master at Week 14 and simulated Weeks 15–17. The final NFL week admitted 2026 outcomes and held 2027–31. The opener advanced both leagues to 2028–32. Page-input RMSE improved in all four recent years with higher signed bias, mixed in 2016–20. The current page and data remain live. Release only after January 6 scoring from the December 17 lock and Colin’s explicit approval. The scheduled job still ends January 20.
+[Draft #27](fit/ktc/ROLLOVER.md) follows master through #36 with payouts, the annual career adjustment, four-class blend and Desk outputs. Pair with hub #17. The payout replay moves 3.144 → 3.093 SF and 2.963 → 2.918 1QB on recent bases. Earlier 1QB worsens slightly. No change to the lock or grading. Wait for the January 6 scoring and Colin’s approval. Check the schedule, approved leagues and boards before the new season.
 
 ## Quarterback calibration · December 18
 

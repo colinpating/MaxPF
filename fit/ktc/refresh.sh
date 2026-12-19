@@ -2,8 +2,8 @@
 # The trade check's weekly refresh (Colin, Nov 30, 2026: "add a regular refresh with the rest"): the latest NFL games,
 # rosters and draft-slot odds, prospect values and KTC values; the projections refitted on them, the page rebuilt.
 #
-# Needs this repo at /home/claude/maxpf and a clone of colinpating/nfl-prospect-model at /home/claude/nfl-prospect-model
-# (the scripts read both there). Works from an empty /tmp: it downloads everything else.
+# Requires Node 18+ for the shared lineup calculator and six public current/desk JSON files.
+# Needs sibling maxpf and nfl-prospect-model clones. Online mode downloads all other inputs.
 #
 # Writes the record to fit/ktc/current/ (ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 # dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html, summary.txt) and the fitted
@@ -44,6 +44,7 @@ cd "$W"
 rm -f "$W/previous_roster_titles.json"
 if [ -f "$K/current/roster_titles.json" ]; then cp "$K/current/roster_titles.json" "$W/previous_roster_titles.json"; fi
 
+node --version
 log "python packages"
 python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow, requests" 2>/dev/null \
   || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow requests
@@ -67,7 +68,7 @@ fi
 export KTC_FILE=$W/ktc.csv
 python3 "$K/nflweek.py" "$LATEST"
 
-log "prospect values for the last two classes (the prospect model's outputs)"
+log "prospect values for the four most recent classes (the prospect model's outputs)"
 python3 "$K/prospect_recent.py" "$PROS" "$W/prospect_recent.csv"
 export PROSPECTS_FILE=$W/prospect_recent.csv
 
@@ -99,10 +100,13 @@ python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
 
+node "$K/page/desk.cjs" "$W/roster_titles.json" "$LATEST" "$W/desk"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt; do
   cp "$W/$f" "$DEST/$f"
 done
 cp "$W"/season_age_{sf,1qb}.json "$AGE_DEST/"
+mkdir -p "$DEST/desk"
+cp "$W"/desk/{insights,trades,needs}-{sf,1qb}.json "$DEST/desk/"
 log "done"
 cat "$W/summary.txt"

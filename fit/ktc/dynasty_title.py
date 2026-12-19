@@ -89,7 +89,6 @@ AGE_DIR = Path(os.environ.get('KTC_AGE_DIR', HERE))
 
 from history import weekly
 import curve
-import one_method
 
 CURVE = '--curve' in sys.argv
 LINE = not CURVE
@@ -166,7 +165,8 @@ TAG = (('_curve' if CURVE else '') + (f'_td{TDREG:g}' if TDREG != 1 else '') + (
 PAGE = TAG == ''               # the page's settings: write the season-by-age correction where recal.py reads it
 LG = next((a for a in sys.argv[1:] if not a.startswith('--')), 'sf')
 assert LG in ('sf', '1qb'), LG
-LV = one_method.LV["100"] if LG == 'sf' else dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325)
+# Frozen comparison basis only. The page uses one_method for veterans.
+LV = dict(QB=13.43071621, RB=7.84349131, WR=8.28816864, TE=7.73679126) if LG == 'sf' else dict(QB=18.59025, RB=9.5895, WR=10.164, TE=8.42325)
 K = 0.06070 if LG == 'sf' else 0.094
 TE_BONUS = 0.50 if LG == 'sf' else 0.0      # extra points a catch for tight ends
 SUF = '' if LG == 'sf' else '_1qb'

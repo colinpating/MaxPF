@@ -1,5 +1,17 @@
 # MaxPF experiment log
 
+[December 19 · QB sitters and running back analogs](fit/blend/MOVERS.md). Early round-based protection has a fragile five-year result driven by Mahomes, a ten-year loss and no clear cash benefit. The WR improvement from the continuous blend remains. The private study keeps individual examples.
+
+[December 19 · prospect updating](fit/blend/README.md). Games alone left most of the prior on WRs with little NFL play. Elapsed time and games reduce SF bias for first-year WRs below four games from +1.003 to +.174. Seven-class trade gains are +$1.60 / +$.59. Both horizons tie overall. The independent early-class prior check reverses the ten-year point estimate within broad ranges. The mid-career RB and early TE losses need fresh tests before further adjustment.
+
+[December 19 · one-year aging and career prices](fit/longrun/README.md). Discounted ten-season pooled error moves 6.208 → 6.138 SF and 5.842 → 5.778 1QB. The simpler ratio rebounds at old ages and loses on the dated SF test. One-year transitions with a population anchor keep the gain. The individual slope check followed the original comparisons and needs new cohorts. Dollar intervals include zero overall, with a loss on 45 1QB rookies in the 7–15 tier.
+
+[December 19 · rollover after #36](fit/ktc/ROLLOVER.md). The completed-season refit lowers payout-point error in all four recent bases in both formats. Earlier bases remain mixed. This is a dated veteran check with separate integration tests of the career adjustment and draft update.
+
+[December 19 · SF crossover audit](fit/money/audit.md). Receiver misses account for most of the loss. Partial QB credit wins 26 of 31 later changes and still loses $0.48 per eligible decision. Keep the original payout proposal.
+
+[December 18 · money-weighted decisions](fit/money/README.md). $0.01 SF and $1.24 1QB per close decision, both class ties. Veteran RMSE improves against the matched control. The tier correction reduces the crossover loss but does not improve overall dollars. Local staging only.
+
 A short index to the original analyses. Results below come from the linked records.
 
 | Date | Question and evidence | Decision |

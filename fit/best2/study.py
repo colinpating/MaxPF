@@ -27,14 +27,14 @@ def panel(folder, early):
                 .replace("between(2010,", "between(2001,"),
                 ns,
             )
-        b, whole = ns["panel"](14, cur)
+        b, whole = ns["panel"](14, cur, base=2026)
         b = b[b.t + b.h <= 2015].copy()
         whole = whole[whole.index.get_level_values("season") <= 2015]
         assert (
             b.t.min() == 2001 and whole.index.get_level_values("season").min() == 1999
         )
     else:
-        b, whole = om.panel(14, cur)
+        b, whole = om.panel(14, cur, base=2026)
     return history(b.reset_index(drop=True), whole), whole
 
 
@@ -122,7 +122,7 @@ class Replay:
         v = truth(folder, lg, early)
         h = b.loc[b.t >= start - 1, [*KEY, "pos", "age", "exp", "g", "prev"]].copy()
         h["v"] = lookup(v, h.player_id, h.t + h.h)
-        h.loc[h.t == om.NOW, "v"] = np.nan
+        h.loc[h.t == 2026, "v"] = np.nan
         self.h = h
         self.k = {t: rate(whole, v, lg, start, t) for t in years}
 
@@ -184,7 +184,7 @@ def main():
             z = replay.run(cfg)
             if not early:
                 z.to_parquet(out / f"{lg}_{name}.parquet")
-            a = collapse(z[z.t != om.NOW])
+            a = collapse(z[z.t != 2026])
             e = (a.value - a.v).values
             row[lg] = np.sqrt(np.mean(e**2))
             row[lg + "_bias"] = e.mean()

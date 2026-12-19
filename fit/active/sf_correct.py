@@ -24,8 +24,10 @@ def choose():
     return winner
 
 
-def run(mode):
-    offset = 16000 if mode == "precision" or mode.endswith("-precision") else 0
+def run(mode, seed_offset=16000, draw_count=600):
+    offset = seed_offset if mode == "precision" or mode.endswith("-precision") else 0
+    if mode.endswith("precision") and offset <= 0:
+        raise ValueError("Redraw offsets must be positive")
     mode = mode.removesuffix("-precision")
     first = json.loads((F / "best.json").read_text())
     winner = choose()
@@ -34,7 +36,7 @@ def run(mode):
     out.mkdir(exist_ok=True, parents=True)
     for f in ["1qb.json", "1qb_base.csv"]:
         shutil.copyfile(O / f, out / f)
-    draws = 600 if offset else 150
+    draws = draw_count if offset else 150
     if mode == "movement":
         from sf_trades import apply, initial, patterns
 
@@ -73,7 +75,7 @@ def run(mode):
         print(y, flush=True)
     z = pd.concat(data, ignore_index=True)
     assert len(z) == 6318
-    z.to_csv(out / ("sf_16000.csv" if offset else "sf_base.csv"), index=False)
+    z.to_csv(out / (f"sf_{offset}.csv" if offset else "sf_base.csv"), index=False)
     k = replay.fit(z, "payout")
     print(k, flush=True)
     if not offset:
@@ -81,4 +83,4 @@ def run(mode):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1])
+    run(sys.argv[1], *map(int, sys.argv[2:]))

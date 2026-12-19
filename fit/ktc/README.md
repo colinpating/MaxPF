@@ -1,4 +1,4 @@
-# Title odds over the next five seasons: KTC, rosters, picks and trades (Nov 29-30, 2026)
+# Value over the next five seasons in KTC, rosters, picks and trades (Nov 29-30, 2026)
 
 Colin asked whether KeepTradeCut reflects positional differences, then for every rostered player and pick valued in
 the same unit on a page for checking trades. Since Dec 1 the page is called KTC Redux (Colin: "Can we also add trade check to the
@@ -17,10 +17,20 @@ Use the 2028 rule from the first year of every forecast, including 2027. A TE re
 and other catches score 0.50. Use standard KTC superflex for all players. The historical experiments below
 describe their original inputs. See [the rerun](SF_100.md) for calibration, the independent payout check and the draft rollover.
 
+## Career pricing · December 19, 2026
+
+The [one-year review](../longrun/README.md) keeps the five annual PAR forecasts and adds an estimate for years six through ten. From the fifth forecast, `career_model.py` follows the annual distribution of scoring and playing time. An aggregate share from completed careers scales the later years. Apply three quarters of the relative price change, then limit the age effect at a fixed state to a 5% annual decline. The total is allocated over the five price weights. The raw calibrated `tail_points` at the integer age is for diagnostics only.
+
+Keep `adjacent.json` and `career_model.py` paired with the prospect version. Imports require `career-adjacent-2025`. Never apply another multiplier to those rows. Scale historical fallback players before averaging draft slots. The old `career.json` remains for the ratio study only.
+
+## Updating the draft forecast · December 19
+
+[The update study](../blend/README.md) replaces the change of source at game four. Run `prospect_recent.py` after downloading players.parquet and supply its file through PROSPECTS_FILE to both `one_method.py` runs. The merge uses actual NFL draft year and pick. In the price CSV, `prior_weight` applies to annual contributions where both estimates exist, `career_games` counts statistical games and `career_factor` and `tail_points` describe the NFL side before blending. Players without a prior retain the existing NFL eligibility rule. The separate four-game sample for drawing the KTC comparison curve stays fixed.
+
 ## Which values reach the page
 
 Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
-For rows marked `method=one`, use the next five `tYYYY` columns (currently `t2027` through `t2031`). They include the low-value adjustment
+For rows marked `method=one`, use the next five `tYYYY` fields. They include the low-value and relative career adjustments
 but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
 `recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after the first projected season
 for comparison and roster totals. The roster JSON already contains discounted values.
@@ -28,12 +38,12 @@ The trade box reports lineup value points. MaxPF's simulated title percentages a
 
 ## One price for trades and the rookie draft
 
-December 18 local proposal. The same prospect title forecasts drive the manager's picks and Redux. The other managers still follow consensus. The order of the prospective draft changes on the next run. No separate trade fields. The dated hub simulation remains the December 16 run.
+The [money-weighted proposal](../money/README.md) uses expected payout at the two league settings. One base point equals $37. The five annual weights now allocate a relative career price. Each league has its own annual PAR rate for veterans and a separate rate calibrated across rookies. Both groups share replacement levels and small-season adjustments. The manager’s picks use the same five-season prices as Redux. Other teams follow consensus. Actual title probabilities on the page still come from MaxPF.
 
-The prospect model fits each career year on the existing draft inputs. It uses the veteran replacement levels, calendar, small-season adjustment and 8% discount. A shared rookie rate in each league matches the total predicted title return on the other classes after annual adjustments. These are 6.812 / 8.210 per 100 PAR on all seven classes. Applying the veteran coefficients directly led to substantial underpricing (bias −.395 / −.250). SF tight ends score 1.00 per reception throughout. The two simulated formats have full annual forecasts.
+- Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
+- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Only the forecast seasons still ahead contribute to an updated draft price. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
 
-- For Super Dynasty (1.00 per TE catch) use `title_tep_sf`, for 1QB without premium use `title_1qb`. In the board CSV those are discounted five-year probabilities. Recent-class totals in `prospect_recent.csv` are in percentage points. Both files carry undiscounted annual percentage points in `title_points_{sf,1qb}_{1..5}`. Check the weighted sum before use.
-- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Recent players with fewer than four games take only the forecast seasons still ahead. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
+### Earlier annual title study, before the payout proposal
 
 The private study used 531 players across seven overlapping 2015–21 classes. Each supervised stage held out the test draft class. For the draft return test one manager picked by projected price against eleven managers following a reconstructed order with random scatter, four rounds, 4,000 paired seats per class. These are simulated choices. Signed bias is forecast minus observed. Intervals are paired changes resampling players within rounds or whole classes. Whole classes govern.
 
@@ -603,13 +613,13 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 (`fit/download.py --scheduled --fresh`, which also gets OverTheCap's contracts, read by the tests since Dec 2), the rosters and
 draft-slot odds in the MaxPF page's latest.json (colinpating/vibe-projects-hub, refreshed Tuesday mornings), KTC's
 lists (the public scrape above; a scrape more than four days old or broken keeps the last good list), the prospect
-model's values for the two latest drafted classes (a clone of colinpating/nfl-prospect-model at
+model's values for the four latest drafted classes (a clone of colinpating/nfl-prospect-model at
 /home/claude/nfl-prospect-model, refreshed Wednesday mornings); then both leagues' projections refitted, the picks,
 the KTC curves, the page data and the page. The season goes as far as the data does: `nflweek.py` takes the latest
 regular-season week with at least half its games final and the games a team had played by then (12 and 11 on Nov 30,
 as they were fixed before). After the NFL finale the veteran fit admits that season’s outcomes through the fantasy
 finale. The projected years stay in place until the first eligible Week 1. Both leagues must use the same base. `refresh_summary.py` checks the result
-(players valued, KTC coverage, the curves, title odds in range; a failed check stops the refresh before anything is
+(players valued, KTC coverage, the curves, payout values in range; a failed check stops the refresh before anything is
 published) and writes a note for Colin: the data's dates, his players whose five-year values moved a point or more,
 each league's five biggest moves, and players on or off his rosters.
 
@@ -621,8 +631,8 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master, copies the page to the projects hub
-(`ktc-redux/index.html` in colinpating/vibe-projects-hub; Colin approved adding it on Dec 1) and sends Colin the
+current/index.html to the KTC Redux artifact, commits current/ to master, copies the page and its six Desk files to the projects hub with `tools/copy_redux.py`
+(see the paired release commands below) and sends Colin the
 summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
 publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
 The existing task still stops after January 20, 2027. A restart is a separate scheduling decision. See
@@ -1145,3 +1155,52 @@ weekly scrape of its lists. The top is pulled in by one fitted
 line (above), not by position or age; picks and prospect-model rookies keep that model's calibration. The Marcel-style
 fits are straight lines by position in level and age, so an unusual player (very young, very old, or far above the
 rest) leans on the line's ends.
+
+## Dynasty Desk reports
+
+`refresh.sh` needs Node 18 or newer. After the usual checks it generates six
+small JSON files under `current/desk/`. The template and report generator
+share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
+snapshot that supplied the rosters. Run from the repository root.
+
+```sh
+hub=../vibe-projects-hub
+node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/latest.json" fit/ktc/current/desk
+node fit/ktc/page/test_window.cjs
+python3 -I tools/copy_redux.py "$hub"
+(cd "$hub" && python3 tools/check_desk.py)
+```
+
+Use the copy command in the existing Wednesday publication step. It checks the
+input run, teams, player identities, next-season results and report dates. It
+copies the built page and six files to `ktc-redux/` and rejoins price labels
+to the hub's matching tank rows. It leaves simulated results and history
+intact. A changed parent needs a new export against the newer run.
+Commit `current/` at source and both updated hub paths together in the hub.
+
+The objective is risk-neutral discounted lifetime winnings. The only Desk
+window setting is `HORIZON` in `page/desk.cjs`, currently five years. The
+tests to date favor five over three or four and an estimated career tail.
+Extending it needs new annual inputs and evidence. The one- and three-year
+views truncate the already discounted 8% series. A lineup point is a proxy.
+Payouts and rebuild timing need validation. MaxPF season simulations still
+use nextmodel. Redux uses one_method for veteran values, annual prospect
+PAR for rookies and pick forecasts, and 1.00 per SF TE catch each year.
+
+The sole sale allowance is `HAIRCUT` in that file. The seller's minimum is
+97% of the adjusted KTC outgoing price, rounded to the nearest point. The 3% is a small assumed
+cost of finding a buyer, with no effect on the model or the other side's
+price. Screen priced players worth at least one projected point. Apply the
+Redux near-price test to adjusted one-for-one totals. Show the most expensive
+relative to the model first and prefer a same-position return at a close price.
+
+Needs adds each season's median starter by roster depth, including QB2 in SF,
+then refills starters and four quarter-weight reserves. A player counts as
+surplus if removing him costs at most 60% of his value and he projects for
+at least one point in the window. Show the largest receiving gain net of
+removal per incoming position and per outgoing player with a 0.05 minimum.
+For actual swaps require both gains of at least 0.05 and a return above or
+at the seller's minimum. Rank incoming fits by adjusted cost and reverse
+matches by the partner's improvement. These screens are unvalidated comparisons.
+The market notes are descriptive. See the earlier “KTC a year later” section
+and the seven-class draft check near the top.
