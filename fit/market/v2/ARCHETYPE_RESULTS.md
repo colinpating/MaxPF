@@ -82,9 +82,9 @@ Use the same external caches and environment as [v2](RESULTS.md), including the 
 nice -n 10 python archetypes.py
 nice -n 10 python pick_bridge.py
 nice -n 10 python -m pytest -q test_archetypes.py
-nice -n 10 python export_leads.py
+nice -n 10 python export_leads.py  # archived feed at 51e48e2
 ```
 
 Only aggregate research is exported. The weekly Redux and Desk feeds remain independent of the review dates and static research release. Keep changes to the research export paired with the corresponding hub payload.
 
-See [the combined cards and dollar conversion](no_cost/CLEAR.md) for the reviewed hub copy step.
+See [the combined cards and dollar conversion](no_cost/CLEAR.md) for the old presentation. [Lifetime Insights](LIFETIME-RESULTS.md) now owns the export.

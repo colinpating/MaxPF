@@ -1,6 +1,5 @@
 """Synthetic release and dating checks. No cache or private data required."""
 
-import json
 import sys
 from pathlib import Path
 
@@ -10,7 +9,6 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import archetypes as arch
-from export_leads import HERE, build, read
 from lead_dollars import marked
 
 
@@ -122,47 +120,6 @@ def test_gates_and_zero_cost_export():
         modified = rec.copy()
         modified[field] = value
         assert arch.classify(modified)[0] != "Medium"
-
-
-def test_paired_cards_are_faithful_to_published_estimates():
-    for key in ("sf", "1qb"):
-        payload = build(key)
-        assert json.loads((HERE / f"research-{key}.json").read_text()) == payload
-        rows = read("archetype_effects.csv", key) | read("results.csv", key)
-        cards = payload["leads"]
-        assert payload["tradingCost"] == 0
-        assert len({x["id"] for x in cards}) == len(cards)
-        codes = ["H3"] + (["H1"] if key == "1qb" else []) + ["A", "B", "G", "F"]
-        lines = [line for x in cards for line in x["lines"]]
-        assert [line["id"] for line in lines] == codes
-        assert len(cards[-1]["lines"]) == 2
-        assert lines[0]["net"] == pytest.approx(
-            13.17 if key == "sf" else -0.46, abs=0.005
-        )
-        for line in lines:
-            h = line["id"]
-            for kind, k in (("winning", "payout"), ("market", "market")):
-                x = rows[h, kind]
-                d = line[k]
-                assert d["grade"] == x["grade"]
-                assert d["n"] == int(x["n"])
-                assert d["value"] == float(x.get("effect", x.get("estimate")))
-                assert d["seasons"] == [float(x[t]) for t in ("lo", "hi")]
-                assert d["players"] == [
-                    float(x[t])
-                    for t in (
-                        ("players_lo", "players_hi")
-                        if h.startswith("H")
-                        else ("plo", "phi")
-                    )
-                ]
-                assert d["sides"][0] - d["sides"][1] == pytest.approx(
-                    d["value"], abs=1e-4
-                )
-            assert line["net"] == pytest.approx(
-                line["payout"]["value"] + line["resale"], abs=1e-7
-            )
-            assert line["common"] <= min(line["payout"]["n"], line["market"]["n"])
 
 
 def test_convert_before_averaging_and_preserve_missing_quotes():

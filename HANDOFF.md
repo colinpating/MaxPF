@@ -1,6 +1,6 @@
 # MaxPF handoff
 
-[Dec 19 · combined Insights cards](fit/market/v2/no_cost/CLEAR.md). Run `python fit/market/v2/export_leads.py --check` offline. The hub copies the two reviewed research exports together. The older-player comparison uses similar starting prices without deducting a purchase cost. The net is descriptive. Preserve both independent review dates.
+[December 19 · Lifetime Insights](fit/market/v2/LIFETIME-RESULTS.md). This supersedes the one-year lead display from 51e48e2. Review MaxPF before the hub. Check the research exports offline with `python fit/market/v2/export_leads.py --check`. The January 31 recheck must replace the old market exit when adding another paid season. Keep January scoring separate and run it first.
 
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Pair this branch with the private prospect history and then the hub on `codex/positional-insights`. The hub checks both aggregate files against MaxPF and embeds the updated theme event. Use its reviewed D3 view under Insights. The weekly jobs, Dec 17 lock and January scoring stay unchanged. Show Colin before publishing.
 
@@ -22,7 +22,7 @@ Local `codex/desk-metrics` exports [display metadata](fit/ktc/README.md#dynasty-
 
 [December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.
 
-[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. The original eight SF and nine 1QB entries now share cards by subject. None reached Medium. Recheck January and August 2027.
+[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. The original eight SF and nine 1QB entries are archived. None reached Medium. Recheck January and August 2027.
 
 [December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). Frozen rules at 577476c. Recheck annual winnings Jan 31 and resale Aug 31, 2027. Regenerate the separate hub research files with fit/market/v2/export_leads.py only after review.
 

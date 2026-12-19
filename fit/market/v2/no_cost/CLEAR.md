@@ -1,5 +1,7 @@
 # What a manager can take from these leads · Dec 19, 2026
 
+Historical record at `51e48e2`. The current [lifetime study](../LIFETIME-RESULTS.md) supersedes these cards. To reproduce this version’s export commands use that earlier revision.
+
 Before writing the cards, ask what the manager is trying to buy.
 
 - **Older for the position.** Age anxiety can make a veteran affordable while the role still lasts. Check for lost snaps or a job change before paying for a starter. Two players cost about the same in August. An extra prize dollar over the younger option says nothing about recovering the purchase price. The two 1QB differences almost cancel.

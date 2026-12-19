@@ -1,145 +1,184 @@
-"""Pair tested outcomes by subject. No raw archive is needed to refresh the copy."""
+"""Publish selected historical comparisons only. No private files or fitting."""
 
 import argparse
 import csv
 import json
-from math import isclose
 from pathlib import Path
-from statistics import fmean
-
-from inference import whole
 
 HERE = Path(__file__).resolve().parent
 
 
-def read(name, league):
-    with (HERE / "no_cost" / name).open() as stream:
-        return {
-            (r["h"], r["claim"]): r for r in csv.DictReader(stream) if r["lg"] == league
-        }
+def study(name, league):
+    with (HERE / name).open() as f:
+        return {r["h"]: r for r in csv.DictReader(f) if r["lg"] == league}
 
 
-def evidence(row):
-    pair = row["h"].startswith("H")
-    prefix = "players_" if pair else "p"
-    return {
-        "grade": row["grade"],
-        "n": int(row["n"]),
-        "positive": int(row["positive"]),
-        "years": int(row["years"]),
-        "value": float(row["estimate" if pair else "effect"]),
-        "seasons": [float(row["lo"]), float(row["hi"])],
-        "players": [float(row[prefix + "lo"]), float(row[prefix + "hi"])],
-        "sides": [
-            float(row[k])
-            for k in (("buy", "give") if pair else ("absolute", "average"))
-        ],
-        "context": row.get("lead") == "False"
-        or (row["h"], row["claim"]) == ("H1", "market"),
-    }
+def dollars(n):
+    digits = 2 if abs(n) < 1 else 0
+    return ("−" if n < 0 else "+") + f"${abs(n):,.{digits}f}"
 
 
-def build(league):
-    if league not in ("sf", "1qb"):
-        raise ValueError(league)
-    rows = read("archetype_effects.csv", league) | read("results.csv", league)
-    assert all(r["grade"] in ("Provisional", "Low") for r in rows.values()), (
-        "Review new evidence before release"
-    )
-    annual = json.loads((HERE / "no_cost" / "lead_years.json").read_text())
-    span = "2021–25" if league == "sf" else "2019–25"
+def build(lg):
+    if lg not in ("sf", "1qb"):
+        raise ValueError(lg)
+    sf = lg == "sf"
+    rows = study("lifetime_results.csv", lg)
+    checks = study("lifetime_checks.csv", lg)
+    pos = json.loads((HERE / f"positional-{lg}.json").read_text())
+    assert pos["asOf"] == "2026-12-18"
+    gap = pos["today"][f"ktc-{pos['players']}"]["live"]
+    deals = json.loads((HERE / f"trades-{lg}.json").read_text())["types"]
+    cards = []
 
-    def line(h):
-        years = sorted(
-            [r for r in annual if (r["lg"], r["h"]) == (league, h)],
-            key=lambda r: r["year"],
-        )
-        start = 2022 if h == "F" else int(span[:4])
-        assert [r["year"] for r in years] == list(range(start, 2026))
-        cash, mark = [evidence(rows[h, k]) for k in ("winning", "market")]
-        for item, field, n in [(cash, "payout", "n"), (mark, "pct", "marks")]:
-            assert len(years) == item["years"] and sum(r[n] for r in years) == item["n"]
-            assert item["positive"] == sum(r[field] > 0 for r in years)
-            assert isclose(fmean(r[field] for r in years), item["value"], abs_tol=1e-5)
-        resale = [r["resale"] for r in years]
-        delta = fmean(resale)
-        assert (
-            delta * mark["value"] > 0
-        )  # review wording if converting quotes changes direction
-        joint = fmean(r["joint"] for r in years)
-        net = cash["value"] + delta
-        assert joint * net > 0 or max(abs(joint), abs(net)) < 1
-        return {
-            "id": h,
-            "month": {"F": "November", "G": "April"}.get(h, "August"),
-            "period": "2021–24" if h == "F" else span,
-            "payout": cash,
-            "market": mark,
-            "resale": round(delta, 8),
-            "range": [round(x, 6) for x in whole(resale)],
-            "net": round(net, 8),
-            "common": sum(r["common"] for r in years),
-            "joint": round(joint, 6),
-        }
-
-    leads = []
-
-    def add(key, title, meaning, detail, *codes):
-        leads.append(
+    def add(code, direction, title, why, now, later, caution, context):
+        r = rows[code]
+        assert r["eligible"] == "True" and r["grade"] == "Provisional"
+        assert float(r["net"]) * direction > 0 and float(r["real"]) * direction > 0
+        fields = [
+            "net",
+            "real",
+            "terminal",
+            "prizes",
+            "premium",
+            "costa",
+            "costb",
+            "grossa",
+            "grossb",
+            "pera",
+            "perb",
+            "rate",
+            "sharea",
+            "shareb",
+            "tight",
+            "redraw",
+            "holm",
+        ]
+        vals = {k: float(r[k]) for k in fields}
+        assert abs(vals["net"] - vals["real"] - vals["terminal"]) < 0.001
+        cards.append(
             {
-                "id": key,
+                "id": code,
+                "grade": r["grade"],
                 "title": title,
-                "meaning": meaning,
-                "detail": detail,
-                "lines": [line(h) for h in codes],
+                "why": why,
+                "now": now,
+                "later": later,
+                "caution": caution,
+                "context": context,
+                **vals,
+                "season": [float(r["lo"]), float(r["hi"])],
+                "player": [float(r["plo"]), float(r["phi"])],
+                "cashRange": [float(r["realLo"]), float(r["realHi"])],
+                "trim": float(checks[code]["trim3"]),
+                "start": int(r["start"]),
+                "end": int(r["end"]),
+                "month": "April" if code == "G" else "August",
+                "n": int(r["buyers"]),
+                "pairs": int(r["n"]),
+                "years": int(r["years"]),
+                "positive": int(r["positive"]),
             }
         )
 
+    def trades(code, description):
+        d = deals[code]
+        return f"{d['n']} actual trades · {dollars(d['margin'])} for {description} in the first full season only."
+
+    def position(k):
+        label = {
+            "QB": "quarterbacks",
+            "RB": "running backs",
+            "TE": "tight ends",
+            "PICK": "draft picks",
+        }[k]
+        return f"Dec 18 position prices · the model valued {label} at {dollars(gap['perTeam'][k])} per team relative to KTC."
+
     add(
-        "older",
-        "At similar August prices, older players paid out more that NFL season but lost more trade value over a year.",
-        "Contending? Check that the veteran still starts. Rebuilding? The younger player held value better."
-        if league == "sf"
-        else "The two differences nearly cancel. Choose the veteran for points now or the younger player for resale.",
-        "We measured age against the typical age at each position. Players could play different positions. Changing the mix of players could erase the payout advantage.",
-        "H3",
+        "depth",
+        -1,
+        "Receivers ranked 13th or lower trailed similarly priced players in estimated lifetime winnings.",
+        "We ranked receivers by August price. Paying for a breakout before the targets arrive can leave you short on points.",
+        "Offer a depth receiver for a starter you can use.",
+        "Keep the receiver if you see a clear path to leading his team in targets.",
+        "The gap could disappear with different players."
+        if sf
+        else "All seven August groups trailed. Future breakouts can still beat this pattern.",
+        [
+            f"Dec 18 position prices · the model was {dollars(gap['depth']['WR'])} per team against KTC for receivers ranked 13th or lower, but {dollars(gap['top12']['WR'])} for the top 12.",
+            trades("rb", "the running back over the receiver"),
+        ],
     )
-    if league == "1qb":
+    if sf:
         add(
-            "model",
-            "At similar August prices, the better bargain by our rankings paid out more that NFL season.",
-            "Contending? Check for injuries and lost starting jobs since our December rankings. The resale gain is uncertain.",
-            "We compared returning players by how far our previous December ranking moved them up relative to August market ranks. Even a smaller downgrade counted. Payouts favored that side in all seven seasons, but a different mix of players could erase the gain. Resale is uncertain.",
-            "H1",
+            "D",
+            -1,
+            "Superflex quarterbacks aged 30 and up trailed similarly priced players in estimated lifetime winnings.",
+            "A scarce starter can lose his job sooner than his price suggests. Russell Wilson and Derek Carr weighed on this group. Matthew Stafford beat his alternatives.",
+            "Pay for a second starter if you need one, but check his job security.",
+            "Avoid paying for several seasons when only one looks secure.",
+            "The older group trailed in all five years. The sample is small.",
+            [
+                trades("qb", "the side getting a QB of any age"),
+                "That short-term benefit can coexist with the longer-term shortfall for older starters.",
+            ],
         )
-    add(
-        "receivers",
-        "For their August price, receivers aged 21–23 drafted in rounds 1–2 paid out less than the market that season.",
-        "A rebuilder can wait for a breakout. One season is too short to call these receivers bad buys.",
-        "These are NFL draft rounds. Some receivers had already played in the NFL. Buyers may pay for a larger role before the targets arrive. The payout result went against our prediction. Missing prices could change the resale result.",
-        "A",
-    )
-    add(
-        "backs",
-        "For their August price, running backs aged 25–26 paid out more than the market that season.",
-        "A contender can use a back who still gets the carries. Don’t count on selling him for the same price.",
-        "Age concerns may lower the asking price while a starter still has the workload. We have studied similar ages before. The original percentage range allows a gain or a loss.",
-        "B",
-    )
-    add(
-        "firsts",
-        "For their price, first-round picks trailed the market in rookie payouts but gained more trade value over a year.",
-        "A contender may need help sooner. We tracked each rookie for one season, so this can’t tell you when to sell a pick.",
-        "We followed each slot to the rookie ranked there on the first June consensus list. November used three prices for 12 slots, April one per slot. November resale falls during the rookie season, April resale after it. We count full rookie payouts for both. The samples share draft classes, so don’t use them to choose a month.",
-        "G",
-        "F",
-    )
+        add(
+            "TE",
+            1,
+            "At similar prices, tight ends beat other positions on estimated lifetime winnings in Super Dynasty.",
+            "Here a tight end earns a full point per catch while other receivers earn half. The market board uses standard scoring.",
+            "Look for a tight end who already earns steady targets.",
+            "Check the route to a starting job before paying for the scoring bonus.",
+            "A few stars, including McBride and Kittle, drove much of the gain.",
+            [position("TE"), trades("te", "the tight end side in premium leagues")],
+        )
+    else:
+        add(
+            "G",
+            1,
+            "In April, first-round rookie picks beat similarly priced players on estimated lifetime winnings.",
+            "The pick became the rookie ranked at that slot in June. Most of the advantage was still in the rookie’s August 2026 price.",
+            "Ask for an established starter before giving up a first.",
+            "Keep the pick if you can wait for the rookie to develop.",
+            "The August price accounts for about two thirds of the gain. Prizes alone could be a tie.",
+            [
+                f"Following actual rookie selections in the {int(rows['G']['draftYears'])} available draft years instead gave {dollars(float(rows['G']['draft']))} per pick.",
+                position("PICK"),
+                trades("picks", "picks of all rounds against players"),
+            ],
+        )
+        add(
+            "QB",
+            1,
+            "In 1QB, quarterbacks beat similarly priced players at other positions on estimated lifetime winnings.",
+            "A difference at one starting spot can last for years. Allen, Jackson and Mahomes accounted for much of the gain.",
+            "Buy only if the quarterback improves your starting lineup.",
+            "Look for a secure job and rushing upside. A backup may add little.",
+            "Removing three standout quarterbacks cut the advantage by more than half.",
+            [
+                position("QB"),
+                "Today’s position gap is small. Check the price of the individual starter.",
+            ],
+        )
+        add(
+            "swap",
+            1,
+            "At similar August prices, running backs beat receivers on estimated lifetime winnings.",
+            "The extra winnings outweighed the backs’ lower remaining value. Some starters kept their workloads for years.",
+            "Offer a receiver for a back who controls carries near the goal line.",
+            "Be wary of a short window. A committee can erase the advantage.",
+            "Changing the player mix could erase the gain. Only nine actual deals fit.",
+            [position("RB"), trades("rb", "the running back over the receiver")],
+        )
     return {
         "schema": 1,
-        "league": league,
+        "league": lg,
         "tradingCost": 0,
         "asof": "Dec 19, 2026",
-        "leads": leads,
+        "basis": "lifetime",
+        "exit": "2026-08-28",
+        "discount": 0.08,
+        "leads": cards,
     }
 
 
@@ -151,11 +190,11 @@ if __name__ == "__main__":
         path = HERE / f"research-{lg}.json"
         text = (
             json.dumps(
-                build(lg), ensure_ascii=False, separators=(",", ":"), allow_nan=False
+                build(lg), ensure_ascii=False, allow_nan=False, separators=(",", ":")
             )
             + "\n"
         )
         if not args.check:
             path.write_text(text)
         if path.read_text() != text:
-            raise SystemExit(f"Stale {path.name}")
+            raise SystemExit("Stale " + path.name)
