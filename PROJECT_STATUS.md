@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · January RB holdout](fit/rb_retention/FROZEN_RECENT.md). Form A frozen at ridge 200 and 75% strength for the two new 2026 returns. Score once without refitting. Research only.
+
 [December 19 · continuous RB draft position](fit/rb_retention/RESULTS4.md). Keep live prices. Fourth study on overlapping holdouts. No setting passed early pooled MSE. The diagnostic log-pick rule gained $0.044 SF and lost $0.059 1QB per broad decision. SF five-season rank fell .00234 [−.00415,−.00054]. Retest frozen comparisons in January 2027 with 2024 year three and 2025 year two. Keep 2026 scoring and locks unchanged.
 
 [December 19 · opportunity blend](fit/rb_retention/RESULTS3.md). Third study on overlapping cohorts. Keep live prices. Opportunity evidence lost $1.54 [−2.59,−0.65] SF and $1.18 [−2.08,−0.19] 1QB per years 2–3 decision. Most of the loss came from TEs with at least 25 opportunities. Capital gradients shrank to zero. Local research on `codex/rb-retention`.
