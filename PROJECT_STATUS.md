@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[Front office](fit/ktc/page/README.md#shared-front-office) is ready for local review on `codex/desk-metrics`. Same price data, shared league navigation and standalone page. Pair the two source builds with the hub. No release.
+
 [December 19 · Desk display](fit/ktc/README.md#dynasty-desk-reports) on local `codex/desk-metrics`. Adds the engine’s replacement levels, discounted blend quotes and RB study flags. Same Week 14 fit and all prices. Pair with the new prospect builder and hub after owner review. No publication.
 
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.

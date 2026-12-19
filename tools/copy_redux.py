@@ -18,6 +18,10 @@ def copy(hub):
     if {x["id"] for x in snapshot["leagues"]} != set(LEAGUES) or len(snapshot["leagues"]) != 2:
         raise ValueError("Review league rollover")
     page = source / "index.html"
+    for filename in ("office.css", "office.js"):
+        shared = hub / "office" / filename
+        if shared.exists() and page.read_bytes().count(shared.read_bytes()) != 1:
+            raise ValueError(f"Rebuild Redux with the matching {filename} before copying")
     embedded = json.loads(page.read_text().split('id="data">')[1].split('</script>')[0])
     if embedded != json.loads((source / "roster_titles.json").read_text()):
         raise ValueError("Rebuild the HTML from current rosters first")

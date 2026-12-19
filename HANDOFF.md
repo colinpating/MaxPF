@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 19 · Front office
+
+Local review on `codex/desk-metrics`. The [trade page](fit/ktc/page/README.md#shared-front-office) inlines the shared header and styles. The roster data is unchanged. The copy step checks the page against the paired hub. Pair all three sources before the next refresh. No push, workflow edit or hosted change.
+
 ## December 19 · Desk metrics
 
 Local `codex/desk-metrics` exports [display metadata](fit/ktc/README.md#dynasty-desk-reports) with the six Wednesday reports. The [study](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md) supports caveats only. Check new reports against both source repos. No change to price, selection, schedule, lock or simulation.
