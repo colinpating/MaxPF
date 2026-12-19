@@ -1,5 +1,7 @@
 # Value over the next five seasons in KTC, rosters, picks and trades (Nov 29-30, 2026)
 
+[December 19 · early rookie checkpoints](../blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
+
 Colin asked whether KeepTradeCut reflects positional differences, then for every rostered player and pick valued in
 the same unit on a page for checking trades. Since Dec 1 the page is called KTC Redux (Colin: "Can we also add trade check to the
 vibe code hub. Can we name it something like ktc redux"), as the claude.ai artifact and on the projects hub
