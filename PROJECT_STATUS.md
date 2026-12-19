@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). The pooled model modestly improves held-out prediction. No qualified purchase rule. Local Desk copy prepared with exploratory leads only.
+
 [December 19 · market evidence](fit/market/v2/RESULTS.md). No new Desk card qualified in the three-rule study. Dated model disagreement earned +$17.19 in 1QB, with a player interval spanning zero. No price, page or hub changes.
 
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
