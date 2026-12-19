@@ -1021,7 +1021,7 @@ function renderPicks(L) {
   const P = Object.fromEntries((L.ktc_picks || []).map(x => [x.n, x]));
   const y0 = L.years[0], y1 = y0 + 1, t = S.as[L.key];
   const ordn1 = r => ({1: '1st', 2: '2nd', 3: '3rd'})[r] || r + 'th';
-  // the team's own picks by year and tier, as the page names them ("2027 Mid 1st (Team 7)")
+  // the team's own picks by year and tier, as the page names them ("2027 Mid 1st (original owner)")
   const own = {};
   for (const p of L.players) if (p.p === 'PICK' && p.o === t) {
     const m = pkRe.exec(p.n); if (m) { const k = `${m[1]} ${m[2]} ${m[3]}`; own[k] = (own[k] || 0) + 1; }

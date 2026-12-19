@@ -338,6 +338,10 @@ def main():
             d['error'] = None
             h = hist.setdefault(lid, [])
             snap = snapshot(at, d)
+            if cfg.get("dynasty_desk"):
+                from copy import deepcopy
+                h = deepcopy(h)
+                desk.rename_history(h, prev_by_id.get(lid, {}).get("teams", []), d["teams"])
             if h and h[-1]['week'] == snap['week'] and h[-1]['at'][:10] == at[:10]:
                 h[-1] = snap                                   # same week, same day: replace
             else:

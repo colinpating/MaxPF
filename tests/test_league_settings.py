@@ -129,3 +129,16 @@ def test_public_desk_uses_roster_order_without_fetching_usernames():
     client.users = forbidden
     league = lg.load(client, 'fake', fetch_csv=offline, fetch_bytes=offline, public_owner='1')
     assert [t.name for t in league.teams] == ['cpdodger' if i == 2 else f'Team {i}' for i in range(1, 13)]
+
+
+def test_public_desk_uses_sleeper_names_in_approved_league_only():
+    from maxpf.desk_names import LEAGUES
+    client = FakeSleeper({})
+    client.users = lambda _: [
+        {"user_id": str(i), "display_name": "cpdodger" if i == 1 else f"Owner{i}",
+         "metadata": {"team_name": "Running room " if i == 4 else ""}}
+        for i in reversed(range(12))]
+    for lid in LEAGUES:
+        league = lg.load(client, lid, fetch_csv=offline, fetch_bytes=offline, public_owner='1')
+        assert [t.name for t in league.teams][:5] == [
+            'Owner0', 'cpdodger', 'Owner2', 'Owner3', 'Running room (Owner4)']

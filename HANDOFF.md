@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## December 19 roster and Insights follow-up
+
+The approved public labels come from [the two-league projection](maxpf/desk_names.py). The regular publish step rekeys earlier odds by roster order. [The migration](tools/relabel_desk.py) only refreshes a matching frozen pair. It takes private Sleeper responses outside the repository. No new scheduled command is needed. The release uses the December 18 simulation and prices, including the same picks. Do not replace the reviewed trade study with raw transactions.
+
+[Lifetime study](fit/market/v2/LIFETIME-RESULTS.md) results remain provisional. The current comparisons use KTC ranks and projected career dollars. They are a screen for possible swaps, with separate lineup checks for the counterparty. Ship this source and the paired hub between refreshes. Update the trade task's old manager-name restriction for these two leagues only.
+
 [December 19 · Lifetime Insights](fit/market/v2/LIFETIME-RESULTS.md). This supersedes the one-year lead display from 51e48e2. Review MaxPF before the hub. Check the research exports offline with `python fit/market/v2/export_leads.py --check`. The January 31 recheck must replace the old market exit when adding another paid season. Keep January scoring separate and run it first.
 
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Pair this branch with the private prospect history and then the hub on `codex/positional-insights`. The hub checks both aggregate files against MaxPF and embeds the updated theme event. Use its reviewed D3 view under Insights. The weekly jobs, Dec 17 lock and January scoring stay unchanged. Show Colin before publishing.

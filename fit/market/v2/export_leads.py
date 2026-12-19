@@ -179,6 +179,21 @@ def build(lg):
         "exit": "2026-08-28",
         "discount": 0.08,
         "leads": cards,
+        "close": [
+            {"label": label, "net": float(rows[code]["net"]), "reason": reason}
+            for code, label, reason in [
+                ("H1", "Model vs market", "Player range spans $0."),
+                ("B", "RBs aged 25–26", "Resale erased prize gains."),
+                ("A", "WRs 21–23, rounds 1–2", "Prizes lagged."),
+                ("F", "November firsts", "Just four classes."),
+            ]
+        ],
+        "positions": {"date": pos["asOf"], "gaps": gap["perTeam"]},
+        "deals": [
+            {"type": k, "margin": info["margin"], "n": info["n"]}
+            for k, info in sorted(((k, v) for k, v in deals.items() if v["n"]),
+                                  key=lambda item: -abs(item[1]["margin"]))[:3]
+        ],
     }
 
 

@@ -15,7 +15,7 @@ function build(L, season, meta) {
     years = L.years.slice(0, HORIZON);
   assert.equal(years.length, HORIZON);
   assert.equal(years[0], season.season + 1);
-  assert.equal(L.teams[me], 'cpdodger');
+  assert(L.teams[me] === 'cpdodger' || L.teams[me].endsWith(' (cpdodger)'));
   assert.deepEqual(L.teams, season.teams);
   assert.equal(L.teams.length, 12);
   assert.equal(L.me, season.me);

@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 19 follow-up on codex/clear-insights**. The local preview pairs the unchanged [lifetime leads](fit/market/v2/LIFETIME-RESULTS.md) with [current roster comparisons](tools/desk_values.py). The two approved Sleeper leagues now use team and owner display names. Trade research stays anonymous. Prices and simulation results match the previous preview. Land this source before the hub.
+
 **December 19 · [Lifetime Insights](fit/market/v2/LIFETIME-RESULTS.md)** ready locally on `codex/clear-insights` for Colin’s review before the paired hub release. Three SF and four 1QB cards. All provisional. The comparison uses discounted replay payouts through 2025 plus August 2026 market value. No pricing or scoring changes.
 
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Reviewed month by month. The sharp WR move was in late 2025. One dated method now extends to the close. Aggregate files and a matching Desk view are staged locally. No pricing change.

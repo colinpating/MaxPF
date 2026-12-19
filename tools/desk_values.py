@@ -3,14 +3,81 @@
 import csv
 from pathlib import Path
 
+from maxpf.desk_names import validate
+
 HISTORY = Path(__file__).resolve().parents[1] / "fit/ktc/history"
+
+
+def roster_comparisons(league, market):
+    """Current model estimate, never a realized individual study outcome.
+
+    Use KTC's complete player board for membership, including unrostered WRs.
+    Compare only against other managers' priced players. Asset indexes refer
+    to the accompanying values file, never to Sleeper IDs.
+    """
+    field = "sf" if league["key"] == "sf" else "oneqb"
+    with (HISTORY.parent / "current/ktc.csv").open() as f:
+        board = [r for r in csv.DictReader(f) if r["pos"] in ("QB", "RB", "WR", "TE") and r[field]]
+    if {r["scraped"][:10] for r in board} != {market}:
+        raise ValueError("KTC board does not match the roster release")
+
+    def quotes(pos=None):
+        return sorted((int(float(r[field])) for r in board if not pos or r["pos"] == pos), reverse=True)
+
+    floor = quotes()[179]
+    wr = quotes("WR")
+    players = league["players"]
+    me = league["me"]
+    pool = {i: p for i, p in enumerate(players)
+            if p["p"] != "PICK" and (p.get("k") or 0) >= floor}
+
+    def depth(p):
+        return p["p"] == "WR" and bool(p.get("k")) and p["k"] < wr[11]
+
+    def compare(p, code, applies):
+        if not p.get("t") or not p.get("k"):
+            return None
+        peers = []
+        for i, q in pool.items():
+            if q["o"] == me or not q.get("t"):
+                continue
+            if code == "swap":
+                if q["p"] not in ("RB", "WR") or q["p"] == p["p"]:
+                    continue
+            elif applies(q):
+                continue
+            if max(q["k"], p["k"]) * 100 <= min(q["k"], p["k"]) * 105:
+                peers.append(i)
+        if peers:
+            average = sum(sum(players[i]["t"]) for i in peers) / len(peers)
+            return dict(gap=round(37 * (sum(p["t"]) - average), 2), peers=peers)
+
+    groups = {"depth": depth}
+    if league["key"] == "sf":
+        groups.update(D=lambda p: p["p"] == "QB" and (p.get("age") or 0) >= 30,
+                      TE=lambda p: p["p"] == "TE")
+    else:
+        groups.update(G=lambda p: p.get("rd") == 1 and p["season"] == league["years"][0],
+                      QB=lambda p: p["p"] == "QB",
+                      swap=lambda p: p["p"] in ("RB", "WR"))
+    output = {}
+    for code, applies in groups.items():
+        results = []
+        for index, p in enumerate(players):
+            if p["o"] != me or not applies(p):
+                continue
+            eligible = code == "G" or index in pool
+            rank = wr.index(p["k"]) + 1 if p["p"] == "WR" and p.get("k") else None
+            results.append(dict(asset=index, rank=rank, eligible=eligible,
+                                comparison=compare(p, code, applies) if eligible else None))
+        output[code] = results
+    return output
 
 
 def values(league, needs):
     key = league["key"]
-    expected = ["cpdodger" if i == league["me"] else f"Team {i + 1}" for i in range(12)]
-    if expected != league["teams"]:
-        raise ValueError("Use the anonymised MaxPF snapshot to build Redux")
+    expected = league["teams"]
+    validate(expected, league["me"])
     prices = {}
     field = "sf" if key == "sf" else "oneqb"
     for path in sorted(HISTORY.glob("ktc_????-??-??.csv"))[-4:]:
@@ -51,6 +118,7 @@ def values(league, needs):
         league=key,
         run=needs["run"],
         assets=rows,
+        comparisons=roster_comparisons(league, needs["market"]),
         teams=expected,
         me=league["me"],
         lineup=league["lineup"],
