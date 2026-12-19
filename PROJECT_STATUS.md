@@ -1,5 +1,13 @@
 # MaxPF project status
 
+[December 19 · continuous RB draft position](fit/rb_retention/RESULTS4.md). Keep live prices. Fourth study on overlapping holdouts. No setting passed early pooled MSE. The diagnostic log-pick rule gained $0.044 SF and lost $0.059 1QB per broad decision. SF five-season rank fell .00234 [−.00415,−.00054]. Retest frozen comparisons in January 2027 with 2024 year three and 2025 year two. Keep 2026 scoring and locks unchanged.
+
+[December 19 · opportunity blend](fit/rb_retention/RESULTS3.md). Third study on overlapping cohorts. Keep live prices. Opportunity evidence lost $1.54 [−2.59,−0.65] SF and $1.18 [−2.08,−0.19] 1QB per years 2–3 decision. Most of the loss came from TEs with at least 25 opportunities. Capital gradients shrank to zero. Local research on `codex/rb-retention`.
+
+[December 19 · ordered RB retention](fit/rb_retention/RESULTS2.md). Keep live prices. All three selected fits shrink the extra premium to zero. Forced full pooling chosen for early dollars gave −$0.012 SF and +$0.315 1QB per 2016–23 decision, and raised five-season SF Rounds 2–3 RMSE $0.69 [0.09,1.20]. The [first residual test](fit/rb_retention/README.md) also failed. Corrected #38 ranking weights changed only rank diagnostics. Retest the frozen comparisons after January 2027 payout replays add 2024 year 3 and 2025 year 2. Local research only on `codex/rb-retention`.
+
+[December 19 · RB capital](fit/market/rb_capital/RESULTS.md). Local study on `codex/rb-capital`. Rounds 1–3 earned $127 SF and $143 1QB more in years 2–3 at similar rookie production in 2016–22. Discovery missed multiplicity control. Equal-cost trades lack support in all 16 tests. No Desk card or model change. Revisit workload retention with new classes.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [December 19 · mover check](fit/blend/MOVERS.md). Retain the staged prospect update. The QB protection test loses ten-year accuracy versus that blend. No additional page, board or hub changes.

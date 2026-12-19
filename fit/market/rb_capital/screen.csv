@@ -1,0 +1,17 @@
+market,lg,pool,h,early_anchors,early_peers,early_years,early_anchor_years,early_support,early_usd,early_usd_lo,early_usd_hi,early_q,anchors,peers,years,anchor_years,support,usd,usd_lo,usd_hi,capture_usd,pass_format,opposite,grade
+DP,sf,rookies,1,0,0,0,0,False,,,,1,1,2,1,1,False,71.12639,,,,False,False,Low
+DP,sf,rookies,2,0,0,0,0,False,,,,1,1,2,1,1,False,452.3147,,,,False,False,Low
+DP,sf,expanded,1,2,5,2,2,False,145.9465,-61.79066,353.6836,1,5,10,2,5,False,71.18479,-1135.869,1278.239,,False,False,Low
+DP,sf,expanded,2,2,5,2,2,False,435.4387,-3275.594,4146.471,1,2,6,1,2,False,84.19149,,,,False,False,Low
+KTC,sf,rookies,1,1,5,1,1,False,23.22824,,,1,3,4,2,3,False,34.35615,-1457.28,1525.992,-50.24167,False,False,Low
+KTC,sf,rookies,2,1,5,1,1,False,106.6552,,,1,2,3,1,2,False,524.107,,,,False,False,Low
+KTC,sf,expanded,1,1,8,1,1,False,42.03496,,,1,7,18,3,7,False,43.42699,-143.652,230.506,46.78681,False,False,Low
+KTC,sf,expanded,2,1,8,1,1,False,166.6669,,,1,2,8,1,2,False,157.0856,,,,False,False,Low
+DP,1qb,rookies,1,1,1,1,1,False,-20.80833,,,1,1,1,1,1,False,101.3333,,,,False,False,Low
+DP,1qb,rookies,2,1,1,1,1,False,74.65463,,,1,1,1,1,1,False,516.2562,,,,False,False,Low
+DP,1qb,expanded,1,2,5,2,2,False,128.2783,-624.9334,881.4899,1,6,12,3,6,False,94.55954,-174.9484,364.0675,,False,False,Low
+DP,1qb,expanded,2,2,5,2,2,False,427.7122,-2778.191,3633.616,1,2,6,1,2,False,114.3375,,,,False,False,Low
+KTC,1qb,rookies,1,1,5,1,1,False,101.2123,,,1,2,3,1,2,False,160.3419,,,,False,False,Low
+KTC,1qb,rookies,2,1,5,1,1,False,181.94,,,1,2,3,1,2,False,324.4819,,,,False,False,Low
+KTC,1qb,expanded,1,1,8,1,1,False,87.62554,,,1,6,15,3,6,False,78.6986,-147.5189,304.9161,,False,False,Low
+KTC,1qb,expanded,2,1,8,1,1,False,185.6412,,,1,2,8,1,2,False,155.2262,,,,False,False,Low
