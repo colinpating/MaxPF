@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Position prices · Dynasty Desk</title>
+    <link rel="stylesheet" href="positions.css" />
+    <script defer src="vendor/d3.min.js"></script>
+    <script defer src="positions.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <strong>Dynasty Desk</strong
+        ><select aria-label="League" id="league">
+          <option value="sf">Super Dynasty</option>
+          <option value="1qb">Die Nasty</option></select
+        ><span>Insights</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="spread">
+        <h1>Position prices</h1>
+        <time>Dec 18, 2026</time>
+      </div>
+      <div class="spread filters">
+        <div id="markets" role="group" aria-label="Market">
+          <button data-board="ktc">KTC</button
+          ><button data-board="dp">DynastyProcess</button>
+        </div>
+        <select id="rule" aria-label="Comparison series"></select>
+      </div>
+      <section>
+        <h2>Share of total value</h2>
+        <p id="universe"></p>
+        <div class="spread legends">
+          <div class="legend">
+            <span class="quote"></span><span class="projection"></span
+            ><span class="capture">Full SF boards</span>
+          </div>
+          <strong class="month"></strong>
+        </div>
+        <div id="chart"></div>
+        <input id="cursor" type="range" min="0" aria-label="Inspect month" />
+        <p class="source" id="coverage"></p>
+        <p class="source" id="money"></p>
+        <p id="split"></p>
+      </section>
+      <section>
+        <div class="spread">
+          <h2>Price relative to WR12</h2>
+          <strong class="month"></strong>
+        </div>
+        <p>
+          1× means the same price as the 12th receiver. Each month ranks a new
+          field of players.
+        </p>
+        <div class="legend">
+          <span class="quote">KTC</span
+          ><span class="projection">DynastyProcess</span>
+        </div>
+        <div class="grid" id="ratio"></div>
+      </section>
+      <details>
+        <summary>How to read these comparisons</summary>
+        <p>
+          Each month uses its last available prices. The daily KTC file loses
+          some retired players and newer rookies. Missing names and picks use a
+          conversion from previously published DynastyProcess prices. The dots
+          show separate SF captures that include all four rounds. Historical 1QB
+          coverage has only the recent Desk snapshots for validation. The latest
+          KTC snapshot is complete.
+        </p>
+        <p>
+          TE scoring applies to the model only. Standard market boards have no
+          TE premium. The forecast estimates lifetime marginal winnings using
+          five seasons, a career adjustment and an 8% annual discount. The
+          replay views use the 2028 rules and show only complete windows, with a
+          pick earning nothing before its draft. No 2026 result enters a replay.
+        </p>
+        <p>
+          The dollar column spreads total model value across assets in
+          proportion to market prices. Positive means more model value than that
+          allocation. Ranges vary the player mix while holding positional counts
+          and all 48 draft rights fixed. They do not estimate future profit or
+          forecast uncertainty. No trading costs.
+        </p>
+      </details>
+      <footer>Descriptive history · No confirmed trading edge</footer>
+    </main>
+  </body>
+</html>

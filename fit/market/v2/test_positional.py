@@ -1,0 +1,138 @@
+"""Public contracts and synthetic boundary checks. No private inputs needed."""
+
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+HERE = Path(__file__).resolve().parent
+
+
+@pytest.fixture
+def mod(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(HERE))
+    for name in ("T", "R", "D", "C", "S", "MARKETS", "RAW", "REDRAW"):
+        monkeypatch.setenv(name, str(tmp_path))
+    import pos_boards
+    import positional
+
+    return pos_boards, positional
+
+
+def test_draft_cut_and_slots(mod):
+    b, _ = mod
+    d = pd.DataFrame(
+        [
+            ("a", "a", 2025, "RB", 1, False),
+            ("b", "b", 2026, "QB", 2, False),
+            ("2026 Early 1st", None, None, None, 10, True),
+            ("2026 Mid 1st", None, None, None, 7, True),
+            ("2026 Late 1st", None, None, None, 4, True),
+            ("2026 Pick 1.02", None, None, None, 9, True),
+            ("2027 1st", None, None, None, 5, True),
+        ],
+        columns=["id", "name", "entry", "pos", "price", "pick"],
+    )
+    d["name"] = d.id
+    assert list(b.player_book(d, 2026).index) == ["a"]
+    assert list(b.player_book(d, 2027).index) == ["b", "a"]
+    assert list(b.slots(d, 2026)[:12]) == [10, 9, 10, 10, 7, 7, 7, 7, 4, 4, 4, 4]
+    assert list(b.slots(d, 2027)[:12]) == [5] * 12
+
+
+def test_first_season_discount_and_seal(mod, monkeypatch):
+    b, p = mod
+    d = pd.DataFrame({"pos": ["WR"] + ["PICK"] * 48, "price": 1}, index=["x", *b.PICKS])
+    v = pd.DataFrame(np.ones((49, 5)), index=d.index, columns=p.V)
+    monkeypatch.setattr(p, "vintage", lambda *args: v)
+    r = {"month": "2023-08", "base": 2022, "week": 17, "first": 2023, "draft": 2024}
+    a, cov = p.price_vector(d, r, 50, "1qb")
+    np.testing.assert_allclose(a[0], 37 * 1.08 ** -np.arange(5))
+    np.testing.assert_allclose(a[1], 37 * 1.08 ** -np.arange(1, 6))
+    assert cov == 100
+    assert p.paid(d, r, 50, 5) is None
+    cash = pd.Series(
+        [-10, 108], index=pd.MultiIndex.from_tuples([("x", 2023), ("r1", 2024)])
+    )
+    order = pd.DataFrame(
+        {
+            "id": [f"r{i}" for i in range(1, 49)],
+            "season": 2024,
+            "slot": np.arange(1, 49),
+        }
+    )
+    monkeypatch.setattr(p, "outcomes", lambda x: (cash, order))
+    assert p.paid(d, r, 50, 1).sum() == -10
+    np.testing.assert_allclose(p.paid(d, r, 50, 3), [-10, 100] + [0] * 47)
+
+
+def test_percentile_bridge_preserves_real_quotes(mod):
+    b, _ = mod
+    a = pd.DataFrame(
+        {"price": np.arange(1, 101), "pos": "TE"}, index=list(map(str, range(100)))
+    )
+    d = a.copy()
+    d.price *= 10
+    raw = d.drop("80")
+    p = pd.Series(np.arange(1, 49), index=b.PICKS)
+    combined = b.basket(raw, p, 100, a, p)
+    assert not combined.loc["80", "direct"] and combined.loc["80", "price"] == 810
+    np.testing.assert_array_equal(combined.loc[raw.index, "price"], raw.price)
+    np.testing.assert_array_equal(combined.loc[p.index, "price"], p)
+
+
+@pytest.mark.parametrize("lg,n", [("sf", 300), ("1qb", 288)])
+def test_exports(lg, n):
+    text = (HERE / f"positional-{lg}.json").read_text()
+    assert not re.search(r"00-\d{7}|\d{16}|@|/home/|/tmp/|player_id|NaN|Infinity", text)
+    data = json.loads(text)
+    assert data["players"] == n and data["slots"] == 48 and data["week"] == 14
+    assert len(data["months"]) == 95
+    for row in data["months"]:
+        assert row["first"] == row["base"] + 1
+        if row["base"] == 2026:
+            assert row["week"] <= 14
+        for market in ["ktc", "dp"]:
+            q = row[market]
+            if q is None:
+                continue
+            assert row[market + "Date"][:7] <= row["month"]
+            if lg == "sf" and market == "dp":
+                assert row["dpDate"] >= "2020-10-16"
+            assert q["coverage"] >= 97
+            if lg == "1qb":
+                assert q["live"] == q["current"]
+            assert (q["then"] is None) == (
+                row["month"] < ("2025" if lg == "sf" else "2023")
+            )
+            for k, v in q.items():
+                if isinstance(v, dict) and k != "ratio":
+                    assert abs(sum(v.values()) - 100) < 0.005
+            for h in [1, 3, 5]:
+                assert (f"paid{h}" in q) == (row["first"] + h <= 2026)
+    last = data["months"][-1]
+    assert last["ktc"]["direct"] == n and last["ktc"]["pickDirect"] == 48
+    for market in ["ktc", "dp"]:
+        for rule, z in data["today"][f"{market}-{n}"].items():
+            assert abs(sum(z["perTeam"].values())) < 0.31
+            assert abs(sum(z["sameCurve"].values())) < 0.31
+            if rule != "transition":
+                assert z["share"] == last[market][rule]
+            for p, gap in z["perTeam"].items():
+                assert abs(z["top12"][p] + z["depth"][p] - gap) < 0.16
+                lo, hi = z["composition95"][p]
+                assert lo < hi
+
+
+def test_flat_dp_prices_never_overwrite_observed_ktc():
+    for lg in ("sf", "1qb"):
+        rows = json.loads((HERE / f"positional-{lg}.json").read_text())["months"]
+        flags = [r for r in rows if r.get("pickBridgeDate")]
+        assert [r["month"] for r in flags] == ["2022-02", "2023-02"]
+        for r in flags:
+            assert r["flatDP"] and r["ktc"]["pickDirect"] == 0
+            assert r["pickBridgeDate"] < r["dpDate"]
+            assert r["unadjustedKTC"]["PICK"] > r["ktc"]["share"]["PICK"]

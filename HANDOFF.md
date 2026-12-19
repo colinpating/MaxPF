@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · position history](fit/market/v2/POSITIONS.md). Private price build 39ca9fd. The standalone preview lives in /home/claude/design/poshist/. Show Colin before considering integration. No live pricing, lock or January scoring changes.
+
 [December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.
 
 [December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. Eight SF and nine 1QB leads, no Medium card. Recheck January and August 2027.

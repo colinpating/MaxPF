@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · position history](fit/market/v2/POSITIONS.md). The 2024 RB dip went further than subsequent scoring supported. The current WR premium concentrates below WR12. Annual outcomes overlap previous research, so these are descriptive leads only. Record complete boards going forward before testing a price-matched swap.
+
 [December 19 · executed trade audit](fit/market/v2/TRADES-RESULTS.md). First-season model disagreements returned +$76 SF and −$11 1QB with equal season and history weights. The raw 1QB mean was +$21. Sparse early years, divergent horizons and no Holm pass prevent a trading rule. Track the 2026 cohort separately.
 
 [December 19 · no trading costs](fit/market/v2/no_cost/README.md). Removing the trading allowance changed no grade. Disagreement in 1QB remains player-sensitive. April firsts clear Holm for 1QB resale but fail prior-search, missing-mark and payout checks. A young-WR resale lead is exploratory only.
