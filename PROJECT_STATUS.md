@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · research process](PRINCIPLES.md). The [holdout ledger](fit/HOLDOUTS.md) reserves the 2026 finish. [Missed games](fit/absence/PLAN.md) registered for a local comparison only.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [December 19 · mover check](fit/blend/MOVERS.md). Retain the staged prospect update. The QB protection test loses ten-year accuracy versus that blend. No additional page, board or hub changes.
