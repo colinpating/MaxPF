@@ -1,8 +1,8 @@
 # MaxPF project status
 
-## December 18 · payout pricing ready for review
+## December 19 · money-weighted prices with Dynasty Desk
 
-Local only on `codex/moneyweighted`. [Paired dollar results and Week 14 impact](fit/money/README.md) support the clean payout scale without the tier correction under Colin’s tie rule. The published scale still uses started levels. Keep the December 17 lock and January 6 scoring intact. Coordinate the three projects and the separate season rollover before publishing.
+Local review on `codex/moneyweighted` includes master c8485b1. [Dollar checks](fit/money/README.md) support the cash scale on a tie. The [WR versus QB2 audit](fit/money/audit.md) found no repeatable improvement. Rebuilt the Week 14 page and Desk reports on the December 18 inputs. The saved 4,000-simulation run and historical scoring files stay unchanged. No push.
 
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 

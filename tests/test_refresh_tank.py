@@ -22,6 +22,8 @@ def test_rejoin_only_matching_snapshot(tmp_path):
     assert tank['ladder'][-1]['later_sold'] == 3
     assert tank['base'] == {'title': 12}
     assert tank['ktc_asof'] == '2026-12-17'
+    snapshot['leagues'][0].update(last_scored=18, reg_end=14)
+    refresh(snapshot, path)
     odds[0]['title'] = .2
     with pytest.raises(ValueError, match='different simulation'):
         refresh(snapshot, path)

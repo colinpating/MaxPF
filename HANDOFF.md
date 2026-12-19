@@ -1,10 +1,10 @@
 # MaxPF handoff
 
-## December 18 · local payout proposal
+## December 19 · payout prices on Dynasty Desk
 
-Read [fit/money](fit/money/README.md) and the [decision rule](fit/money/plan.md). Use unadjusted clean payout prices on both boards. The tier correction misses elsewhere. The SF rookie WR versus QB2 loss is a live review risk. The 1.00 TE rule remains in every SF season.
+Review [the crossover audit](fit/money/audit.md) and [Week 14 impact](fit/money/README.md). Use the money model as staged, without an extra QB or WR adjustment. The older December 16 simulation comparison has been superseded by the matching December 18 snapshot from master c8485b1.
 
-Worktrees only, no push. Merge the private prospect change first because MaxPF checks its unit marker. Rebuild stale snapshots before publishing the hub. For rollover #27 carry the new payout response reader into its dated rate and low-season fits, keep the observed-year guard and rerun its byte and replay checks. Do not move the locked forecast or change January 6 scoring.
+Local only. Land the private prospect source before MaxPF and the hub last. Follow [the paired copy procedure](fit/ktc/README.md#dynasty-desk-reports) on any newer snapshot. The saved run keeps its original draft units. No simulation rerun, lock change or January 6 scoring change. Coordinate the rollover draft separately before merging its generated files.
 
 [December 18 research archive](fit/dec18.md) includes the earlier scoring studies. The published 1.00 TE rules supersede those proposals. No live changes here.
 

@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · SF crossover audit](fit/money/audit.md). Receiver misses account for most of the loss. Partial QB credit wins 26 of 31 later changes and still loses $0.48 per eligible decision. Keep the original payout proposal.
+
 [December 18 · money-weighted decisions](fit/money/README.md). $0.01 SF and $1.24 1QB per close decision, both class ties. Veteran RMSE improves against the matched control. The tier correction reduces the crossover loss but does not improve overall dollars. Local staging only.
 
 A short index to the original analyses. Results below come from the linked records.

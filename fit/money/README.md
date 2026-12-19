@@ -2,6 +2,8 @@
 
 **Stage the clean replay prices in both leagues without the tier correction.** This uses Colin’s [decision rule](plan.md), fixed before the run in e84747b. The dollar difference is unresolved. This recommendation relies on the preference for a truer target when the paired interval includes zero. A tight equivalence margin, or a separate veto for WR versus QB2, could give a different answer.
 
+See the [December 19 crossover audit](audit.md) for the WR miss, five attempted fixes and the matching Dynasty Desk builds.
+
 ## Dollar decisions
 
 Every close rookie–veteran pair in each draft, with realized dollar stakes and a common five-season start. The control refits the published started levels to the same payout scale so the level comparison includes the change in recalibration. The literal published title conversion is a separate check below. Both methods refit the four position equations, PAR slope, adjustment for small seasons and rookie annual calibration. SF TE catches count 1.00 in all years. Other catches count 0.50.
@@ -61,7 +63,7 @@ Run `python fit/money/export.py CALIBRATION_DIR fit/ktc` locally on the **calibr
 
 ## Week 14 change if approved
 
-Use the December 16 rosters and December 17 standard SF and 1QB KTC feeds. In order QB, RB, WR, TE, replacement levels are 15.305 / 8.438 / 9.081 / 8.222 SF and 17.644 / 9.113 / 9.870 / 7.541 1QB. These are the 1.00 SF TE rerun, superseding the approximate 1.25 estimates. Each PAR point is worth $2.83 SF or $3.20 1QB for veterans before adjustment. Per 100 PAR the rates in value points are 7.638 and 8.652 for veterans, 8.852 and 10.322 for rookies. Small seasons receive the same adjustment across both groups. At this cut WR coefficients are −.468 / −.559 and the 1QB QB coefficient is +.519. The other coefficients are zero.
+Use the December 18 rosters and December 18 standard SF and 1QB KTC feeds. Both sides use the same Dynasty Desk snapshot. In order QB, RB, WR, TE, replacement levels are 15.305 / 8.438 / 9.081 / 8.222 SF and 17.644 / 9.113 / 9.870 / 7.541 1QB. These are the 1.00 SF TE rerun, superseding the approximate 1.25 estimates. Each PAR point is worth $2.83 SF or $3.20 1QB for veterans before adjustment. Per 100 PAR the rates in value points are 7.638 and 8.652 for veterans, 8.852 and 10.322 for rookies. Small seasons receive the same adjustment across both groups. At this cut WR coefficients are −.468 / −.559 and the 1QB QB coefficient is +.519. The other coefficients are zero.
 
 |Five discounted seasons|1.01|1.06|1.12|2.06|
 |---|---:|---:|---:|---:|
@@ -77,8 +79,8 @@ These use the post-NFL-draft order model, averaging 4,000 draws. Apply the five 
 |SF board|Drew Mestemaker 10.23 → 8.32|Jadan Baugh 10.63 → 12.12|Jeremiah Smith 20.09 → 21.30|Jamari Johnson 4.89 → 6.00|
 |1QB board|Drew Mestemaker 3.51 → 5.33|Jadan Baugh 10.98 → 12.06|Amare Thomas 1.74 → 2.36|Trey’Dez Green 3.42 → 4.98|
 
-Mean absolute KTC gap on identically matched rostered players falls 685 → 642 (304 SF), 739 → 677 (290 1QB). Mean signed KTC minus the refitted curve falls 206 → 110 and 285 → 201. This is a pricing comparison only.
+Mean absolute KTC gap on identically matched rostered players falls 686 → 646 (304 SF), 750 → 686 (289 1QB). Mean signed KTC minus the refitted curve falls 202 → 110 and 286 → 200. This is a pricing comparison only.
 
-After approval, land prospect exports first, then MaxPF, then the hub. Refresh the generated files if newer inputs land. The saved December 16 simulation keeps its original forecast and board units. Only later-season sell annotations are rejoined. The next simulation uses the payout-ranked board. Its tank tradeoff still charges only the lost title chance, at $37 per percentage point, while pick value includes ancillary prizes. The page’s optional contender weighting remains the separate historical title sensitivity. Neither is a fresh payout simulation.
+After approval, land prospect exports first, then MaxPF, then the hub. Refresh the generated files if newer inputs land. The saved December 18 simulation keeps its original forecast and board units. Only later-season sell annotations are rejoined. The next simulation uses the payout-ranked board. Its tank tradeoff still charges only the lost title chance, at $37 per percentage point, while pick value includes ancillary prizes. The page’s optional contender weighting remains the separate historical title sensitivity. Neither is a fresh payout simulation.
 
 The branch reuses the published legacy comparison columns to isolate the pricing change. A full rerun from weekly data produced the same active annual forecasts, prices, roster JSON, summary and page. Legacy columns in the independent 1QB rebuild differ, including a position change for a three-game player who cannot qualify for the veteran fit. Keep historical title responses, the December 17 locked forecasts and January 6 scoring separate.
