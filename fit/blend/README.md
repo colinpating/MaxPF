@@ -2,6 +2,8 @@
 
 **Recommendation for review.** Use the selected blend in both formats. It passes the [decision rule](PLAN.md). The surplus on low-game receivers falls by about four fifths. Some overpricing remains. Overall forecast differences are small relative to uncertainty. The SF dollar gain is sensitive to the earliest comparison year.
 
+See the [review of quarterback sitters and running back comparisons](MOVERS.md) before interpreting the largest Week 14 movements.
+
 ## What changes
 
 The same player used to have a draft forecast at three statistical games and an unrelated price at four. The new price uses both estimates on the same future season. Career games count player weeks in the regular-season stats, including earlier complete seasons under the same fantasy-week limits as the NFL model. A player can dress without recording a statistical game. Reaching December without playing also conveys information.
