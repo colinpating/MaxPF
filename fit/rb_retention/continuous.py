@@ -2,6 +2,7 @@
 
 import itertools
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -10,6 +11,8 @@ from scipy.special import expit
 
 from ordered import bounded
 from study import HOME, LG, E, W, aggregate, arr, load
+
+sys.path.insert(0, str(HOME.parent / "ktc"))
 
 GRID = list(
     itertools.product(
@@ -107,7 +110,12 @@ def training(d, t, lg):
         & (d.year.values[:, None] + np.arange(1, 6) <= 5)
         & (d.t.values[:, None] + np.arange(1, 6) < t)
     )
-    q = d.iloc[i].copy().reset_index(drop=True)
+    # Do not even carry unused future payout columns into the fitter.
+    q = (
+        d[["player_id", "entry", "t", "pick", "prod", "lg"]]
+        .iloc[i]
+        .reset_index(drop=True)
+    )
     q["target"] = q.t + h + 1
     q["h"] = h + 1
     q["res"] = arr(d, "cash")[i, h] - arr(d, "base")[i, h]
