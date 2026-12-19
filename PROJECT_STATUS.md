@@ -1,5 +1,7 @@
 # MaxPF project status
 
+[December 19 · RB retention](fit/rb_retention/README.md). Local `codex/rb-retention` rejects all three changes. The selected draft-tier correction improved five-year RMSE but gained $6.40 [−0.85,14.47] SF and $1.73 [−4.86,9.69] 1QB per decision on reused classes. Both 2023–24 forward checks went negative. Keep the live blend.
+
 [December 19 · RB capital](fit/market/rb_capital/RESULTS.md). Local study on `codex/rb-capital`. Rounds 1–3 earned $127 SF and $143 1QB more in years 2–3 at similar rookie production in 2016–22. Discovery missed multiplicity control. Equal-cost trades lack support in all 16 tests. No Desk card or model change. Revisit workload retention with new classes.
 
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.

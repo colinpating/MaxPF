@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 HOME = Path(__file__).resolve().parent
-E = Path(os.environ["E"])
+E = Path(os.environ.get("E", "/tmp/rb-retention"))
 W = 1.08 ** -np.arange(5)
 LG = ["sf", "1qb"]
 FAMILIES = ["decay", "residual", "workload"]
@@ -133,6 +133,23 @@ def incremental(d, train, shape, penalty):
     return result
 
 
+def scope(base, candidate, positions, years, week):
+    """Restrict deltas to years 2–5. During rookie season use deployed progress knots."""
+    if not 0 <= week <= 18:
+        raise ValueError("Invalid checkpoint")
+    progress = json.loads((HOME.parent / "blend/dated.json").read_text())
+    p = np.interp(
+        week, [0, *progress["weeks"], 14], [0, *progress["progress"]["RB"], 1]
+    )
+    use = (np.asarray(positions) == "RB") & np.isin(years, [1, 2])
+    eligible = use[:, None] & (years[:, None] + np.arange(1, 6) <= 5)
+    if p < 1:
+        candidate = np.where(
+            years[:, None] == 1, base + p * (candidate - base), candidate
+        )
+    return np.where(eligible, candidate, base)
+
+
 def update(d, folds, spec):
     """Every out-of-fold prediction uses other whole draft classes in that format."""
     base = arr(d, "base")
@@ -152,14 +169,14 @@ def update(d, folds, spec):
         else:
             key = (shape, penalty)
             if key not in lookup:
-                change = np.full((*base.shape, 2), np.nan)
+                change = np.zeros((*base.shape, 2))
                 for train, test in folds:
                     change[test] = incremental(d, train, shape, penalty)[test]
                 lookup[key] = change
             delta = lookup[key][:, :, int(kind == "workload")] * strength
             bound = 0.5 * base + 0.25
             pred = np.maximum(0, base + np.clip(delta, -bound, bound))
-        out[j] = np.where(eligible, pred, base)
+        out[j] = scope(base, pred, d.pos, d.year.values, 14)
     assert np.isfinite(out).all() and (out >= 0).all()
     assert np.all(out[:, ~eligible] == base[~eligible])
     return out
