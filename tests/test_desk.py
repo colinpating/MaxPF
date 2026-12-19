@@ -29,13 +29,16 @@ def test_quarantine_and_failure(tmp_path):
         assert 'picks' not in result
 
 
-def test_display_name_change(tmp_path):
+def test_reject_private_labels_even_when_retrying_previous_data(tmp_path):
     a, b = desk.LEAGUES
     history = {a: [{"at": "past", "now": {"Previous label": []}}]}
     data = dict(generated="today", username="cpdodger", leagues=[
-        dict(id=a, teams=["Current label"], error="failed"), dict(id=b, error="failed")])
+        dict(id=a, error="failed"), dict(id=b, error="failed")])
     (tmp_path / "history.json").write_text(json.dumps(history))
-    desk.public_run(data, history, tmp_path)
-    history[a][0]["now"]["Unknown"] = []
     with pytest.raises(ValueError, match="Unknown manager"):
+        desk.public_run(data, history, tmp_path)
+    history[a][0]["now"] = {"Team 1": []}
+    desk.public_run(data, history, tmp_path)
+    data["leagues"][0]["teams"] = ["Current label"]
+    with pytest.raises(ValueError, match="public team"):
         desk.public_run(data, history, tmp_path)

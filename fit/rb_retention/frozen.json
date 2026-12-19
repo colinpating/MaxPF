@@ -1,0 +1,23 @@
+{
+  "choices": [
+    [
+      "decay",
+      "slot",
+      0,
+      0.75
+    ],
+    [
+      "residual",
+      "tiers_x",
+      200,
+      0.75
+    ],
+    [
+      "workload",
+      "tiers",
+      50,
+      0.25
+    ]
+  ],
+  "winner": "residual"
+}

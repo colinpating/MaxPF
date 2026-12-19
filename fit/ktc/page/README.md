@@ -1,5 +1,9 @@
 # KTC Redux lineup values and simulated title chances
 
+## Shared front office
+
+The hub owns `office/office.css` and `office/office.js`. Change them there and run `python3 tools/office.py --sync` in the hub with the three repositories side by side. Commit the matching copies here. The regular `build.py` command inlines them into the single HTML file for both the private artifact and the public copy. Keep the data refresh command unchanged. `tools/copy_redux.py` checks the built bytes against the paired hub, and the hub’s `python3 tools/office.py` verifies the whole set. Browser navigation uses the selected league. The standalone file links to Pages in the same tab.
+
 ## Reading the dashboard · Dec 15, 2026
 
 The trade box measures a change in lineup value points. Each year's contribution includes the discount for that season. The [historical model notes](../README.md) use “title odds” for the player valuations because historical title outcomes were the calibration target. Adding those valuations cannot give a roster's championship probability.
@@ -15,4 +19,4 @@ python3 fit/ktc/page/build.py fit/ktc/current/roster_titles.json fit/ktc/current
 node fit/ktc/page/test_window.cjs
 ```
 
-Copy the verified HTML to the hub's `ktc-redux/index.html`. Rebuild against any newer input snapshot before merging.
+Use [the paired copy step](../README.md#dynasty-desk-reports) for the HTML, reports, values and lineup script. Rebuild against any newer input snapshot before merging.

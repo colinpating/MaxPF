@@ -92,9 +92,12 @@ def fifth_rule(setting, lid, name):
     return True if setting is None else bool(setting)
 
 
-def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=None):
+def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=None, public=False):
+    if public and not user_id:
+        raise ValueError('Missing Desk owner')
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
-    L = lg.load(c, lid, fetch_csv=fetch_csv, fetch_bytes=local_files(usage_dir))
+    L = lg.load(c, lid, fetch_csv=fetch_csv, fetch_bytes=local_files(usage_dir),
+                public_owner=user_id if public else None)
     L.sim.fifth_winner_first = fifth_rule(fifth, lid, L.name)
     if L.playoff_teams >= 6:
         L.notes.insert(0, 'Draft order: the 5th-place game’s winner picks before its loser.' if L.sim.fifth_winner_first
@@ -330,7 +333,7 @@ def main():
     for lid in leagues:
         print('league', lid, flush=True)
         try:
-            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir, cfg.get('fifth_place_winner_first'))
+            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir, cfg.get('fifth_place_winner_first'), public=cfg.get('dynasty_desk'))
             d['updated'] = at
             d['error'] = None
             h = hist.setdefault(lid, [])

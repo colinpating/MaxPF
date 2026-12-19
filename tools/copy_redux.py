@@ -1,4 +1,4 @@
-"""Copy the current Redux page and both Desk reports to a local Pages checkout."""
+"""Publish the matched Redux page, price rows, lineup logic and reports to a local Pages checkout."""
 import json
 from pathlib import Path
 import sys
@@ -7,6 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.desk import LEAGUES
+from tools.desk_values import values
 from tools.refresh_tank_values import refresh
 
 
@@ -18,22 +19,46 @@ def copy(hub):
     if {x["id"] for x in snapshot["leagues"]} != set(LEAGUES) or len(snapshot["leagues"]) != 2:
         raise ValueError("Review league rollover")
     page = source / "index.html"
+    for filename in ("office.css", "office.js"):
+        shared = hub / "office" / filename
+        if shared.exists() and page.read_bytes().count(shared.read_bytes()) != 1:
+            raise ValueError(f"Rebuild Redux with the matching {filename} before copying")
     embedded = json.loads(page.read_text().split('id="data">')[1].split('</script>')[0])
     if embedded != json.loads((source / "roster_titles.json").read_text()):
         raise ValueError("Rebuild the HTML from current rosters first")
     refresh(snapshot)
     files = [page]
+    extra = {}
+    display = json.loads((source / "display.json").read_text())
     for key in LEAGUES.values():
+        flags = {p["name"]: display[key]["flags"][p["gsis"]]
+                 for league in snapshot["leagues"] if LEAGUES[league["id"]] == key
+                 for p in league["rosters"] if p["pos"] == "RB" and p.get("gsis") in display[key]["flags"]}
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
             if (report["run"] != snapshot["generated"] or report["league"] != key
                     or report["market"] != embedded["ktc_asof"] or report["built"] != embedded["built"]):
                 raise ValueError("Refresh Redux against the current MaxPF run first")
+            if report.get("rbFlags") != flags:
+                raise ValueError("Rebuild all reports with the same RB cohorts")
+            if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends")):
+                raise ValueError("Rebuild the prospect display metadata")
+            if tab == "needs":
+                league, = [x for x in embedded["leagues"] if x["key"] == key]
+                extra[f"values-{key}.json"] = json.dumps(values(league, report), allow_nan=False,
+                                                          separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
         for file in files:
             Path(temp, file.name).write_bytes(file.read_bytes())
+        extra["lineup.js"] = (source.parent / "page/lineup.cjs").read_text().split("function upgradeRoles")[0]
+        if "function teamValue(" not in extra["lineup.js"] or extra["lineup.js"] not in page.read_text():
+            raise ValueError("Rebuild Redux with the current lineup calculations")
+        for name, content in extra.items():
+            file = Path(temp, name)
+            file.write_text(content)
+            files.append(file)
         updated = Path(temp, "latest.json")
         updated.write_text(json.dumps(snapshot, allow_nan=False, separators=(",", ":")))
         if original != season.read_bytes():

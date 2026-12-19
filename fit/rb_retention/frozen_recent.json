@@ -1,0 +1,974 @@
+{
+  "frozen": "2026-12-19",
+  "test_season": 2026,
+  "class_range": [
+    2016,
+    2023
+  ],
+  "max_training_season": 2025,
+  "spec": [
+    "A",
+    1,
+    "flat",
+    0,
+    200,
+    0.75
+  ],
+  "cv": [
+    {
+      "ridge": 200,
+      "fraction": 0.0,
+      "pooled_rmse": 126.34725352255849,
+      "sf": 121.8368906651109,
+      "1qb": 130.70206202828305
+    },
+    {
+      "ridge": 200,
+      "fraction": 0.25,
+      "pooled_rmse": 126.17645096324782,
+      "sf": 121.60463920371534,
+      "1qb": 130.58830452799356
+    },
+    {
+      "ridge": 200,
+      "fraction": 0.5,
+      "pooled_rmse": 126.08947430466704,
+      "sf": 121.46942737315281,
+      "1qb": 130.54611933907853
+    },
+    {
+      "ridge": 200,
+      "fraction": 0.75,
+      "pooled_rmse": 126.08225270603369,
+      "sf": 121.4265642214942,
+      "1qb": 130.57204293500052
+    },
+    {
+      "ridge": 200,
+      "fraction": 1.0,
+      "pooled_rmse": 126.14877453388134,
+      "sf": 121.46819916139083,
+      "1qb": 130.66178946152831
+    },
+    {
+      "ridge": 50,
+      "fraction": 0.25,
+      "pooled_rmse": 126.1571476186821,
+      "sf": 121.57577130839167,
+      "1qb": 130.5778833544699
+    },
+    {
+      "ridge": 50,
+      "fraction": 0.5,
+      "pooled_rmse": 126.08474536108228,
+      "sf": 121.45091507061137,
+      "1qb": 130.55420810548034
+    },
+    {
+      "ridge": 50,
+      "fraction": 0.75,
+      "pooled_rmse": 126.12292619090212,
+      "sf": 121.45346654651235,
+      "1qb": 130.62557362839289
+    },
+    {
+      "ridge": 50,
+      "fraction": 1.0,
+      "pooled_rmse": 126.2550920307435,
+      "sf": 121.56316820670216,
+      "1qb": 130.77879286387397
+    },
+    {
+      "ridge": 10,
+      "fraction": 0.25,
+      "pooled_rmse": 126.15161279934891,
+      "sf": 121.56719103492105,
+      "1qb": 130.57517714953602
+    },
+    {
+      "ridge": 10,
+      "fraction": 0.5,
+      "pooled_rmse": 126.0862420133786,
+      "sf": 121.44829583173436,
+      "1qb": 130.55953542227425
+    },
+    {
+      "ridge": 10,
+      "fraction": 0.75,
+      "pooled_rmse": 126.14232502180786,
+      "sf": 121.46928193135625,
+      "1qb": 130.6483290015434
+    },
+    {
+      "ridge": 10,
+      "fraction": 1.0,
+      "pooled_rmse": 126.29595123018352,
+      "sf": 121.59902138801138,
+      "1qb": 130.8243577922389
+    },
+    {
+      "ridge": 1,
+      "fraction": 0.25,
+      "pooled_rmse": 126.15035291803984,
+      "sf": 121.56521211373347,
+      "1qb": 130.57458514747424
+    },
+    {
+      "ridge": 1,
+      "fraction": 0.5,
+      "pooled_rmse": 126.08682776282545,
+      "sf": 121.44792879929297,
+      "1qb": 130.5610081951985
+    },
+    {
+      "ridge": 1,
+      "fraction": 0.75,
+      "pooled_rmse": 126.14745076675943,
+      "sf": 121.47362359671322,
+      "1qb": 130.65419028943552
+    },
+    {
+      "ridge": 1,
+      "fraction": 1.0,
+      "pooled_rmse": 126.30645533686472,
+      "sf": 121.60849121367613,
+      "1qb": 130.83583677364567
+    }
+  ],
+  "formats": {
+    "sf": {
+      "model": {
+        "spec": [
+          "A",
+          1,
+          "flat",
+          0,
+          200,
+          0.75
+        ],
+        "center": [
+          0.12724923345632705
+        ],
+        "beta": [
+          1.5751537929362889
+        ],
+        "last": 2025,
+        "entries": 8
+      },
+      "effective_slope": 1.1813653447022165,
+      "n": 244,
+      "source_sha256": "668be28aa4ef7e1fa61399e4047a9d3a858fdb426465d0bd0414f3a51e6cfb1a",
+      "players": [
+        {
+          "name": "Ashton Jeanty",
+          "year": 2,
+          "pick": 6.0,
+          "old": 24.082761,
+          "new": 25.919518,
+          "change": 1.836757
+        },
+        {
+          "name": "Jeremiyah Love",
+          "year": 1,
+          "pick": 3.0,
+          "old": 19.883164,
+          "new": 22.757338,
+          "change": 2.874174
+        },
+        {
+          "name": "Omarion Hampton",
+          "year": 2,
+          "pick": 22.0,
+          "old": 9.350919,
+          "new": 10.43868,
+          "change": 1.087761
+        },
+        {
+          "name": "Quinshon Judkins",
+          "year": 2,
+          "pick": 36.0,
+          "old": 9.260901,
+          "new": 10.064764,
+          "change": 0.803864
+        },
+        {
+          "name": "Jonah Coleman",
+          "year": 1,
+          "pick": 108.0,
+          "old": 6.400022,
+          "new": 6.619212,
+          "change": 0.219191
+        },
+        {
+          "name": "Bhayshul Tuten",
+          "year": 2,
+          "pick": 104.0,
+          "old": 6.091931,
+          "new": 6.284235,
+          "change": 0.192304
+        },
+        {
+          "name": "Cam Skattebo",
+          "year": 2,
+          "pick": 105.0,
+          "old": 5.539309,
+          "new": 5.726096,
+          "change": 0.186788
+        },
+        {
+          "name": "RJ Harvey",
+          "year": 2,
+          "pick": 60.0,
+          "old": 5.438041,
+          "new": 5.947429,
+          "change": 0.509389
+        },
+        {
+          "name": "Jadarian Price",
+          "year": 1,
+          "pick": 32.0,
+          "old": 4.944768,
+          "new": 6.06517,
+          "change": 1.120402
+        },
+        {
+          "name": "TreVeyon Henderson",
+          "year": 2,
+          "pick": 38.0,
+          "old": 4.857648,
+          "new": 5.630343,
+          "change": 0.772696
+        },
+        {
+          "name": "Emmett Johnson",
+          "year": 1,
+          "pick": 161.0,
+          "old": 4.076613,
+          "new": 3.999987,
+          "change": -0.076625
+        },
+        {
+          "name": "Ollie Gordon II",
+          "year": 2,
+          "pick": 179.0,
+          "old": 3.503918,
+          "new": 3.383202,
+          "change": -0.120716
+        },
+        {
+          "name": "Dylan Sampson",
+          "year": 2,
+          "pick": 126.0,
+          "old": 3.197212,
+          "new": 3.278897,
+          "change": 0.081685
+        },
+        {
+          "name": "Kyle Monangai",
+          "year": 2,
+          "pick": 233.0,
+          "old": 2.57378,
+          "new": 2.301077,
+          "change": -0.272703
+        },
+        {
+          "name": "Woody Marks",
+          "year": 2,
+          "pick": 116.0,
+          "old": 2.422122,
+          "new": 2.551476,
+          "change": 0.129354
+        },
+        {
+          "name": "Kaleb Johnson",
+          "year": 2,
+          "pick": 83.0,
+          "old": 2.411038,
+          "new": 2.733365,
+          "change": 0.322327
+        },
+        {
+          "name": "Jacory Croskey-Merritt",
+          "year": 2,
+          "pick": 245.0,
+          "old": 1.906784,
+          "new": 1.60513,
+          "change": -0.301653
+        },
+        {
+          "name": "Trevor Etienne",
+          "year": 2,
+          "pick": 114.0,
+          "old": 1.852844,
+          "new": 1.992224,
+          "change": 0.13938
+        },
+        {
+          "name": "Kaelon Black",
+          "year": 1,
+          "pick": 90.0,
+          "old": 1.836662,
+          "new": 2.190933,
+          "change": 0.354271
+        },
+        {
+          "name": "Mike Washington Jr.",
+          "year": 1,
+          "pick": 122.0,
+          "old": 1.772222,
+          "new": 1.901106,
+          "change": 0.128884
+        },
+        {
+          "name": "Nicholas Singleton",
+          "year": 1,
+          "pick": 165.0,
+          "old": 1.541269,
+          "new": 1.446461,
+          "change": -0.094808
+        },
+        {
+          "name": "Jordan James",
+          "year": 2,
+          "pick": 147.0,
+          "old": 1.128846,
+          "new": 1.121668,
+          "change": -0.007178
+        },
+        {
+          "name": "Devin Neal",
+          "year": 2,
+          "pick": 184.0,
+          "old": 1.111708,
+          "new": 0.975111,
+          "change": -0.136597
+        },
+        {
+          "name": "DJ Giddens",
+          "year": 2,
+          "pick": 151.0,
+          "old": 1.023845,
+          "new": 1.00119,
+          "change": -0.022655
+        },
+        {
+          "name": "Kaytron Allen",
+          "year": 1,
+          "pick": 187.0,
+          "old": 1.003224,
+          "new": 0.815684,
+          "change": -0.187539
+        },
+        {
+          "name": "LeQuint Allen Jr.",
+          "year": 2,
+          "pick": 236.0,
+          "old": 0.957975,
+          "new": 0.677896,
+          "change": -0.280078
+        },
+        {
+          "name": "Jarquez Hunter",
+          "year": 2,
+          "pick": 117.0,
+          "old": 0.8958,
+          "new": 1.020205,
+          "change": 0.124406
+        },
+        {
+          "name": "Jaydon Blue",
+          "year": 2,
+          "pick": 149.0,
+          "old": 0.795053,
+          "new": 0.780085,
+          "change": -0.014968
+        },
+        {
+          "name": "Raheim Sanders",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.693075,
+          "new": 0.274673,
+          "change": -0.418402
+        },
+        {
+          "name": "Demond Claiborne",
+          "year": 1,
+          "pick": 198.0,
+          "old": 0.688086,
+          "new": 0.458199,
+          "change": -0.229887
+        },
+        {
+          "name": "Max Bredeson",
+          "year": 1,
+          "pick": 159.0,
+          "old": 0.674983,
+          "new": 0.607619,
+          "change": -0.067364
+        },
+        {
+          "name": "Seth McGowan",
+          "year": 1,
+          "pick": 237.0,
+          "old": 0.661579,
+          "new": 0.305995,
+          "change": -0.355584
+        },
+        {
+          "name": "CJ Donaldson",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.649362,
+          "new": 0.128662,
+          "change": -0.5207
+        },
+        {
+          "name": "Adam Randall",
+          "year": 1,
+          "pick": 174.0,
+          "old": 0.631921,
+          "new": 0.497765,
+          "change": -0.134156
+        },
+        {
+          "name": "Tahj Brooks",
+          "year": 2,
+          "pick": 193.0,
+          "old": 0.573873,
+          "new": 0.409746,
+          "change": -0.164126
+        },
+        {
+          "name": "Corey Kiner",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.563357,
+          "new": 0.155407,
+          "change": -0.40795
+        },
+        {
+          "name": "Damien Martinez",
+          "year": 2,
+          "pick": 223.0,
+          "old": 0.46862,
+          "new": 0.221205,
+          "change": -0.247415
+        },
+        {
+          "name": "Anthony Tyus III",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.384889,
+          "new": 0.092046,
+          "change": -0.292843
+        },
+        {
+          "name": "Brashard Smith",
+          "year": 2,
+          "pick": 228.0,
+          "old": 0.343291,
+          "new": 0.103731,
+          "change": -0.23956
+        },
+        {
+          "name": "Jam Miller",
+          "year": 1,
+          "pick": 245.0,
+          "old": 0.342988,
+          "new": 0.026016,
+          "change": -0.316972
+        },
+        {
+          "name": "Kalel Mullings",
+          "year": 2,
+          "pick": 188.0,
+          "old": 0.32996,
+          "new": 0.180965,
+          "change": -0.148995
+        },
+        {
+          "name": "Robbie Ouzts",
+          "year": 2,
+          "pick": 175.0,
+          "old": 0.328124,
+          "new": 0.220436,
+          "change": -0.107688
+        },
+        {
+          "name": "DJ Herman",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.297256,
+          "new": 0.019711,
+          "change": -0.277545
+        },
+        {
+          "name": "Jaydn Ott",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.270867,
+          "new": 0.018416,
+          "change": -0.252451
+        },
+        {
+          "name": "Phil Mafah",
+          "year": 2,
+          "pick": 239.0,
+          "old": 0.262407,
+          "new": 0.041625,
+          "change": -0.220782
+        },
+        {
+          "name": "Lan Larison",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.238479,
+          "new": 0.038289,
+          "change": -0.200189
+        },
+        {
+          "name": "Nate Carter",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.158371,
+          "new": 0.023733,
+          "change": -0.134638
+        },
+        {
+          "name": "Gregory Desrosiers",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.150259,
+          "new": 0.007198,
+          "change": -0.143061
+        },
+        {
+          "name": "Josh Williams",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.106866,
+          "new": 0.011772,
+          "change": -0.095094
+        }
+      ]
+    },
+    "1qb": {
+      "model": {
+        "spec": [
+          "A",
+          1,
+          "flat",
+          0,
+          200,
+          0.75
+        ],
+        "center": [
+          0.12724923345632705
+        ],
+        "beta": [
+          1.3682159783003143
+        ],
+        "last": 2025,
+        "entries": 8
+      },
+      "effective_slope": 1.0261619837252356,
+      "n": 244,
+      "source_sha256": "b21bc69b86cd2e87c8b44dfdf00306c6f9233d289fd1ffcf2520fe52011d7ba7",
+      "players": [
+        {
+          "name": "Ashton Jeanty",
+          "year": 2,
+          "pick": 6.0,
+          "old": 24.855767,
+          "new": 26.451218,
+          "change": 1.595451
+        },
+        {
+          "name": "Jeremiyah Love",
+          "year": 1,
+          "pick": 3.0,
+          "old": 20.503746,
+          "new": 23.000321,
+          "change": 2.496575
+        },
+        {
+          "name": "Omarion Hampton",
+          "year": 2,
+          "pick": 22.0,
+          "old": 9.167614,
+          "new": 10.112469,
+          "change": 0.944855
+        },
+        {
+          "name": "Quinshon Judkins",
+          "year": 2,
+          "pick": 36.0,
+          "old": 9.122346,
+          "new": 9.820601,
+          "change": 0.698255
+        },
+        {
+          "name": "Jonah Coleman",
+          "year": 1,
+          "pick": 108.0,
+          "old": 6.313539,
+          "new": 6.503933,
+          "change": 0.190394
+        },
+        {
+          "name": "Bhayshul Tuten",
+          "year": 2,
+          "pick": 104.0,
+          "old": 5.796861,
+          "new": 5.963901,
+          "change": 0.16704
+        },
+        {
+          "name": "Cam Skattebo",
+          "year": 2,
+          "pick": 105.0,
+          "old": 5.410602,
+          "new": 5.57285,
+          "change": 0.162248
+        },
+        {
+          "name": "RJ Harvey",
+          "year": 2,
+          "pick": 60.0,
+          "old": 5.251638,
+          "new": 5.694105,
+          "change": 0.442467
+        },
+        {
+          "name": "Jadarian Price",
+          "year": 1,
+          "pick": 32.0,
+          "old": 4.732291,
+          "new": 5.705499,
+          "change": 0.973208
+        },
+        {
+          "name": "TreVeyon Henderson",
+          "year": 2,
+          "pick": 38.0,
+          "old": 4.718805,
+          "new": 5.389987,
+          "change": 0.671182
+        },
+        {
+          "name": "Emmett Johnson",
+          "year": 1,
+          "pick": 161.0,
+          "old": 3.901547,
+          "new": 3.834989,
+          "change": -0.066559
+        },
+        {
+          "name": "Ollie Gordon II",
+          "year": 2,
+          "pick": 179.0,
+          "old": 3.230669,
+          "new": 3.125812,
+          "change": -0.104856
+        },
+        {
+          "name": "Dylan Sampson",
+          "year": 2,
+          "pick": 126.0,
+          "old": 3.08645,
+          "new": 3.157404,
+          "change": 0.070953
+        },
+        {
+          "name": "Kyle Monangai",
+          "year": 2,
+          "pick": 233.0,
+          "old": 2.349813,
+          "new": 2.112937,
+          "change": -0.236876
+        },
+        {
+          "name": "Kaleb Johnson",
+          "year": 2,
+          "pick": 83.0,
+          "old": 2.30812,
+          "new": 2.588101,
+          "change": 0.279981
+        },
+        {
+          "name": "Woody Marks",
+          "year": 2,
+          "pick": 116.0,
+          "old": 2.259623,
+          "new": 2.371983,
+          "change": 0.11236
+        },
+        {
+          "name": "Trevor Etienne",
+          "year": 2,
+          "pick": 114.0,
+          "old": 1.808068,
+          "new": 1.929136,
+          "change": 0.121069
+        },
+        {
+          "name": "Jacory Croskey-Merritt",
+          "year": 2,
+          "pick": 245.0,
+          "old": 1.721686,
+          "new": 1.459663,
+          "change": -0.262023
+        },
+        {
+          "name": "Kaelon Black",
+          "year": 1,
+          "pick": 90.0,
+          "old": 1.660214,
+          "new": 1.967941,
+          "change": 0.307728
+        },
+        {
+          "name": "Mike Washington Jr.",
+          "year": 1,
+          "pick": 122.0,
+          "old": 1.626637,
+          "new": 1.738589,
+          "change": 0.111952
+        },
+        {
+          "name": "Nicholas Singleton",
+          "year": 1,
+          "pick": 165.0,
+          "old": 1.48858,
+          "new": 1.406228,
+          "change": -0.082352
+        },
+        {
+          "name": "Devin Neal",
+          "year": 2,
+          "pick": 184.0,
+          "old": 1.096549,
+          "new": 0.977897,
+          "change": -0.118652
+        },
+        {
+          "name": "Jordan James",
+          "year": 2,
+          "pick": 147.0,
+          "old": 1.071602,
+          "new": 1.065367,
+          "change": -0.006235
+        },
+        {
+          "name": "DJ Giddens",
+          "year": 2,
+          "pick": 151.0,
+          "old": 0.976737,
+          "new": 0.957058,
+          "change": -0.019679
+        },
+        {
+          "name": "Kaytron Allen",
+          "year": 1,
+          "pick": 187.0,
+          "old": 0.926631,
+          "new": 0.76373,
+          "change": -0.162901
+        },
+        {
+          "name": "LeQuint Allen Jr.",
+          "year": 2,
+          "pick": 236.0,
+          "old": 0.916832,
+          "new": 0.673549,
+          "change": -0.243282
+        },
+        {
+          "name": "Jarquez Hunter",
+          "year": 2,
+          "pick": 117.0,
+          "old": 0.842542,
+          "new": 0.950604,
+          "change": 0.108062
+        },
+        {
+          "name": "Jaydon Blue",
+          "year": 2,
+          "pick": 149.0,
+          "old": 0.749154,
+          "new": 0.736152,
+          "change": -0.013002
+        },
+        {
+          "name": "Demond Claiborne",
+          "year": 1,
+          "pick": 198.0,
+          "old": 0.631918,
+          "new": 0.432233,
+          "change": -0.199686
+        },
+        {
+          "name": "Raheim Sanders",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.628329,
+          "new": 0.264895,
+          "change": -0.363434
+        },
+        {
+          "name": "CJ Donaldson",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.603557,
+          "new": 0.144406,
+          "change": -0.459151
+        },
+        {
+          "name": "Seth McGowan",
+          "year": 1,
+          "pick": 237.0,
+          "old": 0.592796,
+          "new": 0.287804,
+          "change": -0.304992
+        },
+        {
+          "name": "Adam Randall",
+          "year": 1,
+          "pick": 174.0,
+          "old": 0.580809,
+          "new": 0.464278,
+          "change": -0.116531
+        },
+        {
+          "name": "Max Bredeson",
+          "year": 1,
+          "pick": 159.0,
+          "old": 0.531049,
+          "new": 0.472535,
+          "change": -0.058514
+        },
+        {
+          "name": "Tahj Brooks",
+          "year": 2,
+          "pick": 193.0,
+          "old": 0.526377,
+          "new": 0.383813,
+          "change": -0.142564
+        },
+        {
+          "name": "Corey Kiner",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.502179,
+          "new": 0.144768,
+          "change": -0.357411
+        },
+        {
+          "name": "Damien Martinez",
+          "year": 2,
+          "pick": 223.0,
+          "old": 0.446664,
+          "new": 0.231753,
+          "change": -0.214911
+        },
+        {
+          "name": "Anthony Tyus III",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.346191,
+          "new": 0.083031,
+          "change": -0.26316
+        },
+        {
+          "name": "Brashard Smith",
+          "year": 2,
+          "pick": 228.0,
+          "old": 0.311119,
+          "new": 0.101371,
+          "change": -0.209748
+        },
+        {
+          "name": "Jam Miller",
+          "year": 1,
+          "pick": 245.0,
+          "old": 0.305906,
+          "new": 0.027532,
+          "change": -0.278374
+        },
+        {
+          "name": "Kalel Mullings",
+          "year": 2,
+          "pick": 188.0,
+          "old": 0.294164,
+          "new": 0.164743,
+          "change": -0.129421
+        },
+        {
+          "name": "DJ Herman",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.278266,
+          "new": 0.018058,
+          "change": -0.260207
+        },
+        {
+          "name": "Robbie Ouzts",
+          "year": 2,
+          "pick": 175.0,
+          "old": 0.248578,
+          "new": 0.159515,
+          "change": -0.089063
+        },
+        {
+          "name": "Jaydn Ott",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.248396,
+          "new": 0.01668,
+          "change": -0.231716
+        },
+        {
+          "name": "Phil Mafah",
+          "year": 2,
+          "pick": 239.0,
+          "old": 0.232373,
+          "new": 0.036266,
+          "change": -0.196107
+        },
+        {
+          "name": "Lan Larison",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.217871,
+          "new": 0.034393,
+          "change": -0.183478
+        },
+        {
+          "name": "Nate Carter",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.143297,
+          "new": 0.021257,
+          "change": -0.12204
+        },
+        {
+          "name": "Gregory Desrosiers",
+          "year": 1,
+          "pick": 300.0,
+          "old": 0.139671,
+          "new": 0.00646,
+          "change": -0.13321
+        },
+        {
+          "name": "Josh Williams",
+          "year": 2,
+          "pick": 300.0,
+          "old": 0.098626,
+          "new": 0.010546,
+          "change": -0.08808
+        }
+      ]
+    }
+  }
+}

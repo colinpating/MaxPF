@@ -159,7 +159,7 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   often and its playoff chance then; under each, the other games that move it most, at least 3 points and three
   standard errors apart so noise stays out. In the app's this-season tab, printed by `main.py`, and written to
   latest.json as `scenarios`, which the hub page shows with a team picker. Super Dynasty, week 13 under way:
-  cpdodger lose 13/win 14 85% (hnlzack over kittkaneko 91% vs 72%, tmunetake over dysue 97% vs 79%), lose both 0%;
+  cpdodger lose 13/win 14 85% (Team 5 over Team 1 91% vs 72%, Team 8 over Team 10 97% vs 79%), lose both 0%;
   the miss after a win is the points-for tiebreak.
 - Dec 12 2026 (PLAN item 2): league replay (`fit/replay.py`, `fit/replay_players.py`, fit/replay/README.md). Die Nasty
   2023-2025 and Super Dynasty 2025 projected as the app would have run before week 1 and after weeks 4, 6, 9, 11 and 13
