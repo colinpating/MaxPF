@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 19 · market evidence](fit/market/v2/RESULTS.md). Model disagreement won all seven 1QB seasons in replay. Holm p=.057 and the player range blocks a card. No supported offseason reversal. Older assets lost resale value in reused years. Two price-matched SF exchanges and zero 1QB exchanges cannot establish execution.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [December 19 · QB sitters and running back analogs](fit/blend/MOVERS.md). Early round-based protection has a fragile five-year result driven by Mahomes, a ten-year loss and no clear cash benefit. The WR improvement from the continuous blend remains. The private study keeps individual examples.

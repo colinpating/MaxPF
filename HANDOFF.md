@@ -1,5 +1,7 @@
 # MaxPF handoff
 
+[December 19 · market evidence](fit/market/v2/RESULTS.md). Use the frozen DP comparisons for the next untouched season. Retain dated opening and closing boards and executed trade terms. The 2026 Week 14 Desk export was a units check only. No card, hub or scoring update.
+
 [December 19 · early rookie checkpoints](fit/blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 [Mover check](fit/blend/MOVERS.md) on the same branch. Leave the first-round protection out. The only two zero-game first-round QB examples with complete outcomes in the prospect history are Mahomes and Jordan Love. Flag Simpson and Jeremiyah Love as particularly uncertain. Recheck the 2024 sitters after 2029.
