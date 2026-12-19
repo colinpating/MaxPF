@@ -1,0 +1,17 @@
+stage,lg,variant,pos,reason,pick,n,exposed,four_plus,effect,lo,hi
+early,sf,main,QB,injured,16 minus 150,71,9,1,193.3524,-143.0353,331.1581
+early,sf,main,QB,blocked,16 minus 150,71,43,35,-3.6733,-42.0306,43.7071
+early,sf,main,RB,injured,16 minus 150,158,40,4,461.9607,-136.5392,1250.1141
+early,sf,main,RB,blocked,16 minus 150,158,85,52,5.4831,-57.6870,60.4098
+early,sf,main,TE,injured,16 minus 150,106,42,8,-315.4497,-579.3508,329.4432
+early,sf,main,TE,blocked,16 minus 150,106,58,43,66.3437,-28.8838,178.1483
+early,sf,main,WR,injured,16 minus 150,211,69,13,252.3147,49.1630,612.2484
+early,sf,main,WR,blocked,16 minus 150,211,141,98,7.5539,-25.2999,49.4580
+early,1qb,main,QB,injured,16 minus 150,71,9,1,90.6248,-75.6000,159.6298
+early,1qb,main,QB,blocked,16 minus 150,71,43,35,-6.2378,-28.1080,15.1646
+early,1qb,main,RB,injured,16 minus 150,158,40,4,446.0926,-139.2404,1223.4235
+early,1qb,main,RB,blocked,16 minus 150,158,85,52,-0.6602,-67.3958,57.1776
+early,1qb,main,TE,injured,16 minus 150,106,42,8,23.5746,-173.0747,299.4166
+early,1qb,main,TE,blocked,16 minus 150,106,58,43,41.5672,-33.1909,141.3398
+early,1qb,main,WR,injured,16 minus 150,211,69,13,268.3235,71.2546,629.9027
+early,1qb,main,WR,blocked,16 minus 150,211,141,98,-11.9822,-52.6928,37.6028

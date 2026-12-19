@@ -1,5 +1,21 @@
 # MaxPF project status
 
+**December 19 release candidate** on local `codex/publish-dec19`. The [football checks](tests/sanity/SANITY.md), [trade study](fit/market/v2/TRADES-RESULTS.md), RB holdout notes and [Desk exports](fit/ktc/README.md#dynasty-desk-reports) are integrated. All 34 checks reproduced. No price changes. The 14 items marked Look are review questions. Ship both sources and the paired hub between refreshes. Nothing has been published from this branch.
+
+[Dynasty Desk](fit/ktc/README.md#dynasty-desk-reports) is ready for local review on `codex/desk5`. Public reports now use stable team labels, the shared calculator and per-league price projections. The Week 14 quotes and season results are unchanged. Coordinate both source repos and the anonymized hub snapshot before any weekly refresh. No publication.
+
+[December 19 · Desk display](fit/ktc/README.md#dynasty-desk-reports) on local `codex/desk-metrics`. Adds the engine’s replacement levels, discounted blend quotes and RB study flags. Same Week 14 fit and all prices. Pair with the new prospect builder and hub after owner review. No publication.
+
+[December 19 · football sense](PRINCIPLES.md). [34 advisory checks](tests/sanity/SANITY.md) and a [holdout ledger](fit/HOLDOUTS.md) are ready for review. [Missed games](fit/absence/README.md) did not support a slower fade. All 114 current Desk comparisons keep the same higher standalone price. Research only.
+
+[December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Local research on 2,967 completed trades. Both forecasts and a full outcome were available on 1,824. All nine deal types remain Provisional. No live, Desk, lock or scoring changes.
+
+[December 19 · no trading costs](fit/market/v2/no_cost/README.md). All 36 research grades held. The 1QB disagreement lead is now +$21.75 with Holm .019 but its player interval includes losses. Local Desk leads updated. No live price or offer changes.
+
+[December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). The pooled model modestly improves held-out prediction. No qualified purchase rule. Local Desk copy prepared with exploratory leads only.
+
+[December 19 · market evidence](fit/market/v2/RESULTS.md). No new Desk card qualified in the three-rule study. Dated model disagreement earned +$17.19 in 1QB, with a player interval spanning zero. No price, page or hub changes.
+
 [December 19 · January RB holdout](fit/rb_retention/FROZEN_RECENT.md). Form A frozen at ridge 200 and 75% strength for the two new 2026 returns. Score once without refitting. Research only.
 
 [December 19 · continuous RB draft position](fit/rb_retention/RESULTS4.md). Keep live prices. Fourth study on overlapping holdouts. No setting passed early pooled MSE. The diagnostic log-pick rule gained $0.044 SF and lost $0.059 1QB per broad decision. SF five-season rank fell .00234 [−.00415,−.00054]. Retest frozen comparisons in January 2027 with 2024 year three and 2025 year two. Keep 2026 scoring and locks unchanged.

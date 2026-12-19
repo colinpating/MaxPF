@@ -13,7 +13,7 @@ if it is there).
 Every season after 2027 counts 8% less a year, players and picks alike (recal.discount; Colin, Nov 30, 2026).
 
 Picks are named the way KTC names them, by the expected spot in the round: Early (1-4), Mid (5-8), Late (9-12), e.g.
-"2027 Mid 1st (Rb Factory)" for a pick expected at 1.06, and take KTC's value for that tier.
+"2027 Mid 1st (Team 7)" for a pick expected at 1.06, and take KTC's value for that tier.
 
 Each league also carries its trades this season (from MaxPF's latest.json, tools/publish.py), mapped to the page's
 players and picks, for loading as examples as they happened.

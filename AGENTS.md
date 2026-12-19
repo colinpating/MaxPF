@@ -1,5 +1,7 @@
 # MaxPF work instructions
 
+Read [Colin’s football principles](PRINCIPLES.md) first.
+
 ## Start or resume
 
 - Start with [PROJECT_STATUS.md](PROJECT_STATUS.md). Read only the relevant sections of [HANDOFF.md](HANDOFF.md) and [PLAN.md](PLAN.md). Check the requested PR's **current** head, checks, open review threads and local changes. A dated note may be stale.
@@ -26,3 +28,12 @@
 - Match the baseline and challenger on seasons, rosters, scoring, cutoffs and random draws where possible. Check held-out error, signed bias, interval coverage and pick probabilities separately. Distinguish improvements from seed variation.
 - Check for future information entering a forecast. In an experiment replacing one input, verify other inputs really stay fixed, including availability when changing points per game.
 - Verify that a rookie pick, NFL draft slot, player value and title probability retain their own units. Check both league formats, TE premium and the different time horizons.
+
+### Football sense
+
+For every research result, model change and PR review, raise these questions without waiting for Colin to ask.
+
+- **NFL context.** Why is the player here? Was he injured, blocked, benched or moved into a new scheme? What changed in coaching, contract, free agency or team investment? Would a scout or beat writer recognize this role and find the price plausible?
+- **Manager psychology.** Could recency, rookie fever, name value, fear of age or a preference for consolidating explain the market price? What does the other manager gain, and would a leaguemate accept this offer?
+- **Usefulness.** Which offseason or draft decision changes for Colin? What single sentence would belong on Dynasty Desk?
+- **Surprises.** Which few player prices and recommended trades are hardest to believe? Show them before and after. Is each a real insight, missing information, a model flaw or a bug? Where the model disagrees with intuition, what evidence explains why?

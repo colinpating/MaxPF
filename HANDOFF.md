@@ -1,5 +1,29 @@
 # MaxPF handoff
 
+## December 19 integration
+
+Local `codex/publish-dec19` combines the executed trade audit, research process and Desk on the merged RB notes. No changes to the December 17 lock, January scoring or model inputs. The Week 14 publication steps reproduced the reviewed standalone HTML, price rows and both trade aggregates. The engine suite, lineup solver, Redux tests, 22 market and absence tests and [advisory report](tests/sanity/SANITY.md) passed locally. Keep the registered results separate from the live pricing pipeline.
+
+The public team labels also replace names in the November 30 roster export and older worked examples. All numeric fields match. Take this branch and the private prospect integration before the linked hub release, in one interval between jobs. The new public history guard requires the relabeled hub snapshot. No live task or hosted artifact changed here.
+
+## Dynasty Desk, December 19
+
+Local review on `codex/desk5`. The [Wednesday copy](fit/ktc/README.md#dynasty-desk-reports) generates two values files and the shared lineup script for the hub. The [trade page](fit/ktc/page/README.md#shared-front-office) includes the new navigation and theme for standalone use. Public runs skip manager profiles and reject old labels. Deploy the paired hub including its relabeled history in the same gap as the sources, before the next scheduled job. No schedule, price or simulation changes. No hosted update.
+
+## December 19 · Desk metrics
+
+Local `codex/desk-metrics` exports [display metadata](fit/ktc/README.md#dynasty-desk-reports) with the six Wednesday reports. The [study](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md) supports caveats only. Check new reports against both source repos. No change to price, selection, schedule, lock or simulation.
+
+[December 19 · why didn’t he play?](fit/absence/README.md) Local `codex/research-process`. Read [the principles](PRINCIPLES.md) and [the player review](fit/absence/FIELD_NOTES.md). Keep the current blend. Check for a real succession plan before treating an inactive QB as a bargain. Keep the 2026 finish [sealed](fit/HOLDOUTS.md) for January. The prospect and hub changes are review guidance only. Land the principles first so their links resolve.
+
+[December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.
+
+[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. Eight SF and nine 1QB leads, no Medium card. Recheck January and August 2027.
+
+[December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). Frozen rules at 577476c. Recheck annual winnings Jan 31 and resale Aug 31, 2027. Regenerate the separate hub research files with fit/market/v2/export_leads.py only after review.
+
+[December 19 · market evidence](fit/market/v2/RESULTS.md). Use the frozen DP comparisons for the next untouched season. Retain dated opening and closing boards and executed trade terms. The 2026 Week 14 Desk export was a units check only. No card, hub or scoring update.
+
 [December 19 · January RB holdout](fit/rb_retention/FROZEN_RECENT.md). Form A frozen at ridge 200 and 75% strength for the two new 2026 returns. Score once without refitting. Research only.
 
 [December 19 · continuous RB draft position](fit/rb_retention/RESULTS4.md). Keep live prices. Fourth study on overlapping holdouts. No setting passed early pooled MSE. The diagnostic log-pick rule gained $0.044 SF and lost $0.059 1QB per broad decision. SF five-season rank fell .00234 [−.00415,−.00054]. Retest frozen comparisons in January 2027 with 2024 year three and 2025 year two. Keep 2026 scoring and locks unchanged.

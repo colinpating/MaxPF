@@ -43,16 +43,16 @@ function fillSuper(fill, used, v, n) {
   fill(p => p.p === 'QB' && v(p) >= SF_START, n);
   fill(() => true, n - (used.size - n0));
 }
-function teamValue(L, roster, h) {
+function teamValue(L, roster, h, parts = null) {
   const lu = L.lineup, v = p => (p.t ? p.t[h] : 0);
   const pool = roster.slice().sort((a, b) => v(b) - v(a)), used = new Set();
   let start = 0;
-  const fill = (ok, n) => { for (const p of pool) { if (n <= 0) return; if (!used.has(p) && ok(p)) { used.add(p); start += v(p); n--; } } };
+  const fill = (ok, n) => { for (const p of pool) { if (n <= 0) return; if (!used.has(p) && ok(p)) { used.add(p); start += v(p); if (parts) parts[p.p] += v(p); n--; } } };
   fill(p => p.p === 'QB', lu.QB); fill(p => p.p === 'RB', lu.RB); fill(p => p.p === 'WR', lu.WR); fill(p => p.p === 'TE', lu.TE);
   fill(p => p.p === 'RB' || p.p === 'WR' || p.p === 'TE' || p.p === 'PICK', lu.FLEX);
   fillSuper(fill, used, v, lu.SFLEX);
   let bench = 0, k = 0;
-  for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); }
+  for (const p of pool) { if (used.has(p)) continue; if (k++ >= BENCH_N) break; bench += v(p); if (parts) parts[p.p] += BENCH_SHARE * v(p); }
   return start + BENCH_SHARE * bench;
 }
 function upgradeRoles(L,rosters,me,years) {

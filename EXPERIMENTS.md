@@ -1,5 +1,15 @@
 # MaxPF experiment log
 
+[December 19 · injury, depth and draft weight](fit/absence/README.md). MaxPF `98d20cf`, [registration](fit/absence/PLAN.md) `8d4afaf`, [freeze](fit/absence/SELECTION.md) `d60a193`. Week 14 classes 2009–14 → 2016–23, 10,000 paired draws, seed 191219. Every active rule increased early squared error. The least harmful setting lost $0.0003 SF and $0.0037 1QB per close decision, both class ranges crossing zero. Leave prices alone. Revisit with dated job openings and new classes.
+
+[December 19 · executed trade audit](fit/market/v2/TRADES-RESULTS.md). First-season model disagreements returned +$76 SF and −$11 1QB with equal season and history weights. The raw 1QB mean was +$21. Sparse early years, divergent horizons and no Holm pass prevent a trading rule. Track the 2026 cohort separately.
+
+[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Removing the trading allowance changed no grade. Disagreement in 1QB remains player-sensitive. April firsts clear Holm for 1QB resale but fail prior-search, missing-mark and payout checks. A young-WR resale lead is exploratory only.
+
+[December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). First-round pick marks rose despite below-average rookie payouts. RBs aged 25–26 earned more and early-drafted young WRs less. No positive direction cleared all registered gates. The SF mark improvement did not replicate in forward testing.
+
+[December 19 · market evidence](fit/market/v2/RESULTS.md). Model disagreement won all seven 1QB seasons in replay. Holm p=.057 and the player range blocks a card. No supported offseason reversal. Older assets lost resale value in reused years. Two price-matched SF exchanges and zero 1QB exchanges cannot establish execution.
+
 [December 19 · continuous RB draft position](fit/rb_retention/RESULTS4.md). Keep live prices. Fourth study on overlapping holdouts. No setting passed early pooled MSE. The diagnostic log-pick rule gained $0.044 SF and lost $0.059 1QB per broad decision. SF five-season rank fell .00234 [−.00415,−.00054]. Retest frozen comparisons in January 2027 with 2024 year three and 2025 year two. Keep 2026 scoring and locks unchanged.
 
 [December 19 · opportunity blend](fit/rb_retention/RESULTS3.md). Third study on overlapping cohorts. Keep live prices. Opportunity evidence lost $1.54 [−2.59,−0.65] SF and $1.18 [−2.08,−0.19] 1QB per years 2–3 decision. Most of the loss came from TEs with at least 25 opportunities. Capital gradients shrank to zero. Local research on `codex/rb-retention`. In January 2027 score 2024 year 3 and 2025 year 2 separately on the frozen terms after payout replays finish. Require nonnegative trades in each format, no wholly negative class range, no clear guard harm, no worse R1 point bias and no two-format forward loss. Register any new mechanism before reviewing those outcomes.
