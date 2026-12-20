@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20, 2027 rookie prices.** Local `codex/birthdates-board` follows Phase 3 and the reviewed prospect export. All 81 SF and 80 1QB mock ranks hold. Becker moves to fifth in both. Pick prices and Desk reports use the December 18 rosters, market, Week 14 NFL inputs and 4,000 season draws. The 1QB third round now includes a possible TE at Colin’s pick. That extra simulation row changes the random draws. With rows aligned, Colin gained only five playoff appearances and four titles. Review the paired hub copy before publishing.
+
 **December 20, League history.** Local `codex/parity-3` preserves both odds in the existing history snapshots and adds original slot and first owner to the Desk summary. Land before the matching hub update. The odds and prices themselves are unchanged.
 
 **December 20, player profiles.** Local `codex/parity-1` adds two [roster evidence files](tools/desk_values.py) to the Wednesday copy. Prices, simulation, advice and the linked Redux artifact stay unchanged. Ship the two source changes before the hub. The December 20 release corrections below have shipped.
