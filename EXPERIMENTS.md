@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 20 · lifetime trade disagreements](fit/market/v2/TRADES-LIFETIME-RESULTS.md). [Registration](fit/market/v2/TRADES-LIFETIME.md) 74f6649. Holding the original model side through August 2026 returned −$94 SF and −$68 1QB per deal relative to the market side. Using full prices at entry gives −$33 / −$12 with a market close and +$32 / +$30 with a model close. Sparse early seasons and a common exit limit inference. Test on new cohorts after scoring.
+
 **December 19 · [Lifetime purchase study](fit/market/v2/LIFETIME-RESULTS.md).** [Registered](fit/market/v2/LIFETIME.md) in 62da855. The older-player SF payout lead reversed after marking remaining careers. Extra prizes for 25–26-year-old backs were offset by lower residual prices. Repeated boards prevent a fresh grade. Use the [football review](fit/market/v2/LIFETIME-REVIEW.md) for the seven exploratory choices.
 
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). At fixed SF 1.00 the WR drop ran from 29.8% in August 2025 to 23.8% in December 2025. Aging, experience and weaker scoring explain the move. TE dollars stayed nearly flat. Current WR13+ gaps are −$642 / −$622 per team and RB1–12 gaps +$262 / +$321. The SF aggregate RB range crosses zero. Descriptive only. Archive full boards before testing a matched swap on new seasons.
