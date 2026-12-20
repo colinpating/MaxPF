@@ -59,6 +59,7 @@ def run(stage):
     g = grid(early)
     scores = []
     out = []
+    annual = []
     for lg in LG:
         v = panel(stage, lg)
         d = v[mask(v, "starter")].copy().reset_index(drop=True)
@@ -99,6 +100,26 @@ def run(stage):
                 ).T
             )
         else:
+            adjusted = prices[0] @ W * 37
+            original = old @ W * 37
+            for t, q in d.groupby("t"):
+                prior = original[q.index].mean()
+                alt = adjusted[q.index].mean()
+                cash = q.paidcash.mean() * 37
+                balance = q.balance.mean() * 37
+                annual.append(
+                    dict(
+                        lg=lg,
+                        t=t,
+                        n=len(q),
+                        old=prior,
+                        new=alt,
+                        paid=cash,
+                        residual=balance,
+                        old_bias=prior - cash - balance,
+                        new_bias=alt - cash - balance,
+                    )
+                )
             out.extend(
                 evaluate(lg, v, "starter", ["threshold"], None, custom=(d, prices))
             )
@@ -121,6 +142,7 @@ def run(stage):
         )
         LOCK.write_text(json.dumps(cfg, indent=2) + "\n")
     else:
+        pd.DataFrame(annual).round(4).to_csv(HERE / "threshold_bases.csv", index=False)
         pd.DataFrame(out).drop(columns=["sample", "h"]).rename(
             columns={"class_lo": "base_lo", "class_hi": "base_hi", "classes": "bases"}
         ).round(6).to_csv(HERE / "threshold.csv", index=False)

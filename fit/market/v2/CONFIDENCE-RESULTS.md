@@ -1,5 +1,7 @@
 # Did the model or the market miss?
 
+[Follow-up on the three review items](../../sf_qb/RESULTS.md). The estimated QB trade improvement missed the recent SF error guard. The laggard recovery rule lost in SF. The two younger deals are too few for a change. Both confidence files reproduced exactly. The Desk now includes these investigation notes alongside the original errors.
+
 December 20, 2026 · [Frozen rule](CONFIDENCE.md) committed as 0393bc8 before this comparison · [Review queue](../../ktc/INSIGHT-FLAWS.md)
 
 **One High, for receivers outside the top 12 in Die Nasty.** The mean $132 forecast was $1 high. The $152 market price was $21 high. If a leaguemate values a secondary WR like a future target leader, ask for a back with passing-down or goal-line work or a pick. Keep a receiver if the routes and target share support that price. The earned deficit versus same-price alternatives was $121, much larger than the $21 absolute pricing miss. Most of that difference came from what else the money could buy.

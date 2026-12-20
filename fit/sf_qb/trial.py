@@ -7,7 +7,6 @@ from pathlib import Path
 import os, sys
 import numpy as np
 import pandas as pd
-from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 B = Path(os.environ["B"])

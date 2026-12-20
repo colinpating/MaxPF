@@ -19,6 +19,24 @@ def dollars(n):
     return ("−" if n < 0 else "+") + f"${abs(n):,.{digits}f}"
 
 
+def follow_up(lg):
+    """Reviewed historical investigations. Revisit with the January settlement."""
+    if lg == "sf":
+        return {"QB": (
+            "In August 2021, Hurts, Allen and Burrow accounted for the miss. Without them our forecast was $17 high. "
+            "The newer starter rules cut the original $50 shortfall to $41 in a replay. "
+            "A lower QB cutoff and revised payout rate gained about $1 per close trade but priced 2023–24 starters $12 high on average. "
+            "Check the individual job before paying extra for a second QB."
+        )}
+    return {
+        "H2": (
+            "Without five purchases of Derrick Henry and Davante Adams, our forecast was only $1 low. "
+            "Extra credit for missed time changed one of 559 simulated choices. Check the returning player’s workload before buying."
+        ),
+        "younger": "Both deals came from one league in 2020. Two trades cannot tell us what to pay for youth.",
+    }
+
+
 def build(lg):
     if lg not in ("sf", "1qb"):
         raise ValueError(lg)
@@ -190,6 +208,7 @@ def build(lg):
         "leads": cards,
         "audit": evidence,
         "review": confidence_cards.queue(lg),
+        "reviewNotes": follow_up(lg),
         "close": [
             {
                 "id": code,

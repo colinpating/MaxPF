@@ -1,6 +1,8 @@
 """Deletions on both sides (including eventual players behind pick slots)."""
 
-from trial import *
+import json
+import pandas as pd
+from trial import RULE, RAW, LG, panel, prices, book, decisions, means
 
 
 def main():

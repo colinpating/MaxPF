@@ -34,6 +34,8 @@ def nfl(f, r, theta, cfg, hist, year, jobs=None):
         f["par"] = f.survival * f.games_if_active * f.hit * f.margin
     st = f[f.h.eq(5)].set_index("player_id").loc[r.player_id].reset_index()
     par = f.pivot(index="player_id", columns="h", values="par").loc[r.player_id].values
+    if isinstance(theta, float):
+        return tw.draft.price(par, theta, r.beta.values) @ W
     y = tw.draft.price(par, r.slope.iat[0], r.beta.values) @ W
     if jobs is None:
         np.testing.assert_allclose(y, r.discounted, atol=0.001)
@@ -98,7 +100,9 @@ def main():
             units = evidence(
                 RAW, part.player_id, (t - part.exp).astype(int).values, t, cut
             )
-            w.loc[te] = fade(w[te].values, part.pick.values, units, 16, part.exp.values)
+            w.loc[te] = fade(
+                w[te].values, part.pick.values, units, cut, part.exp.values
+            )
             r["inc"] = 37 * (inc + (r.prior.values - inc) * w.values)
             r = features(r.assign(kind="player"), cut)
             for label, q in lock.items():
@@ -120,6 +124,27 @@ def main():
             z.loc[j, "margin"] = margin * cap
             relief = nfl(z, r, theta, cfg, hist, year, jobs)
             r["relief"] = r.inc + strength * 37 * (relief - inc) * (1 - w)
+            from threshold import levels, source, LOCK as LEVEL_LOCK
+            from unittest.mock import patch
+
+            prior, power = json.loads(LEVEL_LOCK.read_text())["rule"]
+            before = source(lg, False)
+            k = float(r.slope.iat[0])
+            lv, newk = levels(before[before.season < year], theta.QB, k, prior)
+            with patch.dict(tw.om.LV[key], QB=lv):
+                coef, cap = coeff(tr, key)
+            a = pd.concat([q.assign(h=h) for h in range(1, 6)], ignore_index=True)
+            hit, margin = expit(tw.om.design(a, key, "QB") @ coef.T).T
+            z = f.copy()
+            z.loc[j, "hit"] = hit
+            z.loc[j, "margin"] = margin * cap
+            bc = nfl(f, r, k, cfg, hist, year, jobs)
+            nc = nfl(z, r, float(newk), cfg, hist, year, jobs)
+            r["threshold"] = r.inc
+            i = mask(r, "starter")
+            r.loc[i, "threshold"] += (
+                37 * power * (nc - bc)[i] * inc[i] / bc[i] * (1 - w[i])
+            )
             r.to_pickle(B / f"{lg}-{year}-open.pkl")
             print(year, lg, len(r), np.max(abs(old - r.career)), flush=True)
 

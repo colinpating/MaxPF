@@ -19,7 +19,7 @@ def balanced(d):
 
 def run():
     marks = quotes()
-    lock = list(json.loads(RULE.read_text())) + ["relief"]
+    lock = list(json.loads(RULE.read_text())) + ["relief", "threshold"]
     summary = []
     for lg in LG:
         _, logs = panel(lg)
@@ -83,6 +83,7 @@ def run():
                 "run",
                 "cameo",
                 "relief",
+                "threshold",
                 "return",
                 "general",
             ]:
@@ -103,7 +104,8 @@ def run():
                         lg=lg,
                         group=k,
                         rule=label,
-                        purchases=len(x),
+                        matches=len(x),
+                        quotes=len(a),
                         paired=len(z),
                         mature=len(m),
                         earned=balanced(m).bias,

@@ -1,7 +1,7 @@
 """Reconcile the actual opening books. Only historical NFL data and aggregate group effects."""
 
+import os, sys
 from pathlib import Path
-import os, sys, json
 import pandas as pd
 import numpy as np
 

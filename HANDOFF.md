@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 20 · follow-up to the model review
+
+[Investigation](fit/sf_qb/RESULTS.md) and reviewed research exports only. Land after model-flags, then the paired hub change. No price refresh or prospect deployment required. Following January’s locked scoring, evaluate the frozen QB-only level and rate against the unchanged book with another year of earned outcomes. Retain the newest-base absolute bias check and report dependence on the closing mark.
+
 ## December 20 · earned-only Insights review
 
 See [method](fit/market/v2/CONFIDENCE.md), [results](fit/market/v2/CONFIDENCE-RESULTS.md) and [model review](fit/ktc/INSIGHT-FLAWS.md). Land with the three pinned study pairs on the matching hub branch after Colin reviews. Keep the new grades separate from the old lifetime settlement. Repeat after locked January scoring with the original forecasts and the new full year, before refitting.

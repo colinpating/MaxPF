@@ -92,6 +92,8 @@ def test_public_audits(lg, count):
             assert r["wide"] == "unresolved"
     research = json.loads((HERE / f"research-{lg}.json").read_text())
     assert research["review"] == reviews
+    assert set(research["reviewNotes"]) == set(reviews)
+    assert all(0 < len(text) <= 420 for text in research["reviewNotes"].values())
     assert json.loads((HERE / f"positional-{lg}.json").read_text())["audit"] == read(
         lg, "position"
     )

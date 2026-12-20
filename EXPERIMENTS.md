@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 20 · starter and medical-return tests](fit/sf_qb/RESULTS.md). No change. SF / 1QB broad decision gains were −$18.19 / −$1.89 for a starter credit, −$2.12 / +$4.71 for young retention, +$1.43 / −$0.08 for refitting away brief relief appearances and −$0.13 / +$0.15 for medical credit. A post-hoc QB-specific level and payout rate gained +$1.14 / +$4.13, but 2023–24 SF absolute bias worsened by $11.14 [+$8.25, +$12.65]. Reuse the saved rule after locked January scoring. Two younger trades remain anecdotal.
+
 [December 20 · model or market?](fit/market/v2/CONFIDENCE-RESULTS.md) The 1QB WR13+ group averaged +$1 model error and +$21 market error on five to seven earned seasons. High under the new rule, sensitive to tolerance and offsetting misses. Every mature trade result is Low. Review SF QBs, 1QB offseason laggards and two 1QB youth trades. No coefficient change.
 
 [December 20 · second disagreement review](fit/young_qb/SECOND.md). Against 327453a the joint staged decision gains are +$2.17 [−0.98,+5.58] SF and +$1.11 [−0.99,+3.09] 1QB. Two post-hoc choices. The young QB retention curve missed the early games criterion but improved both later money errors. A TE snap adjustment must never reward zero evidence. Recent TE breakouts raised partial-cohort RMSE despite positive decision gains. Keep RB pricing (−$3.45/−$0.89 and a 1QB rank loss) and older QBs (−$0.35/−$0.02 on the age bend). Recheck the frozen rules after January scoring. Position clusters alone do not withhold recommendations.
