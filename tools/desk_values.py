@@ -106,6 +106,7 @@ def values(league, needs, blocked=()):
                 "s",
                 "t",
                 "extra",
+                "generic",
                 "k",
                 "gap",
                 "season",

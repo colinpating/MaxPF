@@ -71,16 +71,21 @@ def pick_rows(L, key):
     w = recal.weights(range(2027, 2032))
     for p in PICKS.get(key, {}).get('picks', []):
         r = p['round']
-        t = [round(v * x, 2) for v, x in zip(p['t'], w)]          # the same discount as the players'
+        generic = p['season'] == L['season'] + 3
+        digits = 6 if generic else 2
+        t = [round(v * x, digits) for v, x in zip(p['t'], w)]
         # The lineup stops at 2031. The price includes five seasons of
         # production from entry, discounted to the same date as every player.
         if len(p['t']) != 5 + p['season'] - 2027:
             raise ValueError("Regenerate pick values with five seasons from entry")
-        extra = round(p['t'][5] / (1 + recal.DISCOUNT) ** 5, 2) if len(p['t']) > 5 else 0
+        extra = round(sum(v / (1 + recal.DISCOUNT) ** i for i, v in enumerate(p['t'][5:], 5)), digits)
         tier = tier_of(p['exp'])
         row = {'n': f"{p['season']} {tier} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t) + extra, 1),
                'season': p['season'], 'rd': r, 'frm': p['frm'],
                     'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"}
+        if generic:
+            row['generic'] = True
+            row['x'] = f'R{r}'  # never present the round mean as slot .06
         if p['season'] > 2027:
             row['extra'] = extra
         kp = KTC_PICKS[key].get((p['season'], tier, r))            # KTC's value for the tier, in the league's format
@@ -135,7 +140,7 @@ for _lg in ('sf', '1qb'):
 def priced_picks(L, key, gap):
     prow = pick_rows(L, key)
     # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's value
-    # points, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no value points yet
+    # points, discounted the same way from the rookie season of the draft in question
     kpicks = []
     if PICKS.get(key):
         w = recal.weights(range(2027, 2032))
@@ -151,10 +156,10 @@ def priced_picks(L, key, gap):
             now = PICKS[key].get(f'spots_{season}_now')       # 2027: in today's consensus order, before the NFL draft
             if now:
                 kp_row['t5_now'] = round(float(np.mean([sum(now[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)])), 1)
-            if lag:                                           # a later pick's own five seasons, past 2031 too, for the 2027-or-2028 card
+            if lag:                                           # a later pick's own five seasons, past 2031 too, for the draft comparison
                 wa = recal.weights(range(2027, 2032 + lag))
                 kp_row['through2031'] = t5
-                kp_row['t5'] = round(float(np.mean([sum(spots[i][h] * wa[h + lag] for h in range(5)) for i in range(first, first + 4)])), 1)
+                kp_row['t5'] = round(float(np.mean([sum(spots[i][h] * wa[h + lag] for h in range(5)) for i in range(first, first + 4)])), 6 if lag == 2 else 1)
             kp_row['gap'] = gap(kp, kp_row['t5'])
             kpicks.append(kp_row)
     for z in prow:

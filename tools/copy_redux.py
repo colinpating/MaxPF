@@ -61,6 +61,10 @@ def copy(hub):
                 roster, = [x for x in snapshot["leagues"] if LEAGUES[x["id"]] == key]
                 if any(audit[k] != report[k] for k in ("run","league","built","week","market")):
                     raise ValueError("Review this week's gaps before copying the Desk")
+                rights = [(r["season"], r["round"], r["from"], r["owner"]) for r in roster["pick_owners"]]
+                priced = [(r["season"], r["rd"], r["frm"], r["o"]) for r in league["players"] if r["p"] == "PICK"]
+                if sorted(rights) != sorted(priced):
+                    raise ValueError("Rebuild pick prices with the current MaxPF inventory")
                 identities = {(r["owner"], r["pos"], r["name"]): "n"+str(r["pid"]) for r in roster["rosters"]}
                 screened = audit["passed"] + [[f["asset"], f["id"]] for f in audit["flags"]]
                 expected = [[i, identities[p["o"], p["p"], p["n"]]]

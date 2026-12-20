@@ -1,7 +1,7 @@
 """Draft picks in value points for the trade-check page (roster_titles.py).
 
-Count five seasons per pick. Annual rows start in 2027, with a leading zero
-for 2028 picks. The lineup stops in 2031. The trade price includes 2032.
+Count five seasons per pick. Annual rows start in 2027, with leading zeros until entry.
+The lineup stops in 2031. Prices include 2032 for 2028 and 2032–33 for 2029.
 
 Every season is in the value points the replays measured, like the players on the page: points above the league's
 measured levels at the straight-line rate, scaled by position to what the replays measured for drafted rookies'
@@ -24,7 +24,7 @@ to a player's place in post-draft rookie drafts (the kernel the 2028 picks use, 
 the same managers' spread. Checks in pick_draft_test.py / .txt. Today's order is kept as spots_2027_now. Each modeled prospect has five annual forecasts. Historical position shares cover
 missing players and older boards that provided only a discounted total.
 
-2028 picks (no class to project yet): past rookie drafts, rebuilt from the NFL classes of 2013-2021 (five seasons of
+2028 and 2029 picks (generic classes): past rookie drafts, rebuilt from the NFL classes of 2013-2021 (five seasons of
 results each). Each class's QBs, RBs, WRs and TEs (at the position they were drafted at) go in the order real rookie
 drafts put players of their position and NFL draft slot: a kernel in log pick, by position, fitted to FantasyPros'
 post-draft consensus rookie rankings of 2021-2025 (rookie_ranks.py; 1QB rookie rankings for Die Nasty, rookies within
@@ -34,13 +34,15 @@ the 2027 picks: with the same spread, the prospect model's held-out projections 
 by tier within about 10%, pick_draft_test.py). Values by spot are averaged over the nine classes and smoothed over
 neighbouring spots (locally linear, so the first spots aren't pulled toward the middle).
 
-Each pick's spot follows the MaxPF page's odds of each team's draft slot (both leagues draft in the same order every
+The first two drafts follow MaxPF's slot odds. In the third each original team
+has equal odds at every slot (both leagues draft in the same order every
 round). Every round the league drafts is valued, as many as Sleeper's settings say (latest.json's draft_rounds: 5 in both
 leagues; a fixed 4 before Dec 12, 2026); the season shares and measured ratios above still come from the first four rounds.
 
 usage: python3 pick_values.py <latest.json> <rookie_ranks.csv> <out.json> [examples.txt]
 """
 import json
+import os
 import sys
 
 import numpy as np
@@ -49,6 +51,7 @@ import pandas as pd
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'fit/ktc'), str(ROOT / 'fit'), str(ROOT)]
+from maxpf.league import FUTURE_DRAFTS
 from history import weekly
 import curve
 import one_method
@@ -65,7 +68,8 @@ UDFA = 300.0                     # undrafted: valued like the latest picks, as M
 CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
 DISC = (1 + recal.DISCOUNT) ** -np.arange(H)
-PROSPECTS = '/home/claude/nfl-prospect-model/outputs'
+PROSPECT_ROOT = Path(os.environ.get('PROSPECT_ROOT', '/home/claude/nfl-prospect-model'))
+PROSPECTS = PROSPECT_ROOT / 'outputs'
 # a prospect's NFL pick around his big-board rank: log pick - log rank, NFL Mock Draft Database's boards of 2016-26 against
 # the real picks of the QBs, RBs, WRs and TEs on them (pick_draft_test.py)
 BOARD_SHIFT, BOARD_SD = 0.04, dict(QB=0.78, RB=0.40, WR=0.42, TE=0.35)
@@ -249,23 +253,33 @@ def model_spots(R, key, lg, N, F, sims=4000, seed=1):
 
 
 def pick_rows(L, V27, V28):
-    """Every pick of the next two drafts with its owner, where it should land and its value points by season."""
-    yrs = list(range(L['season'] + 1, L['season'] + 1 + H))
-    probs = {L['season'] + 1: np.array(L['now']['probs']), L['season'] + 2: np.array(L['next']['probs'])}
-    V = {L['season'] + 1: V27, L['season'] + 2: V28}
+    """Price every right once. A draft without an order forecast uses the round mean."""
+    first = L['season'] + 1
+    rounds = len(V28) // TEAMS
+    expected = {(s, r, o) for s in range(first, first + FUTURE_DRAFTS)
+                for r in range(1, rounds + 1) for o in range(TEAMS)}
+    rights = L['pick_owners']
+    if (len(rights) != len(expected) or {(p['season'], p['round'], p['from']) for p in rights} != expected
+            or any(p['owner'] not in range(TEAMS) for p in rights)):
+        raise ValueError('Refresh MaxPF first. Need one valid owner per slot for all three drafts.')
+    probs = {first: np.array(L['now']['probs']), first + 1: np.array(L['next']['probs'])}
     out = []
     for po in L['pick_owners']:
         s, r, o = po['season'], po['round'], po['from']
-        pr = probs[s][o] / probs[s][o].sum()
+        pr = probs[s][o] / probs[s][o].sum() if s in probs else np.full(TEAMS, 1 / TEAMS)
+        curve = V27 if s == first else V28
         spot = TEAMS * (r - 1) + np.arange(TEAMS)           # 0-based overall spot for each slot this round
-        lag = s - yrs[0]                                   # a 2028 pick's player starts a season into 2027-31
+        lag = s - first
+        # Preserve legacy board rounding for priced slots. The third draft
+        # averages all 12 entries. Keep the mean precise to the Desk cent.
+        digits = 2 if s in probs else 6
         t = [0.0] * (H + lag)
         for h in range(H):
-            t[h + lag] = float(pr @ V[s][spot, h])
+            t[h + lag] = float(pr @ curve[spot, h])
         cum = np.cumsum(pr)
         lo, hi = int(np.searchsorted(cum, 0.1)) + 1, int(np.searchsorted(cum, 0.9)) + 1
         out.append(dict(season=s, round=r, frm=o, owner=po['owner'], exp=round(float(pr @ np.arange(1, TEAMS + 1)), 2),
-                        lo=lo, hi=hi, t=[round(x, 2) for x in t], t5=round(sum(t), 1)))
+                        lo=lo, hi=hi, t=[round(x, digits) for x in t], t5=round(sum(t), 1)))
     return out
 
 
@@ -275,11 +289,11 @@ def main():
     ex = open(args[3], 'w') if len(args) > 3 else None
     FR = pd.read_csv(ranks)
     D = json.load(open(latest))
-    d = weekly('/tmp/nfl/raw', 2012, 2026)
+    d = weekly('/tmp/nfl/raw', 2012, max(CLASSES) + H - 1)
     d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])]
     P = pd.read_parquet('/tmp/nfl/raw/players.parquet').drop_duplicates('gsis_id')
     # the position each player was drafted at (players lists today's: Cordarrelle Patterson is an RB there)
-    DP = pd.read_csv('/home/claude/nfl-prospect-model/data/nfl/draft_picks.csv', low_memory=False)
+    DP = pd.read_csv(PROSPECT_ROOT / 'data/nfl/draft_picks.csv', low_memory=False)
     DP = DP.dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id').position
     P['position'] = P.gsis_id.map(DP).fillna(P.position).replace({'FB': 'RB'})
     res = {}
@@ -291,6 +305,9 @@ def main():
         N = rounds * TEAMS
         R = rebuilt_drafts(d, P, lg, FR[FR.league == key], key)
         Vh, raw = history_spots(R, N)
+        # Match the generic curve stored and used for the published 2028
+        # rights. Slot odds should reproduce the same price on a re-read.
+        Vh = Vh.round(3)
         Vm, who, share, Vnow = model_spots(R, key, lg, N, FR[FR.league == key])
         print(f"{L['name']}: seasons 1-5 against the five together (discounted), past rookies by position:",
               {p: [round(v, 2) for v in share.loc[p].values] for p in share.index})
@@ -311,10 +328,13 @@ def main():
                 t = t.sort_values('y', ascending=False)
                 ex.write(f"  {s // TEAMS + 1}.{s % TEAMS + 1:02d} raw {raw.iloc[s] @ DISC:5.1f} smoothed {Vh[s] @ DISC:5.1f}: " + '; '.join(
                     f"{n} {int(c)} {p} {y:.1f}" for n, c, p, y in zip(t.display_name, t.rookie_season, t.position, t.y)) + '\n')
-        res[key] = dict(spots_2027=[[round(float(v), 3) for v in row] for row in Vm],
-                        spots_2027_now=[[round(float(v), 3) for v in row] for row in Vnow],
-                        spots_2028=[[round(float(v), 3) for v in row] for row in Vh],
-                        picks=pick_rows(L, Vm, Vh))
+        first = L['season'] + 1
+        res[key] = {
+            f'spots_{first}': [[round(float(v), 3) for v in row] for row in Vm],
+            f'spots_{first}_now': [[round(float(v), 3) for v in row] for row in Vnow],
+            **{f'spots_{first + lag}': Vh.tolist() for lag in range(1, FUTURE_DRAFTS)},
+            'picks': pick_rows(L, Vm, Vh),
+        }
     json.dump(res, open(out, 'w'), separators=(',', ':'))
     print('wrote', out)
 

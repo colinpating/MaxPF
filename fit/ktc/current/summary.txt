@@ -1,7 +1,9 @@
 Trade check rebuilt Dec 20: NFL through week 14, rosters as of Dec 18, KTC as of Dec 18.
 Super Dynasty:
+  2029 generic class · 60 rights, 3 held by another team. You hold 5 worth $645.00.
   your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: Jayden Daniels 7.3 -> 9.0; Caleb Williams 10.8 -> 12.1; Bo Nix 8.0 -> 8.9; Kenyon Sadiq 9.0 -> 8.1; Harold Fannin Jr. 12.3 -> 13.2
+  biggest moves in the league: no player moved half a point
 Die Nasty 🤮:
+  2029 generic class · 60 rights, 2 held by another team. You hold 5 worth $568.40.
   your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: Jayden Daniels 4.4 -> 5.3; Kenyon Sadiq 6.0 -> 5.3; Harold Fannin Jr. 8.9 -> 9.5; Caleb Williams 6.4 -> 7.0; Marlin Klein 2.0 -> 1.5
+  biggest moves in the league: no player moved half a point

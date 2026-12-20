@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## December 20 · three drafts of rights
+
+Both local `codex/picks-2029` branches are ready for review. Land MaxPF then the hub together before the next refresh. The hub snapshot already contains the reconciled ownership. For weekly runs, publish MaxPF's three-draft inventory first, rebuild Redux and its reports against that snapshot, then run `python -I tools/copy_redux.py <hub>`. The copy checks each original right and owner. On a missing draft or conflicting transfer, check the feed and rebuild from the same roster release. Never fill a failed request with original ownership.
+
+[Prices and team changes](fit/ktc/futures/RESULTS.md) use a generic third class. When rolling to a new base year, move the pick labels, curve keys and window together and recheck the two years of value after the window. Only the first two drafts have simulated order probabilities.
+
 ## December 20 · follow-up to the model review
 
 [Investigation](fit/sf_qb/RESULTS.md) and reviewed research exports are included in #48 with the weekly starter screen. Land #48 before hub #37. No price refresh or prospect deployment required. Following January’s locked scoring, evaluate the frozen QB-only level and rate against the unchanged book with another year of earned outcomes. Retain the newest-base absolute bias check and report dependence on the closing mark.

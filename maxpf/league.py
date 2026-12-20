@@ -153,6 +153,28 @@ def line_games(client, season, totals, check):
     return count if gp > 0 and line >= 0.7 * gp else None
 
 
+FUTURE_DRAFTS = 3  # Sleeper's tradable horizon, independent of the two simulated orders
+
+
+def pick_transfers(transfers, season, rid_index):
+    """Use the current owner, not the previous owner in the chain of trades."""
+    picks = {}
+    for t in transfers:
+        year = int(t['season'])
+        if season < year <= season + FUTURE_DRAFTS:
+            key = year, int(t['round']), rid_index[t['roster_id']]
+            owner = rid_index[t['owner_id']]
+            if picks.setdefault(key, owner) != owner:
+                raise ValueError('Conflicting owners for a future pick')
+    return picks
+
+
+def pick_inventory(season, rounds, teams, transfers):
+    return [{'season': s, 'round': rd, 'from': o, 'owner': transfers.get((s, rd, o), o)}
+            for s in range(season + 1, season + FUTURE_DRAFTS + 1)
+            for rd in range(1, rounds + 1) for o in range(teams)]
+
+
 def super_dynasty(league):
     return league.get('name') == 'Super Dynasty' and 'SUPER_FLEX' in (league.get('roster_positions') or [])
 
@@ -606,13 +628,9 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                     median_win=bool(st.get('league_average_match')), fixed_points=fixed, division=division, live=live,
                     final_week=final_wk, pool={q: M[q] for q in CORE}, swing_sd=model.season_swing(last))
 
-    picks = {}
-    try:
-        for t in client.traded_picks(league_id):
-            if str(t.get('season')) in (str(S + 1), str(S + 2)) and t.get('roster_id') in rid_index and t.get('owner_id') in rid_index:
-                picks[(int(t['season']), int(t['round']), rid_index[t['roster_id']])] = rid_index[t['owner_id']]
-    except Exception:
-        pass
+    # Never silently return transferred rights to their original owners on a
+    # failed lookup. The publisher retains the prior snapshot on failure.
+    picks = pick_transfers(client.traded_picks(league_id), S, rid_index)
     draft_type = 'linear'                       # rookie drafts are usually linear; a league in its first season
     try:                                        # only has its startup draft to go on, so it keeps the default
         if league.get('draft_id') and league.get('previous_league_id'):

@@ -407,7 +407,8 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
 </section>
 <section class="band card" id="pickCard" aria-labelledby="pkh2">
 <div class="wrap">
-  <div class="lhead"><h2 id="pkh2">2027 or 2028 picks</h2></div>
+  <div class="lhead"><h2 id="pkh2">Pick prices by year</h2>
+  <select id="pkPair" aria-label="Drafts to compare"><option value="0">2027 vs 2028</option><option value="1">2028 vs 2029</option></select></div>
   <p class="ch-s" id="pkS"></p>
   <p class="win-v" id="pkV"></p>
   <div class="scroll"><table class="list pkt" id="pkT"></table></div>
@@ -451,8 +452,8 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
       <h3>Contenders</h3>
       <p>The top four by projected strength form a comparison group. In historical replays scoring gains tended to matter more for stronger teams. The trade box shows a separate sensitivity check using the team's 2027 rank. A small gap around fourth place is weak evidence for an all-in move.</p>
       <h3>Draft picks</h3>
-      <p>MaxPF estimates where each team will pick. For 2027, we use the prospect forecasts for the players likely to be available at each spot in the consensus order. We count five seasons through 2031.</p>
-      <p>For 2028 picks we count five seasons through 2032. Lineup changes use 2027–31. Until we have class projections, we use results from the 2013–21 NFL classes. We estimate the rookie draft order from position and NFL draft slot using FantasyPros rankings from 2021–25.</p>
+      <p>MaxPF estimates each team’s slot in 2027 and 2028. For 2027, we use the prospect forecasts for the players likely to be available at each spot in the consensus order. We count five seasons through 2031.</p>
+      <p>We count five seasons through 2032 for 2028 picks and through 2033 for 2029 picks. Each 2029 right is a generic-class estimate averaging the whole round. KTC Mid is the comparison quote. There is no team finish forecast for 2029. Lineup changes use 2027–31. Until we have class projections, we use results from the 2013–21 NFL classes. We estimate the rookie draft order from position and NFL draft slot using FantasyPros rankings from 2021–25.</p>
     </div>
     <div>
       <h3>How it's built</h3>
@@ -474,7 +475,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
         <li>It was chosen after looking at past seasons. Forecasts locked on December 17, 2026, before the low-value discount was added, will be scored on the 2026 season through week 17 (14 weeks were already played) and on 2027.</li>
         <li>The prospect model now estimates points above the same replacement levels as veterans for each of five career years. Rookie forecasts have their own rates from the replays, 8.85 and 10.32 value points per 100 in Super Dynasty and Die Nasty before the small-season adjustment. The same prices guide the MaxPF manager’s rookie draft. The career adjustment reduced average rookie underpricing. With only five complete draft classes, we cannot tell whether it improved individual rookie forecasts.</li>
         <li>During a drafted player’s first four NFL seasons, the model updates his draft forecast as weeks and games accumulate. The draft weight falls at a different rate for each position. A provisional update uses offensive snaps to reduce draft weight for tight ends in NFL years one through three. We will recheck both the quarterback and tight end rules in January 2027. Even a season without a game counts as evidence. Each future season uses its own draft and NFL estimates, with historical position shares for career years six and seven. Beyond that only the NFL estimate is available. Players without a draft forecast need four games across this season and last.</li>
-        <li>2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028 picks use historical estimates with 1.00 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.</li>
+        <li>2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028–29 picks use historical estimates with 1.00 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.</li>
         <li>KTC is KTC's crowdsourced dynasty value from its full lists of <span id="kAsof">Nov 30, 2026</span>: standard superflex for Super Dynasty, 1QB for Die Nasty, players down to a value of about 450 in superflex and 200 in 1QB, and every pick tier for 2027–29. A page fetch of KTC's site shows only its top 50, so the lists come from a public scrape of all its pages, the values KTC's own. Picks are named KTC's way, by the expected spot in the round: Early 1–4, Mid 5–8, Late 9–12. Tight ends use the unadjusted KTC list for each format.</li>
         <li>vs KTC: KTC's value minus what KTC pays on average for his projected value, the market curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over 2025–26 (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his projected value. On average KTC prices receivers above the curve in both leagues, and tight ends below it.</li>
       </ul>
@@ -614,7 +615,8 @@ function renderTrade(L) {
   const lrow = (lab, d, cls) => `<tr class="${cls}"><td>${lab}</td>${d.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(d.reduce((a, b) => a + b, 0))}</td>${kc ? '<td></td>' : ''}</tr>`;
   $('box').innerHTML = `<thead><tr><th>Value pts</th>${yrs.map(y => `<th><span class="full">${y}</span><span class="short">’${String(y).slice(2)}</span></th>`).join('')}<th><span class="full">Total</span><span class="short">Total</span></th>${kc ? `<th><span class="full">${esc(L.ktc)}</span><span class="short">KTC</span></th>` : ''}</tr></thead><tbody>${row('Send', X.G)}${row('Receive', X.R)}<tr><td>Players, net</td>${N.t.map(v => `<td>${sg(v)}</td>`).join('')}<td>${sg(N.t5)}</td>${kc ? `<td>${ks(N.k)}</td>` : ''}</tr>${KC ? `<tr><td>KTC calculator, net</td>${yrs.map(() => '<td></td>').join('')}<td></td><td>${ks(Math.round(KC.t1 - KC.t2))}</td></tr>` : ''}${lrow('Your lineup', dMe, 'lu')}${dP ? lrow('Their lineup', dP, '') : ''}</tbody>`;
   const all = [...X.give, ...X.get], w = [];
-  if (all.some(p => p.season === 2028)) w.push('Prices include the fifth year of 2028 picks (2032). Lineup changes and annual columns stop in 2031.');
+  if (all.some(p => p.generic)) w.push('2029 picks are generic-class estimates across all slots in the round. Prices include 2032–33. Lineups stop in 2031.');
+  else if (all.some(p => p.season === 2028)) w.push('Prices include the fifth year of 2028 picks (2032). Lineup changes and annual columns stop in 2031.');
   const un = all.filter(p => p.t5 == null);
   if (un.length) w.push('Not valued, so counted as zero: ' + un.map(p => `${p.n} (${p.f === 'few' ? p.g + ' games over 2025–26' : 'no NFL games over 2025–26'})`).join(', ') + '.');
   const noK = kc ? all.filter(p => p.k == null) : [];
@@ -932,7 +934,7 @@ function renderWindow(L) {
   $('winT').innerHTML = `<thead><tr><th class="pl">Team</th>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
   $('winN').textContent = showOdds ?
     `MaxPF / ${M.season} before the trade. Each percentage is the share of simulations reaching that outcome. Pick is the average slot of the team’s own pick, even if traded. Scroll to compare teams.` :
-    'An index of 114 means 14% more lineup value than the league average that season. Each rank appears below its score. The top four are shaded. Projections cover rostered players and valued picks through the 2028 draft.';
+    'An index of 114 means 14% more lineup value than the league average that season. Each rank appears below its score. The top four are shaded. Projections cover rostered players and valued picks through the 2029 draft. The 2029 picks use a generic class and enter lineups in 2029.';
 }
 
 // This static page cannot run the MaxPF engine. A result belongs to exactly
@@ -1022,15 +1024,13 @@ function renderNeeds(L) {
   $('needN').textContent = `Rank: where the value points ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. Ranks cover the whole position. Upgrades use the league median for each roster spot. WR2 means each team’s second-best receiver. Depth: players whose own values are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
 }
 
-// 2027 or 2028 picks (Dec 12, 2026; Colin: yes to a 2027-vs-2028 comparison that corrects for 2027 picks being valued
-// before the NFL draft): each KTC tier's value points in both years (pick_values.py; 2027 as the draft will go after April's
-// NFL draft) against KTC's prices for them. The rate: how many 2028 picks of the tier one 2027 pick is worth. Where the
-// value points' rate and KTC's differ by more than 10%, the year to end up with.
+// Compare adjacent drafts using tier averages for both sides.
 const PK_EDGE = 0.10;
 const pkRe = /^(\d{4}) (Early|Mid|Late) (\d)/;
 function renderPicks(L) {
   const P = Object.fromEntries((L.ktc_picks || []).map(x => [x.n, x]));
-  const y0 = L.years[0], y1 = y0 + 1, t = S.as[L.key];
+  $('pkPair').onchange = () => renderPicks(L);
+  const y0 = L.years[0] + Number($('pkPair').value || 0), y1 = y0 + 1, t = S.as[L.key];
   const ordn1 = r => ({1: '1st', 2: '2nd', 3: '3rd'})[r] || r + 'th';
   // the team's own picks by year and tier, as the page names them ("2027 Mid 1st (original owner)")
   const own = {};
@@ -1041,7 +1041,9 @@ function renderPicks(L) {
   for (let r = 1; r <= 5; r++) for (const tier of ['Early', 'Mid', 'Late']) {
     const a = P[`${y0} ${tier} ${ordn1(r)}`], b = P[`${y1} ${tier} ${ordn1(r)}`];
     if (!a || !b || !(a.t5 > 0) || !(b.t5 > 0)) continue;
-    const rt = a.t5 / b.t5, rk = a.k / b.k, e = rt / rk;
+    // Same generic curve for the two later drafts. Don't manufacture
+    // different year premiums by dividing the rounded numbers.
+    const rt = y0 === L.years[1] ? 1 + L.disc : a.t5 / b.t5, rk = a.k / b.k, e = rt / rk;
     rows.push({r, tier, a, b, rt, rk, get: e > 1 + PK_EDGE ? y0 : e < 1 - PK_EDGE ? y1 : null,
                mine: [own[`${y0} ${tier} ${r}`] ? `${y0}${own[`${y0} ${tier} ${r}`] > 1 ? ' ×' + own[`${y0} ${tier} ${r}`] : ''}` : '',
                       own[`${y1} ${tier} ${r}`] ? `${y1}${own[`${y1} ${tier} ${r}`] > 1 ? ' ×' + own[`${y1} ${tier} ${r}`] : ''}` : ''].filter(Boolean).join(', ')});
@@ -1049,12 +1051,12 @@ function renderPicks(L) {
   $('pickCard').hidden = !rows.length;
   if (!rows.length) return;
   $('pkS').textContent = L.name + ' / five seasons per pick, discounted 8% a year to 2027';
-  $('pkV').textContent = 'How many 2028 picks equal one 2027 pick in the same tier? Check the preferred year only when the model rate differs from KTC by more than 10%.';
+  $('pkV').textContent = `How many ${y1} picks equal one ${y0} pick in the same tier? A preference appears when the model rate differs from KTC by more than 10%.`;
   $('pkT').innerHTML = '<thead><tr><th>Tier</th><th>Model</th><th>KTC</th><th>Prefer</th></tr></thead><tbody>' +
     rows.map(x => `<tr class="${x.mine ? 'mine' : ''}"><td><details><summary>${x.tier} ${ordn1(x.r)}</summary>
     ${[x.a,x.b].map((p,i)=>`<small>${y0+i}<br>${f1(p.t5)} pts<br>${kf(p.k)} KTC</small>`).join('<br>')}
     ${x.mine ? '<br>Owned<br>'+x.mine : ''}</details></td><td>${x.rt.toFixed(2)}</td><td>${x.rk.toFixed(2)}</td><td>${x.get || 'Even'}</td></tr>`).join('') + '</tbody>';
-  $('pkN').textContent = 'Tap a tier for prices and ownership. Each tier averages four slots. The 2027 class uses projections after the NFL draft. The 2028 estimate uses past classes and includes 2032. Lineup fit and any trade return still matter.';
+  $('pkN').textContent = 'Tap a tier for prices and ownership. Each tier averages four slots. The 2027 board projects the order after the NFL draft. The 2028 and 2029 prices are generic-class estimates. An owned 2029 pick averages its entire round and appears under Mid for comparison only. Lineups stop in 2031.';
 }
 
 // Three cards since Dec 8, 2026 (Colin: "Maybe 3 separate cards"): the player table, value points by team, and the KTC
@@ -1216,7 +1218,7 @@ function renderTable(L) {
   $('lbd').innerHTML = rows.length ? (cut ? rows.slice(0, LIST_N) : rows).map(p => {
     const on = inT.has(p.id), side = own(L, p) === me ? 'give' : 'get';
     const pick = p.p === 'PICK';
-    const sub = pick ? `projected pick ${p.x}${p.lo !== p.hi ? ` (${p.lo} to ${p.hi})` : ''}`
+    const sub = p.generic ? `Generic-class estimate, round average` : pick ? `projected pick ${p.x}${p.lo !== p.hi ? ` (${p.lo} to ${p.hi})` : ''}`
       : [p.nfl, p.age != null ? p.age.toFixed(1) : null, (p.src === 'blend' ? p.career + ' NFL games' : p.g ? p.g + ' games' : null), p.src === 'blend' ? (100 * p.weight).toFixed(1) + '% draft weight' : null,
          p.t5 == null ? (p.f === 'few' ? 'too few to value' : 'no NFL games yet') : null].filter(Boolean).join(', ');
     const v5 = f1(p.t5);
