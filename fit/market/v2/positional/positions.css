@@ -200,6 +200,11 @@ small {
   font-weight: 400;
   color: var(--sub);
 }
+.settlement {
+  grid-column: 1 / -1;
+  padding-left: 8px;
+  text-align: right;
+}
 .positive {
   color: var(--good);
 }
