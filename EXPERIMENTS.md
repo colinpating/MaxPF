@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 20 model close](fit/market/v2/DESK-LIFETIME.md). Matched age 25–26 RB results turn positive in both leagues but player intervals span zero. All seven featured leads retain direction. These reused seasons and a common model close cannot establish a new edge.
+
 [December 20 · lifetime trade disagreements](fit/market/v2/TRADES-LIFETIME-RESULTS.md). [Registration](fit/market/v2/TRADES-LIFETIME.md) 74f6649. Holding the original model side through August 2026 returned −$94 SF and −$68 1QB per deal relative to the market side. Using full prices at entry gives −$33 / −$12 with a market close and +$32 / +$30 with a model close. Sparse early seasons and a common exit limit inference. Test on new cohorts after scoring.
 
 **December 19 · [Lifetime purchase study](fit/market/v2/LIFETIME-RESULTS.md).** [Registered](fit/market/v2/LIFETIME.md) in 62da855. The older-player SF payout lead reversed after marking remaining careers. Extra prizes for 25–26-year-old backs were offset by lower residual prices. Repeated boards prevent a fresh grade. Use the [football review](fit/market/v2/LIFETIME-REVIEW.md) for the seven exploratory choices.

@@ -19,7 +19,25 @@ const league = $("#league"),
   slider = $("#cursor");
 const fmt = new URLSearchParams(location.search).get("lg");
 league.value = fmt === "1qb" ? fmt : "sf";
-const sources = { ktc: "KTC", dp: "DynastyProcess" };
+const isLifetime = (key) => key === "lifetime" || key === "premiumLifetime";
+const dollars = (value) => "$" + Math.round(value).toLocaleString("en-US");
+
+// The settlement contains discounted dollars by opening role, not percentages.
+function roleValue(board, key, role) {
+  if (!isLifetime(key)) return { share: board?.[key]?.[role] };
+  const book = board?.[key];
+  if (!book) return {};
+  const total = roles.reduce((sum, p) => sum + book[p][0] + book[p][1], 0);
+  const [earned, left] = book[role];
+  const value = earned + left;
+  return {
+    share: total > 0 ? (100 * value) / total : undefined,
+    earned,
+    left,
+    fraction: value > 0 ? earned / value : undefined,
+  };
+}
+
 function chart(elem, primary, comparison, captures = [], ratio = false) {
   const w = elem.clientWidth,
     h = ratio ? 144 : 100;
@@ -144,17 +162,25 @@ function select(i) {
   slider.setAttribute("aria-valuetext", stamp);
   plots.forEach((draw) => draw(i));
   const now = i === data.months.length - 1;
-  const cash = now
-    ? data.today[street + "-" + data.players][key]
-    : null;
+  const cash =
+    now && !isLifetime(key)
+      ? data.today[street + "-" + data.players][key]
+      : null;
   roles.forEach((p) => {
     const elem = $("#r" + p),
       a = q?.share[p],
-      b = q?.[key]?.[p],
+      { share: b, earned, left, fraction } = roleValue(q, key, p),
       diff = b - a;
     elem.children[2].textContent = percent(a);
     elem.children[3].textContent = percent(b);
-    const cell = elem.lastChild;
+    const cell = elem.children[4];
+    const note = elem.querySelector(".settlement");
+    if (note) {
+      note.hidden = !Number.isFinite(fraction);
+      note.textContent = note.hidden
+        ? ""
+        : `${dollars(earned)} earned (${percent(100 * fraction)}) and ${dollars(left)} estimated (${percent(100 * (1 - fraction))}).`;
+    }
     cell.className = diff > 0 ? "positive" : diff < 0 ? "negative" : "";
     const bounds = cash?.composition95[p];
     cell.innerHTML = bounds
@@ -192,7 +218,9 @@ function select(i) {
   const note =
     !q || q[key]
       ? ""
-      : " Replay window incomplete.";
+      : row.month > data.settlement.close.slice(0, 7)
+        ? " Forecast only after August 2026."
+        : " No settlement for this month.";
   const quoteNote =
     street === "ktc" && row.pickBridgeDate
       ? " Unquoted picks use the prior DP ladder from " +
@@ -215,16 +243,16 @@ function render() {
   const isK = street === "ktc",
     sf = data.format === "sf",
     key = rule.value,
-    replay = key.startsWith("paid");
+    lifetime = isLifetime(key);
   const dots = isK && sf;
-  const compare = replay ? "Replay" : "Model";
+  const compare = lifetime ? "Lifetime" : "Model";
   document
     .querySelectorAll("#markets button")
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.board === street));
   $("#universe").textContent =
-    `${data.players} players and the next 48 picks across 12 teams. ${replay ? "Only complete windows through 2025." : "Lifetime winnings discounted at 8% a year."}`;
+    `${data.players} players and the next 48 picks across 12 teams. ${lifetime ? "Lifetime adds prizes earned through 2025 to our August 2026 estimate of what remains. Both are discounted at 8% a year." : "Lifetime winnings discounted at 8% a year."}`;
   $(".legends .quote").textContent = isK ? "KTC estimate" : "DP";
-  $(".legends .projection").textContent = replay ? "Realized" : compare;
+  $(".legends .projection").textContent = compare;
   $(".capture").hidden = !dots;
   $("#chart").innerHTML =
     '<div class="line heading"><span>Role</span><span class="space"></span><div>' +
@@ -237,6 +265,8 @@ function render() {
     a.className = "line";
     a.id = "r" + p;
     a.innerHTML = `<h3 style="--role:var(--${p})">${p === "PICK" ? "Picks" : p}</h3><svg role="img" aria-label="${p} market and ${compare} share"></svg><b></b><b></b><b></b>`;
+    if (lifetime)
+      a.insertAdjacentHTML("beforeend", '<small class="settlement"></small>');
     $("#chart").appendChild(a);
     const marks = dots
       ? data.captures
@@ -246,7 +276,7 @@ function render() {
     chart(
       a.querySelector("svg"),
       (m) => m[street]?.share[p],
-      (m) => m[street]?.[key]?.[p],
+      (m) => roleValue(m[street], key, p).share,
       marks,
     );
   }
@@ -272,11 +302,10 @@ async function load() {
   if (lg !== league.value) return;
   data = book;
   const options = {
-    live: lg === "sf" ? "2028 · TE 1.00" : "1QB · Half PPR",
-    ...(lg === "sf" ? { current: "Current · TE 1.25" } : {}),
-    paid1: "Next season",
-    paid3: "Next 3 seasons",
-    paid5: "Next 5 seasons",
+    live: lg === "sf" ? "Desk · TE 1.00 all years" : "1QB · TE 0.50",
+    ...(lg === "sf" ? { current: "What if TE 1.25" } : {}),
+    lifetime: lg === "sf" ? "Lifetime · TE 1.00" : "Lifetime · TE 0.50",
+    ...(lg === "sf" ? { premiumLifetime: "Lifetime · What if TE 1.25" } : {}),
   };
   rule.replaceChildren(
     ...Object.entries(options).map(([v, s]) => new Option(s, v)),
@@ -289,8 +318,10 @@ slider.oninput = () => select(+slider.value);
 league.onchange = load;
 rule.onchange = () => {
   idx = data.months.length - 1;
-  if (rule.value.startsWith("paid"))
-    idx = data.months.findLastIndex((m) => m[street]?.[rule.value]);
+  if (isLifetime(rule.value)) {
+    const last = data.months.findLastIndex((m) => m[street]?.[rule.value]);
+    if (last >= 0) idx = last;
+  }
   render();
 };
 document.querySelectorAll("#markets button").forEach(

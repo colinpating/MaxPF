@@ -48,9 +48,10 @@ def test_decisions_not_alternative_count():
     assert yearly(d).net.tolist() == [5.0, 1.0]
 
 
-def test_annual_reconciliation():
-    d = pd.read_csv(HERE / "lifetime_results.csv")
-    years = pd.read_csv(HERE / "lifetime_seasons.csv")
+@pytest.mark.parametrize("root", [HERE, HERE / "model_close"])
+def test_annual_reconciliation(root):
+    d = pd.read_csv(root / "lifetime_results.csv")
+    years = pd.read_csv(root / "lifetime_seasons.csv")
     assert len(d) == 37
     np.testing.assert_allclose(holm(d.p), d.holm, atol=1e-6)
     for r in d.itertuples():
@@ -72,11 +73,18 @@ def test_visible_subset():
         assert doc == json.loads((HERE / f"research-{key}.json").read_text())
         assert doc["discount"] == 0.08 and doc["tradingCost"] == 0
         assert doc["basis"] == "lifetime" and doc["exit"] == "2026-08-28"
+        assert doc["residual"] == "model"
+        model = pd.read_csv(HERE / "model_close/lifetime_results.csv").set_index(
+            ["lg", "h"]
+        )
+        market = pd.read_csv(HERE / "lifetime_results.csv").set_index(["lg", "h"])
         codes = [r["id"] for r in doc["leads"]]
         assert codes == (
             ["depth", "D", "TE"] if key == "sf" else ["depth", "G", "QB", "swap"]
         )
         for r in doc["leads"]:
+            assert r["net"] == model.loc[(key, r["id"]), "net"]
+            assert r["marketNet"] == market.loc[(key, r["id"]), "net"]
             assert r["real"] * r["net"] > 0 and r["trim"] * r["net"] > 0
             assert r["end"] == 2025
             assert r["grade"] == "Provisional"

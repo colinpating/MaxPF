@@ -31,7 +31,7 @@ def delete(d):
     return pd.Series(deleted.mean(axis=1), index=ids)
 
 
-def audit():
+def audit(directory=HERE):
     ids = pd.read_csv(RUN / "ids.csv", low_memory=False)
     names = ids.drop_duplicates("gsis_id").set_index("gsis_id").name
     rows = []
@@ -77,7 +77,7 @@ def audit():
             "recent",
             "recentPaid",
         ],
-    ).to_csv(HERE / "lifetime_checks.csv", float_format="%.6g", index=False)
+    ).to_csv(directory / "lifetime_checks.csv", float_format="%.6g", index=False)
 
 
 def mark_only(lg, budget):
