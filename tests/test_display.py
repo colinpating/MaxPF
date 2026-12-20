@@ -52,13 +52,13 @@ def test_public_reports_follow_fits():
         (league,) = [l for l in rosters["leagues"] if l["key"] == lg]
         for p in league["players"]:
             if p.get("src") == "blend":
-                assert report["blends"][f"{p['cls']}-{p['pick']}"] == p["t5"]
+                assert report["blends"][f"{p['cls']}-{p['pick']}"] == round(sum(p["t"]), 2)
         for player in active.itertuples():
             year = prior.loc[player.player_id, "draft_class"]
             value = sum(
-                getattr(player, f"t{y}") / (1 + league["disc"]) ** i for i, y in enumerate(league["years"])
+                round(getattr(player, f"t{y}") / (1 + league["disc"]) ** i, 2) for i, y in enumerate(league["years"])
             )
-            assert report["blends"][f"{int(year)}-{int(player.pick)}"] == round(value, 1)
+            assert report["blends"][f"{int(year)}-{int(player.pick)}"] == round(value, 2)
 
 
 def test_already_above_market():

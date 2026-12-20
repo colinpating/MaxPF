@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## December 20 release corrections
+
+The public publisher checks for a matching payout board before simulating the manager’s rookie picks. The paired hub run keeps the December 18 inputs and seed, recomputed December 20. Leave the December 17 forecast lock and January scoring alone. The removal ladder reports partial effects. It cannot price a return from a trade partner. See the [refresh contract](README.md) before comparing runs.
+
+[Redux](fit/ktc/README.md) now includes 2032 in a 2028 pick price. The current five lineup columns still cover 2027–31. The two calculators use the same adjusted market minimum. Weekly copying refreshes the saved pick distributions at the current curve, checks both rosters and supplies unrounded blend totals for dollar display. Keep the current trade and prospect job commands. Publish with prospect #22 and hub #27 between weekly runs.
+
 ## December 19 lineup ranks and forecast warnings
 
 Use [windowValue](fit/ktc/page/lineup.cjs) for the window. It fills empty slots at zero above replacement and keeps a pick out until its draft season. The original calculator already counted projected rookies and priced picks. Zero fill makes the baseline explicit. The [window test](fit/ktc/page/test_window.cjs) compares each team and year against the calculator, also testing empty rosters, negative values and future picks.

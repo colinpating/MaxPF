@@ -185,14 +185,16 @@ def build(lg):
                 ("H1", "Model vs market", "Player range spans $0."),
                 ("B", "RBs aged 25–26", "Resale erased prize gains."),
                 ("A", "WRs 21–23, rounds 1–2", "Prizes lagged."),
-                ("F", "November firsts", "Just four classes."),
+                ("F", "November firsts", "Mostly remaining quote. Four classes, no timing rule."),
             ]
         ],
-        "positions": {"date": pos["asOf"], "gaps": gap["perTeam"]},
+        "positions": {"date": pos["asOf"], "gaps": gap["perTeam"], "published": pos["published"]["live"]["perTeam"]},
         "deals": [
-            {"type": k, "margin": info["margin"], "n": info["n"]}
-            for k, info in sorted(((k, v) for k, v in deals.items() if v["n"]),
-                                  key=lambda item: -abs(item[1]["margin"]))[:3]
+            {"type": k, **{field: info[field] for field in ("margin", "n", "season95", "rawMargin")},
+             **({"ready": info["entered"]["margin"]} if k == "picks" else {})}
+            # Common manager decisions, selected independently of observed returns.
+            for k in ("consolidation", "contender", "picks")
+            for info in [deals[k]] if info["n"] and not info["small"]
         ],
     }
 

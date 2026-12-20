@@ -23,9 +23,9 @@ def test_spot_values_discount(tmp_path):
     v28 = spot_values(str(p), {'superflex': True}, 2028)
     d = 1.08
     assert np.isclose(v27[1], sum(d ** -h for h in range(5)))
-    # a 2028 pick's first season is 2028 (one year out) and its fifth falls past 2031
-    assert np.isclose(v28[1], sum(d ** -(h + 1) for h in range(4)))
-    assert np.isclose(v28[0], 5 / d + 4 / d ** 2 + 3 / d ** 3 + 2 / d ** 4)
+    # a 2028 pick retains its fifth season, discounted back five years
+    assert np.isclose(v28[1], sum(d ** -(h + 1) for h in range(5)))
+    assert np.isclose(v28[0], 5 / d + 4 / d ** 2 + 3 / d ** 3 + 2 / d ** 4 + 1 / d ** 5)
     assert spot_values(str(p), {'superflex': False}, 2027) is None
     assert spot_values(str(tmp_path / 'missing.json'), {'superflex': True}, 2027) is None
 
@@ -57,3 +57,41 @@ def test_rounds_past_the_values_dont_count():
     L = NS(teams=[0, 1, 2], draft_rounds=3, picks={})
     slot = np.array([[1, 2, 3]])
     assert np.allclose(owned_value(L, slot, 0, 2028, vals), [1 + 4])
+
+
+def test_weekly_high_uses_starters_regular_only_and_shares_ties():
+    from maxpf.sim import Team, Season, _finish
+    s = Season([1, 2], [1], {}, {}, 0, [])
+    act = np.array([[[99, 99], [20, 90]], [[55, 77], [92, 25]]])
+    best = np.array([[[120, 100], [99, 108]], [[100, 82], [92, 30]]])
+    r = _finish([Team(i, str(i)) for i in range(2)], s, best, act, {1: 0, 2: 1}, 2)
+    np.testing.assert_equal(r.high_wins, [[.5, .5], [0, 1]])
+
+
+def test_prize_cost_is_paired_all_finishes_and_weekly():
+    from maxpf.tank import _measure, _diff
+    league = NS(teams=[0], picks={}, draft_rounds=0)
+    zeros = np.zeros((4, 1))
+    sim = NS(slot=np.ones((4, 1)), maxpf=zeros, pf=zeros, playoffs=zeros,
+             place=np.arange(1, 5)[:, None], high_wins=np.array([[0], [0], [.5], [1]]))
+    kept = _measure(league, sim, 0, 2028, None)
+    np.testing.assert_equal(kept['prizes'], [3700, 1250, 520, 40])
+    sim.high_wins = sim.place = zeros
+    change = _diff(_measure(league, sim, 0, 2028, None), kept)
+    assert change['cost'] == -change['net'] == round(5510 / 4 / 37, 2)
+
+
+def test_reprice_owned_slot_distribution_on_new_curve(tmp_path):
+    from tools.refresh_tank_values import reprice
+    p = tmp_path / 'prices.json'
+    p.write_text(json.dumps({'sf': {'spots_2028': [[v * 1.08, 0, 0, 0, 0] for v in (15, 7, 4, 2)]}}))
+    def scenario(n, cash):
+        return dict(prizes=cash, slots={'1-1': [n, 4-n], '2-0': [2, 2]}, net_se=.1, pick_value=0)
+    t = dict(basis='five-season-all-prizes', season=2028, curve=[], base=scenario(1, 111),
+             rows=[scenario(2, 74)], ladder=[scenario(4, 0)], skip_waivers=scenario(1, 74))
+    reprice(t, 'sf', p)
+    assert t['base']['pick_value'] == 12 and t['ladder'][0]['pick_value'] == 18
+    assert t['ladder'][0]['gain'] == 6 and t['ladder'][0]['net'] == 3
+    assert t['ladder'][0]['gain_cash'] == 222
+    assert 'net_se' not in t['ladder'][0]
+    assert t['rows'][0]['net'] == 1 and t['skip_waivers']['net'] == -1

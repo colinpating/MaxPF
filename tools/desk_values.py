@@ -1,9 +1,11 @@
 """Project active Redux rows only. Preserve price inputs and annual precision."""
 
 import csv
+from collections import Counter
 from pathlib import Path
 
 from maxpf.desk_names import validate
+from fit.ktc.market_names import canon
 
 HISTORY = Path(__file__).resolve().parents[1] / "fit/ktc/history"
 
@@ -78,15 +80,19 @@ def values(league, needs):
     key = league["key"]
     expected = league["teams"]
     validate(expected, league["me"])
+    identities = Counter((canon(p["n"]), p["p"]) for p in league["players"])
     prices = {}
     field = "sf" if key == "sf" else "oneqb"
     for path in sorted(HISTORY.glob("ktc_????-??-??.csv"))[-4:]:
         if path.stem[4:] >= needs["market"]:
             continue
         with path.open() as f:
-            prices[path.stem[4:]] = {
-                (r["name"], r["pos"]): int(float(r[field] or 0)) or None for r in csv.DictReader(f)
-            }
+            history = {}
+            for r in csv.DictReader(f):
+                identity = canon(r['name']), r['pos']
+                # Do not match two players who collapse to the same key.
+                history[identity] = None if identity in history else int(float(r[field] or 0)) or None
+            prices[path.stem[4:]] = history
     rows = []
     for player in league["players"]:
         row = {
@@ -99,6 +105,7 @@ def values(league, needs):
                 "age",
                 "s",
                 "t",
+                "extra",
                 "k",
                 "gap",
                 "season",
@@ -111,7 +118,8 @@ def values(league, needs):
             if k in player
         }
         if row["p"] != "PICK":
-            row["history"] = [h.get((row["n"], row["p"])) for h in prices.values()]
+            identity = canon(row["n"]), row["p"]
+            row["history"] = [h.get(identity) if identities[identity] == 1 else None for h in prices.values()]
         rows.append(row)
     return dict(
         schema=1,

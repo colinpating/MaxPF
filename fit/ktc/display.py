@@ -78,10 +78,11 @@ def generate(directory):
             key = f"{int(prior.draft_class)}-{int(prior.pick)}"
             if key in blends or prior.pick != player.pick:
                 raise ValueError("Check draft identity for the current price")
-            blends[key] = round(float(player.title5), 1)
+            blends[key] = round(sum(round(float(getattr(player, f"t{y}")), 2)
+                                    for y in range(NOW + 1, NOW + 6)), 2)
         (league,) = [x for x in snapshot["leagues"] if x["key"] == lg]
         for p in league["players"]:
-            if p.get("src") == "blend" and blends[f"{p['cls']}-{p['pick']}"] != p["t5"]:
+            if p.get("src") == "blend" and blends[f"{p['cls']}-{p['pick']}"] != round(sum(p["t"]), 2):
                 raise ValueError("Current quote differs from Redux")
         # Use the same rounded KTC gaps as Redux. Keep the small-sample
         # warning about later picks independent of the early-back screen.

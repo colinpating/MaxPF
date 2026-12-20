@@ -2,10 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
+const { HAIRCUT, teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
 
-// Desk policy only. Keep the market concession out of PAR and the KTC calculator.
-const HAIRCUT = 0.03;
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
 const ids = { sf: '1312929287795400704', '1qb': '1312235232723730432' };
 const sum = (a, h) => a.slice(0, h).reduce((s, n) => s + n, 0);
@@ -54,7 +52,7 @@ function build(L, season, meta) {
   for (const a of pool.filter((p) => p.o === me)) {
     for (const b of pool.filter((p) => p.o !== me)) {
       const { t1: get, t2: give } = ktcCalc([b.k], [a.k], top);
-      if (!ktcNear(get, give)) continue;
+      if (!ktcNear(get, give) || get < Math.round(give * (1 - HAIRCUT))) continue;
       deals.push({ a, b, give, get, mine: change(me, a, b), other: change(b.o, b, a) });
     }
   }
@@ -69,6 +67,7 @@ function build(L, season, meta) {
       get,
       floor: Math.round(give * (1 - HAIRCUT)),
       status: [a.s, b.s],
+      first: [round(d.mine[0]), round(d.other[0])],
       raw: [a.k, b.k],
       gaps: [a.gap, b.gap],
       mine: round(sum(d.mine, h)),

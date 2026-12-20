@@ -18,7 +18,15 @@ the tank report's pick values and later-season estimates. MaxPF simulates title 
 When only Redux has refreshed on the **same** roster snapshot, run
 `python -I tools/refresh_tank_values.py ../vibe-projects-hub/maxpf/data/latest.json > /tmp/latest.json`.
 Compare the tank annotations before copying the result back. This preserves the run date,
-odds, pick values and nets. Use the regular publisher for any new simulation or roster.
+odds and owned slot distributions. The weekly Redux copy also runs this step. When a curve
+changes it recalculates pick expectations and differences and drops obsolete paired errors.
+Use the regular publisher for any new simulation or roster.
+
+The removal comparison counts $3,700, $1,250 and $500 for the first three finishes and $40 per
+remaining regular-season weekly high, shared on a tie. It subtracts lost prizes divided by $37
+from the change in expected pick points. Both draft classes get five discounted annual inputs
+from entry. This partial difference excludes the cost of replacing later production and any assets
+or opponent gains in a real deal. It does not justify a tank recommendation.
 
 - **App:** `streamlit run app.py` (or `Launch MaxPF.bat`); deployed on Streamlit Cloud from `master`.
 - **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`; add `--next` for next season.
@@ -52,7 +60,7 @@ odds, pick values and nets. Use the regular publisher for any new simulation or 
 | `maxpf/board.py` | Who's likely there at your picks: the consensus rookie board played out on each simulated draft order, you taking the prospect model's best |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
-| `data/prospect_model_<year>.csv` | NFL prospect model board: projected NFL draft slots, annual title percentage points for Redux and discounted title odds for the manager’s draft over five seasons by league, each after the first counting 8% less (the prospect model's target since Dec 7, 2026; three before) (`tools/export_rookies.py`) |
+| `data/prospect_model_<year>.csv` | NFL draft slots, annual points and career-adjusted payout prices for the manager’s draft. In the public formats `price_unit=payout37` identifies the price in units of $3,700. Other managers follow shuffled consensus. |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
 | `tests/` | Lineup math vs an exact solver; playoff scenarios on made-up simulations; mock leagues built from real NFL data for end-to-end runs |
 

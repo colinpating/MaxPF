@@ -15,8 +15,8 @@ function element(id) {
   });
   return elements.get(id);
 }
-const api = new Function('document',script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element});
+const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
+  'return {LG,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -101,5 +101,16 @@ for (const L of Object.values(api.LG)) {
   }
   api.renderWindow({...L,maxpf_next:null});
   assert.match(element('oddsNote').textContent,/unavailable/);
-  console.log(key,'passed');
+  // Run every offer through the same adjusted price check, even offers
+  // hidden by the display limit or the second lineup filter.
+  state.lg = key;
+  element('tfShape').querySelectorAll = () => [];
+  const id = api.tfKey(L);
+  api.tfStart(L, id);
+  assert(api.TF[id].length);
+  for (const offer of api.TF[id]) {
+    const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
+    assert(quote.t1 >= Math.round(quote.t2 * (1 - api.HAIRCUT)));
+  }
+  console.log(key, api.TF[id].length, 'offers passed');
 }
