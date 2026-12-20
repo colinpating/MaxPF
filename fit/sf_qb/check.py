@@ -23,8 +23,8 @@ sys.path.insert(0, str(HERE.parent / "young_qb"))
 from second_check import estimator
 
 
-def evaluate(lg, v, family, names, rules):
-    d, p = prices(v, family, rules)
+def evaluate(lg, v, family, names, rules, custom=None):
+    d, p = prices(v, family, rules) if custom is None else custom
     d = d.assign(entry=d.t, year=1)
     out = []
     for mode in ["cash", "other", "five", "earned"]:
@@ -63,7 +63,7 @@ def evaluate(lg, v, family, names, rules):
             g = focus[ix].reset_index(drop=True)
             if name == "cash":
                 pd.DataFrame(args[0], columns=names).groupby(g.t).mean().to_csv(
-                    B / f"annual-{lg}-{family}.csv"
+                    B / f"annual-{lg}-{names[0]}.csv"
                 )
                 print(
                     lg,
