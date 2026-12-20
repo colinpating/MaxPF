@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 20 · player sheet parity
+
+Local work from cfdf487. The [copy command](tools/copy_redux.py) adds `ktc-redux/basis-{sf,1qb}.json` to the normal hub copy. Stage both. A pick retains its original team after a trade. The owner field records its current holder. [Regression tests](tests/test_desk_basis.py) cover transfers, unpriced players and duplicate identities. No engine, prize, schedule or sealed forecast change.
+
 ## December 20 release corrections
 
 The public publisher checks for a matching payout board before simulating the manager’s rookie picks. The paired hub run keeps the December 18 inputs and seed, recomputed December 20. Leave the December 17 forecast lock and January scoring alone. The removal ladder reports partial effects. It cannot price a return from a trade partner. See the [refresh contract](README.md) before comparing runs.

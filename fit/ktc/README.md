@@ -628,7 +628,7 @@ date and the build date.
 
 A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
 refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master, copies the page, six reports, lineup script and two values files to the projects hub with `tools/copy_redux.py`
+current/index.html to the KTC Redux artifact, commits current/ to master, copies the page, six reports, lineup script, two values files and two basis files to the projects hub with `tools/copy_redux.py`
 (see the paired release commands below) and sends Colin the
 summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
 publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
@@ -1197,7 +1197,13 @@ to the hub's matching tank rows. It leaves simulated results and history
 intact. A changed parent needs a new export against the newer run.
 It also writes `ktc-redux/lineup.js` from the shared calculation source and
 `ktc-redux/values-{sf,1qb}.json` from the embedded price inputs, needs and
-up to four prior local KTC quotes. Commit `current/` at source and stage all
+up to four prior local KTC quotes. The same command now emits
+`ktc-redux/basis-{sf,1qb}.json`. These on-demand files carry stat games,
+draft weights, missing-price reasons, dates, scoring levels and trade deadlines.
+The join starts with the same two approved rosters as the price file. NFL keys
+use the public player ID. Pick rights use league, season, round and original
+roster. Current owner is checked independently. When staging individual files
+include both basis files. Commit `current/` at source and stage all
 of `ktc-redux/` with `maxpf/data/latest.json` in the hub. No schedule change.
 Only Super Dynasty and Die Nasty publish Sleeper team names with owner display names. Use the display name alone when the team has no custom name. MaxPF joins on owner ID in memory and preserves sorted roster order for odds, earlier snapshots and draft rights. Keep raw profiles out of Git. The one-time label migration in tools/relabel_desk.py is separate from normal refreshes.
 

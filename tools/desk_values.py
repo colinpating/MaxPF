@@ -133,3 +133,45 @@ def values(league, needs):
         history=list(prices),
         roles={y: r["roles"] for y, r in needs["needs"].items()},
     )
+
+
+def profile_basis(league, report, snapshot):
+    """A lazy evidence file. Never reprice the rounded, displayed annual rows."""
+
+    key = league["key"]
+    filename = "dynasty_title" + ("_1qb" if key == "1qb" else "") + ".csv"
+    with (HISTORY.parent / "current" / filename).open() as source:
+        seasons = {r["player_id"]: r for r in csv.DictReader(source)}
+    players = {(r["owner"], r["pos"], r["name"]): r for r in snapshot["rosters"]}
+    if len(players) != len(snapshot["rosters"]):
+        raise ValueError("Ambiguous roster identity")
+    rows = {}
+    for p in league["players"]:
+        if p["p"] == "PICK":
+            uid = f"{key}-{p['season']}-{p['rd']}-{p['frm']}"
+            row = {}
+        else:
+            source = players[p["o"], p["p"], p["n"]]
+            uid = "n" + source["pid"]
+            row = {k: p[k] for k in ("r", "g", "career", "src", "weight", "cls", "pick", "f") if k in p}
+            evidence = seasons.get(source.get("gsis"))
+            if evidence and evidence["pos"] == p["p"]:
+                if evidence["career_games"]:
+                    row.setdefault("career", int(float(evidence["career_games"])))
+                if evidence["exp"] and evidence["pick"] and float(evidence["pick"]) > 0:
+                    row.setdefault("cls", snapshot["season"] - int(float(evidence["exp"])))
+                    row.setdefault("pick", int(float(evidence["pick"])))
+            if source["yexp"] is not None:
+                row["entry"] = snapshot["season"] - int(source["yexp"])
+        if uid in rows:
+            raise ValueError("Duplicate asset identity")
+        rows[uid] = dict(n=p["n"], p=p["p"], o=p["o"], **row)
+    return dict(
+        schema=1,
+        league=key,
+        rows=rows,
+        season=snapshot["season"],
+        deadline=snapshot.get("trade_deadline"),
+        scored=snapshot["last_scored"],
+        **{k: report[k] for k in ("run", "market", "built", "week", "levels", "years")},
+    )

@@ -83,4 +83,5 @@ Check `tools/desk.py`, `fit/ktc/page/desk.cjs`, the hub companion file and the h
 
 After the weekly Redux refresh run
 `python3 -I tools/copy_redux.py ../vibe-projects-hub` from this checkout.
+Stage the two new `ktc-redux/basis-*.json` files with the values files in the hub.
 See [the copy and checks](fit/ktc/README.md#dynasty-desk-reports).
