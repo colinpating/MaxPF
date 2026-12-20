@@ -55,7 +55,7 @@ def inputs(t, w):
     obs = s.groupby("player_id").agg(
         ns=("week", "size"), rate=("points", "mean"), ground=("rush", "mean")
     )
-    obs["cameo"] = (obs.rate - a.groupby("player_id").points.mean()).clip(0)
+    obs["dilution"] = (obs.rate - a.groupby("player_id").points.mean()).clip(0)
     obs["latest"] = s[s.week > w - 5].groupby("player_id").size()
     h = table(t, w, "injuries", ["gsis_id", "week", "report_status"])
     r = table(t, w, "roster_weekly", ["gsis_id", "week", "status"])
@@ -74,7 +74,7 @@ def inputs(t, w):
     return d.fillna(0)
 
 
-COLS = ["ns", "rate", "ground", "cameo", "latest", "lost", "absence"]
+COLS = ["ns", "rate", "ground", "dilution", "latest", "lost", "absence"]
 
 
 def features(v, w):
@@ -160,7 +160,7 @@ def credit(d, b, rules):
             evidence = d.ns.values / (k + d.ns.values)
             live = np.maximum(clip(d.latest.values / 3), d.absence.values.astype(float))
             proof = youth * evidence * live
-            cameo = 9 * d.ns.values.clip(8, 16) * d.cameo.values.clip(0, 8)
+            cameo = 9 * d.ns.values.clip(8, 16) * d.dilution.values.clip(0, 8)
             run = 9 * 12 * (d.ground.values - 2).clip(0, 6)
             persist = clip((d.rate.values - 10) / 10) * (b + 37) * 0.5
             options = dict(

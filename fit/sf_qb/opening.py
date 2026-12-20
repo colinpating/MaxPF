@@ -1,0 +1,107 @@
+"""Point-in-time August interaction. Recreate the NFL component and verify against frozen board before changing jobs."""
+
+import os, sys, json
+from pathlib import Path
+import pandas as pd
+import numpy as np
+from trial import B, RAW, HERE, features, credit, mask, RULE, W
+
+sys.path[:0] = [
+    str(HERE.parents[1]),
+    str(HERE.parents[2] / "nfl-prospect-model/explore/payout"),
+]
+import pos_history as ph
+from fit.young_qb.starter import forecast, exposure
+from te_evidence import fade, evidence
+
+tw = ph.tw
+DIR = Path(os.environ["POSDIR"])
+
+
+def nfl(f, r, theta, cfg, hist, year, jobs=None):
+    f = f.copy()
+    if jobs is not None:
+        i = f.player_id.isin(r.query("exp<=2 and pos=='QB'").player_id)
+        j = jobs.reindex(pd.MultiIndex.from_frame(f.loc[i, ["player_id", "h"]]))
+        target = j.retained.where(j.medical.eq(False)).values
+        p, g = exposure(
+            f.loc[i, "survival"].values,
+            (f.loc[i, "games_if_active"].values - 1) / 16,
+            target,
+        )
+        f.loc[i, "survival"] = p
+        f.loc[i, "games_if_active"] = 1 + 16 * g
+        f["par"] = f.survival * f.games_if_active * f.hit * f.margin
+    st = f[f.h.eq(5)].set_index("player_id").loc[r.player_id].reset_index()
+    par = f.pivot(index="player_id", columns="h", values="par").loc[r.player_id].values
+    y = tw.draft.price(par, r.slope.iat[0], r.beta.values) @ W
+    if jobs is None:
+        np.testing.assert_allclose(y, r.discounted, atol=0.001)
+    mature = hist[hist.start + 9 < year].groupby("player_id")[["y5", "y10"]].sum()
+    rest = mature.sum().values - mature.reindex(st.player_id).fillna(0).values
+    st = st.assign(
+        age=r.age.values + 1,
+        k=r.slope.values,
+        beta=r.beta.values,
+        live=y,
+        excess=rest[:, 1] / rest[:, 0] - 1,
+    )
+    m = st.margin.clip(0.25, 24)
+    st = st.assign(hit=st.hit * st.margin / m, margin=m)
+    return y * tw.extend(st, cfg)[0]
+
+
+def main():
+    ds, meta, weekly, s = tw.prep()
+    b, g = tw.grid(ds, weekly[weekly.season.le(2025)], s, 16)
+    ref = {
+        (r[1], int(r[2])): float(r[3])
+        for r in (x.split() for x in (DIR / "run.log").read_text().splitlines())
+        if r and r[0] == "reference"
+    }
+    lock = json.loads(RULE.read_text())
+    for year in [2019, 2020, 2021]:
+        t = year - 1
+        jobs = forecast(RAW, t, 16)
+        for lg, key in [("sf", "100"), ("1qb", "50")]:
+            if lg == "sf" and year != 2021:
+                continue
+            folder = DIR / key
+            orig = pd.read_parquet(folder / f"base-16-{t}.parquet")
+            assert orig.closed.all()
+            r = orig[orig.entrant.ne(True)].merge(
+                b[b.t.eq(t)][["player_id", "exp", "pick", "g", "prev"]],
+                how="left",
+                on="player_id",
+                validate="1:1",
+            )
+            theta = pd.read_csv(folder / "rates.csv").set_index("cut").loc[year]
+            tw.om.LV[key] = {pos: theta[pos] for pos in tw.om.POS}
+            f = ph.single(b, g, t, key, True)
+            hist = pd.read_parquet(tw.OLD / f"{lg}_mature.parquet")
+            pairs = tw.observations(s, meta, lg)
+            cfg = tw.config(pairs, lg, year, hist)
+            cfg["reference"] = ref[key, year]
+            old = nfl(f, r, theta, cfg, hist, year)
+            np.testing.assert_allclose(old, r.career, atol=0.001)
+            inc = nfl(f, r, theta, cfg, hist, year, jobs)
+            r["archive"] = 37 * (r[tw.Y].values @ W)
+            w = r.weight.copy()
+            te = r.pos.eq("TE") & r.exp.le(2) & r.weight.gt(0)
+            part = r[te]
+            units = evidence(
+                RAW, part.player_id, (t - part.exp).astype(int).values, t, 16
+            )
+            w.loc[te] = fade(w[te].values, part.pick.values, units, 16, part.exp.values)
+            r["inc"] = 37 * (inc + (r.prior.values - inc) * w.values)
+            r = features(r.assign(kind="player"), 16)
+            for label, q in lock.items():
+                i = mask(r, "return" if label in ("general", "return") else "starter")
+                r[label] = r.inc
+                r.loc[i, label] += credit(r[i], r.inc.values[i], [q["rule"]])[0]
+            r.to_pickle(B / f"{lg}-{year}-open.pkl")
+            print(year, lg, len(r), np.max(abs(old - r.career)), flush=True)
+
+
+if __name__ == "__main__":
+    main()
