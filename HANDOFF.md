@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## January 2027 checklist · young QB starter forecast outside Week 14
+
+The provisional starter forecast and retention credit (fit/young_qb/starter.py) only run from Week 14: `forecast()` returns None for weeks 1–13, so young QB prices fall back to the old games forecast from September until December. Before the 2027 season, fit and test the starter model at the early-season checkpoints (Weeks 1, 4 and 8, matching the early-season path) with the same held-out lifetime-dollar rule and guards, or hold the Week 14 forecast through Week 13. Do this with the January recheck in [PROVISIONAL.md](fit/young_qb/PROVISIONAL.md) and [SECOND.md](fit/young_qb/SECOND.md), after the locked scoring; keep the 2026 seal until then.
+
 ## December 20 · follow-up to the model review
 
 [Investigation](fit/sf_qb/RESULTS.md) and reviewed research exports are included in #48 with the weekly starter screen. Land #48 before hub #37. No price refresh or prospect deployment required. Following January’s locked scoring, evaluate the frozen QB-only level and rate against the unchanged book with another year of earned outcomes. Retain the newest-base absolute bias check and report dependence on the closing mark.
