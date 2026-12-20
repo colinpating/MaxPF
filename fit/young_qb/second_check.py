@@ -1,13 +1,13 @@
 """Paired confirmation for the committed specifications in second.json."""
 
 import json
-from contextlib import nullcontext
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 
-from second import LOCK, FORMATS, HERE, book, history, baseline, make, target, Y
+from second import LOCK, FORMATS, HERE, book, history, baseline, make, target
 
 
 def veteran_weights(d):
@@ -24,6 +24,24 @@ def veteran_weights(d):
         mass = wp[:, g.index].sum(1, keepdims=True)
         wp[:, g.index] /= np.maximum(1, mass)
     return wc, wp / np.maximum(1, wp.sum(1, keepdims=True))
+
+
+@contextmanager
+def estimator(group):
+    if group != "C":
+        yield
+        return
+    rank = book.rank
+
+    def within_year(d, prices, y, weights):
+        # player bootstrap is already clustered. There is just one veteran
+        # forecast per base so no checkpoint divisor to undo within the year.
+        return rank(d.assign(player_id=np.arange(len(d))), prices, y, weights)
+
+    with patch.object(book, "weights", veteran_weights), patch.object(
+        book, "rank", within_year
+    ):
+        yield
 
 
 def evaluate(v, d, pred, group, lg, names):
@@ -73,12 +91,7 @@ def evaluate(v, d, pred, group, lg, names):
                 if label == "primary"
                 else "year_only" if label in ["vet", "other", "five"] else "tier"
             )
-            ctx = (
-                patch.object(book, "weights", veteran_weights)
-                if group == "C"
-                else nullcontext()
-            )
-            with ctx:
+            with estimator(group):
                 for row in book.summary(
                     z,
                     lg,

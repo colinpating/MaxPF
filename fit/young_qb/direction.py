@@ -73,6 +73,11 @@ def run(stage):
                     ("all", d.use),
                     ("established", d.starts.ge(12)),
                     ("takeover", d.starts.lt(12)),
+                    *(
+                        ([("age30_33", d.age.lt(34)), ("age34plus", d.age.ge(34))])
+                        if group == "C"
+                        else []
+                    ),
                 ]:
                     ok = keep & d.entry.ge(2016) & np.isfinite(act).all(1)
                     for name, x in zip(["actual", "live", *names], [act, *g]):
