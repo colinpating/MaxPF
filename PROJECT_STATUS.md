@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20 · [Young quarterbacks](fit/young_qb/RESULTS.md).** Local research complete. Keep live. The early winner improved simulated trade dollars but reduced 1QB rank accuracy. Recheck the separately frozen starter-only forecast on fresh evidence after January scoring. No price, site or scoring changes.
+
 **December 20, 2027 rookie prices.** Local `codex/birthdates-board` follows Phase 3 and the reviewed prospect export. All 81 SF and 80 1QB mock ranks hold. Becker moves to fifth in both. Pick prices and Desk reports use the December 18 rosters, market, Week 14 NFL inputs and 4,000 season draws. The 1QB third round now includes a possible TE at Colin’s pick. That extra simulation row changes the random draws. With rows aligned, Colin gained only five playoff appearances and four titles. Review the paired hub copy before publishing.
 
 **December 20, League history.** Local `codex/parity-3` preserves both odds in the existing history snapshots and adds original slot and first owner to the Desk summary. Land before the matching hub update. The odds and prices themselves are unchanged.

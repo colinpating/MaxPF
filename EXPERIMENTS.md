@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+**December 20 · [Young QB games and draft evidence](fit/young_qb/RESULTS.md).** [Registered](fit/young_qb/PLAN.md) in b03bd40, [selected](fit/young_qb/SELECTION.md) in 090b0a0. For 87 QBs, changing the draft weight and using starter evidence gained $5.87 / $0.70 per matched decision. The 1QB rank change was −.050 [−.100, −.008] by entry class. Waiting several years without earning a start is bad news even with few snaps. Starter evidence alone gained $6.38 / $0.34 and needs separate prospective confirmation. Keep live. Completed 2026 stays sealed.
+
 **December 19 · [Lifetime purchase study](fit/market/v2/LIFETIME-RESULTS.md).** [Registered](fit/market/v2/LIFETIME.md) in 62da855. The older-player SF payout lead reversed after marking remaining careers. Extra prizes for 25–26-year-old backs were offset by lower residual prices. Repeated boards prevent a fresh grade. Use the [football review](fit/market/v2/LIFETIME-REVIEW.md) for the seven exploratory choices.
 
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). At fixed SF 1.00 the WR drop ran from 29.8% in August 2025 to 23.8% in December 2025. Aging, experience and weaker scoring explain the move. TE dollars stayed nearly flat. Current WR13+ gaps are −$642 / −$622 per team and RB1–12 gaps +$262 / +$321. The SF aggregate RB range crosses zero. Descriptive only. Archive full boards before testing a matched swap on new seasons.
