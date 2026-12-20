@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20 · Insights confidence.** [Realized-only audit](fit/market/v2/CONFIDENCE-RESULTS.md) staged locally after the second flags pass. One High lead, 1QB WR13+. [Three group questions](fit/ktc/INSIGHT-FLAWS.md) need model review. No forecast, individual hold or 2026 score changed.
+
 **December 20, second review.** [Candidate prices and checks](fit/young_qb/SECOND.md) supersede the first screen. QB retention and capped TE evidence are provisional. Keep RBs and older QBs unchanged. Show Colin before publishing. January checks remain sealed.
 
 **December 20, pending model review.** Local `codex/model-flags` follows lifetime Desk and young QBs. [Weekly screen](fit/ktc/current/FLAGS.md) and [provisional starter update](fit/young_qb/PROVISIONAL.md) staged together. The post-hoc owner decision supersedes the initial recommendation below. Keep the fresh January checks separate. Nothing published.

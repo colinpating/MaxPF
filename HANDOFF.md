@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 20 · earned-only Insights review
+
+See [method](fit/market/v2/CONFIDENCE.md), [results](fit/market/v2/CONFIDENCE-RESULTS.md) and [model review](fit/ktc/INSIGHT-FLAWS.md). Land with the three pinned study pairs on the matching hub branch after Colin reviews. Keep the new grades separate from the old lifetime settlement. Repeat after locked January scoring with the original forecasts and the new full year, before refitting.
+
 ## December 20 · weekly model checks
 
 Read [the review protocol](fit/ktc/REVIEW.md) before the next refresh. MaxPF generates reviews and the matched copy to the hub. Show Colin the player changes and outstanding risks. After scoring locked forecasts first, recheck the [first QB rule](fit/young_qb/PROVISIONAL.md) separately from the [second pass](fit/young_qb/SECOND.md). Check the recent TE breakout risk and the zero-snap cap. Use the matching hub and prospect price explanation. Keep the sealed year out of fitting until then.

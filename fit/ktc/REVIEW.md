@@ -1,5 +1,7 @@
 # Review a big price gap before trading
 
+Read the [group error list](INSIGHT-FLAWS.md) alongside individual flags. When the market was closer, investigate the forecast before proposing a trade. A historical group concern alone cannot withhold or restore a current player.
+
 Start with the possibility that our projection is wrong. [This week's report](current/FLAGS.md) explains the individual signals. [The first follow-up](../young_qb/GAP_CHECK.md) records what held up in replay. Market optimism, a missing injury and a broken model can all produce the same gap.
 
 ## Wednesday

@@ -1,0 +1,3369 @@
+[
+ {
+  "group": "purchase",
+  "id": "H3",
+  "sign": -1,
+  "mechanism": false,
+  "why": "Age scares off buyers, but a starter can keep his role. Check the succession plan.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 79,
+  "screen": false,
+  "expanded": {
+   "n": 151,
+   "model": 257.49,
+   "price": 244.65,
+   "earned": 275.41,
+   "ours": -17.92,
+   "theirs": -30.76,
+   "gap": 12.85,
+   "edge": -14.36,
+   "scale": 244.65,
+   "otherModel": 261.51,
+   "otherPrice": 244.58,
+   "otherEarned": 289.7
+  },
+  "excluded": 1,
+  "pairs": 79,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 14,
+  "clean": {
+   "model": 350.98,
+   "price": 374.48,
+   "earned": 311.26,
+   "ours": 39.72,
+   "theirs": 63.22,
+   "gap": -23.5,
+   "edge": -257.16,
+   "scale": 374.48,
+   "otherModel": 347.46,
+   "otherPrice": 375.4,
+   "otherEarned": 569.35
+  },
+  "controls": {
+   "youngQB": 29.36,
+   "pedigree": 6.87,
+   "sparse": 5.85,
+   "role": 8.08,
+   "absence": 21.29
+  },
+  "drivers": [
+   {
+    "name": "James Robinson",
+    "contribution": 5.84,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Deshaun Watson",
+    "contribution": 5.8,
+    "review": "missing_information"
+   },
+   {
+    "name": "Saquon Barkley",
+    "contribution": -5.67,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 1,
+  "weekly": {
+   "model": 328.0,
+   "price": 339.64,
+   "earned": 270.64,
+   "ours": 57.36,
+   "theirs": 69.0,
+   "gap": -11.64,
+   "edge": -233.31,
+   "scale": 339.64,
+   "otherModel": 326.23,
+   "otherPrice": 340.39,
+   "otherEarned": 504.71
+  },
+  "annual": {
+   "2021": {
+    "model": 256.09,
+    "price": 250.3,
+    "earned": 288.09,
+    "ours": -32.0,
+    "theirs": -37.79,
+    "gap": 5.79,
+    "edge": -38.69,
+    "scale": 250.3,
+    "otherModel": 265.67,
+    "otherPrice": 249.42,
+    "otherEarned": 325.9
+   }
+  },
+  "model": 256.09,
+  "price": 250.3,
+  "earned": 288.09,
+  "ours": -32.0,
+  "theirs": -37.79,
+  "gap": 5.79,
+  "edge": -38.69,
+  "scale": 250.3,
+  "otherModel": 265.67,
+  "otherPrice": 249.42,
+  "otherEarned": 325.9,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -104.83,
+    37.17
+   ],
+   "theirs": [
+    -95.43,
+    20.99
+   ],
+   "gap": [
+    -31.68,
+    41.1
+   ],
+   "edge": [
+    -132.99,
+    48.08
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "H1",
+  "sign": 1,
+  "mechanism": false,
+  "why": "A ranking gap alone says nothing about what a manager missed.",
+  "grade": "Low",
+  "verdict": "likely market inefficiency",
+  "n": 64,
+  "screen": false,
+  "expanded": {
+   "n": 132,
+   "model": 321.96,
+   "price": 272.43,
+   "earned": 288.77,
+   "ours": 33.19,
+   "theirs": -16.34,
+   "gap": 49.53,
+   "edge": -15.5,
+   "scale": 272.43,
+   "otherModel": 216.62,
+   "otherPrice": 272.75,
+   "otherEarned": 304.59
+  },
+  "excluded": 0,
+  "pairs": 64,
+  "years": [
+   2021
+  ],
+  "strict": "likely market inefficiency",
+  "wide": "likely market inefficiency",
+  "cleanN": 12,
+  "clean": {
+   "model": 398.83,
+   "price": 392.79,
+   "earned": 539.3,
+   "ours": -140.47,
+   "theirs": -146.51,
+   "gap": 6.04,
+   "edge": 124.59,
+   "scale": 392.79,
+   "otherModel": 315.78,
+   "otherPrice": 395.05,
+   "otherEarned": 416.96
+  },
+  "controls": {
+   "youngQB": 55.84,
+   "pedigree": 51.46,
+   "sparse": 67.19,
+   "role": 44.42,
+   "absence": 69.28
+  },
+  "drivers": [
+   {
+    "name": "James Robinson",
+    "contribution": 7.21,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Deshaun Watson",
+    "contribution": 7.16,
+    "review": "missing_information"
+   },
+   {
+    "name": "Dalvin Cook",
+    "contribution": -6.5,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 1,
+  "weekly": {
+   "model": 376.52,
+   "price": 328.82,
+   "earned": 429.23,
+   "ours": -52.7,
+   "theirs": -100.41,
+   "gap": 47.7,
+   "edge": 98.94,
+   "scale": 328.82,
+   "otherModel": 278.17,
+   "otherPrice": 330.13,
+   "otherEarned": 331.6
+  },
+  "annual": {
+   "2021": {
+    "model": 309.41,
+    "price": 255.01,
+    "earned": 297.25,
+    "ours": 12.16,
+    "theirs": -42.24,
+    "gap": 54.4,
+    "edge": -28.85,
+    "scale": 255.01,
+    "otherModel": 211.24,
+    "otherPrice": 256.01,
+    "otherEarned": 327.1
+   }
+  },
+  "model": 309.41,
+  "price": 255.01,
+  "earned": 297.25,
+  "ours": 12.16,
+  "theirs": -42.24,
+  "gap": 54.4,
+  "edge": -28.85,
+  "scale": 255.01,
+  "otherModel": 211.24,
+  "otherPrice": 256.01,
+  "otherEarned": 327.1,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -59.75,
+    79.73
+   ],
+   "theirs": [
+    -113.16,
+    25.55
+   ],
+   "gap": [
+    16.09,
+    90.07
+   ],
+   "edge": [
+    -128.14,
+    68.04
+   ]
+  },
+  "rankingVintage": {
+   "model": 334.14,
+   "price": 255.01,
+   "earned": 297.25,
+   "ours": 36.9,
+   "theirs": -42.24,
+   "gap": 79.14,
+   "edge": -28.85,
+   "scale": 255.01,
+   "otherModel": 211.24,
+   "otherPrice": 256.01,
+   "otherEarned": 327.1
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "H2",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Offseason disappointment can trigger sales. A lost job can also justify the fall.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 79,
+  "screen": false,
+  "expanded": {
+   "n": 160,
+   "model": 288.84,
+   "price": 273.48,
+   "earned": 313.78,
+   "ours": -24.94,
+   "theirs": -40.3,
+   "gap": 15.36,
+   "edge": 19.5,
+   "scale": 273.48,
+   "otherModel": 269.17,
+   "otherPrice": 274.03,
+   "otherEarned": 294.83
+  },
+  "excluded": 1,
+  "pairs": 79,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 14,
+  "clean": {
+   "model": 345.52,
+   "price": 373.83,
+   "earned": 366.43,
+   "ours": -20.91,
+   "theirs": 7.39,
+   "gap": -28.3,
+   "edge": -145.51,
+   "scale": 373.83,
+   "otherModel": 352.92,
+   "otherPrice": 376.06,
+   "otherEarned": 514.18
+  },
+  "controls": {
+   "youngQB": 29.97,
+   "pedigree": 6.91,
+   "sparse": 17.84,
+   "role": 7.48,
+   "absence": 22.55
+  },
+  "drivers": [
+   {
+    "name": "James Robinson",
+    "contribution": 5.84,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Deshaun Watson",
+    "contribution": 5.8,
+    "review": "missing_information"
+   },
+   {
+    "name": "Saquon Barkley",
+    "contribution": -5.67,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 1,
+  "weekly": {
+   "model": 337.32,
+   "price": 360.41,
+   "earned": 339.11,
+   "ours": -1.78,
+   "theirs": 21.3,
+   "gap": -23.08,
+   "edge": -136.21,
+   "scale": 360.41,
+   "otherModel": 349.74,
+   "otherPrice": 362.54,
+   "otherEarned": 477.46
+  },
+  "annual": {
+   "2021": {
+    "model": 276.85,
+    "price": 271.15,
+    "earned": 366.71,
+    "ours": -89.87,
+    "theirs": -95.56,
+    "gap": 5.7,
+    "edge": 71.37,
+    "scale": 271.15,
+    "otherModel": 272.28,
+    "otherPrice": 271.18,
+    "otherEarned": 295.38
+   }
+  },
+  "model": 276.85,
+  "price": 271.15,
+  "earned": 366.71,
+  "ours": -89.87,
+  "theirs": -95.56,
+  "gap": 5.7,
+  "edge": 71.37,
+  "scale": 271.15,
+  "otherModel": 272.28,
+  "otherPrice": 271.18,
+  "otherEarned": 295.38,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -166.48,
+    -12.24
+   ],
+   "theirs": [
+    -161.43,
+    -32.04
+   ],
+   "gap": [
+    -33.23,
+    44.53
+   ],
+   "edge": [
+    -16.97,
+    157.86
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "A",
+  "sign": -1,
+  "mechanism": true,
+  "why": "High draft picks keep their appeal. Team investment buys chances, not targets.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 21,
+  "screen": false,
+  "expanded": {
+   "n": 42,
+   "model": 353.72,
+   "price": 295.18,
+   "earned": 310.98,
+   "ours": 42.74,
+   "theirs": -15.8,
+   "gap": 58.53,
+   "edge": 12.19,
+   "scale": 295.18,
+   "otherModel": 270.6,
+   "otherPrice": 296.05,
+   "otherEarned": 299.65
+  },
+  "excluded": 0,
+  "pairs": 67,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 10,
+  "clean": {
+   "model": 369.38,
+   "price": 363.53,
+   "earned": 451.54,
+   "ours": -82.15,
+   "theirs": -88.01,
+   "gap": 5.86,
+   "edge": 117.78,
+   "scale": 363.53,
+   "otherModel": 326.53,
+   "otherPrice": 358.56,
+   "otherEarned": 328.79
+  },
+  "controls": {
+   "youngQB": 65.07,
+   "pedigree": 72.04,
+   "sparse": 29.88,
+   "role": 72.19,
+   "absence": 69.64
+  },
+  "drivers": [
+   {
+    "name": "DK Metcalf",
+    "contribution": -14.49,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Rondale Moore",
+    "contribution": 12.08,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Rashod Bateman",
+    "contribution": 9.56,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 340.25,
+   "price": 332.29,
+   "earned": 410.29,
+   "ours": -70.04,
+   "theirs": -78.0,
+   "gap": 7.97,
+   "edge": 107.7,
+   "scale": 332.29,
+   "otherModel": 309.6,
+   "otherPrice": 327.76,
+   "otherEarned": 298.06
+  },
+  "annual": {
+   "2021": {
+    "model": 320.38,
+    "price": 250.24,
+    "earned": 323.51,
+    "ours": -3.13,
+    "theirs": -73.27,
+    "gap": 70.14,
+    "edge": 23.43,
+    "scale": 250.24,
+    "otherModel": 261.45,
+    "otherPrice": 250.41,
+    "otherEarned": 300.24
+   }
+  },
+  "model": 320.38,
+  "price": 250.24,
+  "earned": 323.51,
+  "ours": -3.13,
+  "theirs": -73.27,
+  "gap": 70.14,
+  "edge": 23.43,
+  "scale": 250.24,
+  "otherModel": 261.45,
+  "otherPrice": 250.41,
+  "otherEarned": 300.24,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -139.78,
+    126.21
+   ],
+   "theirs": [
+    -194.62,
+    39.43
+   ],
+   "gap": [
+    15.95,
+    117.39
+   ],
+   "edge": [
+    -93.71,
+    142.88
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "B",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Managers fear the next contract. A back with goal-line work can still earn now.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 16,
+  "screen": false,
+  "expanded": {
+   "n": 28,
+   "model": 270.66,
+   "price": 305.35,
+   "earned": 420.61,
+   "ours": -149.95,
+   "theirs": -115.25,
+   "gap": -34.7,
+   "edge": 83.26,
+   "scale": 305.35,
+   "otherModel": 292.4,
+   "otherPrice": 303.37,
+   "otherEarned": 335.37
+  },
+  "excluded": 0,
+  "pairs": 50,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 4,
+  "clean": {
+   "model": 248.44,
+   "price": 267.77,
+   "earned": 420.29,
+   "ours": -171.85,
+   "theirs": -152.51,
+   "gap": -19.34,
+   "edge": 294.54,
+   "scale": 267.77,
+   "otherModel": 266.32,
+   "otherPrice": 268.21,
+   "otherEarned": 126.19
+  },
+  "controls": {
+   "youngQB": -36.12,
+   "pedigree": -10.48,
+   "sparse": -47.85,
+   "role": -49.11,
+   "absence": -35.28
+  },
+  "drivers": [
+   {
+    "name": "Dalvin Cook",
+    "contribution": -26.02,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Christian McCaffrey",
+    "contribution": -25.63,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Aaron Jones",
+    "contribution": -15.46,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 248.44,
+   "price": 267.77,
+   "earned": 420.29,
+   "ours": -171.85,
+   "theirs": -152.51,
+   "gap": -19.34,
+   "edge": 273.67,
+   "scale": 267.77,
+   "otherModel": 261.79,
+   "otherPrice": 266.25,
+   "otherEarned": 145.09
+  },
+  "annual": {
+   "2021": {
+    "model": 293.93,
+    "price": 353.42,
+    "earned": 466.15,
+    "ours": -172.22,
+    "theirs": -112.74,
+    "gap": -59.49,
+    "edge": -3.03,
+    "scale": 353.42,
+    "otherModel": 328.12,
+    "otherPrice": 351.1,
+    "otherEarned": 466.87
+   }
+  },
+  "model": 293.93,
+  "price": 353.42,
+  "earned": 466.15,
+  "ours": -172.22,
+  "theirs": -112.74,
+  "gap": -59.49,
+  "edge": -3.03,
+  "scale": 353.42,
+  "otherModel": 328.12,
+  "otherPrice": 351.1,
+  "otherEarned": 466.87,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -364.13,
+    -5.99
+   ],
+   "theirs": [
+    -296.97,
+    73.44
+   ],
+   "gap": [
+    -151.87,
+    25.38
+   ],
+   "edge": [
+    -213.8,
+    211.09
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "C",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Impatient buyers can miss a late TE breakout. Blocking snaps alone prove little.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 5,
+  "screen": false,
+  "expanded": {
+   "n": 9,
+   "model": 299.83,
+   "price": 176.96,
+   "earned": 149.99,
+   "ours": 149.84,
+   "theirs": 26.98,
+   "gap": 122.86,
+   "edge": -89.91,
+   "scale": 176.96,
+   "otherModel": 204.22,
+   "otherPrice": 176.71,
+   "otherEarned": 239.64
+  },
+  "excluded": 0,
+  "pairs": 21,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": 155.58,
+   "pedigree": null,
+   "sparse": 155.58,
+   "role": 155.58,
+   "absence": 155.58
+  },
+  "drivers": [
+   {
+    "name": "T.J. Hockenson",
+    "contribution": 48.49,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Noah Fant",
+    "contribution": 45.08,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Cole Kmet",
+    "contribution": 32.52,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 252.67,
+    "price": 97.08,
+    "earned": 182.6,
+    "ours": 70.07,
+    "theirs": -85.52,
+    "gap": 155.58,
+    "edge": 8.32,
+    "scale": 97.08,
+    "otherModel": 153.27,
+    "otherPrice": 96.9,
+    "otherEarned": 174.1
+   }
+  },
+  "model": 252.67,
+  "price": 97.08,
+  "earned": 182.6,
+  "ours": 70.07,
+  "theirs": -85.52,
+  "gap": 155.58,
+  "edge": 8.32,
+  "scale": 97.08,
+  "otherModel": 153.27,
+  "otherPrice": 96.9,
+  "otherEarned": 174.1,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -18.19,
+    153.8
+   ],
+   "theirs": [
+    -222.79,
+    22.12
+   ],
+   "gap": [
+    89.36,
+    219.67
+   ],
+   "edge": [
+    -58.34,
+    89.28
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "D",
+  "sign": -1,
+  "mechanism": false,
+  "why": "Age fear can discount a secure second starter. A backup waiting in the wings matters.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 12,
+  "screen": false,
+  "expanded": {
+   "n": 21,
+   "model": 246.19,
+   "price": 209.62,
+   "earned": 143.24,
+   "ours": 102.94,
+   "theirs": 66.37,
+   "gap": 36.57,
+   "edge": -146.29,
+   "scale": 209.62,
+   "otherModel": 224.55,
+   "otherPrice": 210.41,
+   "otherEarned": 290.32
+  },
+  "excluded": 0,
+  "pairs": 51,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "likely model deficiency",
+  "cleanN": 8,
+  "clean": {
+   "model": 277.11,
+   "price": 242.68,
+   "earned": 215.21,
+   "ours": 61.9,
+   "theirs": 27.47,
+   "gap": 34.44,
+   "edge": -133.98,
+   "scale": 242.68,
+   "otherModel": 243.61,
+   "otherPrice": 244.41,
+   "otherEarned": 350.92
+  },
+  "controls": {
+   "youngQB": 49.33,
+   "pedigree": 49.33,
+   "sparse": 49.33,
+   "role": 47.38,
+   "absence": 49.33
+  },
+  "drivers": [
+   {
+    "name": "Kirk Cousins",
+    "contribution": 11.93,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Matthew Stafford",
+    "contribution": -10.81,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Matt Ryan",
+    "contribution": 9.59,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 283.31,
+   "price": 241.8,
+   "earned": 199.44,
+   "ours": 83.87,
+   "theirs": 42.35,
+   "gap": 41.51,
+   "edge": -144.98,
+   "scale": 241.8,
+   "otherModel": 242.09,
+   "otherPrice": 243.66,
+   "otherEarned": 346.29
+  },
+  "annual": {
+   "2021": {
+    "model": 233.75,
+    "price": 184.42,
+    "earned": 159.03,
+    "ours": 74.71,
+    "theirs": 25.38,
+    "gap": 49.33,
+    "edge": -127.03,
+    "scale": 184.42,
+    "otherModel": 195.66,
+    "otherPrice": 185.19,
+    "otherEarned": 286.84
+   }
+  },
+  "model": 233.75,
+  "price": 184.42,
+  "earned": 159.03,
+  "ours": 74.71,
+  "theirs": 25.38,
+  "gap": 49.33,
+  "edge": -127.03,
+  "scale": 184.42,
+  "otherModel": 195.66,
+  "otherPrice": 185.19,
+  "otherEarned": 286.84,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -13.13,
+    163.23
+   ],
+   "theirs": [
+    -60.06,
+    115.12
+   ],
+   "gap": [
+    7.37,
+    85.63
+   ],
+   "edge": [
+    -265.67,
+    8.51
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "E",
+  "sign": -1,
+  "mechanism": false,
+  "why": "Low draft status can hide new routes. Teams can replace a late pick quickly.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 3,
+  "screen": false,
+  "expanded": {
+   "n": 4,
+   "model": 101.67,
+   "price": 84.93,
+   "earned": 238.2,
+   "ours": -136.53,
+   "theirs": -153.27,
+   "gap": 16.74,
+   "edge": 15.14,
+   "scale": 84.93,
+   "otherModel": 176.14,
+   "otherPrice": 86.91,
+   "otherEarned": 225.04
+  },
+  "excluded": 0,
+  "pairs": 10,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 2,
+  "clean": {
+   "model": 118.71,
+   "price": 40.53,
+   "earned": 74.15,
+   "ours": 44.56,
+   "theirs": -33.62,
+   "gap": 78.17,
+   "edge": -10.36,
+   "scale": 40.53,
+   "otherModel": 128.09,
+   "otherPrice": 41.78,
+   "otherEarned": 85.76
+  },
+  "controls": {
+   "youngQB": 85.32,
+   "pedigree": 85.32,
+   "sparse": 78.17,
+   "role": 85.32,
+   "absence": 85.32
+  },
+  "drivers": [
+   {
+    "name": "Amon-Ra St. Brown",
+    "contribution": 33.2,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Gabe Davis",
+    "contribution": 30.2,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Darnell Mooney",
+    "contribution": 21.92,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 118.71,
+   "price": 40.53,
+   "earned": 74.15,
+   "ours": 44.56,
+   "theirs": -33.62,
+   "gap": 78.17,
+   "edge": -3.79,
+   "scale": 40.53,
+   "otherModel": 134.41,
+   "otherPrice": 41.71,
+   "otherEarned": 79.12
+  },
+  "annual": {
+   "2021": {
+    "model": 121.87,
+    "price": 36.55,
+    "earned": 475.84,
+    "ours": -353.97,
+    "theirs": -439.28,
+    "gap": 85.32,
+    "edge": 390.1,
+    "scale": 36.55,
+    "otherModel": 122.17,
+    "otherPrice": 37.58,
+    "otherEarned": 86.76
+   }
+  },
+  "model": 121.87,
+  "price": 36.55,
+  "earned": 475.84,
+  "ours": -353.97,
+  "theirs": -439.28,
+  "gap": 85.32,
+  "edge": 390.1,
+  "scale": 36.55,
+  "otherModel": 122.17,
+  "otherPrice": 37.58,
+  "otherEarned": 86.76,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -1151.02,
+    80.27
+   ],
+   "theirs": [
+    -1250.61,
+    -10.32
+   ],
+   "gap": [
+    65.76,
+    99.6
+   ],
+   "edge": [
+    -69.17,
+    1217.3
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "G",
+  "sign": 1,
+  "mechanism": false,
+  "why": "Draft buzz can inflate a known slot. It also gives the buyer more information.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 12,
+  "screen": true,
+  "expanded": {
+   "n": 24,
+   "model": 351.01,
+   "price": 355.61,
+   "earned": 344.57,
+   "ours": 6.44,
+   "theirs": 11.04,
+   "gap": -4.6,
+   "edge": -42.45,
+   "scale": 355.61,
+   "otherModel": 324.35,
+   "otherPrice": 352.22,
+   "otherEarned": 383.63
+  },
+  "excluded": 0,
+  "pairs": 36,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 9,
+  "clean": {
+   "model": 351.64,
+   "price": 257.06,
+   "earned": 377.24,
+   "ours": -25.6,
+   "theirs": -120.18,
+   "gap": 94.58,
+   "edge": 179.93,
+   "scale": 257.06,
+   "otherModel": 269.38,
+   "otherPrice": 255.01,
+   "otherEarned": 195.26
+  },
+  "controls": {
+   "youngQB": 107.27,
+   "pedigree": 94.58,
+   "sparse": 107.27,
+   "role": 105.46,
+   "absence": 107.27
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 351.64,
+   "price": 257.06,
+   "earned": 377.24,
+   "ours": -25.6,
+   "theirs": -120.18,
+   "gap": 94.58,
+   "edge": 181.36,
+   "scale": 257.06,
+   "otherModel": 270.78,
+   "otherPrice": 255.12,
+   "otherEarned": 193.94
+  },
+  "annual": {
+   "2021": {
+    "model": 343.74,
+    "price": 236.47,
+    "earned": 415.5,
+    "ours": -71.76,
+    "theirs": -179.03,
+    "gap": 107.27,
+    "edge": 95.4,
+    "scale": 236.47,
+    "otherModel": 263.08,
+    "otherPrice": 233.37,
+    "otherEarned": 317.01
+   }
+  },
+  "model": 343.74,
+  "price": 236.47,
+  "earned": 415.5,
+  "ours": -71.76,
+  "theirs": -179.03,
+  "gap": 107.27,
+  "edge": 95.4,
+  "scale": 236.47,
+  "otherModel": 263.08,
+  "otherPrice": 233.37,
+  "otherEarned": 317.01,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -241.15,
+    84.02
+   ],
+   "theirs": [
+    -354.98,
+    -11.96
+   ],
+   "gap": [
+    74.9,
+    133.76
+   ],
+   "edge": [
+    -91.3,
+    277.08
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "F",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Contenders may sell future picks cheaply. The rookie still has to earn a role.",
+  "grade": "Provisional",
+  "verdict": "unresolved",
+  "n": 0,
+  "screen": false,
+  "expanded": {
+   "n": 12,
+   "model": 343.74,
+   "price": 351.83,
+   "earned": 264.91,
+   "ours": 78.83,
+   "theirs": 86.93,
+   "gap": -8.1,
+   "edge": 11.83,
+   "scale": 351.83,
+   "otherModel": 311.9,
+   "otherPrice": 348.36,
+   "otherEarned": 249.61
+  },
+  "excluded": 0
+ },
+ {
+  "group": "purchase",
+  "id": "G2",
+  "sign": 1,
+  "mechanism": false,
+  "why": "Draft buzz can inflate a known slot. It also gives the buyer more information.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 11,
+  "screen": true,
+  "expanded": {
+   "n": 22,
+   "model": 127.71,
+   "price": 50.2,
+   "earned": 165.17,
+   "ours": -37.46,
+   "theirs": -114.97,
+   "gap": 77.51,
+   "edge": 95.0,
+   "scale": 50.2,
+   "otherModel": 118.51,
+   "otherPrice": 50.42,
+   "otherEarned": 70.39
+  },
+  "excluded": 0,
+  "pairs": 35,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 9,
+  "clean": {
+   "model": 121.91,
+   "price": 30.94,
+   "earned": 216.09,
+   "ours": -94.18,
+   "theirs": -185.15,
+   "gap": 90.97,
+   "edge": 137.21,
+   "scale": 30.94,
+   "otherModel": 106.7,
+   "otherPrice": 30.88,
+   "otherEarned": 78.82
+  },
+  "controls": {
+   "youngQB": 89.94,
+   "pedigree": 91.33,
+   "sparse": 91.33,
+   "role": 89.94,
+   "absence": 91.33
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 122.36,
+   "price": 31.03,
+   "earned": 192.92,
+   "ours": -70.56,
+   "theirs": -161.89,
+   "gap": 91.33,
+   "edge": 111.02,
+   "scale": 31.03,
+   "otherModel": 101.51,
+   "otherPrice": 30.96,
+   "otherEarned": 81.82
+  },
+  "annual": {
+   "2021": {
+    "model": 119.43,
+    "price": 29.49,
+    "earned": 184.43,
+    "ours": -65.0,
+    "theirs": -154.94,
+    "gap": 89.94,
+    "edge": 102.78,
+    "scale": 29.49,
+    "otherModel": 100.99,
+    "otherPrice": 29.54,
+    "otherEarned": 81.7
+   }
+  },
+  "model": 119.43,
+  "price": 29.49,
+  "earned": 184.43,
+  "ours": -65.0,
+  "theirs": -154.94,
+  "gap": 89.94,
+  "edge": 102.78,
+  "scale": 29.49,
+  "otherModel": 100.99,
+  "otherPrice": 29.54,
+  "otherEarned": 81.7,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -304.86,
+    88.41
+   ],
+   "theirs": [
+    -394.03,
+    -2.89
+   ],
+   "gap": [
+    85.97,
+    93.09
+   ],
+   "edge": [
+    -49.07,
+    330.24
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "F2",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Contenders may sell future picks cheaply. The rookie still has to earn a role.",
+  "grade": "Provisional",
+  "verdict": "unresolved",
+  "n": 0,
+  "screen": false,
+  "expanded": {
+   "n": 12,
+   "model": 119.49,
+   "price": 55.21,
+   "earned": 129.49,
+   "ours": -10.0,
+   "theirs": -74.28,
+   "gap": 64.28,
+   "edge": -20.29,
+   "scale": 55.21,
+   "otherModel": 132.53,
+   "otherPrice": 54.95,
+   "otherEarned": 149.52
+  },
+  "excluded": 0
+ },
+ {
+  "group": "purchase",
+  "id": "QB",
+  "sign": -1,
+  "mechanism": false,
+  "why": "A second starter matters in superflex. Real scarcity alone does not imply mispricing.",
+  "grade": "Low",
+  "verdict": "likely model deficiency",
+  "n": 36,
+  "screen": false,
+  "expanded": {
+   "n": 73,
+   "model": 260.29,
+   "price": 311.95,
+   "earned": 268.2,
+   "ours": -7.92,
+   "theirs": 43.74,
+   "gap": -51.66,
+   "edge": -110.68,
+   "scale": 311.95,
+   "otherModel": 305.65,
+   "otherPrice": 311.4,
+   "otherEarned": 378.34
+  },
+  "excluded": 4,
+  "pairs": 114,
+  "years": [
+   2021
+  ],
+  "strict": "likely model deficiency",
+  "wide": "likely model deficiency",
+  "cleanN": 9,
+  "clean": {
+   "model": 259.48,
+   "price": 219.0,
+   "earned": 195.99,
+   "ours": 63.49,
+   "theirs": 23.01,
+   "gap": 40.48,
+   "edge": -134.38,
+   "scale": 219.0,
+   "otherModel": 226.98,
+   "otherPrice": 220.7,
+   "otherEarned": 332.07
+  },
+  "controls": {
+   "youngQB": 27.92,
+   "pedigree": -14.79,
+   "sparse": 16.32,
+   "role": -24.94,
+   "absence": -4.83
+  },
+  "drivers": [
+   {
+    "name": "Deshaun Watson",
+    "contribution": 12.72,
+    "review": "missing_information"
+   },
+   {
+    "name": "Dak Prescott",
+    "contribution": -10.74,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Trevor Lawrence",
+    "contribution": -10.08,
+    "review": "missing_information"
+   }
+  ],
+  "heldDrivers": 2,
+  "weekly": {
+   "model": 248.86,
+   "price": 196.63,
+   "earned": 158.71,
+   "ours": 90.15,
+   "theirs": 37.92,
+   "gap": 52.23,
+   "edge": -120.99,
+   "scale": 196.63,
+   "otherModel": 226.73,
+   "otherPrice": 198.4,
+   "otherEarned": 281.47
+  },
+  "annual": {
+   "2021": {
+    "model": 295.81,
+    "price": 333.54,
+    "earned": 346.15,
+    "ours": -50.34,
+    "theirs": -12.61,
+    "gap": -37.73,
+    "edge": -102.54,
+    "scale": 333.54,
+    "otherModel": 303.92,
+    "otherPrice": 332.64,
+    "otherEarned": 447.79
+   }
+  },
+  "model": 295.81,
+  "price": 333.54,
+  "earned": 346.15,
+  "ours": -50.34,
+  "theirs": -12.61,
+  "gap": -37.73,
+  "edge": -102.54,
+  "scale": 333.54,
+  "otherModel": 303.92,
+  "otherPrice": 332.64,
+  "otherEarned": 447.79,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -148.91,
+    50.66
+   ],
+   "theirs": [
+    -95.47,
+    66.56
+   ],
+   "gap": [
+    -93.33,
+    18.93
+   ],
+   "edge": [
+    -192.36,
+    -9.27
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "RB",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Committee risk scares buyers. Check passing downs and goal-line work.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 46,
+  "screen": false,
+  "expanded": {
+   "n": 98,
+   "model": 267.38,
+   "price": 263.37,
+   "earned": 335.03,
+   "ours": -67.65,
+   "theirs": -71.67,
+   "gap": 4.01,
+   "edge": 59.84,
+   "scale": 263.37,
+   "otherModel": 274.36,
+   "otherPrice": 264.07,
+   "otherEarned": 275.9
+  },
+  "excluded": 2,
+  "pairs": 137,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 8,
+  "clean": {
+   "model": 228.3,
+   "price": 233.67,
+   "earned": 401.79,
+   "ours": -173.49,
+   "theirs": -168.11,
+   "gap": -5.38,
+   "edge": 228.57,
+   "scale": 233.67,
+   "otherModel": 253.47,
+   "otherPrice": 234.57,
+   "otherEarned": 174.11
+  },
+  "controls": {
+   "youngQB": 18.73,
+   "pedigree": 28.01,
+   "sparse": -4.5,
+   "role": -20.39,
+   "absence": 1.36
+  },
+  "drivers": [
+   {
+    "name": "James Robinson",
+    "contribution": 10.03,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Saquon Barkley",
+    "contribution": -9.74,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Jonathan Taylor",
+    "contribution": -9.07,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 270.2,
+   "price": 223.73,
+   "earned": 364.78,
+   "ours": -94.57,
+   "theirs": -141.05,
+   "gap": 46.48,
+   "edge": 204.49,
+   "scale": 223.73,
+   "otherModel": 245.22,
+   "otherPrice": 222.83,
+   "otherEarned": 159.38
+  },
+  "annual": {
+   "2021": {
+    "model": 254.79,
+    "price": 274.47,
+    "earned": 353.3,
+    "ours": -98.5,
+    "theirs": -78.82,
+    "gap": -19.68,
+    "edge": 37.64,
+    "scale": 274.47,
+    "otherModel": 281.78,
+    "otherPrice": 276.09,
+    "otherEarned": 317.28
+   }
+  },
+  "model": 254.79,
+  "price": 274.47,
+  "earned": 353.3,
+  "ours": -98.5,
+  "theirs": -78.82,
+  "gap": -19.68,
+  "edge": 37.64,
+  "scale": 274.47,
+  "otherModel": 281.78,
+  "otherPrice": 276.09,
+  "otherEarned": 317.28,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -197.71,
+    -6.46
+   ],
+   "theirs": [
+    -156.29,
+    -0.99
+   ],
+   "gap": [
+    -73.12,
+    33.1
+   ],
+   "edge": [
+    -62.43,
+    136.78
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "WR",
+  "sign": -1,
+  "mechanism": true,
+  "why": "Managers pay for long careers. That can be sensible for proven target leaders.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 60,
+  "screen": false,
+  "expanded": {
+   "n": 119,
+   "model": 267.49,
+   "price": 256.25,
+   "earned": 259.94,
+   "ours": 7.54,
+   "theirs": -3.69,
+   "gap": 11.24,
+   "edge": -31.0,
+   "scale": 256.25,
+   "otherModel": 273.62,
+   "otherPrice": 256.78,
+   "otherEarned": 291.48
+  },
+  "excluded": 1,
+  "pairs": 141,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 22,
+  "clean": {
+   "model": 281.66,
+   "price": 263.09,
+   "earned": 260.15,
+   "ours": 21.51,
+   "theirs": 2.95,
+   "gap": 18.56,
+   "edge": -88.91,
+   "scale": 263.09,
+   "otherModel": 271.22,
+   "otherPrice": 259.95,
+   "otherEarned": 345.91
+  },
+  "controls": {
+   "youngQB": 14.33,
+   "pedigree": 11.6,
+   "sparse": -4.23,
+   "role": 7.62,
+   "absence": 18.45
+  },
+  "drivers": [
+   {
+    "name": "A.J. Brown",
+    "contribution": -6.18,
+    "review": "missing_information"
+   },
+   {
+    "name": "Tyreek Hill",
+    "contribution": -5.18,
+    "review": "not reviewed"
+   },
+   {
+    "name": "DK Metcalf",
+    "contribution": -5.07,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 1,
+  "weekly": {
+   "model": 263.84,
+   "price": 254.35,
+   "earned": 241.0,
+   "ours": 22.84,
+   "theirs": 13.35,
+   "gap": 9.49,
+   "edge": -76.58,
+   "scale": 254.35,
+   "otherModel": 267.84,
+   "otherPrice": 251.96,
+   "otherEarned": 315.19
+  },
+  "annual": {
+   "2021": {
+    "model": 254.1,
+    "price": 243.56,
+    "earned": 280.23,
+    "ours": -26.13,
+    "theirs": -36.67,
+    "gap": 10.53,
+    "edge": -30.84,
+    "scale": 243.56,
+    "otherModel": 271.26,
+    "otherPrice": 243.84,
+    "otherEarned": 311.34
+   }
+  },
+  "model": 254.1,
+  "price": 243.56,
+  "earned": 280.23,
+  "ours": -26.13,
+  "theirs": -36.67,
+  "gap": 10.53,
+  "edge": -30.84,
+  "scale": 243.56,
+  "otherModel": 271.26,
+  "otherPrice": 243.84,
+  "otherEarned": 311.34,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -103.4,
+    45.33
+   ],
+   "theirs": [
+    -114.58,
+    34.8
+   ],
+   "gap": [
+    -22.66,
+    41.17
+   ],
+   "edge": [
+    -116.05,
+    55.75
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "TE",
+  "sign": 1,
+  "mechanism": false,
+  "why": "Catch bonuses reward routes. A position label cannot tell a blocker from a receiver.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 21,
+  "screen": true,
+  "expanded": {
+   "n": 40,
+   "model": 263.84,
+   "price": 154.62,
+   "earned": 287.39,
+   "ours": -23.55,
+   "theirs": -132.76,
+   "gap": 109.21,
+   "edge": 90.1,
+   "scale": 154.62,
+   "otherModel": 202.33,
+   "otherPrice": 154.62,
+   "otherEarned": 197.29
+  },
+  "excluded": 1,
+  "pairs": 76,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 5,
+  "clean": {
+   "model": 288.84,
+   "price": 218.53,
+   "earned": 300.6,
+   "ours": -11.76,
+   "theirs": -82.07,
+   "gap": 70.31,
+   "edge": 106.59,
+   "scale": 218.53,
+   "otherModel": 305.84,
+   "otherPrice": 221.54,
+   "otherEarned": 197.02
+  },
+  "controls": {
+   "youngQB": 100.51,
+   "pedigree": 101.68,
+   "sparse": 117.88,
+   "role": 100.51,
+   "absence": 95.75
+  },
+  "drivers": [
+   {
+    "name": "T.J. Hockenson",
+    "contribution": 11.55,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Noah Fant",
+    "contribution": 10.73,
+    "review": "not reviewed"
+   },
+   {
+    "name": "George Kittle",
+    "contribution": -10.7,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 288.84,
+   "price": 218.53,
+   "earned": 300.6,
+   "ours": -11.76,
+   "theirs": -82.07,
+   "gap": 70.31,
+   "edge": 106.52,
+   "scale": 218.53,
+   "otherModel": 301.65,
+   "otherPrice": 221.55,
+   "otherEarned": 197.1
+  },
+  "annual": {
+   "2021": {
+    "model": 245.55,
+    "price": 145.04,
+    "earned": 302.22,
+    "ours": -56.66,
+    "theirs": -157.17,
+    "gap": 100.51,
+    "edge": 102.54,
+    "scale": 145.04,
+    "otherModel": 194.27,
+    "otherPrice": 145.75,
+    "otherEarned": 200.38
+   }
+  },
+  "model": 245.55,
+  "price": 145.04,
+  "earned": 302.22,
+  "ours": -56.66,
+  "theirs": -157.17,
+  "gap": 100.51,
+  "edge": 102.54,
+  "scale": 145.04,
+  "otherModel": 194.27,
+  "otherPrice": 145.75,
+  "otherEarned": 200.38,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -179.44,
+    50.11
+   ],
+   "theirs": [
+    -253.5,
+    -69.17
+   ],
+   "gap": [
+    53.03,
+    141.38
+   ],
+   "edge": [
+    -27.14,
+    246.92
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "prime",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Committee risk scares buyers. Check passing downs and goal-line work.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 33,
+  "screen": false,
+  "expanded": {
+   "n": 72,
+   "model": 282.14,
+   "price": 285.97,
+   "earned": 353.18,
+   "ours": -71.04,
+   "theirs": -67.21,
+   "gap": -3.83,
+   "edge": 31.75,
+   "scale": 285.97,
+   "otherModel": 288.13,
+   "otherPrice": 285.87,
+   "otherEarned": 321.32
+  },
+  "excluded": 0,
+  "pairs": 107,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 5,
+  "clean": {
+   "model": 284.12,
+   "price": 346.07,
+   "earned": 624.94,
+   "ours": -340.83,
+   "theirs": -278.87,
+   "gap": -61.96,
+   "edge": 418.35,
+   "scale": 346.07,
+   "otherModel": 325.82,
+   "otherPrice": 347.65,
+   "otherEarned": 208.17
+  },
+  "controls": {
+   "youngQB": -18.04,
+   "pedigree": -6.32,
+   "sparse": 5.9,
+   "role": -15.75,
+   "absence": 2.98
+  },
+  "drivers": [
+   {
+    "name": "James Robinson",
+    "contribution": 13.98,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Saquon Barkley",
+    "contribution": -13.58,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Dalvin Cook",
+    "contribution": -12.62,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 337.67,
+   "price": 312.42,
+   "earned": 532.24,
+   "ours": -194.56,
+   "theirs": -219.82,
+   "gap": 25.25,
+   "edge": 332.63,
+   "scale": 312.42,
+   "otherModel": 310.13,
+   "otherPrice": 311.31,
+   "otherEarned": 198.49
+  },
+  "annual": {
+   "2021": {
+    "model": 269.96,
+    "price": 299.88,
+    "earned": 385.82,
+    "ours": -115.86,
+    "theirs": -85.95,
+    "gap": -29.92,
+    "edge": -3.36,
+    "scale": 299.88,
+    "otherModel": 291.77,
+    "otherPrice": 300.25,
+    "otherEarned": 389.56
+   }
+  },
+  "model": 269.96,
+  "price": 299.88,
+  "earned": 385.82,
+  "ours": -115.86,
+  "theirs": -85.95,
+  "gap": -29.92,
+  "edge": -3.36,
+  "scale": 299.88,
+  "otherModel": 291.77,
+  "otherPrice": 300.25,
+  "otherEarned": 389.56,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -244.9,
+    -3.8
+   ],
+   "theirs": [
+    -184.99,
+    12.15
+   ],
+   "gap": [
+    -96.95,
+    33.68
+   ],
+   "edge": [
+    -116.71,
+    111.4
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "depth",
+  "sign": -1,
+  "mechanism": true,
+  "why": "Managers can pay for a breakout before the targets arrive. Check the route share.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 49,
+  "screen": false,
+  "expanded": {
+   "n": 96,
+   "model": 204.01,
+   "price": 150.79,
+   "earned": 168.62,
+   "ours": 35.39,
+   "theirs": -17.84,
+   "gap": 53.22,
+   "edge": -40.88,
+   "scale": 150.79,
+   "otherModel": 213.98,
+   "otherPrice": 151.0,
+   "otherEarned": 209.71
+  },
+  "excluded": 0,
+  "pairs": 118,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 18,
+  "clean": {
+   "model": 246.87,
+   "price": 191.82,
+   "earned": 214.22,
+   "ours": 32.65,
+   "theirs": -22.4,
+   "gap": 55.04,
+   "edge": 22.6,
+   "scale": 191.82,
+   "otherModel": 231.24,
+   "otherPrice": 191.49,
+   "otherEarned": 191.29
+  },
+  "controls": {
+   "youngQB": 52.52,
+   "pedigree": 62.69,
+   "sparse": 58.82,
+   "role": 53.24,
+   "absence": 69.7
+  },
+  "drivers": [
+   {
+    "name": "Rashod Bateman",
+    "contribution": 4.1,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Marquise Brown",
+    "contribution": 3.61,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Elijah Moore",
+    "contribution": 3.54,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 225.37,
+   "price": 174.56,
+   "earned": 192.68,
+   "ours": 32.69,
+   "theirs": -18.12,
+   "gap": 50.81,
+   "edge": 28.14,
+   "scale": 174.56,
+   "otherModel": 218.71,
+   "otherPrice": 174.36,
+   "otherEarned": 164.34
+  },
+  "annual": {
+   "2021": {
+    "model": 201.88,
+    "price": 146.93,
+    "earned": 193.56,
+    "ours": 8.32,
+    "theirs": -46.62,
+    "gap": 54.95,
+    "edge": -26.01,
+    "scale": 146.93,
+    "otherModel": 228.82,
+    "otherPrice": 146.34,
+    "otherEarned": 218.97
+   }
+  },
+  "model": 201.88,
+  "price": 146.93,
+  "earned": 193.56,
+  "ours": 8.32,
+  "theirs": -46.62,
+  "gap": 54.95,
+  "edge": -26.01,
+  "scale": 146.93,
+  "otherModel": 228.82,
+  "otherPrice": 146.34,
+  "otherEarned": 218.97,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -72.13,
+    81.13
+   ],
+   "theirs": [
+    -125.7,
+    25.69
+   ],
+   "gap": [
+    32.09,
+    76.89
+   ],
+   "edge": [
+    -112.07,
+    69.0
+   ]
+  }
+ },
+ {
+  "group": "purchase",
+  "id": "swap",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Managers may prefer a longer WR career even when the back owns valuable touches.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 37,
+  "screen": false,
+  "expanded": {
+   "n": 78,
+   "model": 253.66,
+   "price": 233.7,
+   "earned": 328.14,
+   "ours": -74.48,
+   "theirs": -94.43,
+   "gap": 19.95,
+   "edge": 41.24,
+   "scale": 233.7,
+   "otherModel": 259.76,
+   "otherPrice": 233.03,
+   "otherEarned": 286.22
+  },
+  "excluded": 0,
+  "pairs": 62,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 7,
+  "clean": {
+   "model": 245.87,
+   "price": 264.25,
+   "earned": 460.15,
+   "ours": -214.28,
+   "theirs": -195.9,
+   "gap": -18.38,
+   "edge": 255.13,
+   "scale": 264.25,
+   "otherModel": 264.84,
+   "otherPrice": 267.71,
+   "otherEarned": 208.48
+  },
+  "controls": {
+   "youngQB": 14.98,
+   "pedigree": 5.2,
+   "sparse": 9.43,
+   "role": 12.53,
+   "absence": 16.24
+  },
+  "drivers": [
+   {
+    "name": "Najee Harris",
+    "contribution": -8.06,
+    "review": "not reviewed"
+   },
+   {
+    "name": "J.K. Dobbins",
+    "contribution": -6.71,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Derrick Henry",
+    "contribution": -6.28,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 228.3,
+   "price": 233.67,
+   "earned": 401.79,
+   "ours": -173.49,
+   "theirs": -168.11,
+   "gap": -5.38,
+   "edge": 208.97,
+   "scale": 233.67,
+   "otherModel": 232.72,
+   "otherPrice": 235.77,
+   "otherEarned": 194.91
+  },
+  "annual": {
+   "2021": {
+    "model": 204.2,
+    "price": 189.22,
+    "earned": 280.11,
+    "ours": -75.91,
+    "theirs": -90.9,
+    "gap": 14.98,
+    "edge": -14.48,
+    "scale": 189.22,
+    "otherModel": 225.73,
+    "otherPrice": 189.26,
+    "otherEarned": 294.64
+   }
+  },
+  "model": 204.2,
+  "price": 189.22,
+  "earned": 280.11,
+  "ours": -75.91,
+  "theirs": -90.9,
+  "gap": 14.98,
+  "edge": -14.48,
+  "scale": 189.22,
+  "otherModel": 225.73,
+  "otherPrice": 189.26,
+  "otherEarned": 294.64,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -163.51,
+    0.04
+   ],
+   "theirs": [
+    -166.02,
+    -19.88
+   ],
+   "gap": [
+    -24.57,
+    52.65
+   ],
+   "edge": [
+    -162.67,
+    116.51
+   ]
+  }
+ },
+ {
+  "group": "position",
+  "id": "QB",
+  "sign": -1,
+  "mechanism": false,
+  "why": "A second starter matters in superflex. Real scarcity alone does not imply mispricing.",
+  "grade": "Low",
+  "verdict": "likely model deficiency",
+  "n": 36,
+  "screen": false,
+  "expanded": {
+   "n": 73,
+   "model": 260.29,
+   "price": 311.95,
+   "earned": 268.2,
+   "ours": -7.92,
+   "theirs": 43.74,
+   "gap": -51.66,
+   "edge": -110.68,
+   "scale": 311.95,
+   "otherModel": 305.65,
+   "otherPrice": 311.4,
+   "otherEarned": 378.34
+  },
+  "excluded": 4,
+  "pairs": 114,
+  "years": [
+   2021
+  ],
+  "strict": "likely model deficiency",
+  "wide": "likely model deficiency",
+  "cleanN": 9,
+  "clean": {
+   "model": 259.48,
+   "price": 219.0,
+   "earned": 195.99,
+   "ours": 63.49,
+   "theirs": 23.01,
+   "gap": 40.48,
+   "edge": -134.38,
+   "scale": 219.0,
+   "otherModel": 226.98,
+   "otherPrice": 220.7,
+   "otherEarned": 332.07
+  },
+  "controls": {
+   "youngQB": 27.92,
+   "pedigree": -14.79,
+   "sparse": 16.32,
+   "role": -24.94,
+   "absence": -4.83
+  },
+  "drivers": [
+   {
+    "name": "Deshaun Watson",
+    "contribution": 12.72,
+    "review": "missing_information"
+   },
+   {
+    "name": "Dak Prescott",
+    "contribution": -10.74,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Trevor Lawrence",
+    "contribution": -10.08,
+    "review": "missing_information"
+   }
+  ],
+  "heldDrivers": 2,
+  "weekly": {
+   "model": 248.86,
+   "price": 196.63,
+   "earned": 158.71,
+   "ours": 90.15,
+   "theirs": 37.92,
+   "gap": 52.23,
+   "edge": -120.99,
+   "scale": 196.63,
+   "otherModel": 226.73,
+   "otherPrice": 198.4,
+   "otherEarned": 281.47
+  },
+  "annual": {
+   "2021": {
+    "model": 295.81,
+    "price": 333.54,
+    "earned": 346.15,
+    "ours": -50.34,
+    "theirs": -12.61,
+    "gap": -37.73,
+    "edge": -102.54,
+    "scale": 333.54,
+    "otherModel": 303.92,
+    "otherPrice": 332.64,
+    "otherEarned": 447.79
+   }
+  },
+  "model": 295.81,
+  "price": 333.54,
+  "earned": 346.15,
+  "ours": -50.34,
+  "theirs": -12.61,
+  "gap": -37.73,
+  "edge": -102.54,
+  "scale": 333.54,
+  "otherModel": 303.92,
+  "otherPrice": 332.64,
+  "otherEarned": 447.79,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -148.91,
+    50.66
+   ],
+   "theirs": [
+    -95.47,
+    66.56
+   ],
+   "gap": [
+    -93.33,
+    18.93
+   ],
+   "edge": [
+    -192.36,
+    -9.27
+   ]
+  }
+ },
+ {
+  "group": "position",
+  "id": "RB",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Committee risk scares buyers. Check passing downs and goal-line work.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 46,
+  "screen": false,
+  "expanded": {
+   "n": 98,
+   "model": 267.38,
+   "price": 263.37,
+   "earned": 335.03,
+   "ours": -67.65,
+   "theirs": -71.67,
+   "gap": 4.01,
+   "edge": 59.84,
+   "scale": 263.37,
+   "otherModel": 274.36,
+   "otherPrice": 264.07,
+   "otherEarned": 275.9
+  },
+  "excluded": 2,
+  "pairs": 137,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 8,
+  "clean": {
+   "model": 228.3,
+   "price": 233.67,
+   "earned": 401.79,
+   "ours": -173.49,
+   "theirs": -168.11,
+   "gap": -5.38,
+   "edge": 228.57,
+   "scale": 233.67,
+   "otherModel": 253.47,
+   "otherPrice": 234.57,
+   "otherEarned": 174.11
+  },
+  "controls": {
+   "youngQB": 18.73,
+   "pedigree": 28.01,
+   "sparse": -4.5,
+   "role": -20.39,
+   "absence": 1.36
+  },
+  "drivers": [
+   {
+    "name": "James Robinson",
+    "contribution": 10.03,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Saquon Barkley",
+    "contribution": -9.74,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Jonathan Taylor",
+    "contribution": -9.07,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 270.2,
+   "price": 223.73,
+   "earned": 364.78,
+   "ours": -94.57,
+   "theirs": -141.05,
+   "gap": 46.48,
+   "edge": 204.49,
+   "scale": 223.73,
+   "otherModel": 245.22,
+   "otherPrice": 222.83,
+   "otherEarned": 159.38
+  },
+  "annual": {
+   "2021": {
+    "model": 254.79,
+    "price": 274.47,
+    "earned": 353.3,
+    "ours": -98.5,
+    "theirs": -78.82,
+    "gap": -19.68,
+    "edge": 37.64,
+    "scale": 274.47,
+    "otherModel": 281.78,
+    "otherPrice": 276.09,
+    "otherEarned": 317.28
+   }
+  },
+  "model": 254.79,
+  "price": 274.47,
+  "earned": 353.3,
+  "ours": -98.5,
+  "theirs": -78.82,
+  "gap": -19.68,
+  "edge": 37.64,
+  "scale": 274.47,
+  "otherModel": 281.78,
+  "otherPrice": 276.09,
+  "otherEarned": 317.28,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -197.71,
+    -6.46
+   ],
+   "theirs": [
+    -156.29,
+    -0.99
+   ],
+   "gap": [
+    -73.12,
+    33.1
+   ],
+   "edge": [
+    -62.43,
+    136.78
+   ]
+  }
+ },
+ {
+  "group": "position",
+  "id": "WR",
+  "sign": -1,
+  "mechanism": true,
+  "why": "Managers pay for long careers. That can be sensible for proven target leaders.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 60,
+  "screen": false,
+  "expanded": {
+   "n": 119,
+   "model": 267.49,
+   "price": 256.25,
+   "earned": 259.94,
+   "ours": 7.54,
+   "theirs": -3.69,
+   "gap": 11.24,
+   "edge": -31.0,
+   "scale": 256.25,
+   "otherModel": 273.62,
+   "otherPrice": 256.78,
+   "otherEarned": 291.48
+  },
+  "excluded": 1,
+  "pairs": 141,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 22,
+  "clean": {
+   "model": 281.66,
+   "price": 263.09,
+   "earned": 260.15,
+   "ours": 21.51,
+   "theirs": 2.95,
+   "gap": 18.56,
+   "edge": -88.91,
+   "scale": 263.09,
+   "otherModel": 271.22,
+   "otherPrice": 259.95,
+   "otherEarned": 345.91
+  },
+  "controls": {
+   "youngQB": 14.33,
+   "pedigree": 11.6,
+   "sparse": -4.23,
+   "role": 7.62,
+   "absence": 18.45
+  },
+  "drivers": [
+   {
+    "name": "A.J. Brown",
+    "contribution": -6.18,
+    "review": "missing_information"
+   },
+   {
+    "name": "Tyreek Hill",
+    "contribution": -5.18,
+    "review": "not reviewed"
+   },
+   {
+    "name": "DK Metcalf",
+    "contribution": -5.07,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 1,
+  "weekly": {
+   "model": 263.84,
+   "price": 254.35,
+   "earned": 241.0,
+   "ours": 22.84,
+   "theirs": 13.35,
+   "gap": 9.49,
+   "edge": -76.58,
+   "scale": 254.35,
+   "otherModel": 267.84,
+   "otherPrice": 251.96,
+   "otherEarned": 315.19
+  },
+  "annual": {
+   "2021": {
+    "model": 254.1,
+    "price": 243.56,
+    "earned": 280.23,
+    "ours": -26.13,
+    "theirs": -36.67,
+    "gap": 10.53,
+    "edge": -30.84,
+    "scale": 243.56,
+    "otherModel": 271.26,
+    "otherPrice": 243.84,
+    "otherEarned": 311.34
+   }
+  },
+  "model": 254.1,
+  "price": 243.56,
+  "earned": 280.23,
+  "ours": -26.13,
+  "theirs": -36.67,
+  "gap": 10.53,
+  "edge": -30.84,
+  "scale": 243.56,
+  "otherModel": 271.26,
+  "otherPrice": 243.84,
+  "otherEarned": 311.34,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -103.4,
+    45.33
+   ],
+   "theirs": [
+    -114.58,
+    34.8
+   ],
+   "gap": [
+    -22.66,
+    41.17
+   ],
+   "edge": [
+    -116.05,
+    55.75
+   ]
+  }
+ },
+ {
+  "group": "position",
+  "id": "TE",
+  "sign": 1,
+  "mechanism": false,
+  "why": "Catch bonuses reward routes. A position label cannot tell a blocker from a receiver.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 21,
+  "screen": true,
+  "expanded": {
+   "n": 40,
+   "model": 263.84,
+   "price": 154.62,
+   "earned": 287.39,
+   "ours": -23.55,
+   "theirs": -132.76,
+   "gap": 109.21,
+   "edge": 90.1,
+   "scale": 154.62,
+   "otherModel": 202.33,
+   "otherPrice": 154.62,
+   "otherEarned": 197.29
+  },
+  "excluded": 1,
+  "pairs": 76,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 5,
+  "clean": {
+   "model": 288.84,
+   "price": 218.53,
+   "earned": 300.6,
+   "ours": -11.76,
+   "theirs": -82.07,
+   "gap": 70.31,
+   "edge": 106.59,
+   "scale": 218.53,
+   "otherModel": 305.84,
+   "otherPrice": 221.54,
+   "otherEarned": 197.02
+  },
+  "controls": {
+   "youngQB": 100.51,
+   "pedigree": 101.68,
+   "sparse": 117.88,
+   "role": 100.51,
+   "absence": 95.75
+  },
+  "drivers": [
+   {
+    "name": "T.J. Hockenson",
+    "contribution": 11.55,
+    "review": "not reviewed"
+   },
+   {
+    "name": "Noah Fant",
+    "contribution": 10.73,
+    "review": "not reviewed"
+   },
+   {
+    "name": "George Kittle",
+    "contribution": -10.7,
+    "review": "not reviewed"
+   }
+  ],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 288.84,
+   "price": 218.53,
+   "earned": 300.6,
+   "ours": -11.76,
+   "theirs": -82.07,
+   "gap": 70.31,
+   "edge": 106.52,
+   "scale": 218.53,
+   "otherModel": 301.65,
+   "otherPrice": 221.55,
+   "otherEarned": 197.1
+  },
+  "annual": {
+   "2021": {
+    "model": 245.55,
+    "price": 145.04,
+    "earned": 302.22,
+    "ours": -56.66,
+    "theirs": -157.17,
+    "gap": 100.51,
+    "edge": 102.54,
+    "scale": 145.04,
+    "otherModel": 194.27,
+    "otherPrice": 145.75,
+    "otherEarned": 200.38
+   }
+  },
+  "model": 245.55,
+  "price": 145.04,
+  "earned": 302.22,
+  "ours": -56.66,
+  "theirs": -157.17,
+  "gap": 100.51,
+  "edge": 102.54,
+  "scale": 145.04,
+  "otherModel": 194.27,
+  "otherPrice": 145.75,
+  "otherEarned": 200.38,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -179.44,
+    50.11
+   ],
+   "theirs": [
+    -253.5,
+    -69.17
+   ],
+   "gap": [
+    53.03,
+    141.38
+   ],
+   "edge": [
+    -27.14,
+    246.92
+   ]
+  }
+ },
+ {
+  "group": "position",
+  "id": "PICK",
+  "sign": 1,
+  "mechanism": false,
+  "why": "A pick can be traded again. Its value depends on timing and draft class.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 23,
+  "screen": true,
+  "expanded": {
+   "n": 46,
+   "model": 244.22,
+   "price": 209.54,
+   "earned": 258.77,
+   "ours": -14.56,
+   "theirs": -49.23,
+   "gap": 34.67,
+   "edge": 23.29,
+   "scale": 209.54,
+   "otherModel": 225.91,
+   "otherPrice": 207.88,
+   "otherEarned": 233.82
+  },
+  "excluded": 0,
+  "pairs": 71,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 18,
+  "clean": {
+   "model": 236.77,
+   "price": 144.0,
+   "earned": 296.67,
+   "ours": -59.89,
+   "theirs": -152.67,
+   "gap": 92.77,
+   "edge": 158.57,
+   "scale": 144.0,
+   "otherModel": 188.04,
+   "otherPrice": 142.94,
+   "otherEarned": 137.04
+  },
+  "controls": {
+   "youngQB": 98.98,
+   "pedigree": 92.87,
+   "sparse": 100.02,
+   "role": 97.7,
+   "absence": 100.02
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": {
+   "model": 230.97,
+   "price": 138.1,
+   "earned": 280.23,
+   "ours": -49.26,
+   "theirs": -142.13,
+   "gap": 92.87,
+   "edge": 144.34,
+   "scale": 138.1,
+   "otherModel": 181.69,
+   "otherPrice": 137.14,
+   "otherEarned": 134.93
+  },
+  "annual": {
+   "2021": {
+    "model": 236.46,
+    "price": 137.48,
+    "earned": 304.99,
+    "ours": -68.53,
+    "theirs": -167.51,
+    "gap": 98.98,
+    "edge": 98.93,
+    "scale": 137.48,
+    "otherModel": 185.56,
+    "otherPrice": 135.88,
+    "otherEarned": 204.47
+   }
+  },
+  "model": 236.46,
+  "price": 137.48,
+  "earned": 304.99,
+  "ours": -68.53,
+  "theirs": -167.51,
+  "gap": 98.98,
+  "edge": 98.93,
+  "scale": 137.48,
+  "otherModel": 185.56,
+  "otherPrice": 135.88,
+  "otherEarned": 204.47,
+  "season": null,
+  "cluster": {
+   "ours": [
+    -211.51,
+    51.08
+   ],
+   "theirs": [
+    -312.82,
+    -43.9
+   ],
+   "gap": [
+    81.34,
+    113.42
+   ],
+   "edge": [
+    -25.92,
+    237.38
+   ]
+  }
+ },
+ {
+  "group": "trade",
+  "id": "full_call",
+  "sign": 1,
+  "mechanism": false,
+  "why": "A ranking gap alone says nothing about what a manager missed.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 3,
+  "screen": false,
+  "expanded": {
+   "n": 8,
+   "model": 473.09,
+   "price": 295.79,
+   "earned": 283.3,
+   "ours": 236.11,
+   "theirs": -34.99,
+   "gap": 271.11,
+   "edge": -34.78,
+   "scale": 330.68,
+   "otherModel": 271.76,
+   "otherPrice": 365.57,
+   "otherEarned": 318.08
+  },
+  "excluded": 2,
+  "pairs": 3,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": 337.25,
+   "pedigree": 94.66,
+   "sparse": 155.95,
+   "role": 125.3,
+   "absence": 125.3
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 621.54,
+    "price": 419.37,
+    "earned": 450.24,
+    "ours": 237.76,
+    "theirs": -99.49,
+    "gap": 337.25,
+    "edge": 9.34,
+    "scale": 464.45,
+    "otherModel": 374.45,
+    "otherPrice": 509.53,
+    "otherEarned": 440.91
+   }
+  },
+  "model": 621.54,
+  "price": 419.37,
+  "earned": 450.24,
+  "ours": 237.76,
+  "theirs": -99.49,
+  "gap": 337.25,
+  "edge": 9.34,
+  "scale": 464.45,
+  "otherModel": 374.45,
+  "otherPrice": 509.53,
+  "otherEarned": 440.91,
+  "season": null,
+  "cluster": null
+ },
+ {
+  "group": "trade",
+  "id": "consolidation",
+  "sign": 1,
+  "mechanism": false,
+  "why": "Managers like a star in one slot. The open roster spot can be valuable too.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 2,
+  "screen": false,
+  "expanded": {
+   "n": 6,
+   "model": 314.61,
+   "price": 404.73,
+   "earned": 440.44,
+   "ours": -444.95,
+   "theirs": -162.16,
+   "gap": -282.79,
+   "edge": 189.82,
+   "scale": 390.9,
+   "otherModel": 569.75,
+   "otherPrice": 377.07,
+   "otherEarned": 250.63
+  },
+  "excluded": 2,
+  "pairs": 2,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": -417.21,
+   "pedigree": -73.29,
+   "sparse": -73.29,
+   "role": -73.29,
+   "absence": null
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 385.42,
+    "price": 595.03,
+    "earned": 707.92,
+    "ours": -679.08,
+    "theirs": -261.87,
+    "gap": -417.21,
+    "edge": 316.07,
+    "scale": 567.93,
+    "otherModel": 748.43,
+    "otherPrice": 540.83,
+    "otherEarned": 391.85
+   }
+  },
+  "model": 385.42,
+  "price": 595.03,
+  "earned": 707.92,
+  "ours": -679.08,
+  "theirs": -261.87,
+  "gap": -417.21,
+  "edge": 316.07,
+  "scale": 567.93,
+  "otherModel": 748.43,
+  "otherPrice": 540.83,
+  "otherEarned": 391.85,
+  "season": null,
+  "cluster": null
+ },
+ {
+  "group": "trade",
+  "id": "picks",
+  "sign": 1,
+  "mechanism": false,
+  "why": "A pick can be traded again. Its value depends on timing and draft class.",
+  "grade": "Provisional",
+  "verdict": "unresolved",
+  "n": 0,
+  "screen": false,
+  "expanded": {
+   "n": 2,
+   "model": 231.37,
+   "price": 171.41,
+   "earned": 316.1,
+   "ours": -207.01,
+   "theirs": -250.72,
+   "gap": 43.72,
+   "edge": 309.8,
+   "scale": 141.87,
+   "otherModel": 128.57,
+   "otherPrice": 112.33,
+   "otherEarned": 6.3
+  },
+  "excluded": 2
+ },
+ {
+  "group": "trade",
+  "id": "younger",
+  "sign": 1,
+  "mechanism": false,
+  "why": "A long runway attracts buyers. A young player still needs a starting role.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 2,
+  "screen": false,
+  "expanded": {
+   "n": 5,
+   "model": 342.9,
+   "price": 222.05,
+   "earned": 372.1,
+   "ours": -245.03,
+   "theirs": -274.23,
+   "gap": 29.2,
+   "edge": 225.81,
+   "scale": 246.26,
+   "otherModel": 362.12,
+   "otherPrice": 270.47,
+   "otherEarned": 146.29
+  },
+  "excluded": 0,
+  "pairs": 2,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": 94.66,
+   "pedigree": 94.66,
+   "sparse": null,
+   "role": -63.17,
+   "absence": -63.17
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 367.22,
+    "price": 239.44,
+    "earned": 471.74,
+    "ours": -431.35,
+    "theirs": -368.18,
+    "gap": -63.17,
+    "edge": 190.81,
+    "scale": 328.12,
+    "otherModel": 607.76,
+    "otherPrice": 416.81,
+    "otherEarned": 280.93
+   }
+  },
+  "model": 367.22,
+  "price": 239.44,
+  "earned": 471.74,
+  "ours": -431.35,
+  "theirs": -368.18,
+  "gap": -63.17,
+  "edge": 190.81,
+  "scale": 328.12,
+  "otherModel": 607.76,
+  "otherPrice": 416.81,
+  "otherEarned": 280.93,
+  "season": null,
+  "cluster": null
+ },
+ {
+  "group": "trade",
+  "id": "qb",
+  "sign": -1,
+  "mechanism": false,
+  "why": "A second starting QB is hard to replace during bye weeks. Check job security.",
+  "grade": "Provisional",
+  "verdict": "unresolved",
+  "n": 0,
+  "screen": false,
+  "expanded": {
+   "n": 1,
+   "model": 119.27,
+   "price": 196.07,
+   "earned": -15.87,
+   "ours": 408.7,
+   "theirs": 541.89,
+   "gap": -133.19,
+   "edge": -646.42,
+   "scale": 248.33,
+   "otherModel": 356.99,
+   "otherPrice": 300.59,
+   "otherEarned": 630.55
+  },
+  "excluded": 2
+ },
+ {
+  "group": "trade",
+  "id": "te",
+  "sign": 1,
+  "mechanism": false,
+  "why": "League premiums vary. Target volume matters more than the TE label.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 1,
+  "screen": false,
+  "expanded": {
+   "n": 1,
+   "model": 56.79,
+   "price": 4.04,
+   "earned": 361.61,
+   "ours": -670.76,
+   "theirs": -418.83,
+   "gap": -251.93,
+   "edge": 321.03,
+   "scale": 52.94,
+   "otherModel": 406.52,
+   "otherPrice": 101.84,
+   "otherEarned": 40.58
+  },
+  "excluded": 0,
+  "pairs": 1,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": -251.93,
+   "pedigree": -251.93,
+   "sparse": null,
+   "role": -251.93,
+   "absence": -251.93
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 56.79,
+    "price": 4.04,
+    "earned": 361.61,
+    "ours": -670.76,
+    "theirs": -418.83,
+    "gap": -251.93,
+    "edge": 321.03,
+    "scale": 52.94,
+    "otherModel": 406.52,
+    "otherPrice": 101.84,
+    "otherEarned": 40.58
+   }
+  },
+  "model": 56.79,
+  "price": 4.04,
+  "earned": 361.61,
+  "ours": -670.76,
+  "theirs": -418.83,
+  "gap": -251.93,
+  "edge": 321.03,
+  "scale": 52.94,
+  "otherModel": 406.52,
+  "otherPrice": 101.84,
+  "otherEarned": 40.58,
+  "season": null,
+  "cluster": null
+ },
+ {
+  "group": "trade",
+  "id": "rb",
+  "sign": 1,
+  "mechanism": true,
+  "why": "Managers may prefer a longer WR career even when the back owns valuable touches.",
+  "grade": "Provisional",
+  "verdict": "unresolved",
+  "n": 0,
+  "screen": false,
+  "expanded": {
+   "n": 2,
+   "model": 116.51,
+   "price": 37.81,
+   "earned": 1.35,
+   "ours": 41.22,
+   "theirs": -62.44,
+   "gap": 103.66,
+   "edge": 1.2,
+   "scale": 68.43,
+   "otherModel": 74.08,
+   "otherPrice": 99.05,
+   "otherEarned": 0.15
+  },
+  "excluded": 0
+ },
+ {
+  "group": "trade",
+  "id": "contender",
+  "sign": -1,
+  "mechanism": false,
+  "why": "Teams at opposite ends of the standings can rationally buy different seasons.",
+  "grade": "Provisional",
+  "verdict": "unresolved",
+  "n": 0,
+  "screen": false,
+  "expanded": {
+   "n": 2,
+   "model": 193.66,
+   "price": 279.61,
+   "earned": 190.08,
+   "ours": -334.87,
+   "theirs": -202.94,
+   "gap": -131.93,
+   "edge": 163.73,
+   "scale": 299.21,
+   "otherModel": 364.8,
+   "otherPrice": 318.82,
+   "otherEarned": 26.35
+  },
+  "excluded": 0
+ },
+ {
+  "group": "trade",
+  "id": "drop",
+  "sign": -1,
+  "mechanism": false,
+  "why": "One bad month can scare buyers, though the depth chart can change for good.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 1,
+  "screen": false,
+  "expanded": {
+   "n": 4,
+   "model": 485.47,
+   "price": 330.28,
+   "earned": 252.4,
+   "ours": 170.46,
+   "theirs": 245.27,
+   "gap": -74.8,
+   "edge": -354.23,
+   "scale": 384.77,
+   "otherModel": 669.24,
+   "otherPrice": 439.25,
+   "otherEarned": 606.63
+  },
+  "excluded": 3,
+  "pairs": 1,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": 94.66,
+   "pedigree": 94.66,
+   "sparse": null,
+   "role": 94.66,
+   "absence": 94.66
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 207.28,
+    "price": 49.41,
+    "earned": -0.63,
+    "ours": 137.49,
+    "theirs": 42.83,
+    "gap": 94.66,
+    "edge": -59.67,
+    "scale": 57.83,
+    "otherModel": 129.47,
+    "otherPrice": 66.25,
+    "otherEarned": 59.05
+   }
+  },
+  "model": 207.28,
+  "price": 49.41,
+  "earned": -0.63,
+  "ours": 137.49,
+  "theirs": 42.83,
+  "gap": 94.66,
+  "edge": -59.67,
+  "scale": 57.83,
+  "otherModel": 129.47,
+  "otherPrice": 66.25,
+  "otherEarned": 59.05,
+  "season": null,
+  "cluster": null
+ },
+ {
+  "group": "trade",
+  "id": "disagree",
+  "sign": -1,
+  "mechanism": false,
+  "why": "A ranking gap alone says nothing about what a manager missed.",
+  "grade": "Low",
+  "verdict": "unresolved",
+  "n": 2,
+  "screen": false,
+  "expanded": {
+   "n": 8,
+   "model": 631.25,
+   "price": 468.17,
+   "earned": 445.9,
+   "ours": 261.96,
+   "theirs": -61.61,
+   "gap": 323.57,
+   "edge": -67.33,
+   "scale": 532.64,
+   "otherModel": 436.62,
+   "otherPrice": 597.12,
+   "otherEarned": 513.24
+  },
+  "excluded": 4,
+  "pairs": 2,
+  "years": [
+   2021
+  ],
+  "strict": "unresolved",
+  "wide": "unresolved",
+  "cleanN": 0,
+  "clean": null,
+  "controls": {
+   "youngQB": 458.55,
+   "pedigree": null,
+   "sparse": 155.95,
+   "role": 155.95,
+   "absence": 155.95
+  },
+  "drivers": [],
+  "heldDrivers": 0,
+  "weekly": null,
+  "annual": {
+   "2021": {
+    "model": 828.67,
+    "price": 604.35,
+    "earned": 675.68,
+    "ours": 287.89,
+    "theirs": -170.66,
+    "gap": 458.55,
+    "edge": 43.84,
+    "scale": 667.76,
+    "otherModel": 496.94,
+    "otherPrice": 731.17,
+    "otherEarned": 631.84
+   }
+  },
+  "model": 828.67,
+  "price": 604.35,
+  "earned": 675.68,
+  "ours": 287.89,
+  "theirs": -170.66,
+  "gap": 458.55,
+  "edge": 43.84,
+  "scale": 667.76,
+  "otherModel": 496.94,
+  "otherPrice": 731.17,
+  "otherEarned": 631.84,
+  "season": null,
+  "cluster": null
+ }
+]

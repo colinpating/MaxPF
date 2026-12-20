@@ -1,5 +1,7 @@
 # December 20 Desk settlement
 
+**Grading update, December 20.** [Who priced it better?](CONFIDENCE.md) supersedes the Provisional display rule below. This note still controls the lifetime amounts. [Results](CONFIDENCE-RESULTS.md) separate earned-only errors from both closing valuations.
+
 Use our preseason estimate of remaining winnings for the Desk. Keep the registered studies and market-price control intact. This answers an accounting question on already used seasons. The [January seal](../../HOLDOUTS.md) still applies. Every grade stays provisional.
 
 * Positions use the consistent dated refits from [the position review](POSITION-REVIEW.md), including the 1.25 TE sensitivity. Follow the same assets, including the rookie acquired with each pick. Use the historical orders through 2025, the first 48 linked entrants by August DynastyProcess price in 2026, and the lagged generic ladder in 2027. Rank only comes from the market. Replay the next full seasons through 2025. Add the August model balance including the hybrid once, assigning zero to unlisted names. Discount December 31 payouts and the balance separately to month end (August 2026 uses the 28th). Sum by opening role, then divide by the total across roles. Stop at the preseason close. Later forecasts remain visible. The published class-specific control stays pinned to its original build.

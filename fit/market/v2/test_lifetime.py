@@ -87,4 +87,4 @@ def test_visible_subset():
             assert r["marketNet"] == market.loc[(key, r["id"]), "net"]
             assert r["real"] * r["net"] > 0 and r["trim"] * r["net"] > 0
             assert r["end"] == 2025
-            assert r["grade"] == "Provisional"
+            assert r["grade"] == doc["audit"][r["id"]]["grade"]

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import confidence_cards
 import json
 from pathlib import Path
 
@@ -30,6 +31,9 @@ def build(lg):
     gap = pos["today"][f"ktc-{pos['players']}"]["live"]
     deals = json.loads((HERE / f"trades-{lg}.json").read_text())["types"]
     cards = []
+    evidence = confidence_cards.read(
+        lg, "purchase", {"depth", "D", "TE"} if sf else {"depth", "G", "QB", "swap"}
+    )
 
     def add(code, direction, title, why, now, later, caution, context):
         r = rows[code]
@@ -59,7 +63,7 @@ def build(lg):
         cards.append(
             {
                 "id": code,
-                "grade": r["grade"],
+                "grade": evidence[code]["grade"],
                 "title": title,
                 "why": why,
                 "now": now,
@@ -102,9 +106,11 @@ def build(lg):
         "We ranked receivers by August price. Paying for a breakout before the targets arrive can leave you short on points.",
         "Ask a WR-needy team about a starter. Check both lineups.",
         "Keep the receiver if you see a clear path to leading his team in targets.",
-        "The gap could disappear with different players."
-        if sf
-        else "All seven August groups trailed. Future breakouts can still beat this pattern.",
+        (
+            "In 2021 the market priced these receivers below what they earned. Their alternatives earned even more."
+            if sf
+            else "The model missed high and low in different years. After removing risky cases, both sides priced these receivers too high."
+        ),
         [
             f"Dec 18 position prices · the model was {dollars(gap['depth']['WR'])} per team against KTC for receivers ranked 13th or lower, but {dollars(gap['top12']['WR'])} for the top 12.",
             trades("rb", "the running back over the receiver"),
@@ -118,7 +124,7 @@ def build(lg):
             "A scarce starter can lose his job sooner than his price suggests. A team down to one starter may still pay for immediate starts.",
             "Pay for a second starter if you need one, but check his job security.",
             "Avoid paying for several seasons when only one looks secure.",
-            "The older group trailed in all five entry years. The sample is small.",
+            "Both prices ran high for the 2021 group. Our forecast missed by more.",
             [
                 trades("qb", "the side getting a QB of any age"),
                 "Those deals included packages and all ages. Protect your second starting QB.",
@@ -131,7 +137,7 @@ def build(lg):
             "Here a tight end earns a full point per catch while other receivers earn half. The market board uses standard scoring.",
             "Look for a tight end who already earns steady targets.",
             "Check the route to a starting job before paying for the scoring bonus.",
-            "McBride and Kittle helped drive the gain. The standard market board may underprice this scoring format.",
+            "McBride and Kittle helped the lifetime estimate. On the older purchases, both prices missed low.",
             [position("TE"), trades("te", "the tight end side in premium leagues")],
         )
     else:
@@ -182,8 +188,11 @@ def build(lg):
         "exit": "2026-08-28",
         "discount": 0.08,
         "leads": cards,
+        "audit": evidence,
+        "review": confidence_cards.queue(lg),
         "close": [
             {
+                "id": code,
                 "label": label,
                 "net": float(rows[code]["net"]),
                 "marketNet": float(market[code]["net"]),
@@ -193,16 +202,18 @@ def build(lg):
                 (
                     "H1",
                     "Model vs market",
-                    "Player range spans $0."
-                    if sf
-                    else "Our own closing price favors our picks. Reused years.",
+                    (
+                        "Player range spans $0. The group lost to its alternatives on earned money."
+                        if sf
+                        else "The answer depends on which dated forecast we check."
+                    ),
                 ),
                 (
                     "B",
                     "RBs aged 25–26",
                     "Player range spans $0. Market close flips the sign.",
                 ),
-                ("A", "WRs 21–23, rounds 1–2", "Prizes lagged. Player range spans $0."),
+                ("A", "WRs 21–23, rounds 1–2", "Prizes lagged. Player range spans $0. The group lost to its alternatives on earned money."),
                 (
                     "F",
                     "November firsts",
@@ -218,6 +229,7 @@ def build(lg):
         "deals": [
             {
                 "type": k,
+                "grade": info["grade"],
                 **{
                     field: info[field]
                     for field in (
