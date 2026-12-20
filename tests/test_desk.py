@@ -87,3 +87,29 @@ def test_roster_matches_use_full_market_and_not_own_players(tmp_path, monkeypatc
     assert result["D"][0]["asset"] == 5
     with pytest.raises(ValueError):
         desk_values.roster_comparisons(lg, "2026-12-19")
+
+
+def test_history_keeps_pick_chart_and_distinguishes_missing_title():
+    from tools.publish import snapshot
+    row = dict(team="cpdodger", exp_pick=6, top3=0, p1=0, proj=1921.5, playoffs=0)
+    d = dict(season=2026, last_scored=14, now=dict(rows=[row]), next=dict(error="failed"))
+    result = snapshot("today", d)
+    assert result["now"]["cpdodger"] == [6, 0, 0, 1921.5, 0, None]
+    assert result["season"] == 2026 and "next" not in result
+    d["next"] = dict(rows=[dict(row, playoffs=.01, title=0)])
+    assert snapshot("today", d)["next"]["cpdodger"][4:] == [.01, 0]
+
+
+def test_after_kickoff_only_the_old_team_gets_the_final_score():
+    from maxpf.league import live_lineups
+    from maxpf.sim import Player
+
+    db = {"moved": dict(team="AAA", position="WR"), "later": dict(team="BBB", position="WR")}
+    players = [Player(pid, pid, "WR", row["team"], 1, 10., 0., 1) for pid, row in db.items()]
+    games = [dict(roster_id=1, players=["moved"], starters=["moved"], players_points={"moved": 13.5}),
+             dict(roster_id=2, players=["later"], starters=["later"])]
+    scores, waiting = live_lineups(players, games, {"AAA": 1, "BBB": 2}, {"AAA"}, 13,
+                                   {1: 0, 2: 1}, db, {"WR": 10})[13]
+    assert scores.tolist() == [13.5, 0]
+    assert [a.tolist() for a in waiting] == [[], [1]]
+    assert {p.owner: p.fixed for p in players if p.pid == "moved"} == {0: {13: 13.5}, 1: {13: 0.0}}
