@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 20 · second disagreement review](fit/young_qb/SECOND.md). Against 327453a the joint staged decision gains are +$2.17 [−0.98,+5.58] SF and +$1.11 [−0.99,+3.09] 1QB. Two post-hoc choices. The young QB retention curve missed the early games criterion but improved both later money errors. A TE snap adjustment must never reward zero evidence. Recent TE breakouts raised partial-cohort RMSE despite positive decision gains. Keep RB pricing (−$3.45/−$0.89 and a 1QB rank loss) and older QBs (−$0.35/−$0.02 on the age bend). Recheck the frozen rules after January scoring. Position clusters alone do not withhold recommendations.
+
 [December 20 · weekly disagreements and provisional QB opportunity](fit/young_qb/PROVISIONAL.md). Post-hoc per Colin after A+B failed 1QB ranking. Frozen B gained $6.38 SF and $0.34 1QB per decision. With reserve and current Out protection, +$4.35 [+0.11,+9.04] and +$0.005 [−2.52,+2.39]. Every paired class guard passes, with weaker SF rank and calibration point estimates. Recheck separately in January. [WR and TE follow-up](fit/young_qb/GAP_CHECK.md) rejected a blanket WR raise on lifetime decisions and found no supported TE cut. Hold flagged names out of recommendations pending evidence.
 
 [December 20 model close](fit/market/v2/DESK-LIFETIME.md). Matched age 25–26 RB results turn positive in both leagues but player intervals span zero. All seven featured leads retain direction. These reused seasons and a common model close cannot establish a new edge.

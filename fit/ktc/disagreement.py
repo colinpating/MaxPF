@@ -28,7 +28,8 @@ def evidence(raw, season, week):
         return f
 
     d = weekly(season, week)
-    prior = weekly(season - 1, 17).groupby("player_id").team.last()
+    previous = weekly(season - 1, 17)
+    prior = previous.groupby("player_id").team.last()
     info = (
         pd.read_parquet(raw / "players.parquet")
         .dropna(subset=["gsis_id"])
@@ -41,35 +42,52 @@ def evidence(raw, season, week):
     ]
     expiring = set(deals.gsis_id[(deals.year_signed + deals.years) == season + 1])
     reserve, out = unavailable(raw, season, week)
-    sched = pd.read_parquet(
-        raw / "sched.parquet",
-        filters=[
-            ("season", "=", season),
-            ("game_type", "=", "REG"),
-            ("week", "<=", week),
-        ],
-    )
-    dates = {}
-    for side in ["home", "away"]:
-        for key, group in sched[sched.home_score.notna()].groupby(side + "_team"):
-            dates.setdefault(key, []).extend(group.week.tolist())
     active = {}
     for i, a in d.groupby("player_id"):
         team = a.team.iloc[-1]
-        weeks = sorted(dates.get(team, []))
-        recent = a[(a.week.isin(weeks[-4:])) & (a.team == team)]
-        past = a[(a.week.isin(weeks[-8:-4])) & (a.team == team)]
-        delta = recent.usage.sum() - past.usage.sum()
         active[i] = dict(
             games=len(a),
             targets=int(a.targets.sum()),
             touches=int(a.usage.sum()),
             last=int(a.week.max()),
             moved=team != prior.get(i, team) or a.team.nunique() > 1,
-            shift=round(delta / 4, 1)
-            if len(weeks) >= 8 and len(past) >= 3 and len(recent) >= 3
-            else 0,
         )
+    # Two seasons through the cut. A statistical game can be one special-teams touch.
+    u = pd.concat([previous, d])
+    qualified = (u.usage.ge(3) & u.position.eq("RB")) | u.targets.ge(3)
+    for i, count in u[qualified].groupby("player_id").size().items():
+        active.setdefault(i, {})["meaningful"] = int(count)
+    starts = []
+    for y in (season - 1, season):
+        games = pd.read_parquet(
+            raw / "sched.parquet",
+            filters=[
+                ("season", "=", y),
+                ("game_type", "=", "REG"),
+                ("week", "<=", week if y == season else 17),
+            ],
+        )
+        games = games[games.home_score.notna()].sort_values("week")
+        for side in ("home", "away"):
+            starts.append(
+                games[[side + "_team", side + "_qb_id", "season", "week"]].rename(
+                    columns={side + "_team": "club", side + "_qb_id": "qb"}
+                )
+            )
+    q = pd.concat(starts)
+    for i, count in q.groupby("qb").size().items():
+        active.setdefault(i, {})["meaningful"] = int(count)
+    for _, line in q[q.season.eq(season)].sort_values("week").groupby("club"):
+        ids = line.qb.tail(4).tolist()
+        if (
+            len(ids) == 4
+            and all(pd.notna(ids))
+            and ids[0] == ids[1] != ids[2] == ids[3]
+        ):
+            for i in (ids[1], ids[2]):
+                active.setdefault(i, {})["handoff"] = True
+    for state in active.values():
+        state.setdefault("meaningful", 0)
     return active, info, expiring, reserve, out
 
 
@@ -94,8 +112,6 @@ def classify(p, r, inputs, job, year):
         tags.append("draft weight")
     if a.get("moved"):
         tags.append("team change")
-    if abs(a.get("shift", 0)) >= 3:
-        tags.append("workload shift")
     if i in expiring:
         tags.append("contract year")
     status = p.get("s", "")
@@ -112,106 +128,88 @@ def classify(p, r, inputs, job, year):
         tags.append("thin targets")
     if i not in info.index:
         return INFO, "NFL identity needs checking before relying on this price.", tags
-    if "availability" in tags:
-        if i in reserve or r.get("ir") or status in ("IR", "PUP"):
+    reserve_status = i in reserve or status in ("IR", "PUP", "NFI")
+    if reserve_status or status == "Out" or (i in out and status != "Questionable"):
+        if reserve_status:
             return (
                 INFO,
                 f"On reserve after {g} games. Check the return plan before treating missed time as a lost job.",
                 tags,
             )
-        if i in out:
-            return (
-                INFO,
-                f"Listed out ({out[i]}). Check recovery before projecting a smaller role.",
-                tags,
-            )
         return (
             INFO,
-            f"Listed {status.lower()}. Check availability before relying on the projected workload.",
-            tags,
-        )
-    if pos == "QB" and job:
-        if job["recent"] >= 0.75:
-            if "games drop" in tags:
-                return (
-                    FLAW,
-                    f"Started {round(4 * job['recent'])} of the last four, yet projected games fall from {job['g1']:.1f} to {job['g5']:.1f} by year five.",
-                    tags,
-                )
-            return (
-                FLAW,
-                f"Started {job['starts']} games. The provisional job forecast can miss development and rushing upside.",
-                tags,
-            )
-        return (
-            INFO,
-            f"Only {job['starts']} starts. Verify the depth chart and the team's plan for next season.",
-            tags,
-        )
-    if "team change" in tags:
-        return (
-            INFO,
-            "Changed teams. Check whether the new offense will give him the same role.",
-            tags,
-        )
-    if "thin targets" in tags:
-        return (
-            FLAW,
-            f"Only {a.get('targets', 0)} targets. Check receiving routes before valuing him as a regular starter.",
-            tags,
-        )
-    if "few games" in tags:
-        return (
-            INFO,
-            f"Only {g} games with stats. Check whether injuries or competition limited opportunities.",
-            tags,
-        )
-    if "workload shift" in tags:
-        direction = "up" if a["shift"] > 0 else "down"
-        return (
-            INFO,
-            f"Carries plus targets are {direction} {abs(a['shift']):g} per team game over the last four. Check if the role will last.",
-            tags,
-        )
-    if "contract year" in tags:
-        return (
-            INFO,
-            "The listed contract runs through this season. Check the next team and role.",
-            tags,
-        )
-    if "aging" in tags:
-        return (
-            FLAW,
-            f"At {age:.0f}, compare his current workload with the model’s assumed decline for older {pos}s.",
-            tags,
-        )
-    if "draft weight" in tags:
-        return (
-            FLAW,
-            f"The draft forecast still carries {p['weight']:.0%} weight after {g} games this season. Check his role against that pedigree.",
+            "Reported out. Confirm the return timetable before projecting his role.",
             tags,
         )
     if pos == "QB":
+        if job and job["recent"] >= 0.75:
+            if "games drop" in tags or (job["opener"] > 0.80 and job["g1"] < 10):
+                return (
+                    FLAW,
+                    f"Started {round(4*job['recent'])} of the last four. Projected games still fall from {job['g1']:.1f} to {job['g5']:.1f} by year five. Check job security.",
+                    tags,
+                )
+        if a.get("handoff"):
+            tags.append("change at QB")
+            return (
+                INFO,
+                "The starting QB changed for the last two games. Check injury cover versus a permanent switch.",
+                tags,
+            )
+        if job and job["starts"] < 4 and a.get("meaningful", 0) < 4:
+            tags.append("thin evidence")
+            return (
+                INFO,
+                f"Only {a.get('meaningful',0)} starts since last season. Verify the depth chart and the team's plan.",
+                tags,
+            )
+        if job:
+            return (
+                OK,
+                f"{job['starts']} starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security.",
+                tags,
+            )
+        if "aging" in tags:
+            return (
+                OK,
+                f"At {age:.0f}, the market may discount resale. A steeper late-career cut did not improve close calls in both leagues.",
+                tags,
+            )
         return (
             OK,
             f"{g} games this season. Managers may price job security differently from expected starts.",
             tags,
         )
-    if pos == "RB":
+    meaningful = a.get("meaningful", g)
+    if meaningful < 4:
+        tags.append("thin evidence")
+        unit = "three carries or targets" if pos == "RB" else "three targets"
         return (
-            OK,
-            f"{a['touches']} carries plus targets support the workload. Buyers may discount how long it lasts.",
+            INFO,
+            f"Only {meaningful} games with at least {unit} since last season. Check the role before projecting regular work.",
             tags,
         )
     if pos == "TE":
         return (
             OK,
-            f"{a['targets']} targets. Check the value of an upgrade over the league’s starting tight ends.",
+            f"{a.get('targets',0)} targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps.",
+            tags,
+        )
+    if pos == "WR":
+        if exp is not None and exp <= 2:
+            return (
+                OK,
+                f"{a.get('targets',0)} targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision.",
+                tags,
+            )
+        return (
+            OK,
+            f"{a.get('targets',0)} targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test.",
             tags,
         )
     return (
         OK,
-        f"{a['targets']} targets. Managers may value future target growth differently from current production.",
+        f"{a.get('touches',0)} carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries.",
         tags,
     )
 
@@ -239,6 +237,11 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     ]
     watch = {x["id"] for x in prior.get("flags", []) if x["type"] != OK}
     flags = []
+    same_run = (
+        {x["id"] for x in prior.get("flags", [])}
+        if all(prior.get(k) == meta.get(k) for k in ("market", "week", "run"))
+        else set()
+    )
     watch.update(prior.get("pending", []))
     approvals = {}
     for decision in reviews:
@@ -260,7 +263,7 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
             for j, p in ranked
             if (p["o"] == league["me"]) == (sign == 1)
             and p["gap"] * sign > 0
-            and not p.get("s")
+            and p.get("s") in ("", None, "Questionable")
             and sum(p.get("t") or []) >= 1
         ]
         for_watch.update(
@@ -279,6 +282,7 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
                 rank > 25
                 and not job
                 and uid not in watch
+                and uid not in same_run
                 and idx not in for_watch
                 and uid not in approvals
             ):
@@ -303,28 +307,8 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     if len({x["id"] for x in flags}) != len(flags):
         raise ValueError("Duplicate player")
     recurring = patterns(flags)
-    # A whole position moving together calls the shared KTC conversion into question.
+    # Concentration is evidence to investigate. It cannot establish an individual miss.
     for row in flags:
-        n = next(
-            (
-                g["count"]
-                for g in recurring
-                if g["side"] == row["side"] and g["tag"] == row["pos"]
-            ),
-            0,
-        )
-        if n >= 10 and row["type"] == OK:
-            fact = row["reason"].split(". ")[0]
-            row.update(
-                type=FLAW,
-                reason=f"{fact}. {row['pos']}s account for {n} of the largest 25 gaps here. Check position pricing.",
-            )
-        if row["id"] in watch and row["type"] == OK:
-            row["tags"].append("prior review")
-            row.update(
-                type=INFO,
-                reason="Earlier model warning. Verify the role and availability before clearing it.",
-            )
         review = approvals.pop(row["id"], None)
         if review is not None:
             if (row["gap"], row["side"]) != (review["gap"], review["side"]):
@@ -382,7 +366,7 @@ def run(directory, latest, previous):
             )
     notes = [
         "# Weekly model review",
-        f"Week {week} · KTC {meta['market']}. Above means KTC exceeds its usual quote at this model price. Each side uses 25 rostered players, excluding picks. Watch rows cover other priced young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Ten of one position trigger a check of the shared pricing curve. These are review prompts, not statistical tests.",
+        f"Week {week} · KTC {meta['market']}. Above means KTC exceeds its usual quote at this model price. Each side uses 25 rostered players, excluding picks. Watch rows cover other priced young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Shared tags invite investigation. Only material player-level risks withhold suggestions. See [research and thresholds](../REVIEW.md).",
         "",
     ]
     for l in doc["leagues"]:
@@ -405,6 +389,10 @@ def run(directory, latest, previous):
             + "\n"
         )
         notes.extend(["## " + lg, ""])
+        counts = Counter(r["type"] for r in report["flags"])
+        notes.append(
+            f"{counts[OK]} eligible, {counts[INFO]} missing material evidence, {counts[FLAW]} suspected errors. A cleared review does not guarantee an offer.\n"
+        )
         last = {(g["side"], g["tag"]) for g in old.get("patterns", [])}
         for g in report["patterns"]:
             status = "New" if (g["side"], g["tag"]) not in last else "Repeat"

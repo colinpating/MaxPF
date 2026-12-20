@@ -1,4 +1,4 @@
-"""Provisional starter-only rule B. Only update exposure, before PAR and career pricing."""
+"""Provisional starter forecast and job retention. Only update exposure, before PAR and career pricing."""
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,22 @@ def forecast(raw, season, week):
     p = predict(f, labels, season, penalties=(2,))
     reserve, out = unavailable(raw, season, week)
     p["medical"] = p.player_id.isin(reserve | set(out))
+    # Shape the games curve only. Never multiply the payout by opening odds.
+    first = p[p.h.eq(1)].set_index("player_id")
+    p["retained"] = retention(
+        p.direct2,
+        p.player_id.map(first.direct2),
+        p.player_id.map(first.opener2),
+        p.starts,
+        p.recent_n,
+    )
     return p.set_index(["player_id", "h"])
+
+
+def retention(games, first, opener, starts, recent_n):
+    """Restore part of the decline only where the starter has held the job."""
+    credit = np.minimum(1, starts / 12) * opener**3
+    return games + np.where(recent_n >= 3, credit * np.maximum(0, first - games), 0)
 
 
 def exposure(play, games, target):
@@ -39,7 +54,7 @@ def apply(te, play, games, jobs, diagnostics):
         te.index
     )
     young = te.exp.between(0, 2)
-    target = j.direct2.where(young & j.medical.eq(False)).values
+    target = j.retained.where(young & j.medical.eq(False)).values
     prev = play * (1 + 16 * games)
     play, games = exposure(play, games, target)
     if diagnostics is not None:

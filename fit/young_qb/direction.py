@@ -8,6 +8,7 @@ import pandas as pd
 import numpy as np
 import second as s
 from second_check import evaluate
+from second import games as similarity_games
 
 
 def curve(a, past, base, rules):
@@ -19,7 +20,7 @@ def curve(a, past, base, rules):
             share = opener**power * evidence * strength
             shapes.append(base + share * np.maximum(0, base[:, :1] - base))
         return np.asarray(shapes)
-    level = s.games_old(
+    level = similarity_games(
         a, past, base, [(-width, "level", 1, False) for _, width, _ in rules]
     )
     delta = level - base
@@ -43,7 +44,6 @@ def forecast(v, hist, group, stage, lg, rules):
 
 def run(stage):
     lock = s.HERE / "directional.json"
-    s.games_old = s.games
     earlier = stage == "early"
     config = {} if earlier else json.loads(lock.read_text())
     hist = s.history(stage)

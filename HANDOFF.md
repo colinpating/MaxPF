@@ -2,7 +2,7 @@
 
 ## December 20 · weekly model checks
 
-Read [the review protocol](fit/ktc/REVIEW.md) before the next refresh. MaxPF generates reviews and the matched copy to the hub. Show Colin the player changes and outstanding risks. After scoring locked forecasts first, recheck the [post-hoc QB decision](fit/young_qb/PROVISIONAL.md) separately. Keep the sealed year out of fitting until then.
+Read [the review protocol](fit/ktc/REVIEW.md) before the next refresh. MaxPF generates reviews and the matched copy to the hub. Show Colin the player changes and outstanding risks. After scoring locked forecasts first, recheck the [first QB rule](fit/young_qb/PROVISIONAL.md) separately from the [second pass](fit/young_qb/SECOND.md). Check the recent TE breakout risk and the zero-snap cap. Use the matching hub and prospect price explanation. Keep the sealed year out of fitting until then.
 
 ## December 20 · player sheet parity
 

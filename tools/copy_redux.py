@@ -65,7 +65,12 @@ def copy(hub):
                             flag["name"], flag["pos"], flag["gap"], flag["id"]):
                         raise ValueError("Stale market review")
                 files.append(audit_file)
-                extra[f"basis-{key}.json"] = json.dumps(profile_basis(league, report, roster),
+                basis = profile_basis(league, report, roster)
+                basis["review"] = review
+                for flag in audit["flags"]:
+                    if flag["asset"] not in blocked:
+                        basis["rows"][flag["id"]]["context"] = flag["reason"]
+                extra[f"basis-{key}.json"] = json.dumps(basis,
                     separators=(",", ":"), allow_nan=False) + "\n"
                 extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review), allow_nan=False,
                                                           separators=(",", ":")) + "\n"

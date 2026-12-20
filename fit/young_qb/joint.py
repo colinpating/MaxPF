@@ -5,7 +5,19 @@ import pandas as pd
 import numpy as np
 
 from direction import forecast
-from second import LOCK, HERE, FORMATS, book, history, baseline, make, target
+from second import (
+    LOCK,
+    HERE,
+    FORMATS,
+    book,
+    history,
+    baseline,
+    make,
+    target,
+    usage_units,
+    RAW,
+    W,
+)
 
 
 def main():
@@ -23,6 +35,34 @@ def main():
             [json.loads((HERE / "directional.json").read_text())["A"]["rule"]],
         )
         te, t, _ = make(v, hist, "TE", "later", lg, [lock["TE"]["rule"]])
+        _, units, _ = usage_units(te, hist[1], "TE")
+        w = 1 / (
+            1 + 128 * units * (te.pick.fillna(300).clip(1, 300).values / 100) ** (-0.25)
+        )
+        base = book.arr(te, "base")
+        t[0] = np.where((w > te.weight.values)[:, None], base, t[0])
+        new = te.entry.ge(2023)
+        meta = (
+            pd.read_parquet(RAW / "players.parquet")
+            .drop_duplicates("gsis_id")
+            .set_index("gsis_id")
+        )
+        y = 37 * target(te, "cash")
+        print(lg, "Largest raw squared-error increases in partial classes")
+        delta = (t[0] @ W * 37 - y) ** 2 - (base @ W * 37 - y) ** 2
+        print(
+            te.assign(
+                name=te.player_id.map(meta.display_name),
+                delta=delta,
+                before=base @ W * 37,
+                after=t[0] @ W * 37,
+                paid=te.paidcash * 37,
+                remaining=te.balance * 37,
+            )[new]
+            .nlargest(5, "delta")[["name", "t", "before", "after", "paid", "remaining"]]
+            .round(1)
+            .to_string(index=False)
+        )
         d = pd.concat([a, te], ignore_index=True)
         prices = np.concatenate([z, t], axis=1)
         for mode in ["cash", "other", "five"]:

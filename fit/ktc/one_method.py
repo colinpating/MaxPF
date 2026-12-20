@@ -17,9 +17,9 @@ PAR becomes the page's value points by one rate a league, from the replays (repl
 through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
 For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
-NFL forecast. The draft weight depends on position, games and elapsed time (credibility.py). Training still uses
+NFL forecast. Young TE weights also use offensive snaps (te_evidence.py). Training still uses
 the historical four-game panel, including for the new forecasts made below four games.
-From Week 14, a provisional starter forecast sets expected future games for QBs currently in NFL years 1-3.
+From Week 14, a provisional starter forecast with retention credit sets expected future games for QBs currently in NFL years 1-3.
 Reserve or last-game Out status keeps the original forecast. See ../young_qb/PROVISIONAL.md.
 recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
@@ -327,7 +327,7 @@ def main():
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
     O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
     O['method'] = np.where(has, 'one', 'old')
-    update(O, board, YEARS, league, NOW, week)
+    update(O, board, YEARS, league, NOW, week, raw=RAW)
     O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
     O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)
