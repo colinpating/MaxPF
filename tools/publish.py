@@ -295,10 +295,14 @@ def my_picks(L, slot, season, me):
 
 
 def snapshot(at, d):
-    s = {'at': at, 'week': d['last_scored'],
-         'now': {r['team']: [r['exp_pick'], r['top3'], r['p1'], r['proj']] for r in d['now']['rows']}}
-    if 'rows' in d.get('next', {}):
-        s['next'] = {r['team']: [r['exp_pick'], r['top3'], r['p1'], r['proj']] for r in d['next']['rows']}
+    """Keep pick chart columns 0–3 stable. Older runs can lack either odds column."""
+    s = {'at': at, 'week': d['last_scored'], 'season': d['season']}
+    for period in ('now', 'next'):
+        if 'rows' in d.get(period, {}):
+            s[period] = {
+                r['team']: [r['exp_pick'], r['top3'], r['p1'], r['proj'], r.get('playoffs'), r.get('title')]
+                for r in d[period]['rows']
+            }
     return s
 
 

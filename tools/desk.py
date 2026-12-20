@@ -68,15 +68,20 @@ def export(data, directory):
                       if r["season"] == lg["season"] + 1 and r["owner"] == me]
             if len(rights) != len(report["picks"]):
                 raise ValueError("Incomplete pick inventory")
+
+            def fixed(origin):
+                return (lg["last_scored"] >= lg["reg_end"]
+                        and lg["now"]["rows"][origin]["playoffs"] == 0
+                        and max(lg["now"]["probs"][origin]) == 1)
+
+            report["originalFixed"] = fixed(me)
             for p in report["picks"]:
                 origin, = [r["from"] for r in rights if r["round"] == p["round"]
                            and lg["teams"][r["from"]] == p["from"]]
                 p["origin"] = origin
                 if not 1 <= p["exp"] <= 12 or p["own"] != (origin == me):
                     raise ValueError("Invalid pick projection")
-                p["fixed"] = (lg["last_scored"] >= lg["reg_end"]
-                              and lg["now"]["rows"][origin]["playoffs"] == 0
-                              and max(lg["now"]["probs"][origin]) == 1)
+                p["fixed"] = fixed(origin)
             if len({(p["round"], p["origin"]) for p in report["picks"]}) != len(rights):
                 raise ValueError("Duplicate pick")
             report["picks"].sort(key=lambda p: (p["round"], p["exp"]))
@@ -86,7 +91,8 @@ def export(data, directory):
                     report[period] = None
                     continue
                 row = next(r for r in part["rows"] if r["i"] == me)
-                report[period] = {k: row.get(k) for k in ("record", "playoffs", "title", "proj", "top3")}
+                fields = ("record", "playoffs", "title", "proj", "top3", "exp_pick", "owner_1st")
+                report[period] = {k: row.get(k) for k in fields}
         path = Path(directory) / f"desk-{key}.json"
         path.with_suffix(".tmp").write_text(json.dumps(report, allow_nan=False, separators=(",", ":")) + "\n")
         path.with_suffix(".tmp").replace(path)

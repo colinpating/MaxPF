@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20, League history.** Local `codex/parity-3` preserves both odds in the existing history snapshots and adds original slot and first owner to the Desk summary. Land before the matching hub update. The odds and prices themselves are unchanged.
+
 **December 20, player profiles.** Local `codex/parity-1` adds two [roster evidence files](tools/desk_values.py) to the Wednesday copy. Prices, simulation, advice and the linked Redux artifact stay unchanged. Ship the two source changes before the hub. The December 20 release corrections below have shipped.
 
 **December 20 release review** on `codex/clear-insights`, pending publication. [MaxPF](maxpf/tank.py) now prices each owned draft right for five seasons from entry and counts all finishing prizes and regular-season weekly highs. The December 18 replay used the payout board. The corrected 2027 playoff and title odds are 43.7% and 3.9% SF, 52.6% and 6.0% 1QB. No player repricing. Land #41 and prospect #22 before hub #27.
