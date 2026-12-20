@@ -1,0 +1,5 @@
+# December 20 decision before the additional replay
+
+Colin requested a post-hoc switch to the frozen B runner-up if it meets every numerical guard. The original A+B decision and failure stand. The same seven classes have been seen. No fresh evidence is claimed. Keep B unchanged and check a single safety exception before adoption on the same book. When the weekly roster lists reserve status or the last available injury report for the team's latest game says Out, retain the incumbent forecast for that player in either direction. Missing medical records do not establish health. No hand-picked exceptions. Compare all numerical guards again. Restrict this intervention to the tested Week 14 or later refreshes, using dated inputs at each cut.
+
+After scoring the locked forecasts in January, recheck both the original B and its medical exception with the 2024 class in year three and the 2025 class in year two. Record the first read separately with the same decision rule, new full-season payouts, one common incumbent closing price and both paired ranges before tuning. Keep the 2026 outcome seal intact until then.
