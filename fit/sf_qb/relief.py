@@ -91,12 +91,15 @@ def coeff(a, key):
     return np.array(coeff), cap
 
 
-def fit(q, g, n, key, season, pars, jobs):
+def fit(q, g, n, key, season, pars, jobs, recalibrate=None):
     lg = "sf" if key == "100" else "1qb"
     c, cap, k, beta, cfg = pars
-    new, lim = coeff(recode(g, key, 14, n), key)
-    np.testing.assert_allclose(lim, cap, atol=0.0001)
-    if not n:
+    if recalibrate is None:
+        new, lim = coeff(recode(g, key, 14, n), key)
+        np.testing.assert_allclose(lim, cap, atol=0.0001)
+    else:
+        (new, lim), k = recalibrate
+    if not n and recalibrate is None:
         np.testing.assert_allclose(c[2:], new, atol=0.0001)
     p, game, _, _ = state(q, lg, c, cap, False)
     pos = pd.MultiIndex.from_product(
@@ -116,10 +119,12 @@ def fit(q, g, n, key, season, pars, jobs):
     p, m = exposure(p, (game - 1) / 16, target)
     game = 1 + 16 * m
     _, _, hit, margin = state(
-        recode(q, key, 14, n), lg, np.vstack([c[:2], new]), cap, False
+        recode(q, key, 14, n), lg, np.vstack([c[:2], new]), lim, False
     )
     val = p * game * hit * margin * k
     val *= 1 + beta * np.maximum(0, 1 - val / 2)
+    if recalibrate is not None:
+        return val
     if cfg:
         st = (
             q[["player_id", "pos"]]
