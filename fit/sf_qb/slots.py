@@ -11,16 +11,29 @@ from sf_mechanism import initial, future, convert
 
 def check():
     records = []
+    starts = []
+    board = (
+        pd.read_csv(Path(os.environ["B"]) / "QB.csv")
+        .query("year==2021")
+        .set_index("focus")
+    )
     for _, family, _, p in itertools.chain(initial(), future()):
         if not p.sf or p.y > 2025:
             continue
         q = convert(p)
+        core = [k for k in p.slots if k not in ("K", "DEF")]
+        flex = core.index("SUPER_FLEX")
+        assert np.array_equal(q.pid, p.pid)
         scored, starters, *_ = q.play(q.own)
         own = q.own.copy()
         second = []
         for w in range(q.reg):
             for j, h in enumerate(p.human[w]):
                 actual = sum((i >= 0 and q.p[i] == 0) for i in h)
+                men = [i for i in h if i >= 0 and q.p[i] == 0]
+                men.sort(key=lambda i: q.exp[w, i], reverse=True)
+                for rank, i in enumerate(men):
+                    starts.append((q.pid[i], int(rank == 1), int(h[flex] == i)))
                 ids = starters[w, j]
                 played = [i for i in ids if i >= 0 and q.p[i] == 0]
                 played.sort(key=lambda i: q.exp[w, i], reverse=True)
@@ -47,6 +60,27 @@ def check():
                     backup,
                 )
             )
+    players = pd.DataFrame(starts, columns=["id", "second", "literal"])
+    x = players.join(board[["display_name", "rank"]], on="id")
+    print(
+        x.groupby(pd.cut(x["rank"], [0, 12, 24, 36]), observed=True)
+        .agg({"id": "size", "second": "mean", "literal": "mean"})
+        .round(3)
+    )
+    print(
+        x.groupby("display_name")
+        .agg({"id": "size", "second": "mean", "literal": "mean"})
+        .round(3)
+        .reindex(
+            [
+                "Jalen Hurts",
+                "Josh Allen",
+                "Joe Burrow",
+                "Deshaun Watson",
+                "Ryan Tannehill",
+            ]
+        )
+    )
     d = pd.DataFrame(
         records,
         columns=[

@@ -53,21 +53,27 @@ def nfl(f, r, theta, cfg, hist, year, jobs=None):
 
 def main():
     ds, meta, weekly, s = tw.prep()
-    b, g = tw.grid(ds, weekly[weekly.season.le(2025)], s, 16)
+    from relief import recode, coeff, LOCK
+    from scipy.special import expit
+
+    n, strength = json.loads(LOCK.read_text())["rule"]
     ref = {
         (r[1], int(r[2])): float(r[3])
         for r in (x.split() for x in (DIR / "run.log").read_text().splitlines())
         if r and r[0] == "reference"
     }
     lock = json.loads(RULE.read_text())
-    for year in [2019, 2020, 2021]:
+    for year in range(2019, 2026):
+        cut = 16 if year <= 2021 else 17
+        if year in (2019, 2022):
+            b, g = tw.grid(ds, weekly[weekly.season.le(2025)], s, cut)
         t = year - 1
-        jobs = forecast(RAW, t, 16)
+        jobs = forecast(RAW, t, cut)
         for lg, key in [("sf", "100"), ("1qb", "50")]:
-            if lg == "sf" and year != 2021:
+            if lg == "sf" and year < 2021:
                 continue
             folder = DIR / key
-            orig = pd.read_parquet(folder / f"base-16-{t}.parquet")
+            orig = pd.read_parquet(folder / f"base-{cut}-{t}.parquet")
             assert orig.closed.all()
             r = orig[orig.entrant.ne(True)].merge(
                 b[b.t.eq(t)][["player_id", "exp", "pick", "g", "prev"]],
@@ -90,15 +96,30 @@ def main():
             te = r.pos.eq("TE") & r.exp.le(2) & r.weight.gt(0)
             part = r[te]
             units = evidence(
-                RAW, part.player_id, (t - part.exp).astype(int).values, t, 16
+                RAW, part.player_id, (t - part.exp).astype(int).values, t, cut
             )
             w.loc[te] = fade(w[te].values, part.pick.values, units, 16, part.exp.values)
             r["inc"] = 37 * (inc + (r.prior.values - inc) * w.values)
-            r = features(r.assign(kind="player"), 16)
+            r = features(r.assign(kind="player"), cut)
             for label, q in lock.items():
                 i = mask(r, "return" if label in ("general", "return") else "starter")
                 r[label] = r.inc
                 r.loc[i, label] += credit(r[i], r.inc.values[i], [q["rule"]])[0]
+            tr = g[(g.t + g.h <= t) & g.pos.eq("QB")]
+            coef, cap = coeff(recode(tr, key, cut, n), key)
+            q = b[(b.t == t) & b.player_id.isin(r[mask(r, "starter")].player_id)]
+            a = recode(q, key, cut, n)
+            a = pd.concat([a.assign(h=h) for h in range(1, 6)], ignore_index=True)
+            hit, margin = expit(tw.om.design(a, key, "QB") @ coef.T).T
+            z = f.copy()
+            j = pd.MultiIndex.from_frame(z[["player_id", "h"]]).get_indexer(
+                pd.MultiIndex.from_frame(a[["player_id", "h"]])
+            )
+            assert min(j) >= 0
+            z.loc[j, "hit"] = hit
+            z.loc[j, "margin"] = margin * cap
+            relief = nfl(z, r, theta, cfg, hist, year, jobs)
+            r["relief"] = r.inc + strength * 37 * (relief - inc) * (1 - w)
             r.to_pickle(B / f"{lg}-{year}-open.pkl")
             print(year, lg, len(r), np.max(abs(old - r.career)), flush=True)
 
