@@ -40,12 +40,26 @@ function build(L, season, meta) {
   const review = require('node:crypto').createHash('sha256').update(rawAudit).digest('hex');
   assert.equal(audit.league, L.key);
   for (const key of ['built','market','run','week']) assert.equal(audit[key], meta[key]);
+  // A missing screen is never a clearance. Check full roster coverage before
+  // any name can enter a suggestion, even outside the written review.
+  const screened = new Map(audit.passed);
+  assert.equal(screened.size, audit.passed.length);
   const blocked = new Set();
   for (const f of audit.flags) {
     const p = L.players[f.asset];
-    assert(p && p.n === f.name && p.p === f.pos && p.gap === f.gap);
+    assert(p && p.n === f.name && p.p === f.pos && (p.gap ?? null) === f.gap);
+    assert(!screened.has(f.asset));
+    screened.set(f.asset, f.id);
     if (f.type !== 'plausible_market_disagreement') blocked.add(p);
   }
+  const identities = new Map(season.rosters.map(r => [
+    JSON.stringify([r.owner, r.pos, r.name]), 'n' + r.pid,
+  ]));
+  L.players.forEach((p, i) => {
+    if (p.p === 'PICK') return;
+    const uid = identities.get(JSON.stringify([p.o, p.p, p.n]));
+    assert(uid && screened.get(i) === uid, 'Missing or stale screen for ' + p.n);
+  });
   // Compact subset for the first view. The full audit stays available separately.
   const checks = Object.fromEntries(audit.flags.filter(f => blocked.has(L.players[f.asset])).map(f => [f.asset, f.reason]));
   const cleared = audit.flags.filter(f => !blocked.has(L.players[f.asset])).map(f => f.asset);

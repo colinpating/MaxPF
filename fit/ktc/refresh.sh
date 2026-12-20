@@ -83,7 +83,6 @@ python3 "$K/compare_ktc.py" --league 1qb
 
 log "page"
 python3 "$K/roster_titles.py" "$LATEST" "$W/roster_titles.json"
-python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
 
@@ -94,6 +93,7 @@ mkdir -p "$W/desk"
 cp "$W"/flags-{sf,1qb}.json "$W/desk/"
 grep -E '^## |^- New ' "$W/FLAGS.md"
 node "$K/page/desk.cjs" "$W/roster_titles.json" "$LATEST" "$W/desk"
+python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt display.json FLAGS.md; do
   cp "$W/$f" "$K/current/$f"

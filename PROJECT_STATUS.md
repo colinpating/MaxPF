@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20 · #48 follow-up.** Roster-wide [screen](fit/ktc/REVIEW.md) now runs before the Desk and standalone Redux suggestions. PUP and other medical reserves retain incumbent QB exposure. The Week 14 prices and locked forecasts are unchanged. Land with hub #37.
+
 **December 20 · Insights confidence.** [Realized-only audit](fit/market/v2/CONFIDENCE-RESULTS.md) staged locally after the second flags pass. One High lead, 1QB WR13+. [Three group questions](fit/ktc/INSIGHT-FLAWS.md) need model review. No forecast, individual hold or 2026 score changed.
 
 **December 20, second review.** [Candidate prices and checks](fit/young_qb/SECOND.md) supersede the first screen. QB retention and capped TE evidence are provisional. Keep RBs and older QBs unchanged. Show Colin before publishing. January checks remain sealed.

@@ -14,6 +14,10 @@ Run `nice -n 10 bash fit/ktc/refresh.sh` in the usual working layout. It downloa
 
 ## What counts
 
+Screen every rostered player, including players with a neutral or missing quote. The rank cutoff only controls which gaps count toward patterns. Keep full evidence for the highlighted players and every hold in `flags`. The remaining players who passed appear as compact asset index and player ID pairs in `passed`. The Desk and copy steps require coverage of the whole roster. The model review affects suggestions only. Players on hold still count in lineup calculations and remain available manually.
+
+Generate the Desk files before the standalone page. The standalone finder and surplus table use the same exclusions as the Desk. Run the [paired rebuild](README.md#dynasty-desk-reports) after changing a decision. The reserve check covers RES, PUP, RSR and RSN even without an Out report. A healthy scratch, practice squad listing or suspension alone does not establish an injury.
+
 Rank each direction among rostered non-pick players with KTC quotes and defined gaps. Use KTC minus the usual KTC quote at the player's projected price, in KTC units. Positive means the market pays more. Take 25 each way in each league. Equal gaps preserve the export order. Separately review other priced young QBs, prior warnings and the first five $37+ watchlist candidates with no listing or only a Questionable tag in each direction for the relevant owner side. Only reviewed, plausible names can take a watchlist slot.
 
 A pattern is four players in one direction sharing a tag or a position and tag. It opens a research question. No number of receivers or tight ends on the list blocks an individual recommendation by itself. The [first screen](../young_qb/GAP_CHECK.md) rejected raising young WR prices and found no case for an across-the-board TE cut. The provisional lifetime lead concerns receivers ranked 13th or lower. Do not apply it to elite wideouts. KTC includes resale expectations that can differ from a manager's discounted winnings.

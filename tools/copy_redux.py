@@ -28,6 +28,7 @@ def copy(hub):
     if embedded != json.loads((source / "roster_titles.json").read_text()):
         raise ValueError("Rebuild the HTML from current rosters first")
     refresh(snapshot)
+    holds = json.loads(page.read_text().split("const HOLDS = ")[1].split(";")[0])
     files = [page]
     extra = {}
     display = json.loads((source / "display.json").read_text())
@@ -39,6 +40,8 @@ def copy(hub):
         review = hashlib.sha256(audit_file.read_bytes()).hexdigest()
         audit = json.loads(audit_file.read_text())
         blocked = {f["asset"]: f["reason"] for f in audit["flags"] if f["type"] != "plausible_market_disagreement"}
+        if holds.get(key) != sorted(blocked):
+            raise ValueError("Rebuild the standalone finder with the current holds")
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
@@ -59,9 +62,14 @@ def copy(hub):
                 if any(audit[k] != report[k] for k in ("run","league","built","week","market")):
                     raise ValueError("Review this week's gaps before copying the Desk")
                 identities = {(r["owner"], r["pos"], r["name"]): "n"+str(r["pid"]) for r in roster["rosters"]}
+                screened = audit["passed"] + [[f["asset"], f["id"]] for f in audit["flags"]]
+                expected = [[i, identities[p["o"], p["p"], p["n"]]]
+                            for i, p in enumerate(league["players"]) if p["p"] != "PICK"]
+                if sorted(screened) != expected:
+                    raise ValueError("Incomplete roster screen before building Insight comparisons")
                 for flag in audit["flags"]:
                     p = league["players"][flag["asset"]]
-                    if (p["n"], p["p"], p["gap"], identities[p["o"], p["p"], p["n"]]) != (
+                    if (p["n"], p["p"], p.get("gap"), identities[p["o"], p["p"], p["n"]]) != (
                             flag["name"], flag["pos"], flag["gap"], flag["id"]):
                         raise ValueError("Stale market review")
                 files.append(audit_file)

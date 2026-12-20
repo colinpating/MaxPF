@@ -16,7 +16,7 @@ function element(id) {
   return elements.get(id);
 }
 const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
+  'return {LG,renderNeeds,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -108,7 +108,20 @@ for (const L of Object.values(api.LG)) {
   const id = api.tfKey(L);
   api.tfStart(L, id);
   assert(api.TF[id].length);
+  const review = require('../current/desk/flags-' + key + '.json');
+  const held = new Set(review.flags.filter(f => f.type !== 'plausible_market_disagreement')
+    .map(f => L.players[f.asset]));
+  for (const owner of L.teams.keys()) {
+    state.as[key] = owner;
+    api.renderNeeds(L);
+    for (const p of held) {
+      assert(!element('surT').innerHTML.includes('data-id="' + p.id + '"'), 'Suggested surplus ' + p.n);
+    }
+  }
+  state.as[key] = me;
   for (const offer of api.TF[id]) {
+    for (const p of [...offer.give, ...offer.get])
+      assert(!held.has(p), 'Automatic trade includes ' + p.n);
     const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
     assert(quote.t1 >= Math.round(quote.t2 * (1 - api.HAIRCUT)));
   }

@@ -168,7 +168,22 @@ def test_published_watchlist_and_swaps_are_screened():
         assert not set(map(int, cards["checks"])).intersection(cards["cleared"])
         for job in a["jobs"].values():
             assert not (job["medical"] and job["provisional"])
+        roster = json.loads((desk.parent / "roster_titles.json").read_text())
+        (league,) = [l for l in roster["leagues"] if l["key"] == lg]
+        players = league["players"]
+        screened = a["passed"] + [[r["asset"], r["id"]] for r in a["flags"]]
+        assert sorted(i for i, _ in screened) == [
+            i for i, p in enumerate(players) if p["p"] != "PICK"
+        ]
+        assert len(screened) == len({uid for _, uid in screened})
         names = {f["name"] for f in blocked}
+        assert not names.intersection(n for n, _ in cards["qbs"])
+        for group in read("needs")["needs"].values():
+            assert not names.intersection(n for n, _ in group["depth"])
+            for fit in group["incoming"] + group["outgoing"]:
+                assert fit["name"] not in names
+            for swap in group["targets"] + group["reverse"]:
+                assert not names.intersection([swap["send"], swap["receive"]])
         for pair in read("trades")["comparisons"]:
             assert not names.intersection([pair["send"], pair["receive"]])
 
@@ -277,3 +292,56 @@ def test_second_guard_review_and_joint_decision():
     joint = pd.read_csv(root / "joint.csv")
     assert len(joint) == 30 and joint.class_hi.min() >= 0
     assert (joint[joint.h == "primary"].change >= 0).all()
+
+
+def test_without_out_report_reserves_keep_incumbent_games(tmp_path, monkeypatch):
+    # No injury report. A healthy scratch and a practice player are not injured.
+    statuses = ["RES", "PUP", "RSR", "RSN", "INA", "DEV", "SUS", "ACT"]
+    pd.DataFrame(dict(week=14, gsis_id=statuses, status=statuses)).to_parquet(
+        tmp_path / "roster_weekly_2025.parquet"
+    )
+    from fit.young_qb import starter
+
+    monkeypatch.setattr(starter, "features", lambda *args, **kwargs: (None, None))
+    mock = pd.DataFrame(
+        dict(
+            player_id=statuses,
+            h=1,
+            direct2=2.0,
+            opener2=0.2,
+            starts=2,
+            recent_n=0,
+            recent=0.0,
+            startcount=2,
+        )
+    )
+    monkeypatch.setattr(starter, "predict", lambda *args, **kwargs: mock)
+    jobs = forecast(tmp_path, 2025, 14)
+    rows = mock.assign(exp=1)
+    p, g = apply(rows, np.full(len(rows), 0.8), np.full(len(rows), 0.4), jobs, [])
+    np.testing.assert_allclose(p * (1 + 16 * g), [5.92] * 4 + [2.0] * 4)
+
+
+def test_screen_beyond_watchlist_including_neutral_and_unquoted():
+    players = [
+        dict(n=str(i), p="WR", o=1, gap=100 - i, k=2000, t=[2.0]) for i in range(30)
+    ]
+    players[26]["s"] = "Out"
+    players[27].update(gap=0, s="IR")
+    players[28].update(gap=None, k=None, s="PUP")
+    league = dict(key="sf", me=0, players=players)
+    roster = dict(
+        season=2026,
+        rosters=[
+            dict(name=str(i), owner=1, pos="WR", pid=i, gsis=i) for i in range(30)
+        ],
+    )
+    active = {i: dict(games=10, meaningful=5, targets=45) for i in range(30)}
+    active[29]["meaningful"] = 1
+    inputs = (active, pd.DataFrame(index=range(30)), set(), set(), {})
+    meta = dict(market="2026-12-18", week=14)
+    result = build(league, roster, meta, inputs, {}, {})
+    assert {r["asset"] for r in result["flags"] if r["type"] != OK} == {26, 27, 28, 29}
+    assert sum(bool(r["rank"]) for r in result["flags"]) == 25
+    assert result["passed"] == [[25, "n25"]]
+    assert result == build(league, roster, meta, inputs, {}, result)

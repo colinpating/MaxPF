@@ -133,12 +133,12 @@ def classify(p, r, inputs, job, year):
         if reserve_status:
             return (
                 INFO,
-                f"On reserve after {g} games. Check the return plan before treating missed time as a lost job.",
+                f"On reserve after {g} games. Check his return plan.",
                 tags,
             )
         return (
             INFO,
-            "Reported out. Confirm the return timetable before projecting his role.",
+            "Reported out. Confirm when he can return.",
             tags,
         )
     if pos == "QB":
@@ -146,7 +146,7 @@ def classify(p, r, inputs, job, year):
             if "games drop" in tags or (job["opener"] > 0.80 and job["g1"] < 10):
                 return (
                     FLAW,
-                    f"Started {round(4*job['recent'])} of the last four. Projected games still fall from {job['g1']:.1f} to {job['g5']:.1f} by year five. Check job security.",
+                    f"Started {round(4 * job['recent'])} of the last four. Projected games still fall from {job['g1']:.1f} to {job['g5']:.1f} by year five. Check job security.",
                     tags,
                 )
         if a.get("handoff"):
@@ -160,7 +160,7 @@ def classify(p, r, inputs, job, year):
             tags.append("thin evidence")
             return (
                 INFO,
-                f"Only {a.get('meaningful',0)} starts since last season. Verify the depth chart and the team's plan.",
+                f"Starts since last season: {a.get('meaningful', 0)}. Check the depth chart.",
                 tags,
             )
         if job:
@@ -186,30 +186,30 @@ def classify(p, r, inputs, job, year):
         unit = "three carries or targets" if pos == "RB" else "three targets"
         return (
             INFO,
-            f"Only {meaningful} games with at least {unit} since last season. Check the role before projecting regular work.",
+            f"Games with {unit} or more since last season: {meaningful}. Check his role.",
             tags,
         )
     if pos == "TE":
         return (
             OK,
-            f"{a.get('targets',0)} targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps.",
+            f"{a.get('targets', 0)} targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps.",
             tags,
         )
     if pos == "WR":
         if exp is not None and exp <= 2:
             return (
                 OK,
-                f"{a.get('targets',0)} targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision.",
+                f"{a.get('targets', 0)} targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision.",
                 tags,
             )
         return (
             OK,
-            f"{a.get('targets',0)} targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test.",
+            f"{a.get('targets', 0)} targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test.",
             tags,
         )
     return (
         OK,
-        f"{a.get('touches',0)} carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries.",
+        f"{a.get('touches', 0)} carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries.",
         tags,
     )
 
@@ -230,13 +230,10 @@ def patterns(rows):
 
 def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     members = {(r["owner"], r["pos"], r["name"]): r for r in roster["rosters"]}
-    ranked = [
-        (idx, p)
-        for idx, p in enumerate(league["players"])
-        if p["p"] != "PICK" and p.get("gap") is not None and p.get("k")
-    ]
+    players = [(idx, p) for idx, p in enumerate(league["players"]) if p["p"] != "PICK"]
     watch = {x["id"] for x in prior.get("flags", []) if x["type"] != OK}
     flags = []
+    passed = []
     same_run = (
         {x["id"] for x in prior.get("flags", [])}
         if all(prior.get(k) == meta.get(k) for k in ("market", "week", "run"))
@@ -260,34 +257,48 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     for sign in (1, -1):
         rows = [
             (j, p)
-            for j, p in ranked
+            for j, p in players
             if (p["o"] == league["me"]) == (sign == 1)
-            and p["gap"] * sign > 0
+            and p.get("k")
+            and (p.get("gap") or 0) * sign > 0
             and p.get("s") in ("", None, "Questionable")
             and sum(p.get("t") or []) >= 1
         ]
         for_watch.update(
             j for j, p in sorted(rows, key=lambda x: -sign * x[1]["gap"])[:5]
         )
-    for side, sign in [("above", 1), ("below", -1)]:
-        matches = sorted(
-            ((j, p) for j, p in ranked if sign * p["gap"] > 0),
-            key=lambda x: -sign * x[1]["gap"],
-        )
+
+    # Ranking controls the pattern report only. Even a neutral or missing
+    # quote can appear in roster insights, so screen every non-pick first.
+    def gap(p):
+        return (p.get("gap") or 0) if p.get("k") else 0
+
+    groups = {"above": [], "below": [], "unranked": []}
+    for j, p in players:
+        delta = gap(p)
+        side = "above" if delta > 0 else "below" if delta < 0 else "unranked"
+        groups[side].append((j, p))
+
+    for side, matches in groups.items():
+        matches.sort(key=lambda row: -abs(gap(row[1])))
         for rank, (idx, p) in enumerate(matches, 1):
             r = members[p["o"], p["p"], p["n"]]
             uid = "n" + str(r["pid"])
             job = jobs.get(r.get("gsis"))
+            kind, reason, tags = classify(p, r, inputs, job, roster["season"])
+            top = side != "unranked" and rank <= 25
             if (
-                rank > 25
+                kind == OK
+                and not top
                 and not job
                 and uid not in watch
                 and uid not in same_run
                 and idx not in for_watch
                 and uid not in approvals
             ):
+                # Compact positive decisions outside the weekly write-up.
+                passed.append([idx, uid])
                 continue
-            kind, reason, tags = classify(p, r, inputs, job, roster["season"])
             if idx in for_watch and rank > 25:
                 tags.append("watchlist candidate")
             flags.append(
@@ -297,14 +308,14 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
                     name=p["n"],
                     pos=p["p"],
                     side=side,
-                    rank=rank if rank <= 25 else None,
-                    gap=p["gap"],
+                    rank=rank if top else None,
+                    gap=p.get("gap"),
                     type=kind,
                     reason=reason,
                     tags=tags,
                 )
             )
-    if len({x["id"] for x in flags}) != len(flags):
+    if len({x["id"] for x in flags} | {uid for _, uid in passed}) != len(players):
         raise ValueError("Duplicate player")
     recurring = patterns(flags)
     # Concentration is evidence to investigate. It cannot establish an individual miss.
@@ -318,7 +329,12 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     if approvals:
         raise ValueError("Review does not match a current player")
     result = dict(
-        schema=1, league=league["key"], **meta, flags=flags, patterns=recurring
+        schema=1,
+        league=league["key"],
+        **meta,
+        flags=flags,
+        passed=sorted(passed),
+        patterns=recurring,
     )
     # A temporary absence from the priced roster cannot clear an earlier warning.
     pending = sorted(watch.difference(row["id"] for row in flags))
@@ -366,7 +382,7 @@ def run(directory, latest, previous):
             )
     notes = [
         "# Weekly model review",
-        f"Week {week} · KTC {meta['market']}. Above means KTC exceeds its usual quote at this model price. Each side uses 25 rostered players, excluding picks. Watch rows cover other priced young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Shared tags invite investigation. Only material player-level risks withhold suggestions. See [research and thresholds](../REVIEW.md).",
+        f"Week {week} · KTC {meta['market']}. Above means KTC exceeds its usual quote at this model price. Each side uses 25 rostered players, excluding picks. Every player is screened. Watch rows include all additional holds, young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Shared tags invite investigation. Only material player-level risks withhold suggestions. See [research and thresholds](../REVIEW.md).",
         "",
     ]
     for l in doc["leagues"]:
@@ -391,7 +407,7 @@ def run(directory, latest, previous):
         notes.extend(["## " + lg, ""])
         counts = Counter(r["type"] for r in report["flags"])
         notes.append(
-            f"{counts[OK]} eligible, {counts[INFO]} missing material evidence, {counts[FLAW]} suspected errors. A cleared review does not guarantee an offer.\n"
+            f"{counts[OK] + len(report['passed'])} eligible, {counts[INFO]} missing material evidence, {counts[FLAW]} suspected errors. A cleared review does not guarantee an offer.\n"
         )
         last = {(g["side"], g["tag"]) for g in old.get("patterns", [])}
         for g in report["patterns"]:
@@ -405,8 +421,9 @@ def run(directory, latest, previous):
             ]
         )
         for r in report["flags"]:
+            quote = f"{r['gap']:+}" if r["gap"] is not None else "—"
             notes.append(
-                f"| {r['side']} {r['rank'] or 'watch'} | {r['name']} | {r['gap']:+} | {r['type'].replace('_', ' ')} | {', '.join(r['tags'])} | {r['reason']} |"
+                f"| {r['side']} {r['rank'] or 'watch'} | {r['name']} | {quote} | {r['type'].replace('_', ' ')} | {', '.join(r['tags'])} | {r['reason']} |"
             )
         notes.append("")
     (directory / "FLAGS.md").write_text("\n".join(notes))

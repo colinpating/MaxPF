@@ -1189,6 +1189,7 @@ snapshot that supplied the rosters. Run from the repository root.
 ```sh
 hub=../vibe-projects-hub
 node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/latest.json" fit/ktc/current/desk
+python3 fit/ktc/page/build.py fit/ktc/current/roster_titles.json fit/ktc/current/index.html
 node fit/ktc/page/test_window.cjs
 python3 -I tools/copy_redux.py "$hub"
 (cd "$hub" && python3 tools/check_desk.py)

@@ -302,10 +302,11 @@ def report():
             )
             clear = [x for x in group if x["asset"] not in blocked]
             rank = [x for x in clear if x["rank"]]
+            passed = len(audit["passed"])
             show(
                 league + " eligible price gaps",
                 len(rank) < 10,
-                f"{len(rank)}/50 leaders and {len(clear)}/{len(group)} audited names eligible. A cluster alone must not suppress a signal.",
+                f"{len(rank)}/50 leaders and {len(clear)+passed}/{len(group)+passed} audited names eligible. A cluster alone must not suppress a signal.",
             )
             suspect = [p["name"] for p in group if p["type"] == "suspected_model_flaw"]
             show(
