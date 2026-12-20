@@ -8,6 +8,45 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.publish import KTC_REDUX, with_ktc
+from maxpf.tank import spot_values, POINT
+
+
+def reprice(tank, key, path):
+    """Reprice the same simulated slots, including traded rights. A new curve
+    invalidates the paired errors, which require the original joint draws."""
+    if tank.get("basis") != "five-season-all-prizes":
+        return  # legacy snapshots are never presented as payout comparisons
+    values = spot_values(path, {"superflex": key == "sf"}, tank["season"])
+    if values is None:
+        raise ValueError("Missing current draft curve")
+    curve = values.round(8).tolist()
+    if curve == tank["curve"]:
+        return
+
+    def value(row):
+        total = 0
+        for identity, counts in row["slots"].items():
+            first = (int(identity.split("-")[0]) - 1) * len(counts)
+            total += sum(n * curve[first+i] for i,n in enumerate(counts)) / sum(counts)
+        return total
+
+    base = tank["base"]
+    before = value(base)
+    base["pick_value"] = round(before, 2)
+    rows = tank["rows"] + tank["ladder"]
+    if tank.get("skip_waivers"):
+        rows.append(tank["skip_waivers"])
+    for row in rows:
+        after = value(row)
+        cost = (base["prizes"] - row["prizes"]) / POINT
+        if "pick_value" in row:
+            row["pick_value"] = round(after, 2)
+        row.update(gain=round(after-before, 2), gain_cash=round((after-before) * POINT, 4),
+                   net=round(after-before-cost, 2))
+        row.pop("net_se", None)
+        row.pop("gain_se", None)
+    tank["curve"] = curve
+    tank["repriced"] = True
 
 
 def refresh(snapshot, path=KTC_REDUX):
@@ -45,6 +84,8 @@ def refresh(snapshot, path=KTC_REDUX):
                     raise ValueError("Check player identity and ownership before refreshing")
                 for field in ('t5', 'later', 'k'):
                     row.pop(field, None)
+            if 'basis' in tank:
+                reprice(tank, g['key'], Path(path).with_name('pick_values.json'))
             with_ktc(tank, g['name'], g['me'], path)
             if tank.get('ktc_asof') != source['built']:
                 raise ValueError("Redux join failed")

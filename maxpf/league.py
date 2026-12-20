@@ -204,11 +204,14 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     if public_owner is None:
         names = team_names(rosters, client.users(league_id))
     else:
-        # Public Desk uses the same stable roster order as picks and history.
-        names = ['cpdodger' if public_owner == r.get('owner_id') or public_owner in (r.get('co_owners') or [])
-                 else f'Team {i + 1}' for i, r in enumerate(rosters)]
-        if names.count('cpdodger') != 1:
-            raise ValueError('Cannot identify the Desk roster')
+        from .desk_names import LEAGUES, labels
+        if league_id in LEAGUES:
+            names = labels(league_id, rosters, client.users(league_id), public_owner)
+        else:
+            names = ['cpdodger' if public_owner == r.get('owner_id') or public_owner in (r.get('co_owners') or [])
+                     else f'Team {i + 1}' for i, r in enumerate(rosters)]
+            if names.count('cpdodger') != 1:
+                raise ValueError('Cannot identify the Desk roster')
     rid_index = {r['roster_id']: i for i, r in enumerate(rosters)}
     db = client.players()
 

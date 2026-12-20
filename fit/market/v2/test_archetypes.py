@@ -5,10 +5,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import archetypes as arch
-from export_leads import build
+from lead_dollars import marked
 
 
 def test_weights_one_band_and_equal_calendar():
@@ -119,16 +120,22 @@ def test_gates_and_zero_cost_export():
         modified = rec.copy()
         modified[field] = value
         assert arch.classify(modified)[0] != "Medium"
-    for key in ["sf", "1qb"]:
-        payload = build(key)
-        assert payload["tradingCost"] == 0
-        leads = {row["id"]: row for row in payload["leads"]}
-        assert len(leads) == len(payload["leads"])
-        assert all(r["grade"] in ("Low", "Provisional") for r in leads.values())
-        assert leads["prior-H3-market"]["value"] == (
-            "−25 pp" if key == "sf" else "−37 pp"
-        )
-        if key == "1qb":
-            assert leads["prior-H1-winning"]["value"] == "+$22"
-            assert leads["A-market"]["grade"] == "Provisional"
-            assert leads["A-market"]["value"] == "+25 pp"
+
+
+def test_convert_before_averaging_and_preserve_missing_quotes():
+    # Equal and opposite percentages still lose $5 on average at these prices.
+    d = pd.DataFrame(
+        {
+            "cost": [100.0, 200.0, 50.0],
+            "q": [0.1, 0.2, 0.05],
+            "mark": [0.11, 0.18, np.nan],
+        }
+    )
+    np.testing.assert_allclose(marked(d), [10.0, -20.0, np.nan])
+    assert marked(d).mean() == pytest.approx(-5.0)
+    # Proportional moves in opening dollar rates apply equally to the whole board.
+    np.testing.assert_allclose(
+        marked(d.assign(cost=d.cost * 1.5)), [15.0, -30.0, np.nan]
+    )
+    with pytest.raises(AssertionError):
+        marked(d.assign(cost=[100.0, 250.0, 50.0]))

@@ -26,21 +26,20 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+import os
+sys.path.insert(0, os.path.dirname(__file__))
 import recal
 
-import os
 # KTC's lists as of the latest refresh (refresh.sh writes current/ktc.csv; ktc_2026-11-30.csv was the first)
-KTC_FILE = os.environ.get('KTC_FILE') or '/home/claude/maxpf/fit/ktc/current/ktc.csv'
+KTC_FILE = os.environ.get('KTC_FILE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'current', 'ktc.csv')
 LIST_LEN = 500          # players and picks in KTC's list (the rank term moves a top TE by a few points at most)
 MIN_GAMES = 4
 FRAC = 0.25             # share of the veterans in each local fit
 
-norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(s).lower())).strip()
-# the same player under different names: KTC, nflverse (the projections) and Sleeper (the rosters)
-ALIAS = {'chigoziem okonkwo': 'chig okonkwo', 'kenneth gainwell': 'kenny gainwell', 'joshua palmer': 'josh palmer',
-         'gabriel davis': 'gabe davis', 'matt hibner': 'matthew hibner', 'zonovan knight': 'bam knight'}
-canon = lambda s: ALIAS.get(norm(s), norm(s))
+if __package__:
+    from .market_names import ALIAS, canon, norm
+else:
+    from market_names import ALIAS, canon, norm
 
 
 def tep_value(K, tier=1):

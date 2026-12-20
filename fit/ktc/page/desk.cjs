@@ -2,10 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
+const { HAIRCUT, teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
 
-// Desk policy only. Keep the market concession out of PAR and the KTC calculator.
-const HAIRCUT = 0.03;
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
 const ids = { sf: '1312929287795400704', '1qb': '1312235232723730432' };
 const sum = (a, h) => a.slice(0, h).reduce((s, n) => s + n, 0);
@@ -15,7 +13,7 @@ function build(L, season, meta) {
     years = L.years.slice(0, HORIZON);
   assert.equal(years.length, HORIZON);
   assert.equal(years[0], season.season + 1);
-  assert.equal(L.teams[me], 'cpdodger');
+  assert(L.teams[me] === 'cpdodger' || L.teams[me].endsWith(' (cpdodger)'));
   assert.deepEqual(L.teams, season.teams);
   assert.equal(L.teams.length, 12);
   assert.equal(L.me, season.me);
@@ -54,7 +52,7 @@ function build(L, season, meta) {
   for (const a of pool.filter((p) => p.o === me)) {
     for (const b of pool.filter((p) => p.o !== me)) {
       const { t1: get, t2: give } = ktcCalc([b.k], [a.k], top);
-      if (!ktcNear(get, give)) continue;
+      if (!ktcNear(get, give) || get < Math.round(give * (1 - HAIRCUT))) continue;
       deals.push({ a, b, give, get, mine: change(me, a, b), other: change(b.o, b, a) });
     }
   }
@@ -69,6 +67,7 @@ function build(L, season, meta) {
       get,
       floor: Math.round(give * (1 - HAIRCUT)),
       status: [a.s, b.s],
+      first: [round(d.mine[0]), round(d.other[0])],
       raw: [a.k, b.k],
       gaps: [a.gap, b.gap],
       mine: round(sum(d.mine, h)),
@@ -144,7 +143,8 @@ function build(L, season, meta) {
     .map((p) => [p.n, p.gap]);
   const tiers = L.ktc_picks.map(({ n, k, gap, t5 }) => ({ n, k, gap, t5 }));
   // Keep NFL IDs inside the engine. Never attach manager or roster data to draft prices.
-  const { flags, blends, levels } = display[L.key];
+  const { flags, blends, levels, hiddenRB } = display[L.key];
+  assert(Array.isArray(hiddenRB));
   const rbFlags = {};
   for (const r of season.rosters) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
@@ -152,7 +152,7 @@ function build(L, season, meta) {
   const header = { ...meta, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
     insights: { ...header, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
-    needs: { ...header, needs, levels, blends },
+    needs: { ...header, needs, levels, blends, hiddenRB },
     trades: { ...header, comparisons },
   };
 }

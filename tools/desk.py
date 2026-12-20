@@ -1,10 +1,12 @@
 """Small, public Dynasty Desk season reports. Called by the existing hub job."""
 import json
 import re
-from tempfile import TemporaryDirectory
+import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-LEAGUES = {"1312929287795400704": "sf", "1312235232723730432": "1qb"}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from maxpf.desk_names import LEAGUES, validate, rename_history
 
 
 def validate_config(config):
@@ -18,21 +20,18 @@ def public_run(data, history, directory):
     if data.get("username") != "cpdodger" or not history.keys() <= LEAGUES.keys():
         raise ValueError("Unapproved report")
     # Check retained data too. The action stages the directory on partial failures.
-    allowed = {"cpdodger", *(f"Team {i}" for i in range(1, 13))}
-    for entries in history.values():
-        for entry in entries:
+    for league in data["leagues"]:
+        allowed = set(league.get("teams", []))
+        for entry in history.get(league["id"], []):
             if any(set(entry.get(k, {})) - allowed for k in ("now", "next")):
                 raise ValueError("Unknown manager in public history")
-    for league in data["leagues"]:
         # A failed endpoint can include tokens, usernames and URLs in its exception.
         for block in (league, league.get("now", {}), league.get("next", {})):
             for name, value in block.items():
                 if value and (name == "error" or name.endswith("_error")):
                     block[name] = "Refresh failed"
         if league.get("teams"):
-            labels = ["cpdodger" if i == league.get("me") else f"Team {i+1}" for i in range(12)]
-            if labels != league["teams"]:
-                raise ValueError("Unexpected public team label")
+            validate(league["teams"], league.get("me"))
     with TemporaryDirectory(dir=Path(directory).parent) as scratch:
         export(data, scratch)
         for name, obj in (("latest", data), ("history", history)):
@@ -55,8 +54,8 @@ def export(data, directory):
                       failed=bool(lg.get("error")))
         if not report["failed"]:
             me = lg["me"]
-            if (me is None or lg["teams"][me] != "cpdodger" or len(lg["teams"]) != 12
-                    or ("superflex" in lg["slots"]) != (key == "sf")):
+            validate(lg["teams"], me)
+            if ("superflex" in lg["slots"]) != (key == "sf"):
                 raise ValueError("Unexpected team or format")
             report.update(season=lg["season"], week=lg["last_scored"], sims=lg["sims"],
                           deadline=lg.get("trade_deadline"), owner=me,

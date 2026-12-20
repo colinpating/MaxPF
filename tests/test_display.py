@@ -4,7 +4,7 @@ import json
 import pandas as pd
 import pytest
 
-from fit.ktc.display import caution, rookie_games, LV, RULE
+from fit.ktc.display import caution, rookie_games, LV, RULE, above_market
 
 
 def test_study_scope_and_cutoffs():
@@ -52,10 +52,24 @@ def test_public_reports_follow_fits():
         (league,) = [l for l in rosters["leagues"] if l["key"] == lg]
         for p in league["players"]:
             if p.get("src") == "blend":
-                assert report["blends"][f"{p['cls']}-{p['pick']}"] == p["t5"]
+                assert report["blends"][f"{p['cls']}-{p['pick']}"] == round(sum(p["t"]), 2)
         for player in active.itertuples():
             year = prior.loc[player.player_id, "draft_class"]
             value = sum(
-                getattr(player, f"t{y}") / (1 + league["disc"]) ** i for i, y in enumerate(league["years"])
+                round(getattr(player, f"t{y}") / (1 + league["disc"]) ** i, 2) for i, y in enumerate(league["years"])
             )
-            assert report["blends"][f"{int(year)}-{int(player.pick)}"] == round(value, 1)
+            assert report["blends"][f"{int(year)}-{int(player.pick)}"] == round(value, 2)
+
+
+def test_already_above_market():
+    assert above_market(5000, -1000)
+    assert not above_market(5000, -999)
+    assert not above_market(5000, 1000)
+    assert not above_market(5000, None)
+    assert not above_market(None, None)
+    folder = Path(__file__).resolve().parents[1] / "fit/ktc/current"
+    for league in json.loads((folder / "roster_titles.json").read_text())["leagues"]:
+        report = json.loads((folder / f"desk/needs-{league['key']}.json").read_text())
+        for p in league["players"]:
+            if p["p"] == "RB" and above_market(p.get("k"), p.get("gap")):
+                assert report["rbFlags"].get(p["n"]) != "low"

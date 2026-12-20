@@ -26,6 +26,12 @@ def caution(entry, season, rnd, games, points, level):
     return None
 
 
+# A display guard, not a price correction. gap = KTC - the usual quote
+# for veterans with this projected value. Compare to the market denominator.
+def above_market(ktc, gap):
+    return ktc is not None and ktc > 0 and gap is not None and -gap * 5 >= ktc
+
+
 def rookie_games(weekly, cutoff):
     rows = weekly.loc[
         (weekly.position == "RB") & (weekly.season_type == "REG") & weekly.week.between(1, min(14, cutoff))
@@ -72,12 +78,24 @@ def generate(directory):
             key = f"{int(prior.draft_class)}-{int(prior.pick)}"
             if key in blends or prior.pick != player.pick:
                 raise ValueError("Check draft identity for the current price")
-            blends[key] = round(float(player.title5), 1)
+            blends[key] = round(sum(round(float(getattr(player, f"t{y}")), 2)
+                                    for y in range(NOW + 1, NOW + 6)), 2)
         (league,) = [x for x in snapshot["leagues"] if x["key"] == lg]
         for p in league["players"]:
-            if p.get("src") == "blend" and blends[f"{p['cls']}-{p['pick']}"] != p["t5"]:
+            if p.get("src") == "blend" and blends[f"{p['cls']}-{p['pick']}"] != round(sum(p["t"]), 2):
                 raise ValueError("Current quote differs from Redux")
-        result[lg] = {"levels": levels, "blends": blends, "flags": flags}
+        # Use the same rounded KTC gaps as Redux. Keep the small-sample
+        # warning about later picks independent of the early-back screen.
+        hidden = []
+        for p in league["players"]:
+            if p["p"] != "RB" or p.get("src") != "blend" or not above_market(p.get("k"), p.get("gap")):
+                continue
+            ids = recent.index[(recent.draft_class == p["cls"]) & (recent.pick == p["pick"])]
+            pid, = ids
+            if flags.get(pid) == "low":
+                del flags[pid]
+                hidden.append(f"{p['cls']}-{p['pick']}")
+        result[lg] = {"levels": levels, "blends": blends, "flags": flags, "hiddenRB": sorted(hidden)}
     (directory / "display.json").write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n")
 
 

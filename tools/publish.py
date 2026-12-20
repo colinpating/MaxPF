@@ -170,14 +170,23 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
     out['check'] = {'weeks': int(ck.attrs.get('weeks', 0)), 'max_gap': round(float(ck['Gap'].abs().max()), 2) if len(ck) else None,
                     'rows': [{'team': a, 'sleeper': float(b), 'rebuilt': float(cc), 'gap': float(g)}
                              for a, b, cc, g in zip(ck['Team'], ck['Sleeper Max PF'], ck['Rebuilt'], ck['Gap'])]}
+    return project_next(L, res, out, me, sims, seed, require_payout=public)
+
+
+def project_next(L, res, out, me, sims, seed, require_payout=False):
+    """Run the draft, season and paired sale scenarios from one frozen input."""
     try:
         path = os.path.join(ROOT, 'data', f'rookies_{L.season + 1}.csv')
         board = pd.read_csv(path) if os.path.exists(path) else None
         op = os.path.join(ROOT, 'data', f'prospect_model_{L.season + 1}.csv')
         own = pd.read_csv(op) if os.path.exists(op) else None           # your picks go down your own board
-        if (own is not None and 'price_unit' in own and own.price_unit.eq('payout37').all()
-                and bool(L.format.get('superflex')) == bool(L.format.get('tep'))):
+        if ns.payout_board(own, L.format):
+            if require_payout and (not ns.is_consensus(board)
+                                   or not np.isfinite(ns.own_titles(board, own, L.format)).any()):
+                raise ValueError("No consensus players with matching payout values")
             out['board_unit'] = 'payout37'
+        elif require_payout:
+            raise ValueError("Desk requires the payout board for this format")
         # who is likely there at each of your picks in the coming draft (maxpf/board.py)
         try:
             out['now']['board'] = at_my_picks(L, res.slot, board, own, me, seed=seed)
@@ -338,6 +347,10 @@ def main():
             d['error'] = None
             h = hist.setdefault(lid, [])
             snap = snapshot(at, d)
+            if cfg.get("dynasty_desk"):
+                from copy import deepcopy
+                h = deepcopy(h)
+                desk.rename_history(h, prev_by_id.get(lid, {}).get("teams", []), d["teams"])
             if h and h[-1]['week'] == snap['week'] and h[-1]['at'][:10] == at[:10]:
                 h[-1] = snap                                   # same week, same day: replace
             else:

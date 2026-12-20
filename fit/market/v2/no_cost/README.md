@@ -62,6 +62,8 @@ Values compare 3% with 0%. Dollar rows measure winnings. Market rows are percent
 
 ## Reproduce
 
-Use the same caches and one-thread environment as the two parent studies. From `fit/market/v2` run `nice -n 10 python regrade.py` then `nice -n 10 python export_leads.py "$HUB_WORKTREE"`. Original 3% tables stay in the parent directory. The [matched estimates](results.csv), [archetypes](archetype_effects.csv) and [model errors](archetype_accuracy.csv) here use zero costs. Both annual dollar surfaces were refit with dated prices and identical folds. Market effects rise by exactly three points, including the exit bounds.
+Use the same caches and one-thread environment as the two parent studies. From `fit/market/v2` run `nice -n 10 python regrade.py`, `nice -n 10 python lead_dollars.py` at revision `51e48e2`. Original 3% tables stay in the parent directory. The [matched estimates](results.csv), [archetypes](archetype_effects.csv) and [model errors](archetype_accuracy.csv) here use zero costs. Both annual dollar surfaces were refit with dated prices and identical folds. Market effects rise by exactly three points, including the exit bounds.
 
 The verifier checks sample counts, fee differences, market bootstrap shifts, block p-values and Holm families. In the original matching study four 2025 fee summaries included an unscored pair. The estimates themselves excluded the missing payout. The audit reconstructs fees on the scored pairs, leaving the historical files intact. This reporting discrepancy affects no grades. No extra hypothesis or reversed direction was tested.
+
+See [the combined cards and dollar conversion](CLEAR.md) for the old presentation. [Lifetime Insights](../LIFETIME-RESULTS.md) now owns the export.

@@ -1,5 +1,25 @@
 # MaxPF handoff
 
+## December 20 release corrections
+
+The public publisher checks for a matching payout board before simulating the manager’s rookie picks. The paired hub run keeps the December 18 inputs and seed, recomputed December 20. Leave the December 17 forecast lock and January scoring alone. The removal ladder reports partial effects. It cannot price a return from a trade partner. See the [refresh contract](README.md) before comparing runs.
+
+[Redux](fit/ktc/README.md) now includes 2032 in a 2028 pick price. The current five lineup columns still cover 2027–31. The two calculators use the same adjusted market minimum. Weekly copying refreshes the saved pick distributions at the current curve, checks both rosters and supplies unrounded blend totals for dollar display. Keep the current trade and prospect job commands. Publish with prospect #22 and hub #27 between weekly runs.
+
+## December 19 lineup ranks and forecast warnings
+
+Use [windowValue](fit/ktc/page/lineup.cjs) for the window. It fills empty slots at zero above replacement and keeps a pick out until its draft season. The original calculator already counted projected rookies and priced picks. Zero fill makes the baseline explicit. The [window test](fit/ktc/page/test_window.cjs) compares each team and year against the calculator, also testing empty rosters, negative values and future picks.
+
+[Display generation](fit/ktc/display.py) hides an early RB warning when the KTC equivalent of model value is at least 120% of the KTC quote. This is a presentation threshold. Prices, lineup trade math and the small-sample late RB warning stay unchanged. Keep the hidden draft keys in the needs exports so the prospect UI applies the same rule. The usual weekly commands still generate and copy these files. Pair the synced system styles and exports with the prospect source, then the hub, between refreshes.
+
+## December 19 roster and Insights follow-up
+
+The approved public labels come from [the two-league projection](maxpf/desk_names.py). The regular publish step rekeys earlier odds by roster order. [The migration](tools/relabel_desk.py) only refreshes a matching frozen pair. It takes private Sleeper responses outside the repository. No new scheduled command is needed. The release uses the December 18 simulation and prices, including the same picks. Do not replace the reviewed trade study with raw transactions.
+
+[Lifetime study](fit/market/v2/LIFETIME-RESULTS.md) results remain provisional. The current comparisons use KTC ranks and projected career dollars. They are a screen for possible swaps, with separate lineup checks for the counterparty. Ship this source and the paired hub between refreshes. Update the trade task's old manager-name restriction for these two leagues only.
+
+[December 19 · Lifetime Insights](fit/market/v2/LIFETIME-RESULTS.md). This supersedes the one-year lead display from 51e48e2. Review MaxPF before the hub. Check the research exports offline with `python fit/market/v2/export_leads.py --check`. The January 31 recheck must replace the old market exit when adding another paid season. Keep January scoring separate and run it first.
+
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Pair this branch with the private prospect history and then the hub on `codex/positional-insights`. The hub checks both aggregate files against MaxPF and embeds the updated theme event. Use its reviewed D3 view under Insights. The weekly jobs, Dec 17 lock and January scoring stay unchanged. Show Colin before publishing.
 
 ## December 19 integration
@@ -20,7 +40,7 @@ Local `codex/desk-metrics` exports [display metadata](fit/ktc/README.md#dynasty-
 
 [December 19 · actual trades](fit/market/v2/TRADES-RESULTS.md). Registration 71adbc1, private price build 51b51d2. Keep raw exchange ledgers external. Apply the same rules to 2026 after settlement. The old August disagreement test has only one mature exchange in each format.
 
-[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. Eight SF and nine 1QB leads, no Medium card. Recheck January and August 2027.
+[December 19 · no trading costs](fit/market/v2/no_cost/README.md). Zero-cost regrade after original results. Use regrade.py and export_leads.py in fit/market/v2. The parent tables retain the original 3% analysis. The original eight SF and nine 1QB entries are archived. None reached Medium. Recheck January and August 2027.
 
 [December 19 · pooled archetypes](fit/market/v2/ARCHETYPE_RESULTS.md). Frozen rules at 577476c. Recheck annual winnings Jan 31 and resale Aug 31, 2027. Regenerate the separate hub research files with fit/market/v2/export_leads.py only after review.
 

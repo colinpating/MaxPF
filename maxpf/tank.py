@@ -8,14 +8,11 @@ in as usual), on the same random draws as the roster as it stands, so the two ru
 - MaxPF, and the points the lineups he'd really start score (points for): a player who rarely starts can still post
   the bench weeks MaxPF counts, so selling him lowers MaxPF while the real lineup barely changes;
 - the slots of the draft and with them what the picks the manager owns in it are worth, in the value points KTC Redux
-  gives each spot (fit/ktc/current/pick_values.json: a pick's seasons inside 2027-31, each after 2027 counting 8% less,
-  as on that page), whichever team they came from;
-- his team's chance of winning the title that season, from the same simulated seasons.
+  gives each spot, discounted from the start of the 2027 season for five years of each pick;
+- the team's expected prize money including the top three finishes and regular-season high scores.
 
-Net = pick value gained - title odds lost that season. One percentage point of first prize equals $37.
-Only pick gains include ancillary prizes. The lost side remains a title-only cost. It prices only the season he'd miss: selling him for a return
-worth his later seasons (KTC Redux's trade box checks that) keeps the rest even. It assumes whatever comes back doesn't
-score that season, as with picks and prospects.
+The difference is a partial comparison. Report separately the future value given up.
+A sale here means removal with no incoming production or effect on a rival.
 
 The ladder then sells players together, the ones whose sale costs the fewest real points per point of MaxPF first,
 simulating each step again: as a team falls out of contention its title odds can't fall much further while its slot
@@ -37,16 +34,18 @@ PICK_VALUES = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir
 
 
 def spot_values(path, fmt, season):
-    """Value points of each spot (round-major, 1.01 first) in `season`'s rookie draft as KTC Redux values them: the spot's
-    seasons inside 2027-31, each counting 8% less a year after 2027. None if the file or that draft isn't there."""
+    """Five years after entry, discounted once back to the common first year."""
     if not path or not os.path.exists(path):
         return None
-    D = json.load(open(path)).get('sf' if fmt.get('superflex') else '1qb') or {}
+    with open(path) as source:
+        D = json.load(source).get('sf' if fmt.get('superflex') else '1qb') or {}
     spots = D.get(f'spots_{season}')
     if not spots:
         return None
+    if any(len(r) < 5 for r in spots):
+        raise ValueError("Expected five seasons for every draft slot")
     lag = season - FIRST_YEAR
-    return np.array([sum(r[h] * (1 + DISCOUNT) ** -(h + lag) for h in range(len(r)) if 0 <= h + lag < 5) for r in spots])
+    return np.array([sum(r[h] * (1 + DISCOUNT) ** -(h + lag) for h in range(5)) for r in spots])
 
 
 def _valued_rounds(L, vals):
@@ -74,14 +73,39 @@ def gone(p):
     return Player(**{**p.__dict__, 'level': 0.0, 'p_lost': 1.0, 'draws': None if p.draws is None else np.zeros_like(p.draws)})
 
 
+PRIZES = (0, 3700, 1250, 500)
+HIGH = 40
+POINT = PRIZES[1] / 100
+
+
 def _measure(L, r, me, season, vals):
-    return {'pv': owned_value(L, r.slot, me, season, vals), 'title': 100.0 * (r.place[:, me] == 1),
+    # Save only marginal slot counts for owned picks. This is sufficient to
+    # reprice expectations on Wednesday without exposing any individual draws.
+    counts = {}
+    T = len(L.teams)
+    for rd in range(1, _valued_rounds(L, vals) + 1):
+        for o in range(T):
+            if L.picks.get((season, rd, o), o) == me:
+                slot = r.slot[:, o]
+                if getattr(L, 'draft_type', 'linear') == 'snake' and rd % 2 == 0:
+                    slot = T + 1 - slot
+                counts[f'{rd}-{o}'] = np.bincount(slot - 1, minlength=T).tolist()
+    awards = {f'place{i}': cash * (r.place[:, me] == i) for i, cash in enumerate(PRIZES) if i}
+    awards['weekly'] = HIGH * r.high_wins[:, me]
+
+    return {'slots': counts, 'prizes': sum(awards.values()), 'awards': awards,
+            'pv': owned_value(L, r.slot, me, season, vals), 'title': 100.0 * (r.place[:, me] == 1),
             'maxpf': r.maxpf[:, me].astype(float), 'pf': r.pf[:, me].astype(float), 'slot': r.slot[:, me].astype(float),
             'playoffs': r.playoffs[:, me].astype(float)}
 
 
+def _money(m):
+    return {'slots': m['slots'], 'prizes': round(float(m['prizes'].mean()), 4),
+            'awards': {k: round(float(a.mean()), 4) for k, a in m['awards'].items()}}
+
+
 def _state(m):
-    return {'exp_pick': round(float(m['slot'].mean()), 2), 'p1': round(float((m['slot'] == 1).mean()), 3),
+    return {**_money(m), 'exp_pick': round(float(m['slot'].mean()), 2), 'p1': round(float((m['slot'] == 1).mean()), 3),
             'top3': round(float((m['slot'] <= 3).mean()), 3), 'playoffs': round(float(m['playoffs'].mean()), 3),
             'title': round(float(m['title'].mean()), 2), 'maxpf': round(float(m['maxpf'].mean()), 1),
             'pf': round(float(m['pf'].mean()), 1), 'pick_value': round(float(m['pv'].mean()), 2)}
@@ -89,21 +113,23 @@ def _state(m):
 
 def _diff(m, m0):
     """Changes from the roster as it stands, each a paired mean over the simulated seasons with its standard error:
-    maxpf and pf lost (points), slot (+ = later), gain (pick value), lost (title odds), net = gain - lost."""
+    maxpf and pf lost (points), slot (+ = later), gain (pick value), lost (title odds), net = gain less all foregone prizes in $37 units."""
     n = len(m0['pv'])
     se = lambda x: round(float(x.std() / np.sqrt(n)), 2)
     d = {'maxpf': m0['maxpf'] - m['maxpf'], 'pf': m0['pf'] - m['pf'], 'gain': m['pv'] - m0['pv'], 'lost': m0['title'] - m['title']}
-    net = d['gain'] - d['lost']
+    cost = (m0['prizes'] - m['prizes']) / POINT
+    net = d['gain'] - cost
     return {'maxpf': round(float(d['maxpf'].mean()), 1), 'pf': round(float(d['pf'].mean()), 1), 'pf_se': se(d['pf']),
             'slot': round(float((m['slot'] - m0['slot']).mean()), 2), 'playoffs': round(float((m['playoffs'] - m0['playoffs']).mean()), 3),
+            'gain_cash': round(float(d['gain'].mean()) * POINT, 4),
             'gain': round(float(d['gain'].mean()), 2), 'gain_se': se(d['gain']), 'lost': round(float(d['lost'].mean()), 2),
-            'lost_se': se(d['lost']), 'net': round(float(net.mean()), 2), 'net_se': se(net)}
+            'lost_se': se(d['lost']), **_money(m), 'cost': round(float(cost.mean()), 2), 'net': round(float(net.mean()), 2), 'net_se': se(net)}
 
 
 def sell_list(L, players, me, run, season, pick_values=PICK_VALUES, ladder=24, waiver_ids=()):
     """The sell list and the ladder for team `me`. run(players) -> sim.Result for the season (the same seed every call);
     season: the draft whose picks it moves. waiver_ids: the team's waiver-floor players (next season), tried as one more
-    lever: not making those pickups. Title odds and pick value in percentage points of a title."""
+    lever: not making those pickups. Title odds in percentage points, pick value in $37 units."""
     if me is None:
         return {}
     vals = spot_values(pick_values, L.format, season)
@@ -132,12 +158,13 @@ def sell_list(L, players, me, run, season, pick_values=PICK_VALUES, ladder=24, w
         m = _measure(L, run(q), me, season, vals)
         d = _diff(m, m0)
         steps.append({'add': z['player'], 'pos': z['pos'], **_state(m), 'maxpf_cut': d['maxpf'], 'pf_cut': d['pf'],
-                      **{k: d[k] for k in ('gain', 'gain_se', 'lost', 'lost_se', 'net', 'net_se')}})
+                      **{k: d[k] for k in ('gain', 'gain_cash', 'gain_se', 'lost', 'lost_se', 'cost', 'net', 'net_se')}})
     T = len(L.teams)
     rounds = _valued_rounds(L, vals)
     owned = [{'round': rd, 'from': L.teams[o].name, 'own': o == me} for rd in range(1, rounds + 1) for o in range(T)
              if L.picks.get((season, rd, o), o) == me]
     away = [{'round': rd, 'owner': L.teams[L.picks.get((season, rd, me), me)].name} for rd in range(1, rounds + 1)
             if L.picks.get((season, rd, me), me) != me]
-    return {'season': season, 'valued': vals is not None, 'base': _state(m0), 'rows': rows, 'ladder': steps,
+    return {'season': season, 'valued': vals is not None, 'basis': 'five-season-all-prizes',
+            'curve': vals.round(8).tolist() if vals is not None else [], 'base': _state(m0), 'rows': rows, 'ladder': steps,
             'skip_waivers': skip, 'owned': owned, 'own_elsewhere': away}

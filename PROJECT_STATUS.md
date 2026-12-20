@@ -1,5 +1,13 @@
 # MaxPF project status
 
+**December 20 release review** on `codex/clear-insights`, pending publication. [MaxPF](maxpf/tank.py) now prices each owned draft right for five seasons from entry and counts all finishing prizes and regular-season weekly highs. The December 18 replay used the payout board. The corrected 2027 playoff and title odds are 43.7% and 3.9% SF, 52.6% and 6.0% 1QB. No player repricing. Land #41 and prospect #22 before hub #27.
+
+**December 19 local preview** on `codex/clear-insights`. [Redux and Desk](fit/ktc/page/lineup.cjs) share a five-season lineup rank with owned picks and replacement fill. All 120 scores match the December 18 basis. [RB warnings](fit/ktc/display.py) now account for an existing model premium. Coordinate the system font copies with the prospect dashboard and hub before the next refresh.
+
+**December 19 follow-up on codex/clear-insights**. The local preview pairs the unchanged [lifetime leads](fit/market/v2/LIFETIME-RESULTS.md) with [current roster comparisons](tools/desk_values.py). The two approved Sleeper leagues now use team and owner display names. Trade research stays anonymous. Prices and simulation results match the previous preview. Land this source before the hub.
+
+**December 19 · [Lifetime Insights](fit/market/v2/LIFETIME-RESULTS.md)** ready locally on `codex/clear-insights` for Colin’s review before the paired hub release. Three SF and four 1QB cards. All provisional. The comparison uses discounted replay payouts through 2025 plus August 2026 market value. No pricing or scoring changes.
+
 [December 19 · position history](fit/market/v2/POSITION-REVIEW.md). Reviewed month by month. The sharp WR move was in late 2025. One dated method now extends to the close. Aggregate files and a matching Desk view are staged locally. No pricing change.
 
 **December 19 release candidate** on local `codex/publish-dec19`. The [football checks](tests/sanity/SANITY.md), [trade study](fit/market/v2/TRADES-RESULTS.md), RB holdout notes and [Desk exports](fit/ktc/README.md#dynasty-desk-reports) are integrated. All 34 checks reproduced. No price changes. The 14 items marked Look are review questions. Ship both sources and the paired hub between refreshes. Nothing has been published from this branch.

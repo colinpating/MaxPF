@@ -90,6 +90,14 @@ def own_titles(board, own, fmt):
     return board.player.map(v).astype(float).values
 
 
+def payout_board(own, fmt):
+    """Only the two published scoring columns carry career payout prices."""
+    return (own is not None and len(own) > 0 and 'price_unit' in own
+            and own.price_unit.eq('payout37').all()
+            and bool(fmt.get('superflex')) == bool(fmt.get('tep'))
+            and np.isfinite(board_titles(own, fmt)).any())
+
+
 def board_titles(board, fmt):
     """Discounted board price, including the career adjustment on new exports. With price_unit=payout37, the two league fields are in units of $3,700.
     Other TE settings and legacy exports use title probabilities. Missing prices remain NaN."""
@@ -232,7 +240,8 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
         picks_note = (f'{rounds} rookie rounds, in the order of consensus dynasty rookie rankings and mocks ({K} prospects).'
                       if is_consensus(board) else f'{rounds} rookie rounds from the prospect model board ({K} prospects).')
         if draft.titles is not None:
-            picks_note = picks_note[:-1] + f'; {L.teams[me].name} takes the highest remaining five-year title value for this league. Other teams follow shuffled consensus.'
+            basis = "career-adjusted payout" if payout_board(own, L.format) else "five-year title"
+            picks_note = picks_note[:-1] + f'; {L.teams[me].name} takes the highest remaining {basis} value for this league. Other teams follow shuffled consensus.'
         L._rookie_board = b                                           # for rookie_adds
     # waiver floor: the best twelve unrostered players a position, on the same next-season levels as the rostered ones
     waiver = dict(L.waiver_next)
@@ -289,7 +298,7 @@ def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
     cat = lambda f: np.concatenate([getattr(r, f) for r in parts], 0)
     wk = np.average(np.stack([r.week_maxpf for r in parts]), axis=0, weights=np.diff(edges))
     return Result(teams=parts[0].teams, n_sims=n_sims, slot=cat('slot'), maxpf=cat('maxpf'), pf=cat('pf'), wins=cat('wins'),
-                  playoffs=cat('playoffs'), place=cat('place'), week_maxpf=wk)
+                  playoffs=cat('playoffs'), place=cat('place'), week_maxpf=wk, high_wins=cat('high_wins'))
 
 
 def summary_next(L, res_next, res_now, res_norook=None):

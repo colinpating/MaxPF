@@ -1,6 +1,7 @@
 // node fit/ktc/page/test_window.cjs [path to a built Redux page]
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { windowValue, teamValue } = require('./lineup.cjs');
 const html = fs.readFileSync(process.argv[2] || __dirname + '/../current/index.html', 'utf8');
 const data = html.split('id="data">')[1].split('</script>')[0];
 const script = html.split('<script>')[1].split('</script>')[0];
@@ -14,8 +15,8 @@ function element(id) {
   });
   return elements.get(id);
 }
-const api = new Function('document',script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element});
+const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
+  'return {LG,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -27,6 +28,15 @@ for (const L of Object.values(api.LG)) {
   const X=api.sides(L), A=api.windowTrade(L,me,X);
   const check = (a,b)=>assert(Math.abs(a-b)<1e-8);
   for (const [h] of L.years.entries()) {
+    assert.equal(windowValue(L, [], h), 0);
+    const future = {p:'PICK', season:L.years[1], t:L.years.map(()=>2)};
+    assert.equal(windowValue(L, [future], h), h === 0 ? 0 : 2);
+    assert.equal(windowValue(L, [{p:'TE', t:L.years.map(()=>-1)}], h), 0);
+    for (const i of L.teams.keys()) {
+      const roster = L.players.filter(p => p.o === i);
+      check(B.v[i][h], windowValue(L, roster, h));
+      check(B.v[i][h], teamValue(L, roster, h));
+    }
     for (const table of [A,B]) {
       check(table.index.reduce((n,v)=>n+v[h],0),100*L.teams.length);
       check(table.rank[me][h],1+table.v.filter(row=>row[h]>table.v[me][h]+1e-9).length);
@@ -91,5 +101,16 @@ for (const L of Object.values(api.LG)) {
   }
   api.renderWindow({...L,maxpf_next:null});
   assert.match(element('oddsNote').textContent,/unavailable/);
-  console.log(key,'passed');
+  // Run every offer through the same adjusted price check, even offers
+  // hidden by the display limit or the second lineup filter.
+  state.lg = key;
+  element('tfShape').querySelectorAll = () => [];
+  const id = api.tfKey(L);
+  api.tfStart(L, id);
+  assert(api.TF[id].length);
+  for (const offer of api.TF[id]) {
+    const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
+    assert(quote.t1 >= Math.round(quote.t2 * (1 - api.HAIRCUT)));
+  }
+  console.log(key, api.TF[id].length, 'offers passed');
 }

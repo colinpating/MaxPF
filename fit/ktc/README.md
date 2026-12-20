@@ -725,20 +725,21 @@ projection):
 
 ## Draft picks
 
-A pick is worth the title odds its player adds over his first seasons inside 2027-31 (five for a 2027 pick, four for a
-2028 pick). Its spot follows the MaxPF page's odds of each team's draft slot (now.probs for 2027, next.probs for 2028;
-both leagues draft the same order every round).
+Each pick now counts five annual inputs from draft day. Discount each season once to 2027 at 8%.
+A 2028 pick has a leading zero in the raw series. Its discounted 2032 value is stored separately
+as `extra` alongside the 2027–31 lineup columns. The price already includes that amount in `t5`.
+Use either the total or the annual sum plus the extra amount. The shorter tier sensitivity
+`through2031` is excluded from the year preference. A 10% advantage over the market exchange
+rate is still required to prefer one year.
 
-- 2027 picks (Colin: use the prospect model): the prospect model's title odds for the 2027 class over five NFL seasons,
-  each after the first counting 8% less (since Dec 8; three seasons before, with seasons 4 and 5 from past rookies),
-  the same numbers as its dashboard and the MaxPF page's rookie table (data/prospect_model_2027.csv: its projection
-  carried to title odds by its own curve fitted to the same replays), in the consensus rookie order
-  (data/rookies_2027.csv, the order the MaxPF 2027 projection uses), averaged over 4,000 simulated drafts in which a
-  player's spot strays from his average rank by 0.5 + 0.2 x that rank. Each of the five seasons takes its share from
-  past rookies at the same position (first four rounds of the rebuilt drafts below). Players the model has no
-  projection for take the past average at their position and projected NFL slot. On past classes the model was about
-  right on average, with its top projections high for WRs and TEs and low for QBs (above, Dec 8; on three seasons,
-  2013-23, it had been about 10% low on its 20 highest projections at QB, RB and WR).
+A pick follows the original team’s slot probabilities from MaxPF. When repairing the odds on
+an otherwise identical roster release, run `python3 -I ../reprice_picks.py /path/to/latest.json`
+from `current/` before rebuilding display metadata, the page and the Desk reports. This uses
+the saved slot curves. Use the regular refresh for a new week or a different roster.
+
+- 2027 picks use career-adjusted prospect payout points and consensus as described above.
+  The simulated NFL draft can move each player from today's projection. Modeled players use
+  their own five annual forecasts. Missing estimates use historical results by position and slot.
 - 2028 picks (no class to project yet): past rookie drafts rebuilt from the NFL classes of 2013-2021. Each class's QBs,
   RBs, WRs and TEs, at the position they were drafted at (nflverse draft_picks; the players file lists today's, so
   Cordarrelle Patterson shows as an RB there), go in the order real rookie drafts give their position and NFL draft
@@ -1198,9 +1199,9 @@ It also writes `ktc-redux/lineup.js` from the shared calculation source and
 `ktc-redux/values-{sf,1qb}.json` from the embedded price inputs, needs and
 up to four prior local KTC quotes. Commit `current/` at source and stage all
 of `ktc-redux/` with `maxpf/data/latest.json` in the hub. No schedule change.
-Public rosters use cpdodger and Team N in sorted roster order. The paired
-hub includes the one-time conversion of history and the previous snapshot.
-Update all three sources together before the next refresh.
+Only Super Dynasty and Die Nasty publish Sleeper team names with owner display names. Use the display name alone when the team has no custom name. MaxPF joins on owner ID in memory and preserves sorted roster order for odds, earlier snapshots and draft rights. Keep raw profiles out of Git. The one-time label migration in tools/relabel_desk.py is separate from normal refreshes.
+
+The values export includes cpdodger’s roster matches for each historical lead. Rank WRs by the full league-specific KTC board. Include players through the 180th price, ties included. Flag others as outside the comparison. For the April comparison include only the upcoming firsts owned now. Use only other rosters’ players in the comparison group within a 1.05 price ratio. The current gap subtracts their mean discounted career price from the asset’s discounted career price in dollars. No haircut or historical premium enters this calculation. The WR versus RB screen compares each asset with the opposite position. These projections do not reproduce realized historical outcomes.
 
 The objective is risk-neutral discounted lifetime winnings. The only Desk
 window setting is `HORIZON` in `page/desk.cjs`, currently five years. The

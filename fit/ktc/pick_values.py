@@ -1,7 +1,7 @@
-"""Draft picks in value points over 2027-31, for the trade-check page (roster_titles.py adds them to each league).
+"""Draft picks in value points for the trade-check page (roster_titles.py).
 
-A pick is worth the value points its player adds over his first seasons inside 2027-31: five for a 2027 pick, four for a
-2028 pick.
+Count five seasons per pick. Annual rows start in 2027, with a leading zero
+for 2028 picks. The lineup stops in 2031. The trade price includes 2032.
 
 Every season is in the value points the replays measured, like the players on the page: points above the league's
 measured levels at the straight-line rate, scaled by position to what the replays measured for drafted rookies'
@@ -46,14 +46,16 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf'); sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / 'fit/ktc'), str(ROOT / 'fit'), str(ROOT)]
 from history import weekly
 import curve
 import one_method
 import recal
 from prospect_years import annual_prices
 
-DATA = '/home/claude/maxpf/data'
+DATA = str(ROOT / 'data')
 LEAGUES = {'sf': dict(LV=one_method.LV["100"], K=0.07638186891264558, TE_BONUS=0.50, rank='sf'),
            '1qb': dict(LV=one_method.LV["50"], K=0.0865153275713025, TE_BONUS=0.0, rank='1qb')}
 CLASSES = list(range(2013, 2022))
@@ -257,8 +259,8 @@ def pick_rows(L, V27, V28):
         pr = probs[s][o] / probs[s][o].sum()
         spot = TEAMS * (r - 1) + np.arange(TEAMS)           # 0-based overall spot for each slot this round
         lag = s - yrs[0]                                   # a 2028 pick's player starts a season into 2027-31
-        t = [0.0] * H
-        for h in range(H - lag):
+        t = [0.0] * (H + lag)
+        for h in range(H):
             t[h + lag] = float(pr @ V[s][spot, h])
         cum = np.cumsum(pr)
         lo, hi = int(np.searchsorted(cum, 0.1)) + 1, int(np.searchsorted(cum, 0.9)) + 1

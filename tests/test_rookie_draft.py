@@ -29,6 +29,17 @@ def boards():
 
 
 class TestRookieDraft(TestCase):
+    def test_public_board_requires_a_known_payout_column(self):
+        _, legacy = boards()
+        own = legacy.assign(price_unit='payout37')
+        self.assertFalse(ns.payout_board(legacy, {}))
+        self.assertFalse(ns.payout_board(own, {'superflex': True}))
+        self.assertTrue(ns.payout_board(own, {}))
+        fmt = {'superflex': True, 'tep': True}
+        self.assertTrue(ns.payout_board(own, fmt))
+        self.assertFalse(ns.payout_board(own.drop(columns='title_tep_sf'), fmt))
+        self.assertFalse(ns.payout_board(own.iloc[:0], fmt))
+
     def test_report_and_projected_roster_agree_by_format_on_a_traded_pick(self):
         L = league()
         L.picks[2027, 1, 0] = 2

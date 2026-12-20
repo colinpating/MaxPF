@@ -22,4 +22,4 @@ Take market prices at market. Grade insights with zero trading costs. A rise on 
 
 ## What reaches the site
 
-Show Colin the result and the surprising examples before publishing. The site is public. Keep private inputs, manager details and credentials out of public files. Rebuild at the source, update the matching hub copies and check the displayed values, dates and phone view together. Keep locked forecasts intact for the scheduled comparison.
+Show Colin the result and the surprising examples before publishing. The site is public. Colin approved Sleeper team and owner display names for Super Dynasty and Die Nasty only. Keep all other manager details, private inputs and credentials out of public files. Trade research stays anonymous. Rebuild at the source, update the matching hub copies and check the displayed values, dates and phone view together. Keep locked forecasts intact for the scheduled comparison.

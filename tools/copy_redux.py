@@ -42,7 +42,7 @@ def copy(hub):
                 raise ValueError("Refresh Redux against the current MaxPF run first")
             if report.get("rbFlags") != flags:
                 raise ValueError("Rebuild all reports with the same RB cohorts")
-            if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends")):
+            if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends", "hiddenRB")):
                 raise ValueError("Rebuild the prospect display metadata")
             if tab == "needs":
                 league, = [x for x in embedded["leagues"] if x["key"] == key]

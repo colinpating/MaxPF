@@ -38,7 +38,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boosted
 import nflweek
 import recal
@@ -72,10 +72,17 @@ def pick_rows(L, key):
     for p in PICKS.get(key, {}).get('picks', []):
         r = p['round']
         t = [round(v * x, 2) for v, x in zip(p['t'], w)]          # the same discount as the players'
+        # The lineup stops at 2031. The price includes five seasons of
+        # production from entry, discounted to the same date as every player.
+        if len(p['t']) != 5 + p['season'] - 2027:
+            raise ValueError("Regenerate pick values with five seasons from entry")
+        extra = round(p['t'][5] / (1 + recal.DISCOUNT) ** 5, 2) if len(p['t']) > 5 else 0
         tier = tier_of(p['exp'])
-        row = {'n': f"{p['season']} {tier} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t), 1),
+        row = {'n': f"{p['season']} {tier} {ORD[r]} ({L['teams'][p['frm']]})", 'p': 'PICK', 'o': p['owner'], 't': t, 't5': round(sum(t) + extra, 1),
                'season': p['season'], 'rd': r, 'frm': p['frm'],
                     'x': f"{r}.{round(p['exp']):02d}", 'lo': f"{r}.{p['lo']:02d}", 'hi': f"{r}.{p['hi']:02d}"}
+        if p['season'] > 2027:
+            row['extra'] = extra
         kp = KTC_PICKS[key].get((p['season'], tier, r))            # KTC's value for the tier, in the league's format
         if kp is not None:
             row['k'] = kp
@@ -123,6 +130,37 @@ for _lg in ('sf', '1qb'):
     _kp = load_ktc(_lg, 0)
     _kp = _kp[_kp.pos == 'PICK']
     KTC_PICKS[_lg] = {(int(a), b, int(c)): int(v) for a, b, c, v in zip(_kp.season, _kp.tier, _kp['round'], _kp.ktc)}
+
+
+def priced_picks(L, key, gap):
+    prow = pick_rows(L, key)
+    # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's value
+    # points, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no value points yet
+    kpicks = []
+    if PICKS.get(key):
+        w = recal.weights(range(2027, 2032))
+        for (season, tier, rnd), kp in sorted(KTC_PICKS[key].items()):
+            spots = PICKS[key].get(f'spots_{season}')
+            if not spots:
+                continue
+            lag = season - 2027
+            first = 12 * (rnd - 1) + {'Early': 0, 'Mid': 4, 'Late': 8}[tier]
+            vals = [sum(spots[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)]
+            t5 = round(float(np.mean(vals)), 1)
+            kp_row = {'n': f'{season} {tier} {ORD[rnd]}', 'k': kp, 't5': t5, 'gap': gap(kp, t5)}
+            now = PICKS[key].get(f'spots_{season}_now')       # 2027: in today's consensus order, before the NFL draft
+            if now:
+                kp_row['t5_now'] = round(float(np.mean([sum(now[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)])), 1)
+            if lag:                                           # a later pick's own five seasons, past 2031 too, for the 2027-or-2028 card
+                wa = recal.weights(range(2027, 2032 + lag))
+                kp_row['through2031'] = t5
+                kp_row['t5'] = round(float(np.mean([sum(spots[i][h] * wa[h + lag] for h in range(5)) for i in range(first, first + 4)])), 1)
+            kp_row['gap'] = gap(kp, kp_row['t5'])
+            kpicks.append(kp_row)
+    for z in prow:
+        if 'k' in z:
+            z['gap'] = gap(z['k'], z['t5'])
+    return prow, kpicks
 
 
 def main():
@@ -182,31 +220,7 @@ def main():
                 if row.get('t5') is not None:
                     row['gap'] = gap(k, row['t5'])
             rows.append(row)
-        prow = pick_rows(L, key)
-        # KTC's pick values sit at the average of their tier here: the mean over its four spots of each spot's value
-        # points, discounted the same way (a 2028 pick's player starts in 2028); 2029 picks have no value points yet
-        kpicks = []
-        if PICKS.get(key):
-            w = recal.weights(range(2027, 2032))
-            for (season, tier, rnd), kp in sorted(KTC_PICKS[key].items()):
-                spots = PICKS[key].get(f'spots_{season}')
-                if not spots:
-                    continue
-                lag = season - 2027
-                first = 12 * (rnd - 1) + {'Early': 0, 'Mid': 4, 'Late': 8}[tier]
-                vals = [sum(spots[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)]
-                t5 = round(float(np.mean(vals)), 1)
-                kp_row = {'n': f'{season} {tier} {ORD[rnd]}', 'k': kp, 't5': t5, 'gap': gap(kp, t5)}
-                now = PICKS[key].get(f'spots_{season}_now')       # 2027: in today's consensus order, before the NFL draft
-                if now:
-                    kp_row['t5_now'] = round(float(np.mean([sum(now[i][h] * w[h + lag] for h in range(5 - lag)) for i in range(first, first + 4)])), 1)
-                if lag:                                           # a later pick's own five seasons, past 2031 too, for the 2027-or-2028 card
-                    wa = recal.weights(range(2027, 2032 + lag))
-                    kp_row['t5_all'] = round(float(np.mean([sum(spots[i][h] * wa[h + lag] for h in range(5)) for i in range(first, first + 4)])), 1)
-                kpicks.append(kp_row)
-        for z in prow:
-            if 'k' in z:
-                z['gap'] = gap(z['k'], z['t5'])
+        prow, kpicks = priced_picks(L, key, gap)
         rows += prow
         rows.sort(key=lambda z: -(z.get('t5') or -1))
         trades = league_trades(L, rows)
