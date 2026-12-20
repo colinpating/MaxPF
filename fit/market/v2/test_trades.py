@@ -145,7 +145,7 @@ def test_clusters_are_global_and_seasons_rebalanced(modules):
 
 def test_public_release():
     for label in ("sf", "1qb"):
-        text = (HERE / f"trades-{label}.json").read_text()
+        text = (HERE / "first_season" / f"trades-{label}.json").read_text()
         assert not re.search(
             r"\d{13}|00-\d{7}|owner_id|user_id|league_id|transaction_id|@", text
         )

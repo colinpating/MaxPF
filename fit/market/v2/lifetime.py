@@ -139,12 +139,13 @@ def value(index, begin, year, cash, terminal, budget):
     return x
 
 
-def book(lg):
+def book(lg, model_dollars=None):
     from archetype_panel import nfl_outcomes
 
     raw, dates, ids, aug, may, model, budget = opening(lg)
     picks = actual(lg, ids)
-    terminal = aug[2026].q
+    # value() multiplies normalized marks by the fixed opening budget.
+    terminal = aug[2026].q if model_dollars is None else model_dollars / budget
     cash = {y: nfl_outcomes(lg, y) for y in sorted(raw.year.unique())}
     for y, m in dates:
         if m == 11:
@@ -363,7 +364,7 @@ def player_boot(d, mass):
     return np.array(result)
 
 
-def report():
+def report(directory=HERE):
     out = []
     years = []
     for lg in ["sf", "1qb"]:
@@ -382,9 +383,9 @@ def report():
     df["gradeReason"] = "overlap"
     df.loc[df["sparse"].gt(0.01), "gradeReason"] = "overlap+sparse"
     df["awayFromZero"] = (df.lo * df.hi > 0) & (df.plo * df.phi > 0) & (df.holm <= 0.05)
-    df.to_csv(HERE / "lifetime_results.csv", index=False, float_format="%.7g")
+    df.to_csv(directory / "lifetime_results.csv", index=False, float_format="%.7g")
     pd.concat(years).drop(columns=["root"]).to_csv(
-        HERE / "lifetime_seasons.csv", index=False, float_format="%.7g"
+        directory / "lifetime_seasons.csv", index=False, float_format="%.7g"
     )
     print(
         df[

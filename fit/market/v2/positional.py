@@ -1,12 +1,14 @@
 """Aggregate the dated price books. Publish no player, draft-row or identifier data."""
 
+import io
 import json
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from pos_boards import LIVE, NOW, PICKS, ROLES, SIZE, T, live, shares
+from pos_boards import NOW, PICKS, ROLES, SIZE, SUFFIX, T, shares
 from pos_context import nfl
 
 HERE = Path(__file__).parent
@@ -15,11 +17,23 @@ V = [f"v{i}" for i in range(5)]
 TODAY = NOW.strftime("%Y-%m")
 
 
+# This control is dated. The live pick ladder has since been refreshed.
+PUBLICATION = "0069d612a0213f502aac25d9f88edf447f6f891b"
+
+
+def published_file(name):
+    return subprocess.check_output(
+        ["git", "show", f"{PUBLICATION}:fit/ktc/current/{name}"], cwd=HERE
+    )
+
+
 @lru_cache(None)
 def closing(lg):
-    a = live(lg).set_index("player_id")[[f"t{i}" for i in range(2027, 2032)]]
+    a = pd.read_csv(
+        io.BytesIO(published_file(f"dynasty_title{SUFFIX[lg]}.csv"))
+    ).set_index("player_id")[[f"t{i}" for i in range(2027, 2032)]]
     a.columns = V
-    picks = json.loads((LIVE / "pick_values.json").read_text())[lg]["spots_2027"]
+    picks = json.loads(published_file("pick_values.json"))[lg]["spots_2027"]
     return pd.concat([a, pd.DataFrame(picks[:48], columns=V, index=PICKS)])
 
 
@@ -68,23 +82,60 @@ def outcomes(rule):
     return cash, order
 
 
-def paid(d, row, rule, h):
-    start = row["first"]
-    if start + h - 1 > 2025:
-        return None
+@lru_cache(None)
+def class_2026(rule, lg):
+    # The historical rookie order stops in 2025. As for 2019-20, use the
+    # archived August order for this class. DP supplies rank, never dollars.
+    from panels import last_board
+    from releases import ARCH
+
+    z = read(rule, "week-17")
+    entrants = z[z.t.eq(2025) & z.entrant.eq(True)].player_id
+    board = last_board(ARCH, pd.read_csv(ARCH / "ids.csv", low_memory=False), lg)
+    ranked = board[board.ok & board.id.isin(entrants)]
+    ids = ranked.sort_values(["price", "id"], ascending=[False, True]).id.head(48)
+    assert len(ids) == 48 and ids.is_unique
+    return ids.to_numpy()
+
+
+def settlement(d, row, rule, lg):
+    """Follow each opening asset. Keep the slot's proceeds in PICK forever."""
+    from lifetime import CLOSE, discount
+
+    if row["month"] > CLOSE.strftime("%Y-%m"):
+        return None  # no backward valuation from a future opening
+    when = min(pd.Period(row["month"]).end_time.normalize(), CLOSE)
+    start, draft = row["first"], row["draft"]
+    assert start <= 2026 and draft in (start, start + 1)
     cash, orders = outcomes(rule)
-    y = row["draft"]
-    assert y >= start
     ids = d.index.to_series()
-    if y <= start + h - 1:
-        o = orders[orders.season == y].set_index("slot").id.reindex(range(1, 49))
-        assert o.notna().all() and not o.isin(ids).any()
-        ids.loc[PICKS] = o.to_numpy()
-    a = np.zeros(len(d))
-    for j in range(h):
-        keys = pd.MultiIndex.from_arrays([ids, np.full(len(ids), start + j)])
-        a += cash.reindex(keys, fill_value=0).to_numpy() * WEIGHT[j]
-    return a
+    if draft <= 2026:
+        if draft == 2026:
+            selected = class_2026(rule, lg)
+        else:
+            order = orders[orders.season == draft].set_index("slot").id
+            selected = order.reindex(range(1, 49)).to_numpy()
+        assert not pd.isna(selected).any() and not ids.isin(selected).any()
+        ids.loc[PICKS] = selected
+    earned = np.zeros(len(d))
+    picks = d.pos.eq("PICK").to_numpy()
+    for year in range(start, 2026):
+        keys = pd.MultiIndex.from_arrays([ids, np.full(len(ids), year)])
+        payments = cash.reindex(keys, fill_value=0).to_numpy(copy=True)
+        if year < draft:
+            payments[picks] = 0
+        earned += payments * discount(when, f"{year}-12-31")
+    # Same position-study refit as the Model curve, including the hybrid once.
+    # The August board is the post-draft, closed 2025 vintage.
+    aug = vintage(rule, lg, 2025, 17).reindex(ids).fillna(0)
+    left = 37 * (aug.to_numpy() @ WEIGHT) * discount(when, CLOSE)
+    if draft == 2027:
+        left[picks] /= 1.08  # still generic slots, one year until entry
+    amounts = (
+        d.assign(earned=earned, left=left).groupby("pos")[["earned", "left"]].sum()
+    )
+    assert amounts.sum().sum() > 0 and np.isfinite(amounts.to_numpy()).all()
+    return amounts.round(2).T.to_dict("list")
 
 
 def implied(d, annual):
@@ -104,24 +155,9 @@ def summarize(d, row, lg):
         "then": implied(d, z) if known else None,
         "coverage": cov,
     }
-    for h in [1, 3, 5]:
-        out = paid(d, row, ref, h)
-        if out is not None:
-            result[f"paid{h}"] = shares(d.assign(cash=out), "cash")
-            result[f"cash{h}"] = round(out.sum(), 1)
-            # Comparable opening price stream. A delayed right earns zero before entry.
-            v = a[:, :h].sum(1)
-            if row["draft"] > row["first"]:
-                pick = d.pos.eq("PICK").to_numpy()
-                v[pick] -= a[pick, h - 1]
-            result[f"slice{h}"] = shares(d.assign(v=v), "v")
-            if lg == "sf" and row["first"] == 2025 and h == 1:
-                result["historicalPaid1"] = shares(
-                    d.assign(cash=paid(d, row, 150, 1)), "cash"
-                )
-            if lg == "sf":
-                pay = paid(d, row, 125, h)
-                result[f"premiumPaid{h}"] = shares(d.assign(cash=pay), "cash")
+    result["lifetime"] = settlement(d, row, ref, lg)
+    if lg == "sf":
+        result["premiumLifetime"] = settlement(d, row, 125, lg)
     return result
 
 
@@ -226,6 +262,12 @@ def make(lg):
         "week": 14,
         "players": SIZE[lg],
         "slots": 48,
+        "settlement": {
+            "close": "2026-08-28",
+            "through": 2025,
+            "discount": 0.08,
+            "columns": ["replayedDollars", "modelDollars"],
+        },
         "description": "Historical reconstruction. Standard KTC, with missing names and rights estimated using prior DP percentiles. Complete seasons only for realized dollars, through 2025. No validated trading signal.",
         "units": "Shares in percent. Ratios to WR12. Per-team dollar gap is model minus a proportional allocation at quoted prices. Composition bands vary the player mix only.",
         "rules": {

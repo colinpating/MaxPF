@@ -22,8 +22,9 @@ def build(lg):
     if lg not in ("sf", "1qb"):
         raise ValueError(lg)
     sf = lg == "sf"
-    rows = study("lifetime_results.csv", lg)
-    checks = study("lifetime_checks.csv", lg)
+    market = study("lifetime_results.csv", lg)
+    rows = study("model_close/lifetime_results.csv", lg)
+    checks = study("model_close/lifetime_checks.csv", lg)
     pos = json.loads((HERE / f"positional-{lg}.json").read_text())
     assert pos["asOf"] == "2026-12-18"
     gap = pos["today"][f"ktc-{pos['players']}"]["live"]
@@ -69,6 +70,7 @@ def build(lg):
                 "season": [float(r["lo"]), float(r["hi"])],
                 "player": [float(r["plo"]), float(r["phi"])],
                 "cashRange": [float(r["realLo"]), float(r["realHi"])],
+                "marketNet": float(market[code]["net"]),
                 "trim": float(checks[code]["trim3"]),
                 "start": int(r["start"]),
                 "end": int(r["end"]),
@@ -82,7 +84,7 @@ def build(lg):
 
     def trades(code, description):
         d = deals[code]
-        return f"{d['n']} actual trades · {dollars(d['margin'])} for {description} in the first full season only."
+        return f"{d['n']} actual trades · {dollars(d['margin'])} for {description} including our estimate of remaining value."
 
     def position(k):
         label = {
@@ -98,7 +100,7 @@ def build(lg):
         -1,
         "Receivers ranked 13th or lower trailed similarly priced players in estimated lifetime winnings.",
         "We ranked receivers by August price. Paying for a breakout before the targets arrive can leave you short on points.",
-        "Offer a depth receiver for a starter you can use.",
+        "Ask a WR-needy team about a starter. Check both lineups.",
         "Keep the receiver if you see a clear path to leading his team in targets.",
         "The gap could disappear with different players."
         if sf
@@ -113,13 +115,13 @@ def build(lg):
             "D",
             -1,
             "Superflex quarterbacks aged 30 and up trailed similarly priced players in estimated lifetime winnings.",
-            "A scarce starter can lose his job sooner than his price suggests. Russell Wilson and Derek Carr weighed on this group. Matthew Stafford beat his alternatives.",
+            "A scarce starter can lose his job sooner than his price suggests. A team down to one starter may still pay for immediate starts.",
             "Pay for a second starter if you need one, but check his job security.",
             "Avoid paying for several seasons when only one looks secure.",
-            "The older group trailed in all five years. The sample is small.",
+            "The older group trailed in all five entry years. The sample is small.",
             [
                 trades("qb", "the side getting a QB of any age"),
-                "That short-term benefit can coexist with the longer-term shortfall for older starters.",
+                "Those deals included packages and all ages. Protect your second starting QB.",
             ],
         )
         add(
@@ -129,7 +131,7 @@ def build(lg):
             "Here a tight end earns a full point per catch while other receivers earn half. The market board uses standard scoring.",
             "Look for a tight end who already earns steady targets.",
             "Check the route to a starting job before paying for the scoring bonus.",
-            "A few stars, including McBride and Kittle, drove much of the gain.",
+            "McBride and Kittle helped drive the gain. The standard market board may underprice this scoring format.",
             [position("TE"), trades("te", "the tight end side in premium leagues")],
         )
     else:
@@ -140,7 +142,7 @@ def build(lg):
             "The pick became the rookie ranked at that slot in June. Most of the advantage was still in the rookie’s August 2026 price.",
             "Ask for an established starter before giving up a first.",
             "Keep the pick if you can wait for the rookie to develop.",
-            "The August price accounts for about two thirds of the gain. Prizes alone could be a tie.",
+            "Our August estimate accounts for about two thirds of the gain. Prizes alone could be a tie.",
             [
                 f"Following actual rookie selections in the {int(rows['G']['draftYears'])} available draft years instead gave {dollars(float(rows['G']['draft']))} per pick.",
                 position("PICK"),
@@ -152,7 +154,7 @@ def build(lg):
             1,
             "In 1QB, quarterbacks beat similarly priced players at other positions on estimated lifetime winnings.",
             "A difference at one starting spot can last for years. Allen, Jackson and Mahomes accounted for much of the gain.",
-            "Buy only if the quarterback improves your starting lineup.",
+            "Pay up only for an upgrade to your starter.",
             "Look for a secure job and rushing upside. A backup may add little.",
             "Removing three standout quarterbacks cut the advantage by more than half.",
             [
@@ -164,37 +166,74 @@ def build(lg):
             "swap",
             1,
             "At similar August prices, running backs beat receivers on estimated lifetime winnings.",
-            "The extra winnings outweighed the backs’ lower remaining value. Some starters kept their workloads for years.",
-            "Offer a receiver for a back who controls carries near the goal line.",
+            "Backs earned more through 2025 and our model also gave them more value left. Workloads can change quickly.",
+            "Check a goal-line back if you can spare a starting receiver.",
             "Be wary of a short window. A committee can erase the advantage.",
-            "Changing the player mix could erase the gain. Only nine actual deals fit.",
+            "Just nine actual trades matched. A straight swap may be hard to find.",
             [position("RB"), trades("rb", "the running back over the receiver")],
         )
     return {
-        "schema": 1,
+        "schema": 2,
+        "residual": "model",
         "league": lg,
         "tradingCost": 0,
-        "asof": "Dec 19, 2026",
+        "asof": "Dec 20, 2026",
         "basis": "lifetime",
         "exit": "2026-08-28",
         "discount": 0.08,
         "leads": cards,
         "close": [
-            {"label": label, "net": float(rows[code]["net"]), "reason": reason}
+            {
+                "label": label,
+                "net": float(rows[code]["net"]),
+                "marketNet": float(market[code]["net"]),
+                "reason": reason,
+            }
             for code, label, reason in [
-                ("H1", "Model vs market", "Player range spans $0."),
-                ("B", "RBs aged 25–26", "Resale erased prize gains."),
-                ("A", "WRs 21–23, rounds 1–2", "Prizes lagged."),
-                ("F", "November firsts", "Mostly remaining quote. Four classes, no timing rule."),
+                (
+                    "H1",
+                    "Model vs market",
+                    "Player range spans $0."
+                    if sf
+                    else "Our own closing price favors our picks. Reused years.",
+                ),
+                (
+                    "B",
+                    "RBs aged 25–26",
+                    "Player range spans $0. Market close flips the sign.",
+                ),
+                ("A", "WRs 21–23, rounds 1–2", "Prizes lagged. Player range spans $0."),
+                (
+                    "F",
+                    "November firsts",
+                    "Only four classes. Most of the gain is estimated.",
+                ),
             ]
         ],
-        "positions": {"date": pos["asOf"], "gaps": gap["perTeam"], "published": pos["published"]["live"]["perTeam"]},
+        "positions": {
+            "date": pos["asOf"],
+            "gaps": gap["perTeam"],
+            "published": pos["published"]["live"]["perTeam"],
+        },
         "deals": [
-            {"type": k, **{field: info[field] for field in ("margin", "n", "season95", "rawMargin")},
-             **({"ready": info["entered"]["margin"]} if k == "picks" else {})}
+            {
+                "type": k,
+                **{
+                    field: info[field]
+                    for field in (
+                        "margin",
+                        "n",
+                        "season95",
+                        "rawMargin",
+                        "cash",
+                        "market",
+                    )
+                },
+            }
             # Common manager decisions, selected independently of observed returns.
             for k in ("consolidation", "contender", "picks")
-            for info in [deals[k]] if info["n"] and not info["small"]
+            for info in [deals[k]]
+            if info["n"] and not info["small"]
         ],
     }
 

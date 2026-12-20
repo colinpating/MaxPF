@@ -404,7 +404,7 @@ def run():
         assert not any(
             str(x) in text for c in ("root", "id", "league") for x in raw[c].unique()
         )
-        (HERE / f"trades-{lg}.json").write_text(text)
+        (HERE / "first_season" / f"trades-{lg}.json").write_text(text)
 
 
 if __name__ == "__main__":

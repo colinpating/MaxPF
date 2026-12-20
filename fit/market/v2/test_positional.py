@@ -53,20 +53,51 @@ def test_first_season_discount_and_seal(mod, monkeypatch):
     np.testing.assert_allclose(a[0], 37 * 1.08 ** -np.arange(5))
     np.testing.assert_allclose(a[1], 37 * 1.08 ** -np.arange(1, 6))
     assert cov == 100
-    assert p.paid(d, r, 50, 5) is None
+
+
+def test_full_replay_and_terminal_once(mod, monkeypatch):
+    b, p = mod
+    from lifetime import discount, CLOSE
+
+    ids = ["x", *b.PICKS]
+    d = pd.DataFrame({"pos": ["WR"] + ["PICK"] * 48, "price": 1}, index=ids)
+    rookies = [f"r{i}" for i in range(48)]
+    aug = pd.DataFrame(0.0, index=[*ids, *rookies], columns=p.V)
+    aug.v0 = 1
+    aug.loc["x", "v1"] = 1.08
+    monkeypatch.setattr(p, "vintage", lambda *args: aug)
     cash = pd.Series(
-        [-10, 108], index=pd.MultiIndex.from_tuples([("x", 2023), ("r1", 2024)])
+        [-10, 108, 9999, 50, 99, 9999],
+        index=pd.MultiIndex.from_tuples(
+            [
+                ("x", 2019),
+                ("x", 2025),
+                ("x", 2026),
+                ("r0", 2020),
+                ("r0", 2025),
+                ("r0", 2019),
+            ]
+        ),
     )
-    order = pd.DataFrame(
-        {
-            "id": [f"r{i}" for i in range(1, 49)],
-            "season": 2024,
-            "slot": np.arange(1, 49),
-        }
+    order = pd.DataFrame({"id": rookies, "season": 2020, "slot": range(1, 49)})
+    monkeypatch.setattr(p, "outcomes", lambda _: (cash, order))
+    r = {"month": "2019-08", "first": 2019, "draft": 2020}
+    price = p.settlement(d, r, 50, "1qb")
+    rate = lambda date: discount("2019-08-31", date)
+    assert price["WR"] == pytest.approx(
+        [-10 * rate("2019-12-31") + 108 * rate("2025-12-31"), 74 * rate(CLOSE)],
+        abs=0.005,
     )
-    monkeypatch.setattr(p, "outcomes", lambda x: (cash, order))
-    assert p.paid(d, r, 50, 1).sum() == -10
-    np.testing.assert_allclose(p.paid(d, r, 50, 3), [-10, 100] + [0] * 47)
+    assert price["PICK"] == pytest.approx(
+        [50 * rate("2020-12-31") + 99 * rate("2025-12-31"), 48 * 37 * rate(CLOSE)],
+        abs=0.005,
+    )
+    r.update(month="2026-08", first=2026, draft=2027)
+    assert p.settlement(d, r, 50, "1qb")["PICK"] == pytest.approx(
+        [0, 48 * 37 / 1.08], abs=0.005
+    )
+    r.update(month="2026-09", first=2027)
+    assert p.settlement(d, r, 50, "1qb") is None
 
 
 def test_percentile_bridge_preserves_real_quotes(mod):
@@ -120,12 +151,26 @@ def test_exports(lg, n):
                 row["month"] < ("2025" if lg == "sf" else "2023")
             )
             for k, v in q.items():
-                if isinstance(v, dict) and k != "ratio":
+                if isinstance(v, dict) and k in {"live", "current", "share", "then"}:
                     assert abs(sum(v.values()) - 100) < 0.005
-            for h in [1, 3, 5]:
-                if lg == "sf":
-                    assert (f"premiumPaid{h}" in q) == (f"paid{h}" in q)
-                assert (f"paid{h}" in q) == (row["first"] + h <= 2026)
+            assert not any("paid" in k.lower() for k in q)
+            for name, model in [("lifetime", "live"), ("premiumLifetime", "current")]:
+                if name == "premiumLifetime" and lg == "1qb":
+                    continue
+                result = q[name]
+                assert (result is not None) == (row["month"] <= "2026-08")
+                if not result:
+                    continue
+                assert set(result) == set(q[model])
+                amounts = np.array(list(result.values()))
+                assert amounts.shape == (5, 2) and np.isfinite(amounts).all()
+                if row["first"] == 2026:
+                    assert not amounts[:, 0].any()
+                if row["month"] == "2026-08":
+                    for role, value in result.items():
+                        assert sum(value) * 100 / amounts.sum() == pytest.approx(
+                            q[model][role], abs=0.001
+                        )
     last = data["months"][-1]
     assert last["ktc"]["direct"] == n and last["ktc"]["pickDirect"] == 48
     for market in ["ktc", "dp"]:

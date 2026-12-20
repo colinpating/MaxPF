@@ -151,3 +151,54 @@ def test_public_tables_reconcile_and_exclude_identifiers(modules):
         assert q.trades.sum() == z.trades
         matrix = x[(x.group == group) & (x.lg == lg) & (x.end == end)]
         assert len(matrix) == 3 and (matrix.iloc[:, 5:].sum(axis=1) == z.trades).all()
+
+
+def test_desk_uses_paired_lifetime_totals():
+    import json
+    import re
+    from pathlib import Path
+
+    folder = Path(__file__).parent
+    for lg, sizes in (("sf", (492, 449)), ("1qb", (182, 139))):
+        text = (folder / f"trades-{lg}.json").read_text()
+        assert not re.search(r"\d{13}|00-\d{7}|owner|_id|@|/tmp/|/home/", text)
+        doc = json.loads(text)
+        assert doc["close"] == "2026-08-28" and doc["through"] == 2025
+        assert doc["basis"] == "model_end" and doc["discount"] == 0.08
+        rows = doc["types"]
+        assert (rows["full_call"]["n"], rows["disagree"]["n"]) == sizes
+        assert rows["full_call"]["market"] < 0 < rows["full_call"]["margin"]
+        assert rows["disagree"]["margin"] < 0
+        assert len(rows) == (10 if lg == "sf" else 9)
+        for k, r in rows.items():
+            assert r["grade"] == "Provisional"
+            table = "checks" if k == "full_call" else "family"
+            df = pd.read_csv(folder / f"trades_lifetime/{table}.csv")
+            if k == "full_call":
+                df = df[df["sample"] == "complete"]
+            sub = df[(df.lg == lg) & (df.group == k)].set_index("end")
+            expected = sub.loc["model_end"]
+            assert r["n"] == expected.trades and r["margin"] == expected.net
+            assert r["season95"] == [expected.net_lo, expected.net_hi]
+            assert r["market"] == sub.loc["market_end"].net
+            for field, total in (
+                ("real", "cash"),
+                ("left", "margin"),
+                ("marketLeft", "market"),
+            ):
+                amounts = r["sides"][field]
+                diff = amounts["sideA"] - amounts["sideB"]
+                assert r[total] == pytest.approx(
+                    diff + (0 if field == "real" else r["cash"]), abs=0.00002
+                )
+        assert len(doc["examples"]) == 4
+        for x in doc["examples"]:
+            for side in ("teamA", "teamB"):
+                assert set(x[side]) == {
+                    "received",
+                    "real",
+                    "left",
+                    "marketLeft",
+                    "opening",
+                }
+                assert set(x[side]["received"]) <= {"QB", "RB", "WR", "TE", "Pick"}
