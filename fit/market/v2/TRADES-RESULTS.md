@@ -1,5 +1,7 @@
 # Trades that happened · December 19, 2026
 
+**December 20 follow-up.** [Holding these packages through August 2026](TRADES-LIFETIME-RESULTS.md) erased the SF first-season advantage. The table below answers only the immediate payout question.
+
 **Contenders received more immediate production in both formats. No trade rule earned a card.** The first full season favors players who can contribute right away. The picks-only deficit shrank from $82 to $16 in SF and from $27 to $14 in 1QB when every pick was already entering the league. Both restricted season ranges cross zero. Do not treat a pick's waiting year as evidence of a lifetime loss.
 
 [Registered before settlement](TRADES.md) at 71adbc1. Positive dollars favor the named side A. Forecast and realized columns show gross marginal payout dollars for A / B in that season. The win column credits A half for a tie. The last column gives the hit rates of the two predictors, omitting tied forecasts. Categories overlap. **All estimates are Provisional**. The closest Holm result was .117 for SF contenders. Its player range was −$23 to +$104. All other adjusted p-values were 1.00.

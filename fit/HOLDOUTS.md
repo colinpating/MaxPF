@@ -1,6 +1,6 @@
 # Which seasons have we already seen?
 
-December 19, 2026. A base is the forecast year. An entry is the NFL draft class. The same player, season and payout draw can appear in several studies and in both leagues. These comparisons help choose a method. They do not create fresh independent evidence.
+December 20, 2026. A base is the forecast year. An entry is the NFL draft class. The same player, season and payout draw can appear in several studies and in both leagues. These comparisons help choose a method. They do not create fresh independent evidence.
 
 | Study in the [experiment log](../EXPERIMENTS.md) or companion work | Years already used |
 |---|---|
@@ -20,7 +20,7 @@ December 19, 2026. A base is the forecast year. An entry is the NFL draft class.
 | Companion RB capital and retention tests 1–4 | Side history 1999–2007, early 2008–14 with outcomes through 2015, repeated 2016–22/23, short 2023–25 returns including 2024 entrants. Recent frozen correction trained on 2016–23. |
 | [Position history and WR check](market/v2/POSITION-REVIEW.md) | February 2019 to December 2026 boards where available. Retrospective description. NFL through Week 14 of 2026, payouts through 2025, season and role decomposition on August to December 2025. No fresh validation. |
 | [Lifetime Insights](market/v2/LIFETIME-RESULTS.md) | April/August 2019–25 in 1QB, 2021–25 SF. November 2021–24 plus 2025 exit diagnostic. Overlapping replay seasons through 2025 and one shared August 2026 market exit. No fresh confirmation. |
-| Market cells, disagreement, resale, archetypes and actual trades on research branches | Repeated 2019/20–25 market boards, market closes into 2026 and historical completed seasons through 2025. Prior leads and no-cost regrades are not new holdouts. |
+| Market cells, disagreement, resale, archetypes and actual trades on research branches | Repeated 2019/20–25 market boards, market closes into 2026 and historical completed seasons through 2025. The [lifetime trade follow-up](market/v2/TRADES-LIFETIME-RESULTS.md) reuses the same 2020–25 trades and August 28 preseason close. Prior leads and no-cost regrades are not new holdouts. |
 | [Reasons for missing games](absence/PLAN.md) | Early 2009–14, repeated 2016–23, five-year bases 2016–20 and short windows through 2025. |
 
 The companion studies include local branches outside this checkout. Where the original notes report only a broad span or a simulation, do not infer a finer fresh split. December 2026 roster, market and 2027 mock examples are illustrations.

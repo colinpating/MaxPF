@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20, lifetime trade follow-up.** Local research on `codex/trades-lifetime`. [Holding the original packages](fit/market/v2/TRADES-LIFETIME-RESULTS.md) erased the first-season SF lead. Full-price calls depend on who supplies the closing quote. All results remain provisional. Prices, Desk, locked scoring and the 2026 season are untouched.
+
 **December 20, 2027 rookie prices.** Local `codex/birthdates-board` follows Phase 3 and the reviewed prospect export. All 81 SF and 80 1QB mock ranks hold. Becker moves to fifth in both. Pick prices and Desk reports use the December 18 rosters, market, Week 14 NFL inputs and 4,000 season draws. The 1QB third round now includes a possible TE at Colin’s pick. That extra simulation row changes the random draws. With rows aligned, Colin gained only five playoff appearances and four titles. Review the paired hub copy before publishing.
 
 **December 20, League history.** Local `codex/parity-3` preserves both odds in the existing history snapshots and adds original slot and first owner to the Desk summary. Land before the matching hub update. The odds and prices themselves are unchanged.
