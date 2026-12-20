@@ -7,7 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.desk import LEAGUES
-from tools.desk_values import values
+from tools.desk_values import values, profile_basis
 from tools.refresh_tank_values import refresh
 
 
@@ -46,6 +46,9 @@ def copy(hub):
                 raise ValueError("Rebuild the prospect display metadata")
             if tab == "needs":
                 league, = [x for x in embedded["leagues"] if x["key"] == key]
+                roster, = [x for x in snapshot["leagues"] if LEAGUES[x["id"]] == key]
+                extra[f"basis-{key}.json"] = json.dumps(profile_basis(league, report, roster),
+                    separators=(",", ":"), allow_nan=False) + "\n"
                 extra[f"values-{key}.json"] = json.dumps(values(league, report), allow_nan=False,
                                                           separators=(",", ":")) + "\n"
             files.append(file)
