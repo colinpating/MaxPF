@@ -2,12 +2,12 @@
 # The trade check's weekly refresh (Colin, Nov 30, 2026: "add a regular refresh with the rest"): the latest NFL games,
 # rosters and draft-slot odds, prospect values and KTC values; the projections refitted on them, the page rebuilt.
 #
-# Requires Node 18+ for the shared lineup calculator and six public current/desk JSON files.
+# Requires Node 18+ for the shared lineup calculator and eight public current/desk JSON files.
 # Needs this repo at /home/claude/maxpf and a clone of colinpating/nfl-prospect-model at /home/claude/nfl-prospect-model
 # (the scripts read both there). Works from an empty /tmp: it downloads everything else.
 #
 # Writes the record to fit/ktc/current/ (ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
-# dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, display.json, index.html, summary.txt) and the fitted
+# dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, display.json, index.html, summary.txt, FLAGS.md, desk/) and the fitted
 # season-by-age correction to fit/ktc/season_age_<league>.json. The page to publish is fit/ktc/current/index.html; the
 # note for Colin is fit/ktc/current/summary.txt. Exits non-zero, with current/ left as the last good build's, if any
 # step or the final check (refresh_summary.py) fails.
@@ -34,7 +34,7 @@ python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null
   || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow
 
 log "nflverse data (this season's files fresh)"
-python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh
+python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh --qb-history
 log "2026 through (week, games): $(python3 "$K/nflweek.py")"
 
 log "rosters and draft-slot odds: the MaxPF page's latest.json (vibe-projects-hub, refreshed Tuesdays)"
@@ -83,17 +83,22 @@ python3 "$K/compare_ktc.py" --league 1qb
 
 log "page"
 python3 "$K/roster_titles.py" "$LATEST" "$W/roster_titles.json"
-python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
 
 python3 -I "$K/display.py" "$W"
+log "review market disagreements before generating recommendations"
+python3 -I "$K/disagreement.py" "$W" "$LATEST" "$K/current/desk"
+mkdir -p "$W/desk"
+cp "$W"/flags-{sf,1qb}.json "$W/desk/"
+grep -E '^## |^- New ' "$W/FLAGS.md"
 node "$K/page/desk.cjs" "$W/roster_titles.json" "$LATEST" "$W/desk"
+python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
-         ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt display.json; do
+         ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt display.json FLAGS.md; do
   cp "$W/$f" "$K/current/$f"
 done
 mkdir -p "$K/current/desk"
-cp "$W"/desk/{insights,trades,needs}-{sf,1qb}.json "$K/current/desk/"
+cp "$W"/desk/{insights,trades,needs,flags}-{sf,1qb}.json "$K/current/desk/"
 log "done"
 cat "$W/summary.txt"

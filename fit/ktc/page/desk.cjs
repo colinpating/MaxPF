@@ -34,8 +34,38 @@ function build(L, season, meta) {
     return score(roster).map((v, j) => v - base[i][j]);
   }
   const upgrades = upgradeRoles(L,rosters,me,years);
+  const rawAudit = fs.readFileSync(path.join(out, 'flags-' + L.key + '.json'));
+  const audit = JSON.parse(rawAudit.toString('utf8'));
+  // A price rebuild can reuse the same Tuesday roster timestamp. Match checks to that exact review.
+  const review = require('node:crypto').createHash('sha256').update(rawAudit).digest('hex');
+  assert.equal(audit.league, L.key);
+  for (const key of ['built','market','run','week']) assert.equal(audit[key], meta[key]);
+  // A missing screen is never a clearance. Check full roster coverage before
+  // any name can enter a suggestion, even outside the written review.
+  const screened = new Map(audit.passed);
+  assert.equal(screened.size, audit.passed.length);
+  const blocked = new Set();
+  for (const f of audit.flags) {
+    const p = L.players[f.asset];
+    assert(p && p.n === f.name && p.p === f.pos && (p.gap ?? null) === f.gap);
+    assert(!screened.has(f.asset));
+    screened.set(f.asset, f.id);
+    if (f.type !== 'plausible_market_disagreement') blocked.add(p);
+  }
+  const identities = new Map(season.rosters.map(r => [
+    JSON.stringify([r.owner, r.pos, r.name]), 'n' + r.pid,
+  ]));
+  L.players.forEach((p, i) => {
+    if (p.p === 'PICK') return;
+    const uid = identities.get(JSON.stringify([p.o, p.p, p.n]));
+    assert(uid && screened.get(i) === uid, 'Missing or stale screen for ' + p.n);
+  });
+  // Compact subset for the first view. The full audit stays available separately.
+  const checks = Object.fromEntries(audit.flags.filter(f => blocked.has(L.players[f.asset])).map(f => [f.asset, f.reason]));
+  const cleared = audit.flags.filter(f => !blocked.has(L.players[f.asset])).map(f => f.asset);
+  const provisional = audit.flags.filter(f => audit.jobs[f.id]?.provisional).map(f => f.asset);
   const pool = L.players.filter(
-    (p) => p.p !== 'PICK' && p.k > 0 && p.t && Number.isFinite(p.gap) && sum(p.t, HORIZON) >= 1,
+    (p) => !blocked.has(p) && p.p !== 'PICK' && p.k > 0 && p.t && Number.isFinite(p.gap) && sum(p.t, HORIZON) >= 1,
   );
   const lost = new Map(pool.map((p) => [p, change(p.o, p, null).map((v) => -v)]));
   // Separate possible roster fits from actual swaps. A player can
@@ -137,7 +167,7 @@ function build(L, season, meta) {
     )
     .map((d) => quote(d, HORIZON));
   const qbs = L.players
-    .filter((p) => p.p === 'QB' && p.k > 0 && Number.isFinite(p.gap))
+    .filter((p) => !blocked.has(p) && p.p === 'QB' && p.k > 0 && Number.isFinite(p.gap))
     .sort((a, b) => b.k - a.k)
     .slice(0, 6)
     .map((p) => [p.n, p.gap]);
@@ -149,9 +179,9 @@ function build(L, season, meta) {
   for (const r of season.rosters) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
   }
-  const header = { ...meta, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
+  const header = { ...meta, review, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
-    insights: { ...header, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
+    insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB },
     trades: { ...header, comparisons },
   };

@@ -2,6 +2,7 @@
 
 import io
 import json
+import confidence_cards
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -281,6 +282,7 @@ def make(lg):
         "captures": json.loads((T / f"captures-{lg}.json").read_text()),
         "today": current,
         "basis": "Same dated refit and generic slot ladder through the last month. Published Redux and class-specific prices are a separate closing check.",
+        "audit": confidence_cards.read(lg,"position"),
         "published": today(tables[TODAY, "ktc", SIZE[lg]], rows[-1], lg, True, True),
     }
     (HERE / f"positional-{lg}.json").write_text(

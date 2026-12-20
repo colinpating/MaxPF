@@ -171,7 +171,7 @@ def test_desk_uses_paired_lifetime_totals():
         assert rows["disagree"]["margin"] < 0
         assert len(rows) == (10 if lg == "sf" else 9)
         for k, r in rows.items():
-            assert r["grade"] == "Provisional"
+            assert r["grade"] == r["audit"]["grade"] == ("Low" if r["audit"]["n"] else "Provisional")
             table = "checks" if k == "full_call" else "family"
             df = pd.read_csv(folder / f"trades_lifetime/{table}.csv")
             if k == "full_call":

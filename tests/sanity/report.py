@@ -15,6 +15,7 @@ sys.path.insert(0, str(K))
 import one_method as om
 from career_model import extend
 from credibility import weekly_weight
+from te_evidence import fade
 from prospect_years import annual_prices
 
 
@@ -106,16 +107,28 @@ def report():
             r.level < om.LV["100"]["RB"],
             f"{r['name']} costs {r.price:.1f} despite scoring at a {r.level:.1f} level in {r.g:.0f} games. Check the price against the route back to touches.",
         )
-        diff = wt("TE") - wt("TE", 1)
+
+        def te_weight(games, snaps):
+            return float(fade(wt("TE", games), 100, np.asarray(snaps / 700), 14))
+
+        diff = te_weight(0, 0) - te_weight(1, 20)
         show(
             "First TE target",
             diff > 0.1,
-            f"At a fixed date the first statistical game costs {diff * 100:.2f} percentage points. A target itself has no separate coefficient.",
+            f"Pick 100 at Week 14, zero snaps to 20 snaps and one statistical game costs {100*diff:.1f} percentage points. Check blocking versus receiving.",
+        )
+        te = sf.query("pos=='TE' and exp<=2 and prior_weight==prior_weight")
+        ceiling = weekly_weight(te.pos, te.career_games, te.exp, cut, spec)
+        raised = te.prior_weight.values > ceiling + 1e-8
+        show(
+            "No new TE credit for sitting",
+            bool(raised.any()),
+            f"{int(raised.sum())} of {len(te)} linked TEs above calendar weight. The provisional update can only lower it.",
         )
         show(
             "TE use beyond the box score",
-            wt("TE") - wt("TE", 12) < 0.03,
-            f"Zero vs 12 games gives {wt('TE'):.1%} vs {wt('TE', 12):.1%}. Blocking snaps need context.",
+            True,
+            f"Pick 100 at 12 games and 400 snaps retains {te_weight(12,400):.1%}. Check routes. LaPorta and Bowers exposed recent overpricing risk.",
         )
         diff = wt("WR", 1)
         show(
@@ -138,7 +151,7 @@ def report():
         show(
             "Fourth game or other cliff",
             g > 0.05,
-            f"Largest isolated step across games 0–16 is {100 * g:.2f} percentage points.",
+            f"Calendar component only. Largest isolated step across games 0–16 is {100 * g:.2f} percentage points.",
         )
         g = max(wt(p, 0, 0, i) - wt(p, 0, 0, i + 1) for p in om.POS for i in range(14))
         show(
@@ -267,6 +280,101 @@ def report():
                 max(np.diff(p)) > 0.02,
                 f"First and twelfth cost {p[0]:.2f} and {p[11]:.2f}. Largest later-slot advantage {max(0, max(np.diff(p))):.2f}.",
             )
+
+    @section
+    def market_review():
+        for league in ["sf", "1qb"]:
+            audit = read(C / f"desk/flags-{league}.json")
+            insights = read(C / f"desk/insights-{league}.json")
+            group = audit["flags"]
+            blocked = {
+                r["asset"]
+                for r in group
+                if r["type"] != "plausible_market_disagreement"
+            }
+            leaks = blocked.intersection(insights["cleared"]) | blocked.difference(
+                map(int, insights["checks"])
+            )
+            show(
+                league + " unresolved reviews",
+                bool(leaks),
+                f"{len(blocked)} reviews pending, {len(leaks)} conflicting watchlist entries. Check both sides before calling a gap a bargain.",
+            )
+            clear = [x for x in group if x["asset"] not in blocked]
+            rank = [x for x in clear if x["rank"]]
+            passed = len(audit["passed"])
+            show(
+                league + " eligible price gaps",
+                len(rank) < 10,
+                f"{len(rank)}/50 leaders and {len(clear)+passed}/{len(group)+passed} audited names eligible. A cluster alone must not suppress a signal.",
+            )
+            suspect = [p["name"] for p in group if p["type"] == "suspected_model_flaw"]
+            show(
+                league + " forecast concerns",
+                bool(suspect),
+                ", ".join(suspect) or "None",
+            )
+            heavy = [
+                f"{x['tag']} {x['count']}/25 {x['side']}"
+                for x in audit["patterns"]
+                if x["tag"] in om.POS and x["count"] >= 10
+            ]
+            show(
+                league + " position concentration",
+                bool(heavy),
+                (", ".join(heavy) or "No position reaches ten")
+                + ". Above means KTC pays more than usual. Check the shared quote curve and lineup scarcity.",
+            )
+        if cut < 14:
+            show(
+                "Starter update",
+                False,
+                "Before Week 14 the provisional correction is off.",
+            )
+            return
+        report = read(C / "desk/flags-sf.json")
+        jobs = report["jobs"]
+        qbs = {p["id"]: p["name"] for p in report["flags"] if p["pos"] == "QB"}
+        active = {
+            qbs[i]: x
+            for i, x in jobs.items()
+            if i in qbs and x["recent"] >= 0.75 and not x["medical"]
+        }
+        cliffs = [
+            f"{n} {j['g1']:.1f} → {j['g5']:.1f}"
+            for n, j in active.items()
+            if j["g5"] < 0.6 * j["g1"]
+        ]
+        show(
+            "Young starter games",
+            bool(cliffs) or not active,
+            (", ".join(cliffs) or "No steep declines")
+            + f". Of {len(active)} priced starters with at least three of four starts, check any projected games decline over 40% by year five.",
+        )
+        top = sf.query("pos=='QB' and pick==1 and exp<=2").name
+        first = {n: j for n, j in active.items() if n in set(top)}
+        show(
+            "No. 1 picks with the job",
+            not first or any(j["opener"] < 0.70 for j in first.values()),
+            (
+                ", ".join(f"{n} {j['opener']:.0%}" for n, j in first.items())
+                or "No comparables"
+            )
+            + ". Check next opening day odds under 70%. These are a diagnostic, never a second multiplier.",
+        )
+        held = [i for i, j in jobs.items() if j["medical"]]
+        show(
+            "Injury vs QB job loss",
+            any(jobs[i]["provisional"] for i in held),
+            f"{len(held)} medical exceptions. Reserve status or a recent Out report must preserve the old games forecast.",
+        )
+        missed = [n for n, j in active.items() if j["opener"] > 0.80 and j["g1"] < 10]
+        show(
+            "Opening job vs workload",
+            bool(missed),
+            (", ".join(missed) or "None")
+            + ". Check a likely starter over 80% with fewer than ten projected games next season.",
+        )
 
     @section
     def trade_questions():

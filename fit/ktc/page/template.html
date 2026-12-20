@@ -446,7 +446,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
       <p>The lineup index divides a team’s value points by that season’s league average and multiplies by 100. A positive trade net means a higher lineup score. MaxPF separately simulates games and playoffs to estimate championship probabilities.</p>
       <p>We fill the starting slots each season, prioritizing a second starting quarterback in superflex, then count a quarter of each of the four best reserves. Picks can fill flex slots. A two-for-one trade may promote a reserve, so the lineup change can differ from the sum of the pieces. KTC’s calculator adjusts packages separately.</p>
       <h3>Trade finder</h3>
-      <p>We compare your team with each other roster. We test one player or pick for one, two for one and one for two. All pieces need KTC prices. In pairs, the smaller piece must be worth at least 15% of the larger one.</p>
+      <p>The finder and surplus list skip players under model review. You can still price them manually. We compare your team with each other roster. We test one player or pick for one, two for one and one for two. All pieces need KTC prices. In pairs, the smaller piece must be worth at least 15% of the larger one.</p>
       <p>We keep KTC-close trades returning at least 97% of what you send after adjustment. We rank them by your lineup gain. By default, the other lineup must improve too. Turn that filter off to include offers that appeal on price alone. Check both lineups before you offer.</p>
       <h3>Contenders</h3>
       <p>The top four by projected strength form a comparison group. In historical replays scoring gains tended to matter more for stronger teams. The trade box shows a separate sensitivity check using the team's 2027 rank. A small gap around fourth place is weak evidence for an all-in move.</p>
@@ -468,12 +468,12 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
     <div>
       <h3>Read with care</h3>
       <ul>
-        <li>The method knows production, age, experience, games, catches and draft pick. It knows nothing about usage, team or coaching changes, or injuries beyond games missed.</li>
+        <li>The method knows production, age, experience, games, catches and draft pick. From Week 14 it checks recent starts for young quarterbacks and protects those on reserve or reported out. It cannot tell a coaching change from a demotion or predict a return date.</li>
         <li>Close trades between rookie receivers and second-tier superflex quarterbacks have been especially difficult. Check how each fits your lineup before trading.</li>
         <li>It barely lowers a quarterback's scoring with age, because mostly good ones keep playing into their 30s. Read older quarterbacks with extra care.</li>
         <li>It was chosen after looking at past seasons. Forecasts locked on December 17, 2026, before the low-value discount was added, will be scored on the 2026 season through week 17 (14 weeks were already played) and on 2027.</li>
         <li>The prospect model now estimates points above the same replacement levels as veterans for each of five career years. Rookie forecasts have their own rates from the replays, 8.85 and 10.32 value points per 100 in Super Dynasty and Die Nasty before the small-season adjustment. The same prices guide the MaxPF manager’s rookie draft. The career adjustment reduced average rookie underpricing. With only five complete draft classes, we cannot tell whether it improved individual rookie forecasts.</li>
-        <li>During a drafted player’s first four NFL seasons, the model updates his draft forecast as weeks and games accumulate. The draft weight falls at a different rate for each position. Even a season without a game counts as evidence. Each future season uses its own draft and NFL estimates, with historical position shares for career years six and seven. Beyond that only the NFL estimate is available. Players without a draft forecast need four games across this season and last.</li>
+        <li>During a drafted player’s first four NFL seasons, the model updates his draft forecast as weeks and games accumulate. The draft weight falls at a different rate for each position. A provisional update uses offensive snaps to reduce draft weight for tight ends in NFL years one through three. We will recheck both the quarterback and tight end rules in January 2027. Even a season without a game counts as evidence. Each future season uses its own draft and NFL estimates, with historical position shares for career years six and seven. Beyond that only the NFL estimate is available. Players without a draft forecast need four games across this season and last.</li>
         <li>2027 picks depend on the prospect model and consensus order, so April’s draft will move them. Players outside the model and the 2028 picks use historical estimates with 1.00 per tight end catch in Super Dynasty. The 2028 picks average nine classes and depend on a projected 2027 season.</li>
         <li>KTC is KTC's crowdsourced dynasty value from its full lists of <span id="kAsof">Nov 30, 2026</span>: standard superflex for Super Dynasty, 1QB for Die Nasty, players down to a value of about 450 in superflex and 200 in 1QB, and every pick tier for 2027–29. A page fetch of KTC's site shows only its top 50, so the lists come from a public scrape of all its pages, the values KTC's own. Picks are named KTC's way, by the expected spot in the round: Early 1–4, Mid 5–8, Late 9–12. Tight ends use the unadjusted KTC list for each format.</li>
         <li>vs KTC: KTC's value minus what KTC pays on average for his projected value, the market curve on the chart: a smoothed average through the veterans on KTC's list with 4 or more games over 2025–26 (rookies are measured against it, not used to fit it). Below zero, KTC prices him under his projected value. On average KTC prices receivers above the curve in both leagues, and tight ends below it.</li>
@@ -494,9 +494,11 @@ const f1 = x => x == null ? '—' : (Math.abs(x) < 0.05 ? '0.0' : x.toFixed(1));
 const sg = x => Math.abs(x) < 0.05 ? '0.0' : (x > 0 ? '+' : '−') + Math.abs(x).toFixed(1);
 const kf = x => x == null ? '—' : x.toLocaleString('en-US');
 const ks = x => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString('en-US');
+const HOLDS = /*HOLDS*/;
 const LG = {}, KEYS = [];
 for (const L of D.leagues) {
   L.ix = {};
+  L.held = new Set((HOLDS[L.key] || []).map(i => L.players[i]));
   for (const p of L.players) { p.id = p.n + '|' + p.p; L.ix[p.id] = p; }
   L.ktop = Math.max(...L.players.map(p => p.k || 0));
   LG[L.key] = L; KEYS.push(L.key);
@@ -1008,7 +1010,7 @@ function renderNeeds(L) {
     + rows.map((r, i) => `<tr class="${i === 0 ? 'me' : ''}"><td class="pl">${r.role}</td>${r.rank.map((k, h) => `<td>${ordn(k)}<small>${f1(parts[t][h][r.pos])}</small></td>`).join('')}<td>${fmt(r.add[0])}</td><td><b>${fmt(r.add5)}</b></td>`
       + `<td>${L.curve ? `<button type="button" data-need="${r.pos}">Find ${r.pos} deals</button>` : ''}</td></tr>`).join('') + '</tbody>';
   // depth: what the lineup loses without each player, against his own value points
-  const sur = R[t].filter(p => p.p !== 'PICK' && p.t && p.k > 0 && Number.isFinite(p.gap) && p.t.reduce((a,b)=>a+b,0) >= 1).map(p => {
+  const sur = R[t].filter(p => HOLDS[L.key] && !L.held.has(p) && p.p !== 'PICK' && p.t && p.k > 0 && Number.isFinite(p.gap) && p.t.reduce((a,b)=>a+b,0) >= 1).map(p => {
     const without = R[t].filter(q => q !== p);
     const loss = L.years.reduce((a, _, h) => a + base[h] - teamValue(L, without, h), 0);
     return {p, loss, value: p.t.reduce((a,b)=>a+b,0)};
@@ -1016,7 +1018,7 @@ function renderNeeds(L) {
   const kc = !!L.curve;
   $('surT').innerHTML = sur.length ? `<thead><tr><th class="pl">Player</th><th>Pos</th><th>Value points, ${L.years[0]}–${String(L.years[H - 1]).slice(2)}</th><th>Your lineup loses</th>${kc ? `<th>${esc(L.ktc)}</th><th>vs KTC</th>` : ''}</tr></thead><tbody>`
     + sur.map(z => `<tr data-id="${esc(z.p.id)}"><td class="pl"><b>${esc(z.p.n)}</b></td><td>${esc(z.p.p)}</td><td>${f1(z.p.t5)}</td><td>${fmt(z.loss)}</td>${kc ? `<td>${kf(z.p.k)}</td><td>${ks(z.p.gap)}</td>` : ''}</tr>`).join('') + '</tbody>'
-    : '<tbody><tr><td class="pl dim">No player is worth much more than he adds to this lineup.</td></tr></tbody>';
+    : '<tbody><tr><td class="pl dim">No screened surplus to show.</td></tr></tbody>';
   $('needN').textContent = `Rank: where the value points ${t === L.me ? 'your' : 'its'} players at the position supply to the lineup (flex spots included, backups at a quarter) place among the ${T} teams, the value beside it. Ranks cover the whole position. Upgrades use the league median for each roster spot. WR2 means each team’s second-best receiver. Depth: players whose own values are well above what the lineup loses without them (at most 60% of their value; each on his own, so selling two at once can cost more), the currency for a trade that fills a need. Find deals opens the trade finder on deals that bring back that position.`;
 }
 
@@ -1106,7 +1108,7 @@ function tfStart(L, key) {
   TF_RUN[key] = true;
   const me = S.as[L.key], top = L.ktop, H = L.years.length;
   const R = L.teams.map((_, t) => L.players.filter(p => p.o === t));
-  const ok = p => p.k != null && p.k > 0 && p.t5 != null;
+  const ok = p => !L.held.has(p) && p.k != null && p.k > 0 && p.t5 != null;
   const base = R.map(r => L.years.map((_, h) => teamValue(L, r, h)));
   const gain = (t, out, inn) => {
     const gone = new Set(out), after = R[t].filter(p => !gone.has(p)).concat(inn);
@@ -1151,7 +1153,7 @@ function tfStart(L, key) {
 // throw-in)
 const tfBrings = (d, pos) => { const top = Math.max(...d.get.map(p => p.t5 || 0)); return d.get.some(p => p.p === pos && (p.t5 || 0) >= 0.5 * top); };
 function renderFinder(L) {
-  const kc = !!L.curve;
+  const kc = !!L.curve && !!HOLDS[L.key];
   $('tfWrap').hidden = !kc;
   if (!kc) return;
   const me = S.as[L.key], key = tfKey(L);

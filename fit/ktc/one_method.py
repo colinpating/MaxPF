@@ -17,8 +17,10 @@ PAR becomes the page's value points by one rate a league, from the replays (repl
 through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
 For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
-NFL forecast. The draft weight depends on position, games and elapsed time (credibility.py). Training still uses
+NFL forecast. Young TE weights also use offensive snaps (te_evidence.py). Training still uses
 the historical four-game panel, including for the new forecasts made below four games.
+From Week 14, a provisional starter forecast with retention credit sets expected future games for QBs currently in NFL years 1-3.
+Reserve or last-game Out status keeps the original forecast. See ../young_qb/PROVISIONAL.md.
 recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
 
 Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
@@ -167,7 +169,7 @@ def fit(X, y, w, ridge):
     return f.x
 
 
-def project(B, league, base=NOW, with_fifth=False):
+def project(B, league, base=NOW, with_fifth=False, *, jobs=None, diagnostics=None):
     """PAR for the five seasons after `base`, from outcomes before it: a frame by player_id, one column a season."""
     train = B[(B.t < base) & (B.t + B.h < base)].copy()
     train['w'] = 1 / train.groupby(['player_id', train.t + train.h, 'pos']).h.transform('size')
@@ -185,6 +187,9 @@ def project(B, league, base=NOW, with_fifth=False):
             c = [fit(X, y, w * u, q) for y, w, q in (((g > 0) * 1., np.ones(len(g)), 4), ((g - 1) / 16, (g > 0) * 1., 3),
                                                     (above, gw, 3), (np.maximum(0, s - lv) / cap, gw * above, 1.))]
             play, games, hit, margin = [expit(T @ b) for b in c]
+            if pos == "QB" and jobs is not None:
+                from fit.young_qb.starter import apply
+                play, games = apply(te, play, games, jobs, diagnostics)
             if with_fifth:
                 state = te[['player_id', 'h']].assign(
                     survival=play, games_if_active=1 + 16 * games, hit=hit, margin=margin * cap)
@@ -289,7 +294,15 @@ def main():
         O = pd.concat([O, add], ignore_index=True)
     O['career_games'] = O.player_id.map(now.career)
 
-    P, fifth = project(B, league, with_fifth=True)
+    # Provisional after the post-hoc B review. Never use today's jobs for the historical fits.
+    sys.path.insert(0, os.path.abspath(os.path.join(K, "../..")))
+    from fit.young_qb.starter import forecast
+    jobs = forecast(RAW, NOW, week)
+    diagnostics = []
+    P, fifth = project(B, league, with_fifth=True, jobs=jobs, diagnostics=diagnostics)
+    if diagnostics:
+        pd.concat(diagnostics).assign(season=NOW,week=week).to_csv(
+            os.path.join(os.path.dirname(path), "qb_jobs.csv"), index=False)
     k = rate(whole, league)
     O = O.join(O[YEARS].add_prefix('old_'))
     V = P.reindex(O.player_id).values * k
@@ -314,7 +327,7 @@ def main():
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
     O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
     O['method'] = np.where(has, 'one', 'old')
-    update(O, board, YEARS, league, NOW, week)
+    update(O, board, YEARS, league, NOW, week, raw=RAW)
     O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
     O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)

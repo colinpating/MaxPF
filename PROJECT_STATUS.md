@@ -1,8 +1,20 @@
 # MaxPF project status
 
+**December 20 · #48 follow-up.** Roster-wide [screen](fit/ktc/REVIEW.md) now runs before the Desk and standalone Redux suggestions. PUP and other medical reserves retain incumbent QB exposure. The four-start minimum runs every week for QBs in years 1–3. It now holds Haynes King in SF even without a job forecast. Week 14 prices and locked forecasts are unchanged. Land with hub #37.
+
+**December 20 · [QB and medical review](fit/sf_qb/RESULTS.md).** Local research and Desk explanations ready for review. No price or confidence change. Keep the separate QB payout fit frozen for January.
+
+**December 20 · Insights confidence.** [Realized-only audit](fit/market/v2/CONFIDENCE-RESULTS.md) staged locally after the second flags pass. One High lead, 1QB WR13+. [Three group questions](fit/ktc/INSIGHT-FLAWS.md) need model review. No forecast, individual hold or 2026 score changed.
+
+**December 20, second review.** [Candidate prices and checks](fit/young_qb/SECOND.md) supersede the first screen. QB retention and capped TE evidence are provisional. Keep RBs and older QBs unchanged. Show Colin before publishing. January checks remain sealed.
+
+**December 20, pending model review.** Local `codex/model-flags` follows lifetime Desk and young QBs. [Weekly screen](fit/ktc/current/FLAGS.md) and [provisional starter update](fit/young_qb/PROVISIONAL.md) staged together. The post-hoc owner decision supersedes the initial recommendation below. Keep the fresh January checks separate. Nothing published.
+
 **December 20, lifetime Desk.** [Model settlement](fit/market/v2/DESK-LIFETIME.md) on `codex/lifetime-desk` follows the trade study. Same seven leads, new paired close and position history. The standalone position preview now shows the same earned and estimated shares as the Desk. No weekly price, odds or seal changes.
 
 **December 20, lifetime trade follow-up.** Local research on `codex/trades-lifetime`. [Holding the original packages](fit/market/v2/TRADES-LIFETIME-RESULTS.md) erased the first-season SF lead. Full-price calls depend on who supplies the closing quote. All results remain provisional. Prices, Desk, locked scoring and the 2026 season are untouched.
+
+**December 20 · [Young quarterbacks](fit/young_qb/RESULTS.md).** Local research complete. Keep live. The early winner improved simulated trade dollars but reduced 1QB rank accuracy. Recheck the separately frozen starter-only forecast on fresh evidence after January scoring. No price, site or scoring changes.
 
 **December 20, 2027 rookie prices.** Local `codex/birthdates-board` follows Phase 3 and the reviewed prospect export. All 81 SF and 80 1QB mock ranks hold. Becker moves to fifth in both. Pick prices and Desk reports use the December 18 rosters, market, Week 14 NFL inputs and 4,000 season draws. The 1QB third round now includes a possible TE at Colin’s pick. That extra simulation row changes the random draws. With rows aligned, Colin gained only five playoff appearances and four titles. Review the paired hub copy before publishing.
 

@@ -1,6 +1,7 @@
 """Desk view of TRADES-LIFETIME. Publish only aggregates and role-only examples."""
 
 import json
+import confidence_cards
 
 import numpy as np
 import pandas as pd
@@ -59,6 +60,7 @@ def example(d, typ, seen):
 
 
 def build(book, lg):
+    audit = confidence_cards.read(lg, "trade")
     rows, examples, seen = {}, [], set()
     for key in ["full_call", *TYPES]:
         group = calls(book, lg, key)
@@ -80,7 +82,8 @@ def build(book, lg):
         alt = mu(d, d.sign * d.market_end)
         assert abs(r.net - net) < 1e-6 and abs(market.net - alt) < 1e-6
         row = {
-            "grade": "Provisional",
+            "grade": audit[key]["grade"],
+            "audit": audit[key],
             "n": len(d),
             "excluded": len(group) - len(d),
             "histories": int(r.histories),

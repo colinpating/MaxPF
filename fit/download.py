@@ -32,6 +32,9 @@ def main():
     get(f'{REL}/players/players.parquet', f'{out}/players.parquet', fresh)
     get(f'{REL}/schedules/games.parquet', f'{out}/sched.parquet', fresh)
     get(f'{REL}/contracts/historical_contracts.parquet', f'{out}/contracts.parquet', fresh)
+    if '--qb-history' in sys.argv:
+        for y in range(1999, first):
+            get(f'{REL}/stats_player/stats_player_week_{y}.parquet', f'{out}/stats_player_week_{y}.parquet')
     for y in range(first, last + 1):
         now = fresh and y == last
         get(f'{REL}/stats_player/stats_player_week_{y}.parquet', f'{out}/stats_player_week_{y}.parquet', now)

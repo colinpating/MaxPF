@@ -103,7 +103,7 @@ def weekly_weight(pos, games, experience, week, spec):
     return 1 - progress * rate / (1 + rate)
 
 
-def update(frame, board, years, league, season, week):
+def update(frame, board, years, league, season, week, *, raw=None):
     """Apply once to undiscounted forecasts after both career adjustments."""
     from prospect_years import annual_prices, future
 
@@ -123,6 +123,17 @@ def update(frame, board, years, league, season, week):
     if not np.array_equal(exp, d.exp.to_numpy()) or (exp < 0).any():
         raise ValueError("Draft class disagrees with NFL experience")
     weight = weekly_weight(d.pos, d.career_games, exp, week, spec)
+    young_te = (d.pos.to_numpy() == "TE") & (exp <= 2)
+    if young_te.any() and raw is not None and week:
+        from te_evidence import evidence, fade
+
+        linked = p[young_te]
+        units = evidence(
+            raw, linked.index.to_series(), linked.draft_class.to_numpy(), season, week
+        )
+        weight[young_te] = fade(
+            weight[young_te], linked.pick.to_numpy(), units, week, exp[young_te]
+        )
     prior = np.full((len(p), len(years)), np.nan)
     for i, (_, r) in enumerate(p.iterrows()):
         sh = shares[r.pos]["share"]

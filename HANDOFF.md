@@ -1,5 +1,17 @@
 # MaxPF handoff
 
+## December 20 · follow-up to the model review
+
+[Investigation](fit/sf_qb/RESULTS.md) and reviewed research exports are included in #48 with the weekly starter screen. Land #48 before hub #37. No price refresh or prospect deployment required. Following January’s locked scoring, evaluate the frozen QB-only level and rate against the unchanged book with another year of earned outcomes. Retain the newest-base absolute bias check and report dependence on the closing mark.
+
+## December 20 · earned-only Insights review
+
+See [method](fit/market/v2/CONFIDENCE.md), [results](fit/market/v2/CONFIDENCE-RESULTS.md) and [model review](fit/ktc/INSIGHT-FLAWS.md). Land with the three pinned study pairs on the matching hub branch after Colin reviews. Keep the new grades separate from the old lifetime settlement. Repeat after locked January scoring with the original forecasts and the new full year, before refitting.
+
+## December 20 · weekly model checks
+
+Read [the review protocol](fit/ktc/REVIEW.md) before the next refresh. MaxPF generates reviews and the matched copy to the hub. Show Colin the player changes and outstanding risks. After scoring locked forecasts first, recheck the [first QB rule](fit/young_qb/PROVISIONAL.md) separately from the [second pass](fit/young_qb/SECOND.md). Check the recent TE breakout risk and the zero-snap cap. Use the matching hub and prospect price explanation. Keep the sealed year out of fitting until then.
+
 ## December 20 · player sheet parity
 
 Local work from cfdf487. The [copy command](tools/copy_redux.py) adds `ktc-redux/basis-{sf,1qb}.json` to the normal hub copy. Stage both. A pick retains its original team after a trade. The owner field records its current holder. [Regression tests](tests/test_desk_basis.py) cover transfers, unpriced players and duplicate identities. No engine, prize, schedule or sealed forecast change.

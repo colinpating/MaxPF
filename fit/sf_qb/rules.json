@@ -1,0 +1,68 @@
+{
+  "starter": {
+    "rule": [
+      "slot",
+      0,
+      0,
+      0.75
+    ],
+    "eligible": true,
+    "gain": 31.339609,
+    "delta_mse": -14260.861106
+  },
+  "targeted": {
+    "rule": [
+      "persist",
+      30,
+      3,
+      1.0
+    ],
+    "eligible": true,
+    "gain": 10.694092,
+    "delta_mse": -3159.787298
+  },
+  "run": {
+    "rule": [
+      "run",
+      30,
+      3,
+      1.0
+    ],
+    "eligible": true,
+    "gain": 7.363972,
+    "delta_mse": -2065.443637
+  },
+  "cameo": {
+    "rule": [
+      "cameo",
+      27,
+      3,
+      0.0625
+    ],
+    "eligible": true,
+    "gain": -0.023476,
+    "delta_mse": -1.254571
+  },
+  "return": {
+    "rule": [
+      "long",
+      1,
+      4,
+      0.0625
+    ],
+    "eligible": true,
+    "gain": -0.146137,
+    "delta_mse": -54.978923
+  },
+  "general": {
+    "rule": [
+      "before",
+      1,
+      4,
+      0.0625
+    ],
+    "eligible": true,
+    "gain": -0.221879,
+    "delta_mse": -14.029129
+  }
+}
