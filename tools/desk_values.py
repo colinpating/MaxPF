@@ -10,7 +10,7 @@ from fit.ktc.market_names import canon
 HISTORY = Path(__file__).resolve().parents[1] / "fit/ktc/history"
 
 
-def roster_comparisons(league, market):
+def roster_comparisons(league, market, blocked=()):
     """Current model estimate, never a realized individual study outcome.
 
     Use KTC's complete player board for membership, including unrostered WRs.
@@ -31,7 +31,7 @@ def roster_comparisons(league, market):
     players = league["players"]
     me = league["me"]
     pool = {i: p for i, p in enumerate(players)
-            if p["p"] != "PICK" and (p.get("k") or 0) >= floor}
+            if i not in blocked and p["p"] != "PICK" and (p.get("k") or 0) >= floor}
 
     def depth(p):
         return p["p"] == "WR" and bool(p.get("k")) and p["k"] < wr[11]
@@ -66,7 +66,7 @@ def roster_comparisons(league, market):
     for code, applies in groups.items():
         results = []
         for index, p in enumerate(players):
-            if p["o"] != me or not applies(p):
+            if index in blocked or p["o"] != me or not applies(p):
                 continue
             eligible = code == "G" or index in pool
             rank = wr.index(p["k"]) + 1 if p["p"] == "WR" and p.get("k") else None
@@ -76,7 +76,7 @@ def roster_comparisons(league, market):
     return output
 
 
-def values(league, needs):
+def values(league, needs, blocked=()):
     key = league["key"]
     expected = league["teams"]
     validate(expected, league["me"])
@@ -126,7 +126,7 @@ def values(league, needs):
         league=key,
         run=needs["run"],
         assets=rows,
-        comparisons=roster_comparisons(league, needs["market"]),
+        comparisons=roster_comparisons(league, needs["market"], blocked),
         teams=expected,
         me=league["me"],
         lineup=league["lineup"],

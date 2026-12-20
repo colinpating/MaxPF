@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 20 · weekly disagreements and provisional QB opportunity](fit/young_qb/PROVISIONAL.md). Post-hoc per Colin after A+B failed 1QB ranking. Frozen B gained $6.38 SF and $0.34 1QB per decision. With reserve and current Out protection, +$4.35 [+0.11,+9.04] and +$0.005 [−2.52,+2.39]. Every paired class guard passes, with weaker SF rank and calibration point estimates. Recheck separately in January. [WR and TE follow-up](fit/young_qb/GAP_CHECK.md) rejected a blanket WR raise on lifetime decisions and found no supported TE cut. Hold flagged names out of recommendations pending evidence.
+
 [December 20 model close](fit/market/v2/DESK-LIFETIME.md). Matched age 25–26 RB results turn positive in both leagues but player intervals span zero. All seven featured leads retain direction. These reused seasons and a common model close cannot establish a new edge.
 
 [December 20 · lifetime trade disagreements](fit/market/v2/TRADES-LIFETIME-RESULTS.md). [Registration](fit/market/v2/TRADES-LIFETIME.md) 74f6649. Holding the original model side through August 2026 returned −$94 SF and −$68 1QB per deal relative to the market side. Using full prices at entry gives −$33 / −$12 with a market close and +$32 / +$30 with a model close. Sparse early seasons and a common exit limit inference. Test on new cohorts after scoring.

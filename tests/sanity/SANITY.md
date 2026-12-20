@@ -1,10 +1,10 @@
 # Football sanity report
 
-Week 14 snapshot built 2026-12-18 · advisory only. SF first. A price point is $37. Prices use the discounted annual columns. Flags start a conversation, thresholds are illustrations. Historical trade checks use their own recorded comparisons. Fixed-game examples use Week 14.
+Week 14 snapshot built 2026-12-20 · advisory only. SF first. A price point is $37. Prices use the discounted annual columns. Flags start a conversation, thresholds are illustrations. Historical trade checks use their own recorded comparisons. Fixed-game examples use Week 14.
 
 | Question | Read | Evidence and interpretation |
 |---|---|---|
-| Sitting QB | Look | Ty Simpson, 0 statistical games, 8.2% draft weight and 0.79 points. A plan to sit could look like failure. |
+| Sitting QB | Look | Ty Simpson, 0 statistical games, 8.2% draft weight and 1.42 points. A plan to sit could look like failure. |
 | Job vs clock | Look | A rookie QB playing 13 games instead of zero loses only 0.06 extra percentage points of draft weight. The calendar does most of the work. |
 | Blocked early back | Look | A blocked second-round RB and a 13-game regular differ by 2.04 percentage points of draft weight. Check who took the carries. |
 | Late RB with a role | Look | Jonah Coleman at pick 108 has a 14.1 scoring level but still 52% draft weight. Ask whether the job survives free agency. |
@@ -20,7 +20,7 @@ Week 14 snapshot built 2026-12-18 · advisory only. SF first. A price point is $
 | Repeated injury reports | Look | 35 young players have at least six medical weeks. Check clearance before extrapolating missed games. |
 | Exits in aging | OK | 2155 exits in the transition audit. Missing next years count, including retirement. Exit is not a confirmed retirement. |
 | Returns after missing a year | Look | 333 historical returns. Check how many comebacks the selected simulation permits. |
-| QB after year five | OK | 12 young QBs above three have median estimated tail 2.22 before normalization. Do not add it twice. |
+| QB after year five | OK | 12 young QBs above three have median estimated tail 2.24 before normalization. Do not add it twice. |
 | WR after year five | OK | 30 young WRs above three have median estimated tail 0.65 before normalization. Do not add it twice. |
 | QB ages 23–33 | OK | At fixed year-five strength the largest annual factor change across formats is 1.26%. Check for bumps over 5% or increases. |
 | RB ages 23–33 | OK | At fixed year-five strength the largest annual factor change across formats is 2.78%. Check for bumps over 5% or increases. |
@@ -33,8 +33,16 @@ Week 14 snapshot built 2026-12-18 · advisory only. SF first. A price point is $
 | 1QB replacement | OK | Payout threshold minus old started-lineup proxy, QB/RB/WR/TE -0.08/+0.57/+0.82/+0.06. Different targets and replay settings can explain a point or more. |
 | Discount once | OK | Largest difference from the public SF comparison is 0.00000 points. The comparison columns already include the discount. |
 | Prospect units | OK | Annual columns reconcile for 316 prospects in both formats. |
-| sf slot order | OK | First and twelfth cost 19.32 and 6.29. Largest later-slot advantage 0.00. |
-| 1qb slot order | OK | First and twelfth cost 18.60 and 4.72. Largest later-slot advantage 0.00. |
+| sf slot order | OK | First and twelfth cost 19.29 and 6.28. Largest later-slot advantage 0.00. |
+| 1qb slot order | OK | First and twelfth cost 18.51 and 4.72. Largest later-slot advantage 0.00. |
+| sf unresolved reviews | OK | 70 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
+| sf position concentration | Look | WR 18/25 above, TE 14/25 below. Above means KTC pays more than usual. Check the shared quote curve and lineup scarcity. |
+| 1qb unresolved reviews | OK | 66 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
+| 1qb position concentration | Look | WR 25/25 above, RB 10/25 below. Above means KTC pays more than usual. Check the shared quote curve and lineup scarcity. |
+| Young starter games | Look | Fernando Mendoza 11.2 → 5.5, J.J. McCarthy 8.5 → 4.7, Joe Milton 3.8 → 1.1, Jayden Daniels 12.2 → 6.1. Of 7 priced starters with at least three of four starts, check any projected games decline over 40% by year five. |
+| No. 1 picks with the job | OK | Fernando Mendoza 86%, Caleb Williams 95%, Cam Ward 95%. Check next opening day odds under 70%. These are a diagnostic, never a second multiplier. |
+| Injury vs QB job loss | OK | 5 medical exceptions. Reserve status or a recent Out report must preserve the old games forecast. |
+| Opening job vs workload | OK | None. Check a likely starter over 80% with fewer than ten projected games next season. |
 | sf rookie WR vs QB2 | Look | 198 pairs, 0 flips from the old switch, 33.8% hits. Repeated opponents make this volatile. |
 | 1qb rookie WR vs QB2 | Look | 329 pairs, 7 flips from the old switch, 52.3% hits. Repeated opponents make this volatile. |
 | Consolidation | OK | The live calculator assigns 13343 vs 8000 to 8000 vs two 4000s. A manager giving up the star may ask for more. |

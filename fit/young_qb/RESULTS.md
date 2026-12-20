@@ -1,5 +1,7 @@
 # Young quarterbacks at Week 14 · December 20, 2026
 
+**Later owner decision.** [Provisional starter-only update and every guard](PROVISIONAL.md). The text below records the original frozen selection. Colin subsequently requested a post-hoc review of B. The staged version protects medically unavailable QBs and requires a separate January read.
+
 **Keep live pricing. Carry the frozen starter-only forecast into the next test.** Recent starts carry useful information about a young QB's opportunity. Keeping much of his draft price whenever he has barely played also protects players who have been passed over for years. That hurt the order of the 1QB board. The [plan](PLAN.md) was committed at b03bd40 and [early selection](SELECTION.md) at 090b0a0. Only the combination could qualify. Switching to the starter-only runner-up after seeing these classes would give it an unfair advantage.
 
 ## Money from changed decisions

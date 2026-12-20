@@ -1157,6 +1157,8 @@ rest) leans on the line's ends.
 
 ## Dynasty Desk reports
 
+[Weekly disagreement review](REVIEW.md) runs before offers. The two flag files must match the fitted snapshot. For different prices rerun the refresh first. From Week 14, [provisional QB games](../young_qb/PROVISIONAL.md) use additional 1999–2007 weekly stats. Include `--qb-history` on fit/download.py for a clean build.
+
 The weekly script runs `display.py` after fitting. It reads this engine's
 `one_method.LV` and `RULE`. For recent prospects it matches NFL IDs to
 actual draft year and overall pick, including players who switched positions.
@@ -1166,7 +1168,7 @@ against every matched roster quote. The fit CSV's own total is undiscounted.
 The compact `current/display.json` lets Node rebuild offline. To regenerate
 it from the same NFL cache, set `RAW` to the player and weekly parquet
 directory and run `python3 -I fit/ktc/display.py fit/ktc/current`. Keep it in
-the normal source commit. The six generated reports contain flags keyed by player name. Needs also contains
+the normal source commit. The six original reports contain RB cautions keyed by player name. The two disagreement reports use stable player IDs. Needs also contains
 replacement levels and a current price per actual NFL class and pick.
 
 [Study 4](https://github.com/colinpating/MaxPF/blob/ca41e5889898aacb2b92e93885afd8014dc7fb24/fit/rb_retention/RESULTS4.md)
@@ -1177,7 +1179,7 @@ that league through Week 14. Floor each weekly score at zero before
 subtracting replacement for every statistical game. No quote or trade filter
 uses a flag. Applying this result to year three alone is less certain.
 
-`refresh.sh` needs Node 18 or newer. After the usual checks it generates six
+`refresh.sh` needs Node 18 or newer. After the usual checks it generates eight
 small JSON files under `current/desk/`. The template and report generator
 share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
 snapshot that supplied the rosters. Run from the repository root.
@@ -1192,7 +1194,7 @@ python3 -I tools/copy_redux.py "$hub"
 
 Use the copy command in the existing Wednesday publication step. It checks the
 input run, teams, player identities, next-season results and report dates. It
-copies the built page and six reports to `ktc-redux/` and rejoins price labels
+copies the built page and eight reports to `ktc-redux/` and rejoins price labels
 to the hub's matching tank rows. It leaves simulated results and history
 intact. A changed parent needs a new export against the newer run.
 It also writes `ktc-redux/lineup.js` from the shared calculation source and

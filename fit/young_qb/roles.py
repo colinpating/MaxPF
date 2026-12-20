@@ -1,4 +1,4 @@
-"""Dated QB jobs and qualifying snaps. The only 2026 inputs are through Week 14."""
+"""Dated QB jobs and qualifying snaps. The frozen study uses Week 14. Live runs use their dated cut."""
 
 import os
 import sys
@@ -9,20 +9,25 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import expit
 
-Y = Path(os.environ["Y"])
-RAW = Path(os.environ["RAW"])
+Y = Path(os.environ.get("Y", "/tmp/yqb"))
+RAW = Path(os.environ.get("RAW", "/tmp/nfl/raw"))
 PEN = [2, 12, 64, 256]
 
 
-def features(end):
+def features(end, week=14, raw=RAW, live=False):
+    raw = Path(raw)
+    current = end if live else 2026
     sched = pd.read_parquet(
-        RAW / "sched.parquet",
+        raw / "sched.parquet",
         filters=[("season", "<=", end), ("game_type", "=", "REG")],
     )
     sched = sched[
         sched.week
-        <= np.select([sched.season == 2026, sched.season <= 2020], [14, 16], 17)
+        <= np.select([sched.season == current, sched.season <= 2020], [week, 16], 17)
     ]
+    # A Sunday refresh can include a scheduled Monday QB who has not played.
+    if live:
+        sched = sched[(sched.season != end) | sched.home_score.notna()]
     starts = pd.concat(
         [
             sched[["season", "week", side + "_team", side + "_qb_id"]].rename(
@@ -32,7 +37,7 @@ def features(end):
         ]
     ).sort_values(["season", "week"])
     meta = (
-        pd.read_parquet(RAW / "players.parquet")
+        pd.read_parquet(raw / "players.parquet")
         .dropna(subset=["gsis_id"])
         .drop_duplicates("gsis_id")
         .set_index("gsis_id")
@@ -47,11 +52,11 @@ def features(end):
     stats = []
     for t in range(1999, end + 1):
         q = pd.read_parquet(
-            RAW / f"stats_player_week_{t}.parquet",
+            raw / f"stats_player_week_{t}.parquet",
             filters=[
                 ("position", "=", "QB"),
                 ("season_type", "=", "REG"),
-                ("week", "<=", 14 if t == 2026 else 16 if t <= 2020 else 17),
+                ("week", "<=", week if t == current else 16 if t <= 2020 else 17),
             ],
         )
         z = q[
@@ -68,12 +73,12 @@ def features(end):
             ]
         ].copy()
         z["share"] = np.nan
-        if t >= 2013:
-            s = pd.read_parquet(RAW / f"snap_counts_{t}.parquet")
+        if t >= 2013 and (raw / f"snap_counts_{t}.parquet").exists():
+            s = pd.read_parquet(raw / f"snap_counts_{t}.parquet")
             s = s[
                 (s.game_type == "REG")
                 & (s.position == "QB")
-                & (s.week <= (14 if t == 2026 else 16 if t <= 2020 else 17))
+                & (s.week <= (week if t == current else 16 if t <= 2020 else 17))
             ].copy()
             s["player_id"] = s.pfr_player_id.map(keys)
             s = s.dropna(subset=["player_id"]).drop_duplicates(
@@ -108,11 +113,11 @@ def features(end):
     # Start status and the final four games use team games, including after his last appearance.
     team = {
         (p, t): v.iloc[-1]
-        for (p, t), v in d[d.week <= 14].groupby(["player_id", "season"]).team
+        for (p, t), v in d[d.week <= week].groupby(["player_id", "season"]).team
     }
     positions = {
         (t, k): list(g.id)
-        for (t, k), g in starts[starts.week.le(14)].groupby(["season", "team"])
+        for (t, k), g in starts[starts.week.le(week)].groupby(["season", "team"])
     }
     entry = meta.draft_year.fillna(meta.rookie_season)
     qbs = meta[meta.position.eq("QB")]
@@ -128,7 +133,7 @@ def features(end):
     )
     data = {}
     for (i, t), g in d.groupby(["player_id", "season"]):
-        for cut in [14, 17]:
+        for cut in sorted({week, 17}):
             f = g[g.week <= cut]
             data[i, t, cut] = np.array(
                 [
@@ -149,7 +154,7 @@ def features(end):
     for i, t in sorted(candidates):
         if t < 2001 or t > end or i not in meta.index:
             continue
-        cur = data.get((i, t, 14), zero)
+        cur = data.get((i, t, week), zero)
         prev = data.get((i, t - 1, 17), zero)
         e = entry.at[i]
         exp = t - e if np.isfinite(e) else 5
@@ -186,7 +191,7 @@ def features(end):
                 "old": max(0, age - 30) / 6,
                 "draft": np.log(301 / min(300, pick)) / 5.7,
                 "db": cur[2] / 400,
-                "game0": cur[0] / 14,
+                "game0": cur[0] / week,
                 "score": (cur[1] + 0.5 * prev[1] - 12 * (cur[0] + 0.5 * prev[0]))
                 / (6 * (4 + cur[0] + 0.5 * prev[0])),
                 "starts": cum[3],
@@ -205,7 +210,7 @@ def features(end):
     # Only outcomes before a given fit enter that date's training.
     labels = []
     for h in range(1, 6):
-        s = features[(features.t + h <= min(end, 2025))]
+        s = features[(features.t + h <= (end - 1 if live else min(end, 2025)))]
         for x in s.itertuples():
             k = (x.player_id, x.t + h)
             labels.append(
@@ -240,7 +245,7 @@ def logistic(x, y, w, pen):
     return res.x
 
 
-def predict(f, labels, t):
+def predict(f, labels, t, penalties=PEN):
     cols = [
         "starter",
         "recent",
@@ -290,7 +295,7 @@ def predict(f, labels, t):
     out["h"] = np.tile(np.arange(1, 6), n)
     target = train.actual.values / 17
     binary = train.wk1.values
-    for pen in PEN:
+    for pen in penalties:
         prob = expit(z @ logistic(x, binary, w, pen))
         out[f"opener{pen}"] = prob
         out[f"direct{pen}"] = 17 * expit(z @ logistic(x, target, w, pen))

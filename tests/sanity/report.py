@@ -269,6 +269,87 @@ def report():
             )
 
     @section
+    def market_review():
+        for league in ["sf", "1qb"]:
+            audit = read(C / f"desk/flags-{league}.json")
+            insights = read(C / f"desk/insights-{league}.json")
+            group = audit["flags"]
+            blocked = {
+                r["asset"]
+                for r in group
+                if r["type"] != "plausible_market_disagreement"
+            }
+            leaks = blocked.intersection(insights["cleared"]) | blocked.difference(
+                map(int, insights["checks"])
+            )
+            show(
+                league + " unresolved reviews",
+                bool(leaks),
+                f"{len(blocked)} reviews pending, {len(leaks)} conflicting watchlist entries. Check both sides before calling a gap a bargain.",
+            )
+            heavy = [
+                f"{x['tag']} {x['count']}/25 {x['side']}"
+                for x in audit["patterns"]
+                if x["tag"] in om.POS and x["count"] >= 10
+            ]
+            show(
+                league + " position concentration",
+                bool(heavy),
+                (", ".join(heavy) or "No position reaches ten")
+                + ". Above means KTC pays more than usual. Check the shared quote curve and lineup scarcity.",
+            )
+        if cut < 14:
+            show(
+                "Starter update",
+                False,
+                "Before Week 14 the provisional correction is off.",
+            )
+            return
+        report = read(C / "desk/flags-sf.json")
+        jobs = report["jobs"]
+        qbs = {p["id"]: p["name"] for p in report["flags"] if p["pos"] == "QB"}
+        active = {
+            qbs[i]: x
+            for i, x in jobs.items()
+            if i in qbs and x["recent"] >= 0.75 and not x["medical"]
+        }
+        cliffs = [
+            f"{n} {j['g1']:.1f} → {j['g5']:.1f}"
+            for n, j in active.items()
+            if j["g5"] < 0.6 * j["g1"]
+        ]
+        show(
+            "Young starter games",
+            bool(cliffs) or not active,
+            (", ".join(cliffs) or "No steep declines")
+            + f". Of {len(active)} priced starters with at least three of four starts, check any projected games decline over 40% by year five.",
+        )
+        top = sf.query("pos=='QB' and pick==1 and exp<=2").name
+        first = {n: j for n, j in active.items() if n in set(top)}
+        show(
+            "No. 1 picks with the job",
+            not first or any(j["opener"] < 0.70 for j in first.values()),
+            (
+                ", ".join(f"{n} {j['opener']:.0%}" for n, j in first.items())
+                or "No comparables"
+            )
+            + ". Check next opening day odds under 70%. These are a diagnostic, never a second multiplier.",
+        )
+        held = [i for i, j in jobs.items() if j["medical"]]
+        show(
+            "Injury vs QB job loss",
+            any(jobs[i]["provisional"] for i in held),
+            f"{len(held)} medical exceptions. Reserve status or a recent Out report must preserve the old games forecast.",
+        )
+        missed = [n for n, j in active.items() if j["opener"] > 0.80 and j["g1"] < 10]
+        show(
+            "Opening job vs workload",
+            bool(missed),
+            (", ".join(missed) or "None")
+            + ". Check a likely starter over 80% with fewer than ten projected games next season.",
+        )
+
+    @section
     def trade_questions():
         d = pd.read_csv(ROOT / "fit/blend/decisions.csv")
         for _, r in d.query("test=='draft' and segment=='wrqb'").iterrows():

@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 20, pending model review.** Local `codex/model-flags` follows lifetime Desk and young QBs. [Weekly screen](fit/ktc/current/FLAGS.md) and [provisional starter update](fit/young_qb/PROVISIONAL.md) staged together. The post-hoc owner decision supersedes the initial recommendation below. Keep the fresh January checks separate. Nothing published.
+
 **December 20, lifetime Desk.** [Model settlement](fit/market/v2/DESK-LIFETIME.md) on `codex/lifetime-desk` follows the trade study. Same seven leads, new paired close and position history. The standalone position preview now shows the same earned and estimated shares as the Desk. No weekly price, odds or seal changes.
 
 **December 20, lifetime trade follow-up.** Local research on `codex/trades-lifetime`. [Holding the original packages](fit/market/v2/TRADES-LIFETIME-RESULTS.md) erased the first-season SF lead. Full-price calls depend on who supplies the closing quote. All results remain provisional. Prices, Desk, locked scoring and the 2026 season are untouched.

@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 20 · weekly model checks
+
+Read [the review protocol](fit/ktc/REVIEW.md) before the next refresh. MaxPF generates reviews and the matched copy to the hub. Show Colin the player changes and outstanding risks. After scoring locked forecasts first, recheck the [post-hoc QB decision](fit/young_qb/PROVISIONAL.md) separately. Keep the sealed year out of fitting until then.
+
 ## December 20 · player sheet parity
 
 Local work from cfdf487. The [copy command](tools/copy_redux.py) adds `ktc-redux/basis-{sf,1qb}.json` to the normal hub copy. Stage both. A pick retains its original team after a trade. The owner field records its current holder. [Regression tests](tests/test_desk_basis.py) cover transfers, unpriced players and duplicate identities. No engine, prize, schedule or sealed forecast change.

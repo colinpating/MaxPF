@@ -1,4 +1,5 @@
 """Publish the matched Redux page, price rows, lineup logic and reports to a local Pages checkout."""
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -34,12 +35,20 @@ def copy(hub):
         flags = {p["name"]: display[key]["flags"][p["gsis"]]
                  for league in snapshot["leagues"] if LEAGUES[league["id"]] == key
                  for p in league["rosters"] if p["pos"] == "RB" and p.get("gsis") in display[key]["flags"]}
+        audit_file = source / "desk" / f"flags-{key}.json"
+        review = hashlib.sha256(audit_file.read_bytes()).hexdigest()
+        audit = json.loads(audit_file.read_text())
+        blocked = {f["asset"]: f["reason"] for f in audit["flags"] if f["type"] != "plausible_market_disagreement"}
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
             if (report["run"] != snapshot["generated"] or report["league"] != key
                     or report["market"] != embedded["ktc_asof"] or report["built"] != embedded["built"]):
                 raise ValueError("Refresh Redux against the current MaxPF run first")
+            if report["review"] != review:
+                raise ValueError("Refresh the Desk after reviewing this week's gaps")
+            if tab == "insights" and report["checks"] != {str(i): reason for i, reason in blocked.items()}:
+                raise ValueError("Inconsistent player warnings")
             if report.get("rbFlags") != flags:
                 raise ValueError("Rebuild all reports with the same RB cohorts")
             if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends", "hiddenRB")):
@@ -47,9 +56,18 @@ def copy(hub):
             if tab == "needs":
                 league, = [x for x in embedded["leagues"] if x["key"] == key]
                 roster, = [x for x in snapshot["leagues"] if LEAGUES[x["id"]] == key]
+                if any(audit[k] != report[k] for k in ("run","league","built","week","market")):
+                    raise ValueError("Review this week's gaps before copying the Desk")
+                identities = {(r["owner"], r["pos"], r["name"]): "n"+str(r["pid"]) for r in roster["rosters"]}
+                for flag in audit["flags"]:
+                    p = league["players"][flag["asset"]]
+                    if (p["n"], p["p"], p["gap"], identities[p["o"], p["p"], p["n"]]) != (
+                            flag["name"], flag["pos"], flag["gap"], flag["id"]):
+                        raise ValueError("Stale market review")
+                files.append(audit_file)
                 extra[f"basis-{key}.json"] = json.dumps(profile_basis(league, report, roster),
                     separators=(",", ":"), allow_nan=False) + "\n"
-                extra[f"values-{key}.json"] = json.dumps(values(league, report), allow_nan=False,
+                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review), allow_nan=False,
                                                           separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
