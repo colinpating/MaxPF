@@ -1,6 +1,6 @@
 # MaxPF project status
 
-**December 20 · #48 follow-up.** Roster-wide [screen](fit/ktc/REVIEW.md) now runs before the Desk and standalone Redux suggestions. PUP and other medical reserves retain incumbent QB exposure. The Week 14 prices and locked forecasts are unchanged. Land with hub #37.
+**December 20 · #48 follow-up.** Roster-wide [screen](fit/ktc/REVIEW.md) now runs before the Desk and standalone Redux suggestions. PUP and other medical reserves retain incumbent QB exposure. The four-start minimum runs every week for QBs in years 1–3. It now holds Haynes King in SF even without a job forecast. Week 14 prices and locked forecasts are unchanged. Land with hub #37.
 
 **December 20 · Insights confidence.** [Realized-only audit](fit/market/v2/CONFIDENCE-RESULTS.md) staged locally after the second flags pass. One High lead, 1QB WR13+. [Three group questions](fit/ktc/INSIGHT-FLAWS.md) need model review. No forecast, individual hold or 2026 score changed.
 

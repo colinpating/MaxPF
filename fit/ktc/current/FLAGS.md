@@ -3,7 +3,7 @@ Week 14 · KTC 2026-12-18. Above means KTC exceeds its usual quote at this model
 
 ## sf
 
-213 eligible, 97 missing material evidence, 2 suspected errors. A cleared review does not guarantee an offer.
+212 eligible, 98 missing material evidence, 2 suspected errors. A cleared review does not guarantee an offer.
 
 - Repeat · above · WR · 18/25
 - Repeat · above · veteran · 17/25
@@ -173,6 +173,7 @@ Week 14 · KTC 2026-12-18. Above means KTC exceeds its usual quote at this model
 | unranked watch | Jaydn Ott | — | missing information | RB, rookie, few games, under 25, thin evidence | Games with three carries or targets or more since last season: 2. Check his role. |
 | unranked watch | Camden Brown | — | missing information | WR, rookie, few games, under 25, thin evidence | Games with three targets or more since last season: 0. Check his role. |
 | unranked watch | Eli Heidenreich | — | missing information | RB, rookie, few games, under 25, thin evidence | Games with three carries or targets or more since last season: 0. Check his role. |
+| unranked watch | Haynes King | — | missing information | QB, rookie, few games, thin evidence | Starts since last season: 0. Check the depth chart. |
 | unranked watch | Dean Connors | — | missing information | RB, rookie, few games, under 25, contract year, availability | On reserve after 3 games. Check his return plan. |
 | unranked watch | Brandon Aiyuk | — | missing information | WR, veteran, few games, contract year, availability, thin evidence | Games with three targets or more since last season: 0. Check his role. |
 | unranked watch | Michael Trigg | — | missing information | TE, rookie, few games, under 25, contract year, thin targets, thin evidence | Games with three targets or more since last season: 0. Check his role. |

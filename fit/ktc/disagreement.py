@@ -54,7 +54,9 @@ def evidence(raw, season, week):
         )
     # Two seasons through the cut. A statistical game can be one special-teams touch.
     u = pd.concat([previous, d])
-    qualified = (u.usage.ge(3) & u.position.eq("RB")) | u.targets.ge(3)
+    qualified = (u.usage.ge(3) & u.position.eq("RB")) | (
+        u.targets.ge(3) & u.position.ne("QB")
+    )
     for i, count in u[qualified].groupby("player_id").size().items():
         active.setdefault(i, {})["meaningful"] = int(count)
     starts = []
@@ -156,7 +158,11 @@ def classify(p, r, inputs, job, year):
                 "The starting QB changed for the last two games. Check injury cover versus a permanent switch.",
                 tags,
             )
-        if job and job["starts"] < 4 and a.get("meaningful", 0) < 4:
+        # Schedule starts cover both seasons, including weeks before the job
+        # forecast runs. A job record also establishes years 1–3 if age in
+        # the league is missing from both the draft and the roster.
+        young = 0 <= exp <= 2 if exp is not None else job is not None
+        if young and a.get("meaningful", 0) < 4:
             tags.append("thin evidence")
             return (
                 INFO,

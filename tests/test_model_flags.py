@@ -345,3 +345,38 @@ def test_screen_beyond_watchlist_including_neutral_and_unquoted():
     assert sum(bool(r["rank"]) for r in result["flags"]) == 25
     assert result["passed"] == [[25, "n25"]]
     assert result == build(league, roster, meta, inputs, {}, result)
+
+
+@pytest.mark.parametrize("week, has_job", [(13, False), (14, False), (14, True)])
+@pytest.mark.parametrize(
+    "experience, starts, expected",
+    [(0, 0, INFO), (2, 3, INFO), (2, 4, OK), (3, 0, OK)],
+)
+def test_young_qb_start_floor_is_independent_of_job_forecast(
+    week, has_job, experience, starts, expected
+):
+    # A healthy QB can play in relief without earning a start. Some undrafted
+    # players have roster experience but no draft class on the price board.
+    player = dict(n="Backup", p="QB", o=1, gap=-20, k=2000, t=[2.0])
+    member = dict(name="Backup", pos="QB", owner=1, pid=1, gsis="q")
+    if experience == 0:
+        player["cls"] = 2026
+    else:
+        member["yexp"] = experience
+    active = {"q": dict(games=8, meaningful=starts)}
+    inputs = (active, pd.DataFrame(index=["q"]), set(), set(), {})
+    jobs = {}
+    if has_job and experience <= 2:
+        # Starts in prior seasons count toward the floor too.
+        jobs["q"] = dict(starts=0, recent=0, opener=0.2, g1=3, g5=2)
+    result = build(
+        dict(key="sf", me=0, players=[player]),
+        dict(season=2026, rosters=[member]),
+        dict(market="2026-12-18", week=week),
+        inputs,
+        jobs,
+        {},
+    )
+    (row,) = result["flags"]
+    assert row["type"] == expected
+    assert ("thin evidence" in row["tags"]) == (expected == INFO)
