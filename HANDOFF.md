@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 21 · [Ten follow-ups](fit/retest/ten/RESULTS.md)
+
+Gather parallel evidence for the final closed update with #54, displacement, fading young-back capital and the narrow medical and cameo rules. Track consensus separately. Keep the January freezes. Do not add shadow results or market inputs to the site. Check the final-cut calendar path before rollout. The [tables](fit/retest/ten/TABLES.md) separate repeated historical estimates from new evidence.
+
 ## December 21 · [Current-price retests](fit/retest/RESULTS.md)
 
 Keep the recent RB correction and January scoring sealed. Track the separate smooth log-pick credit alongside live, with a fade check at the fourth season. Keep consensus as an independent diagnostic only. Recheck the 1QB slope at the season close and follow up the annual teammate-passing fit on new data. No approval to publish or combine candidates.

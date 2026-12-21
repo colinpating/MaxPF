@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 21 · [Ten mechanism retests](fit/retest/ten/RESULTS.md). Season close after smoothing gains $1.45/$2.34 per decision. Displacement with fading RB investment and guarded medical credit gains $0.25/$0.30. Limit relief credit to actual cameos. Keep testing patient development, tail strength and same-cost RB offers. Reject the standalone weekly volatility premium after charging started losses. Market benchmark only. No live change.
+
 December 21 · [Current-price retests](fit/retest/RESULTS.md). With modern lifetime settlement a small early-pick RB adjustment gains $1.22 / $0.92 per choice. Blanket WR, QB rushing and near-bar QB premiums lose materially in at least one format. The full-season update gains on calls but loses 1QB calibration. These are retrospective, location-specific tests. Preserve the private January freezes.
 
 [December 21 · Medical RBs and direct lineup displacement](fit/shortlist/RESULTS.md). The fixed early choices cleared a $1 lifetime loss allowance on reused backtests. Medical +$0.26 / +$0.08 per close decision, concentrated in three backs. Tapered direct +$0.22 / +$0.25. Annual and lifetime RMSE improve slightly. The 1QB medical gain depends on the closing mark and the 1QB displacement target has no clear advantage over simple recalibration. Parallel evaluation only.

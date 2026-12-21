@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · [Ten follow-ups](fit/retest/ten/RESULTS.md), local research.** Parallel candidates only. Proposed season-close update belongs with #54. Keep market information out of live prices.
+
 **December 21 · [Current-price retests](fit/retest/RESULTS.md), local research.** Two prior parallel tests, one additional RB candidate and a consensus comparison outside the price pipeline. No release or model change.
 
 **December 21 · [Shortlist](fit/shortlist/RESULTS.md), research only.** Two provisional candidates for parallel scoring. No scheduled, release, formula, price or board change.

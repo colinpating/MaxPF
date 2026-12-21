@@ -4,6 +4,7 @@ December 21, 2026. A base is the forecast year. An entry is the NFL draft class.
 
 | Study in the [experiment log](../EXPERIMENTS.md) or companion work | Years already used |
 |---|---|
+| [Ten follow-ups](retest/ten/RESULTS.md) | Same 2009–14 development, 2016–24 NFL and 2021–24 replay folds as below. August 2019–25 (SF 2021–25), closed origins 2018–24 (SF 2020–24), comparison with #54 in 2020–24. Reused tests and post-hoc checks only. No 2026 results. |
 | [Expanded retests](retest/RESULTS.md) | Reused 2009–14 origins through 2015, 2016–24 origins through 2025, replay training ending 2020 and 2021–24 origins, 2019–25 August history (SF from 2021), 2008–14 private selection and 2019–25 dated entries. Rolling annual and tighter match checks are post-hoc. No 2026 outcomes. |
 | [Shortlist retests](shortlist/RESULTS.md) | Medical 2009–14 development, 2016–24 bases. Displacement 2018–19 development through 2020, 2021–24 bases. Parallel private prospect work reuses 2008–21, 2015–21 archive and 2019–25 dated folds. Common closes, NFL outcomes through 2025. Week 14 of 2026 for examples only. |
 | [Shared conversion](conversion/RESULTS.md) | Reused draft classes 2015–21 with preceding Week 14 veterans and replay years 2015–25, plus common end-2025 residual. Dated refits 2019–25 use outcomes through entry minus two. Historical overlapping seasons, vintage blend and corrected prospect features. The SF rookie WR versus QB2 split needs new evidence. No new 2026 scoring. |
