@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · local review · [in-season continuity](fit/inseason/RESULTS.md).** Redux archive and pinned Week 14 parity checked. Week 15 reference unavailable. Early QB accuracy improves but ordinary starts can cut job value. The constrained fix loses money. Shadow only, no deployment or 2026 scoring. Next P1 is college production in the private repository.
+
 **December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** Retain separate rates. Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
 
 **December 21 · [Started busts and career safeguards](fit/par_floor/RESULTS.md).** Keep the seasonal floor and 75% weight with the 5% age guard. Forecasting the cost of started misses lost $1.14 / $2.70 per close decision after aligning the forecast and replay training windows. Clarified the training target and added tests. No price or release changes.

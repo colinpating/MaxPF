@@ -1,5 +1,16 @@
 # MaxPF handoff
 
+## December 21 · local archive and QB shadow review
+
+[Reproduction and results](fit/inseason/RESULTS.md). Keep the visible starter
+rule. Preserve new fit/ktc/archive records at every successful trade refresh,
+or configure REDUX_ARCHIVE on durable storage. Verify Week 15 against its real
+export with REDUX_EXPECT_WEEK=15 and REDUX_REFIT=1. The branch currently
+pins Week 14. Do not substitute rollover fixtures. The audit follows the
+published policy and the shadow reads unrounded job forecasts at every cut.
+No publication or change to the locked January evaluation.
+
+
 ## December 21 · expected rookies through 2031
 
 MaxPF and the hub are paired on `codex/future-drafts`. Land MaxPF first and the hub before the next refresh. The existing weekly `desk.cjs` step now needs the matching `pick_values.json` beside the roster file. It writes a separate future lineup block inside each needs report. Build the standalone page after the reports and use `tools/copy_redux.py` as usual. No new data pull or schedule step. The 180 assets per league across three drafts remain the only tradable rights.
@@ -8,7 +19,7 @@ MaxPF and the hub are paired on `codex/future-drafts`. Land MaxPF first and the 
 
 ## January 2027 checklist · young QB starter forecast outside Week 14
 
-The provisional starter forecast and retention credit (fit/young_qb/starter.py) only run from Week 14: `forecast()` returns None for weeks 1–13, so young QB prices fall back to the old games forecast from September until December. Before the 2027 season, fit and test the starter model at the early-season checkpoints (Weeks 1, 4 and 8, matching the early-season path) with the same held-out lifetime-dollar rule and guards, or hold the Week 14 forecast through Week 13. Do this with the January recheck in [PROVISIONAL.md](fit/young_qb/PROVISIONAL.md) and [SECOND.md](fit/young_qb/SECOND.md), after the locked scoring; keep the 2026 seal until then.
+The provisional starter forecast and retention credit (fit/young_qb/starter.py) only run from Week 14: `forecast()` returns None for weeks 1–13, so young QB prices fall back to the old games forecast from September until December. The weekly replay now covers Weeks 1, 4 and 8. Recheck protected sitters, job changes and actual as-of vintages before any September 2027 switch. Do this with the January recheck in [PROVISIONAL.md](fit/young_qb/PROVISIONAL.md) and [SECOND.md](fit/young_qb/SECOND.md), after the locked scoring; keep the 2026 seal until then.
 
 ## December 20 · three drafts of rights
 
