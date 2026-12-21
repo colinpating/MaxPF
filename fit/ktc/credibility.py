@@ -103,7 +103,7 @@ def weekly_weight(pos, games, experience, week, spec):
     return 1 - progress * rate / (1 + rate)
 
 
-def update(frame, board, years, league, season, week, *, raw=None):
+def update(frame, board, years, league, season, week, *, raw=None, through=None):
     """Apply once to undiscounted forecasts after both career adjustments."""
     from prospect_years import annual_prices, future
 
@@ -129,7 +129,7 @@ def update(frame, board, years, league, season, week, *, raw=None):
 
         linked = p[young_te]
         units = evidence(
-            raw, linked.index.to_series(), linked.draft_class.to_numpy(), season, week
+            raw, linked.index.to_series(), linked.draft_class.to_numpy(), season, week if through is None else through
         )
         weight[young_te] = fade(
             weight[young_te], linked.pick.to_numpy(), units, week, exp[young_te]

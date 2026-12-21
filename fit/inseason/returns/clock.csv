@@ -1,0 +1,145 @@
+lg,mode,scope,week,maximum,p95,largest,churn,changed_top10
+1qb,new,job,1,0.000000,0.000000,,0,0
+1qb,new,job,2,0.000000,0.000000,,0,0
+1qb,new,job,3,0.000000,0.000000,,0,0
+1qb,new,job,4,0.000000,0.000000,,0,0
+1qb,new,job,5,0.000000,0.000000,,0,0
+1qb,new,job,6,0.000000,0.000000,,0,0
+1qb,new,job,7,0.000000,0.000000,,0,0
+1qb,new,job,8,0.000000,0.000000,,0,0
+1qb,new,job,9,0.000000,0.000000,,0,0
+1qb,new,job,10,0.000000,0.000000,,0,0
+1qb,new,job,11,0.000000,0.000000,,0,0
+1qb,new,job,12,0.000000,0.000000,,0,0
+1qb,new,job,13,0.000000,0.000000,,0,0
+1qb,new,job,14,0.000000,0.000000,,0,0
+1qb,new,job,15,0.000000,0.000000,,0,0
+1qb,new,job,16,0.000000,0.000000,,0,0
+1qb,new,job,17,0.000000,0.000000,,0,0
+1qb,new,job,18,0.000000,0.000000,,0,0
+1qb,new,full,1,38.057773,24.599344,Drake Maye,0,6
+1qb,new,full,2,22.757494,18.149346,Drake Maye,1,3
+1qb,new,full,3,17.676151,12.729779,Cam Ward,0,2
+1qb,new,full,4,25.249798,22.484695,Jayden Daniels,0,2
+1qb,new,full,5,22.491370,14.570285,Fernando Mendoza,0,5
+1qb,new,full,6,14.107855,10.208586,Bo Nix,0,4
+1qb,new,full,7,22.953884,10.571096,Fernando Mendoza,1,3
+1qb,new,full,8,8.016572,6.163290,Jayden Daniels,0,0
+1qb,new,full,9,4.997402,3.322064,Bo Nix,0,0
+1qb,new,full,10,4.757703,3.494550,Bo Nix,0,0
+1qb,new,full,11,5.173487,3.286495,Cam Ward,0,0
+1qb,new,full,12,5.818151,5.338799,Drake Maye,0,0
+1qb,new,full,13,13.752992,10.479033,Cam Ward,0,0
+1qb,new,full,14,8.512735,4.433546,Cam Ward,1,1
+1qb,new,full,15,5.667960,2.074836,Cam Ward,0,0
+1qb,new,full,16,6.919565,4.427066,Drake Maye,0,0
+1qb,new,full,17,2.105340,1.374209,Drake Maye,0,0
+1qb,new,full,18,0.000000,0.000000,,0,0
+1qb,old,job,1,0.000000,0.000000,,0,0
+1qb,old,job,2,0.000000,0.000000,,0,0
+1qb,old,job,3,0.000000,0.000000,,0,0
+1qb,old,job,4,0.000000,0.000000,,0,0
+1qb,old,job,5,0.000000,0.000000,,0,0
+1qb,old,job,6,0.000000,0.000000,,0,0
+1qb,old,job,7,0.000000,0.000000,,0,0
+1qb,old,job,8,0.000000,0.000000,,0,0
+1qb,old,job,9,0.000000,0.000000,,0,0
+1qb,old,job,10,0.000000,0.000000,,0,0
+1qb,old,job,11,0.000000,0.000000,,0,0
+1qb,old,job,12,0.000000,0.000000,,0,0
+1qb,old,job,13,0.000000,0.000000,,0,0
+1qb,old,job,14,30.099941,25.242575,Bo Nix,0,2
+1qb,old,job,15,0.000000,0.000000,,0,0
+1qb,old,job,16,0.000000,0.000000,,0,0
+1qb,old,job,17,0.000000,0.000000,,0,0
+1qb,old,job,18,0.000000,0.000000,,0,0
+1qb,old,full,1,64.059711,34.425941,Drake Maye,0,4
+1qb,old,full,2,30.804109,21.099258,Drake Maye,0,4
+1qb,old,full,3,23.291095,15.671022,Cam Ward,1,3
+1qb,old,full,4,44.680025,35.319053,Jalon Daniels,1,7
+1qb,old,full,5,22.305433,20.298579,Fernando Mendoza,1,3
+1qb,old,full,6,14.183919,12.064043,Fernando Mendoza,1,4
+1qb,old,full,7,28.365194,14.525577,Fernando Mendoza,1,3
+1qb,old,full,8,14.064286,11.059240,Jayden Daniels,0,2
+1qb,old,full,9,8.351876,6.439385,Fernando Mendoza,0,2
+1qb,old,full,10,8.546478,4.904563,Tyler Shough,0,0
+1qb,old,full,11,9.944631,5.550975,Drake Maye,0,0
+1qb,old,full,12,10.009034,8.220391,Drake Maye,0,0
+1qb,old,full,13,15.015488,12.083595,Cam Ward,0,2
+1qb,old,full,14,22.783873,20.870031,Bo Nix,0,2
+1qb,old,full,15,10.469148,5.614111,Cam Ward,0,2
+1qb,old,full,16,10.068178,7.284038,Drake Maye,1,1
+1qb,old,full,17,3.296743,2.450333,Caleb Williams,0,0
+1qb,old,full,18,0.000000,0.000000,,0,0
+sf,new,job,1,0.000000,0.000000,,0,0
+sf,new,job,2,0.000000,0.000000,,0,0
+sf,new,job,3,0.000000,0.000000,,0,0
+sf,new,job,4,0.000000,0.000000,,0,0
+sf,new,job,5,0.000000,0.000000,,0,0
+sf,new,job,6,0.000000,0.000000,,0,0
+sf,new,job,7,0.000000,0.000000,,0,0
+sf,new,job,8,0.000000,0.000000,,0,0
+sf,new,job,9,0.000000,0.000000,,0,0
+sf,new,job,10,0.000000,0.000000,,0,0
+sf,new,job,11,0.000000,0.000000,,0,0
+sf,new,job,12,0.000000,0.000000,,0,0
+sf,new,job,13,0.000000,0.000000,,0,0
+sf,new,job,14,0.000000,0.000000,,0,0
+sf,new,job,15,0.000000,0.000000,,0,0
+sf,new,job,16,0.000000,0.000000,,0,0
+sf,new,job,17,0.000000,0.000000,,0,0
+sf,new,job,18,0.000000,0.000000,,0,0
+sf,new,full,1,60.777353,36.397606,Drake Maye,0,4
+sf,new,full,2,27.407563,24.316320,Bo Nix,0,0
+sf,new,full,3,22.954628,16.222614,Fernando Mendoza,0,0
+sf,new,full,4,42.853418,30.321939,Bo Nix,0,4
+sf,new,full,5,29.623374,24.757134,Bo Nix,0,2
+sf,new,full,6,21.603923,17.879881,Cam Ward,0,2
+sf,new,full,7,33.399969,13.576221,Fernando Mendoza,1,7
+sf,new,full,8,16.221559,12.096799,Jayden Daniels,0,0
+sf,new,full,9,16.041467,10.827646,Fernando Mendoza,0,2
+sf,new,full,10,14.056271,10.930032,Bo Nix,0,2
+sf,new,full,11,12.824918,9.501706,Drake Maye,0,0
+sf,new,full,12,14.607964,12.707576,Drake Maye,0,0
+sf,new,full,13,17.549949,11.067313,Cam Ward,0,2
+sf,new,full,14,6.007077,3.925729,Cam Ward,0,2
+sf,new,full,15,12.804066,5.693229,Cam Ward,1,1
+sf,new,full,16,12.357473,8.206431,Drake Maye,1,1
+sf,new,full,17,3.317480,0.983503,Jayden Daniels,0,0
+sf,new,full,18,0.000000,0.000000,,0,0
+sf,old,job,1,0.000000,0.000000,,0,0
+sf,old,job,2,0.000000,0.000000,,0,0
+sf,old,job,3,0.000000,0.000000,,0,0
+sf,old,job,4,0.000000,0.000000,,0,0
+sf,old,job,5,0.000000,0.000000,,0,0
+sf,old,job,6,0.000000,0.000000,,0,0
+sf,old,job,7,0.000000,0.000000,,0,0
+sf,old,job,8,0.000000,0.000000,,0,0
+sf,old,job,9,0.000000,0.000000,,0,0
+sf,old,job,10,0.000000,0.000000,,0,0
+sf,old,job,11,0.000000,0.000000,,0,0
+sf,old,job,12,0.000000,0.000000,,0,0
+sf,old,job,13,0.000000,0.000000,,0,0
+sf,old,job,14,57.222909,52.244492,Bo Nix,0,4
+sf,old,job,15,0.000000,0.000000,,0,0
+sf,old,job,16,0.000000,0.000000,,0,0
+sf,old,job,17,0.000000,0.000000,,0,0
+sf,old,job,18,0.000000,0.000000,,0,0
+sf,old,full,1,101.953512,62.643392,Drake Maye,0,3
+sf,old,full,2,39.379977,32.325429,Bo Nix,0,4
+sf,old,full,3,33.023487,24.669530,Fernando Mendoza,0,2
+sf,old,full,4,72.091992,58.820308,Jalon Daniels,1,8
+sf,old,full,5,32.743216,27.456146,Bo Nix,1,5
+sf,old,full,6,28.106605,21.668694,Fernando Mendoza,0,2
+sf,old,full,7,45.769992,21.128949,Fernando Mendoza,0,2
+sf,old,full,8,28.567353,22.721362,Jayden Daniels,0,2
+sf,old,full,9,23.465670,22.528941,Fernando Mendoza,0,0
+sf,old,full,10,21.559724,15.521758,Tyler Shough,0,0
+sf,old,full,11,24.221504,16.688132,Drake Maye,0,0
+sf,old,full,12,24.305607,17.616011,Drake Maye,0,0
+sf,old,full,13,20.420840,15.424813,Cam Ward,0,0
+sf,old,full,14,48.304684,46.698635,Bo Nix,0,4
+sf,old,full,15,22.969060,15.027262,Cam Ward,0,0
+sf,old,full,16,18.675573,14.329657,Drake Maye,0,0
+sf,old,full,17,3.195399,2.542133,Caleb Williams,0,0
+sf,old,full,18,0.000000,0.000000,,0,0

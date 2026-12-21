@@ -8,8 +8,13 @@ from .medical import unavailable
 from .roles import features, predict
 
 
+def enabled(week):
+    """Release policy shared with the incumbent audit. Shadow jobs run at every cut."""
+    return week >= 14
+
+
 def forecast(raw, season, week):
-    if week < 14:
+    if not enabled(week):
         return None
     f, labels = features(season, week, raw, live=True)
     p = predict(f, labels, season, penalties=(2,))

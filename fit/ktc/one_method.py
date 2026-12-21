@@ -77,7 +77,7 @@ def seasons(d):
                                                   **{r: (r, 'sum') for r in LV})
 
 
-def panel(week, cur, *, expanded=False, prospects=None):
+def panel(week, cur, *, expanded=False, prospects=None, clock=None):
     """One row per player and base season, as he stood after `week`; cur: this season's dynasty_title.csv (pos, exp, pick)."""
     d = weekly()
     assert d[d.season == NOW].week.max() >= week, ('raw data only reaches week', d[d.season == NOW].week.max(), 'not', week)
@@ -109,10 +109,12 @@ def panel(week, cur, *, expanded=False, prospects=None):
         b.loc[m, k] = b.player_id.map(c[k])[m].fillna(b.loc[m, k])
     P = json.load(open(os.path.join(K, '../../maxpf/next_params.json')))
     cuts = sorted(P['cuts'].items(), key=lambda kv: kv[1])          # as dynasty_title.maxpf_decay: week 17 is the whole season
-    w = b.pos.map({p: float(np.interp(18 if week >= 17 else week, [v for _, v in cuts], [P['by_cut'][k]['level'][p]['plain']['d'] for k, _ in cuts])) for p in POS})
+    # A diagnostic can hold the observations fixed while changing only calendar inputs.
+    clock = week if clock is None else clock
+    w = b.pos.map({p: float(np.interp(18 if clock >= 17 else clock, [v for _, v in cuts], [P['by_cut'][k]['level'][p]['plain']['d'] for k, _ in cuts])) for p in POS})
     a0, a1, a2 = [look(S, b.player_id, b.t - j).drop(columns='pos').fillna(0) for S, j in ((cut, 0), (whole, 1), (whole, 2))]
     b['g'], b['prev'] = a0.g, a1.g
-    b['avail'] = (a0.g + a1.g) / (min(week, 16) + np.where((b.exp > 0) | (a1.g > 0), 16, 0))
+    b['avail'] = (a0.g + a1.g) / (min(clock, 16) + np.where((b.exp > 0) | (a1.g > 0), 16, 0))
     b['n'] = a0.g + w * a1.g + w * w * a2.g
     for k in ['rec', *LV]:
         b[k] = (a0[k] + a1[k] * w + a2[k] * w * w) / b.n.clip(lower=.01)

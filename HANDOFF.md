@@ -1,5 +1,36 @@
 # MaxPF handoff
 
+## December 21 · draft #54 · continuity challenger
+
+[Results](fit/inseason/smooth/RESULTS.md) and [reproduction](fit/inseason/smooth/README.md).
+Advance the combined local method to review only. Do not replace the live
+fit with the pooled regression or change the release gate. Confirm on new
+vintages after locked scoring, especially missed games that managers could
+anticipate, early high-value TE calls, RB games and late weeks. Check both
+formats against dated releases, including actual W15, before proposing a
+pricing release. No deployment or change to Wednesday tasks.
+
+## December 21 · draft #54 · weekly release gate
+
+See [calendar tests](fit/inseason/CALENDAR.md) and the [weekly procedure](fit/inseason/ARCHIVE.md#weekly-mover-attribution--schema-2).
+Keep the pointer and compressed record together. For a pricing release set REDUX_PRIOR_ROOT to the previous trusted checkout with fresh inputs. A blocked run leaves the report in scratch. Review individual exceptions before publication. No exceptions granted. Smooth the opening refit and W4 training cohort before treating early-season gaps as signals.
+
+## December 21 · draft #54 · archive and young QBs
+
+[Job follow-up](fit/inseason/FOLLOWUP.md). The return0 fit passed all three
+research gates for replacing the W14 switch in NFL years 1–3. It remains
+outside live pricing. Keep the incumbent until the [real Week 15 parity
+check](fit/inseason/ARCHIVE.md) and fresh verification after locked scoring.
+Use REDUX_EXPECT_WEEK=15 with REDUX_REFIT=1 on the actual vintage. Keep
+medical holds. If integrated later, use the same full precision five
+horizons for the audit. Recheck 1QB dependence on residuals and individual
+careers. No deployment or sealed 2026 evaluation.
+
+Wednesday still needs an external staging edit. Keep REDUX_ARCHIVE unset,
+run `git add -- fit/ktc/current/ fit/ktc/archive/` after refresh succeeds
+and include both in the same commit. The writer warns above 192 KiB per
+record. Never backfill a reconstructed vintage. No hub change.
+
 ## December 21 · expected rookies through 2031
 
 MaxPF and the hub are paired on `codex/future-drafts`. Land MaxPF first and the hub before the next refresh. The existing weekly `desk.cjs` step now needs the matching `pick_values.json` beside the roster file. It writes a separate future lineup block inside each needs report. Build the standalone page after the reports and use `tools/copy_redux.py` as usual. No new data pull or schedule step. The 180 assets per league across three drafts remain the only tradable rights.
@@ -8,7 +39,7 @@ MaxPF and the hub are paired on `codex/future-drafts`. Land MaxPF first and the 
 
 ## January 2027 checklist · young QB starter forecast outside Week 14
 
-The provisional starter forecast and retention credit (fit/young_qb/starter.py) only run from Week 14: `forecast()` returns None for weeks 1–13, so young QB prices fall back to the old games forecast from September until December. Before the 2027 season, fit and test the starter model at the early-season checkpoints (Weeks 1, 4 and 8, matching the early-season path) with the same held-out lifetime-dollar rule and guards, or hold the Week 14 forecast through Week 13. Do this with the January recheck in [PROVISIONAL.md](fit/young_qb/PROVISIONAL.md) and [SECOND.md](fit/young_qb/SECOND.md), after the locked scoring; keep the 2026 seal until then.
+The provisional starter forecast and retention credit (fit/young_qb/starter.py) only run from Week 14: `forecast()` returns None for weeks 1–13, so young QB prices fall back to the old games forecast from September until December. The weekly replay now covers Weeks 1, 4 and 8. Recheck protected sitters, job changes and actual as-of vintages before any September 2027 switch. Do this with the January recheck in [PROVISIONAL.md](fit/young_qb/PROVISIONAL.md) and [SECOND.md](fit/young_qb/SECOND.md), after the locked scoring; keep the 2026 seal until then.
 
 ## December 20 · three drafts of rights
 

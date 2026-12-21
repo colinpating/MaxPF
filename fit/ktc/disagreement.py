@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from fit.ktc.one_method import NOW, RAW
 from fit.young_qb.medical import unavailable
+from fit.young_qb.starter import enabled
 
 FLAW = "suspected_model_flaw"
 INFO = "missing_information"
@@ -18,7 +19,7 @@ OK = "plausible_market_disagreement"
 AGE = {"QB": 32, "RB": 27, "WR": 29, "TE": 30}
 
 
-def evidence(raw, season, week):
+def evidence(raw, season, week, *, observed=None):
     def weekly(year, cut):
         f = pd.read_parquet(
             raw / f"stats_player_week_{year}.parquet",
@@ -76,7 +77,7 @@ def evidence(raw, season, week):
                     columns={side + "_team": "club", side + "_qb_id": "qb"}
                 )
             )
-    q = pd.concat(starts)
+    q = pd.concat(starts) if observed is None else observed
     for i, count in q.groupby("qb").size().items():
         active.setdefault(i, {})["meaningful"] = int(count)
     for _, line in q[q.season.eq(season)].sort_values("week").groupby("club"):
@@ -167,6 +168,12 @@ def classify(p, r, inputs, job, year):
             return (
                 INFO,
                 f"Starts since last season: {a.get('meaningful', 0)}. Check the depth chart.",
+                tags,
+            )
+        if job and job.get("shadow"):
+            return (
+                OK,
+                f"{job['starts']} starts this season. The weekly forecast gives him a {job['opener']:.0%} chance of starting next season’s opener.",
                 tags,
             )
         if job:
@@ -349,6 +356,44 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     return result
 
 
+def job_inputs(qb, season, week, *, shadow=False):
+    """Read the pricing signal at this cut. A shadow audit takes all five unrounded horizons."""
+    jobs = {}
+    if qb.empty or not qb.week.eq(week).all() or not qb.season.eq(season).all():
+        raise ValueError("Missing or stale QB diagnostics")
+    if (
+        not qb.h.isin([1, 2, 3, 4, 5]).all()
+        or qb.duplicated(["player_id", "h"]).any()
+        or not qb.groupby("player_id").size().eq(5).all()
+    ):
+        raise ValueError("Expected five unique QB horizons")
+    for i, a in qb.sort_values("h").groupby("player_id"):
+        if not a.opener.notna().all():
+            continue
+        j = a.iloc[0]
+        jobs[i] = dict(
+            g1=j.expected_games if shadow else round(j.expected_games, 2),
+            g5=(
+                a.expected_games.iloc[-1]
+                if shadow
+                else round(a.expected_games.iloc[-1], 2)
+            ),
+            recent=j.recent,
+            starts=int(j.starts),
+            opener=j.opener if shadow else round(j.opener, 4),
+            medical=bool(j.medical),
+            provisional=bool(j.provisional),
+        )
+        if shadow:
+            jobs[i].update(
+                risk=1.0 - j.opener,
+                share=j.start_share,
+                exposure=a.expected_games.to_list(),
+                shadow=True,
+            )
+    return jobs
+
+
 def run(directory, latest, previous):
     def read(path):
         return json.loads(path.read_text())
@@ -363,29 +408,11 @@ def run(directory, latest, previous):
     if not all(r["season"] == NOW for r in snap["leagues"]):
         raise ValueError("Wrong roster season")
     inputs = evidence(Path(RAW), NOW, week)
-    jobs = {}
-    if week >= 14:
-        qb = pd.read_csv(directory / "qb_jobs.csv")
-        if qb.empty or not qb.week.eq(week).all() or not qb.season.eq(NOW).all():
-            raise ValueError("Missing or stale QB diagnostics")
-        if (
-            qb.duplicated(["player_id", "h"]).any()
-            or not qb.groupby("player_id").size().eq(5).all()
-        ):
-            raise ValueError("Expected five unique QB horizons")
-        for i, a in qb.sort_values("h").groupby("player_id"):
-            if not a.opener.notna().all():
-                continue
-            j = a.iloc[0]
-            jobs[i] = dict(
-                g1=round(j.expected_games, 2),
-                g5=round(a.expected_games.iloc[-1], 2),
-                recent=j.recent,
-                starts=int(j.starts),
-                opener=round(j.opener, 4),
-                medical=bool(j.medical),
-                provisional=bool(j.provisional),
-            )
+    jobs = (
+        job_inputs(pd.read_csv(directory / "qb_jobs.csv"), NOW, week)
+        if enabled(week)
+        else {}
+    )
     notes = [
         "# Weekly model review",
         f"Week {week} · KTC {meta['market']}. Above means KTC exceeds its usual quote at this model price. Each side uses 25 rostered players, excluding picks. Every player is screened. Watch rows include all additional holds, young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Shared tags invite investigation. Only material player-level risks withhold suggestions. See [research and thresholds](../REVIEW.md).",

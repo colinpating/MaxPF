@@ -1,5 +1,11 @@
 # MaxPF project status
 
+**December 21 · draft #54 · [opening and game four](fit/inseason/smooth/RESULTS.md).** Only the combination of exposure-weighted neighboring fits, a rookie prior driven by opportunities and the continuous QB job rule clears the aggregate gates. Calendar breaches 2,999 → 0. Lifetime dollars per close decision +$0.67 SF / +$0.45 1QB. Shadow only pending TE, known absence and fresh-vintage checks.
+
+**December 21 · draft #54 · [all-asset calendar guard](fit/inseason/CALENDAR.md).** Local only. Same evidence, different week broke the $25/10% limit 1,644 SF and 1,355 1QB times in 2015–25. Prioritize opening fits and W4 training eligibility. Refresh now checks every quote before publication. No price or task changes.
+
+**December 21 · draft #54 · [local QB follow-up](fit/inseason/FOLLOWUP.md).** Job-only clock jumps eliminated, ordinary starts rewarded and close calls +$1.82 SF / +$0.22 1QB with wide ranges. Ready as a replacement candidate for NFL years 1–3. No live change. Week 15 reference and fresh evidence outstanding. [Archive staging](fit/ktc/archive/README.md) needs a Wednesday task edit. Next P1 is college production in the private repository.
+
 **December 21 · local display review.** On `codex/philosophy-sweep`, [Redux](fit/ktc/page/README.md) and the Desk share lifetime dollars, market equivalents and discounted lineup labels. Use the current template with the existing weekly process. Price, waiver, model, approval and simulation inputs are unchanged. Land both source updates before the matching hub copy. No publication yet.
 
 **December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** Retain separate rates. Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
