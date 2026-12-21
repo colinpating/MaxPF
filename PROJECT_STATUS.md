@@ -6,6 +6,8 @@
 
 **December 21 · draft #54 · [local QB follow-up](fit/inseason/FOLLOWUP.md).** Job-only clock jumps eliminated, ordinary starts rewarded and close calls +$1.82 SF / +$0.22 1QB with wide ranges. Ready as a replacement candidate for NFL years 1–3. No live change. Week 15 reference and fresh evidence outstanding. [Archive staging](fit/ktc/archive/README.md) needs a Wednesday task edit. Next P1 is college production in the private repository.
 
+**December 21 · local display review.** On `codex/philosophy-sweep`, [Redux](fit/ktc/page/README.md) and the Desk share lifetime dollars, market equivalents and discounted lineup labels. Use the current template with the existing weekly process. Price, waiver, model, approval and simulation inputs are unchanged. Land both source updates before the matching hub copy. No publication yet.
+
 **December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** Retain separate rates. Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
 
 **December 21 · [Started busts and career safeguards](fit/par_floor/RESULTS.md).** Keep the seasonal floor and 75% weight with the 5% age guard. Forecasting the cost of started misses lost $1.14 / $2.70 per close decision after aligning the forecast and replay training windows. Clarified the training target and added tests. No price or release changes.
