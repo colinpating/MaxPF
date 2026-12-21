@@ -105,14 +105,14 @@ for (const L of Object.values(api.LG)) {
       state.as[key]=i;
       api.renderWindow(L);
       const stats=element('baseline').innerHTML;
-      assert(stats.includes('Lineup index</span><strong>'+B.index[i][0].toFixed(1)+'</strong>'));
+      assert(stats.includes('Lineup $</span><strong>$'+Math.round(37*B.v[i][0]).toLocaleString('en-US')+'</strong>'));
       const r=odds.get(i);
       for (const [label,value] of [['Title',r?.title],['Playoffs',r?.playoffs]]) {
         const display = value==null ? '—' : (100*value).toFixed(1)+'%';
         assert(stats.includes(label+'</span><strong>'+display+'</strong>'));
       }
       const note=element('oddsNote').textContent;
-      assert((note+' '+element('winN').textContent).includes('100 = league average'));
+      assert((note+' '+element('winN').textContent).includes('lineup dollars'));
       if (r && M.asof) assert(note.includes(M.asof));
     }
     state.as[key]=me;
