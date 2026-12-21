@@ -1,0 +1,182 @@
+"""Append-only Redux release record. Run from refresh.sh after the last validation."""
+
+import hashlib
+import json
+import os
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+K = Path(__file__).resolve().parent
+ROOT = K.parents[1]
+sys.path.insert(0, str(K))
+import recal
+from one_method import LV, RULE
+
+
+def digest(path):
+    with path.open("rb") as f:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fingerprint(files):
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def utc(stamp):
+    stamp = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    if stamp.tzinfo is None:
+        raise ValueError("Timestamp needs a zone")
+    return stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def write_once(root, record):
+    """Publish a complete file atomically. A retry cannot change the same vintage."""
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / (utc(record["as_of"]).replace(":", "-") + ".json")
+    data = (
+        json.dumps(record, sort_keys=True, allow_nan=False, separators=(",", ":"))
+        + "\n"
+    )
+    with tempfile.NamedTemporaryFile(mode="w", dir=root, delete=False) as f:
+        tmp = Path(f.name)
+        try:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+            os.link(tmp, path)
+        except FileExistsError:
+            if path.read_text() != data:
+                raise
+        finally:
+            tmp.unlink()
+    return path
+
+
+def amounts(directory, key, years):
+    suffix = "" if key == "sf" else "_1qb"
+    read = lambda x: pd.read_csv(
+        directory / f"dynasty_title{x}{suffix}.csv", float_precision="round_trip"
+    )
+    # Match roster_titles, including legacy fallback rows. Don't use rounded t5.
+    raw = read("")
+    frame, _, _ = recal.apply(
+        raw,
+        read("_check"),
+        K / f"replay_title_odds_{key}.csv",
+        K / f"season_age_{key}.json",
+    )
+    if frame.player_id.duplicated().any() or frame.player_id.isna().any():
+        raise ValueError("Ambiguous NFL identity")
+    cols = [f"t{year}" for year in years]
+    return {
+        r.player_id: dict(
+            method=r.method,
+            annual={y: float(getattr(r, c)) for y, c in zip(years, cols, strict=True)},
+            prior=None if pd.isna(r.prior_weight) else r.prior_weight,
+            career_factor=r.career_factor,
+        )
+        for r in frame.itertuples()
+    }
+
+
+def snapshot(directory, latest, raw, as_of, nfl_capture=None):
+    doc = json.loads((directory / "roster_titles.json").read_text())
+    teams = json.loads(latest.read_text())
+    (season,) = {int(x["season"]) for x in teams["leagues"]}
+    week = doc["week"]
+    stamp = utc(as_of)
+    market = utc(pd.read_csv(directory / "ktc.csv", nrows=1).scraped.iat[0])
+    roster = {
+        ("sf" if "superflex" in l["slots"] else "1qb"): utc(
+            l.get("updated") or teams["generated"]
+        )
+        for l in teams["leagues"]
+    }
+    if any(pd.Timestamp(t) > pd.Timestamp(stamp) for t in [market, *roster.values()]):
+        raise ValueError("Input newer than as-of")
+    sched = pd.read_parquet(
+        raw / "sched.parquet",
+        filters=[("season", "=", season), ("game_type", "=", "REG")],
+    )
+    games = {
+        r.game_id: [
+            r.week,
+            str(r.gameday),
+            "final" if pd.notna(r.home_score) else "unsettled",
+        ]
+        for r in sched.itertuples()
+        if r.week <= week
+    }
+    model = [
+        *K.glob("*.py"),
+        *K.glob("*.json"),
+        *K.glob("replay_*.csv"),
+        *K.glob("rookie_ranks_*.csv"),
+        *K.parent.glob("young_qb/*.py"),
+        K.parent / "history.py",
+        K.parent / "blend/dated.json",
+        K.parent / "blend/frozen.json",
+        ROOT / "maxpf/next_params.json",
+    ]
+    board = [
+        directory / "prospect_recent.csv",
+        directory / "pick_values.json",
+        *ROOT.glob(f"data/*_{season+1}.csv"),
+    ]
+    inputs = [raw / "sched.parquet", raw / "players.parquet"]
+    for prefix in [
+        "stats_player_week",
+        "roster_weekly",
+        "injuries",
+        "snap_counts",
+        "ep_weekly",
+    ]:
+        inputs.extend(raw.glob(prefix + "_*.parquet"))
+    assets = {
+        x["key"]: amounts(directory, x["key"], x["years"]) for x in doc["leagues"]
+    }
+    if set(assets) != set(roster) or set(assets) != {"sf", "1qb"}:
+        raise ValueError("Missing format")
+    return dict(
+        schema=1,
+        as_of=stamp,
+        season=season,
+        week=week,
+        phase="preseason" if not week else "regular" if week < 17 else "fantasy-close",
+        scoring_version="payout37-sf100-1qb50-v1",
+        levels={k: LV[RULE[k][0]] for k in assets},
+        dollars_per_unit=37,
+        annual_basis="career-adjusted units before time discount",
+        discount={x["key"]: x["disc"] for x in doc["leagues"]},
+        roster_cutoff=roster,
+        transaction_snapshot_cutoff=roster,
+        roster_sha256=digest(latest),
+        market_release=market,
+        market_sha256=digest(directory / "ktc.csv"),
+        board_version=fingerprint({p.name: digest(p) for p in board}),
+        model_hash=fingerprint({str(p.relative_to(ROOT)): digest(p) for p in model}),
+        provider_observed_utc=dict(
+            nflverse=utc(nfl_capture) if nfl_capture else None, prospect=stamp
+        ),
+        provider_utc=dict(
+            rosters=utc(teams["generated"]), market=market, nflverse=None, prospect=None
+        ),
+        input_sha256={p.name: digest(p) for p in inputs + board},
+        games=games,
+        players=assets,
+    )
+
+
+if __name__ == "__main__":
+    directory, latest, raw, root = map(Path, sys.argv[1:5])
+    print(
+        "Release record",
+        write_once(root, snapshot(directory, latest, raw, *sys.argv[5:])),
+    )

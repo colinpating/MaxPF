@@ -1,0 +1,79 @@
+"""Release gate. Set REDUX_REPLAY to a fresh offline run on the pinned inputs."""
+
+import json
+import os
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import pytest
+from fit.ktc import asof
+
+K = asof.K
+C = K / "current"
+
+
+def test_append_only(tmp_path):
+    row = dict(as_of="2026-12-21T03:00:00+03:00", n=2.235132312321394)
+    f = asof.write_once(tmp_path, row)
+    assert f == asof.write_once(tmp_path, row)
+    with pytest.raises(FileExistsError):
+        asof.write_once(tmp_path, dict(row, n=3))
+    assert json.loads(f.read_text()) == row
+    assert asof.utc(row["as_of"]) == "2026-12-21T00:00:00Z"
+    with pytest.raises(ValueError):
+        asof.utc("2026-12-21")
+
+
+@pytest.mark.parametrize("key", ["sf", "1qb"])
+def test_release_vectors(key):
+    active = json.loads((C / "roster_titles.json").read_text())
+    suffix = "_1qb" if key == "1qb" else ""
+    name = f"dynasty_title{suffix}.csv"
+    ref = pd.read_csv(C / name).set_index("player_id")
+    projected = ref.filter(regex="^t20")
+    assert projected.shape[1] == 5 and np.isfinite(projected).all().all()
+    if active["built"] == "2026-12-20" and active["week"] == 14:
+        assert ref.method.value_counts().to_dict() == {"one": 709, "old": 94}
+    # Even without the NFL cache, verify the annual arithmetic of the public comparison.
+    quoted = pd.read_csv(C / f"ktc_vs_dynasty_title{suffix}.csv").set_index("player_id")
+    i = ref.index[ref.method == "one"].intersection(quoted.title5.dropna().index)
+    assert len(i) > 100
+    np.testing.assert_allclose(
+        projected.loc[i].values @ (1.08 ** -np.arange(5)),
+        quoted.loc[i, "title5"],
+        atol=0.001,
+        rtol=0,
+    )
+    if "REDUX_REPLAY" not in os.environ:
+        return
+    directory = Path(os.environ["REDUX_REPLAY"])
+    fresh = json.loads((directory / "roster_titles.json").read_text())
+    assert fresh["week"] == active["week"]
+    got = pd.read_csv(directory / name).set_index("player_id")
+    assert ref.index.is_unique and got.index.is_unique
+    assert set(got.index) == set(ref.index)
+    got = got.loc[ref.index]
+    assert ref.method.equals(got.method)
+    # The legacy ensemble rounds to hundredths upstream. Require exact
+    # public values below even when two raw bins differ by one export unit.
+    for method, tol in [("old", 0.010000001), ("one", 1e-8)]:
+        keep = ref.method.eq(method)
+        np.testing.assert_allclose(
+            got.loc[keep, projected.columns], projected.loc[keep], atol=tol, rtol=0
+        )
+    np.testing.assert_allclose(got.title5, ref.title5, atol=1e-8, rtol=0)
+    np.testing.assert_allclose(got.prior_weight, ref.prior_weight, equal_nan=True)
+
+    def league(doc):
+        return next(l for l in doc["leagues"] if l["key"] == key)
+
+    for k in ["players", "teams", "ktc_picks", "years", "disc"]:
+        assert league(fresh)[k] == league(active)[k], k
+    assert (
+        json.loads((directory / "pick_values.json").read_text())[key]
+        == json.loads((C / "pick_values.json").read_text())[key]
+    )
+    assert (
+        json.loads((directory / "display.json").read_text())[key]
+        == json.loads((C / "display.json").read_text())[key]
+    )
