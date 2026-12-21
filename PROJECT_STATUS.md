@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · future drafts, local for review.** [Window and all 24 rosters](fit/ktc/futures/WINDOW.md). Each 2031 lineup can use returning 2030 rookies and the new 2031 class. Five picks per team each year, lineup only. Use strength for 2029–31 slot probabilities and leave 2029 trade prices at the round average. Land with the matching hub update.
+
 **December 20 · 2029 picks, local for review.** [All 24 rosters](fit/ktc/futures/RESULTS.md) include their third rookie draft. Colin adds $645 SF and $568.40 1QB, still fourth and second. The 2027–28 lineups and odds hold. Land with the matching hub branch before refreshing.
 
 **December 20 · #48 follow-up.** Roster-wide [screen](fit/ktc/REVIEW.md) now runs before the Desk and standalone Redux suggestions. PUP and other medical reserves retain incumbent QB exposure. The four-start minimum runs every week for QBs in years 1–3. It now holds Haynes King in SF even without a job forecast. Week 14 prices and locked forecasts are unchanged. Land with hub #37.

@@ -1,9 +1,10 @@
 # Which seasons have we already seen?
 
-December 20, 2026. A base is the forecast year. An entry is the NFL draft class. The same player, season and payout draw can appear in several studies and in both leagues. These comparisons help choose a method. They do not create fresh independent evidence.
+December 21, 2026. A base is the forecast year. An entry is the NFL draft class. The same player, season and payout draw can appear in several studies and in both leagues. These comparisons help choose a method. They do not create fresh independent evidence.
 
 | Study in the [experiment log](../EXPERIMENTS.md) or companion work | Years already used |
 |---|---|
+| [Strength and later draft order](ktc/futures/WINDOW.md) | Linked 2020–24 Sleeper rosters. Chose the tilt on finishes through 2024. Reused 2025 histories for confirmation, including a separate check excluding all training leagues. Earlier position and trade vintages. No completed 2026 outcomes. |
 | [SF QB and laggard review](sf_qb/RESULTS.md) | Development 2009–14 through 2015. Reused Week 14 bases 2016–24 through 2025. August 2019–25 1QB and 2021–25 SF, mature through 2021, active rosters 2021–25. Relief and separate-level refits were post-hoc. Keep 2026 outcomes sealed until locked scoring, then check the frozen rule and recent bias. |
 | [Next-game lines and opponent strength](README.md), availability, preseason roles | NFL input history from 2012. Availability seasons 2015–25, Sleeper projection era 2020–25. No separate dated holdout identified for the betting-line check in the log. |
 | [Adding up, playing time, availability leak audit and untagged misses](README.md) | Simulated league replays 2016–25 (2015 roster quality problem), real leagues 2023–25, return check with Sleeper 2020–25. |

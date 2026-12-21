@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 21 · How much do we know about later slots?](fit/ktc/futures/WINDOW.md) On the 2025 finishes, using projected strength instead of uniform chances lowered expected-slot RMSE from 3.452 to 3.238 SF and 3.307 1QB. Pooled change −0.188 [−0.244, −0.130] by league history. Use that information in projected lineups only. The four-year slice has just five histories. Price and odds changes were outside the test.
+
 [December 20 · 2029 rights](fit/ktc/futures/RESULTS.md). Reconciled 60 missing assets in each league. Discounting the same historical class one more year lowers a first by 7.41% against KTC Mid changes of −7.1% SF and −8.0% 1QB. A round mean preserves top-slot upside without projecting team finishes three drafts out. This accounting check establishes no trade edge.
 
 [December 20 · starter and medical-return tests](fit/sf_qb/RESULTS.md). No change. SF / 1QB broad decision gains were −$18.19 / −$1.89 for a starter credit, −$2.12 / +$4.71 for young retention, +$1.43 / −$0.08 for refitting away brief relief appearances and −$0.13 / +$0.15 for medical credit. A post-hoc QB-specific level and payout rate gained +$1.14 / +$4.13, but 2023–24 SF absolute bias worsened by $11.14 [+$8.25, +$12.65]. Reuse the saved rule after locked January scoring. Two younger trades remain anecdotal.

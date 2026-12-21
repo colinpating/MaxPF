@@ -38,6 +38,8 @@ Week 14 snapshot built 2026-12-20 · advisory only. SF first. A price point is $
 | 1qb slot order | OK | First and twelfth cost 18.51 and 4.72. Largest later-slot advantage 0.00. |
 | sf third draft | OK | 60 rights. A generic first averages $365.09. Check for no contribution before 2029 and full prices through 2033. |
 | 1qb third draft | OK | 60 rights. A generic first averages $332.05. Check for no contribution before 2029 and full prices through 2033. |
+| sf projected drafts | OK | Mean slots 5.4–7.5. Check one full class per draft from 2029 through 2031, discounted only once. Only the first has trade rights. |
+| 1qb projected drafts | OK | Mean slots 5.6–8.0. Check one full class per draft from 2029 through 2031, discounted only once. Only the first has trade rights. |
 | sf unresolved reviews | OK | 100 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
 | sf eligible price gaps | OK | 26/50 leaders and 212/312 audited names eligible. A cluster alone must not suppress a signal. |
 | sf forecast concerns | Look | Fernando Mendoza, Joe Milton |
