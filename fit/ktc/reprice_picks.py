@@ -38,7 +38,9 @@ def main(snapshot):
         if not all(a['exp'] == b['exp'] and a['owner'] == b['owner'] for a, b in
                    zip(updated, data['picks'], strict=True) if a['season'] == 2027):
             raise ValueError('Rebuild both draft curves')
-        data['picks'] = [a if a['season'] == 2028 else b for a,b in zip(updated, data['picks'])]
+        if data['spots_2029'] != data['spots_2028']:
+            raise ValueError('Expected one generic curve for both future drafts')
+        data['picks'] = [b if a['season'] == 2027 else a for a,b in zip(updated, data['picks'])]
         suf = '' if key == 'sf' else '_1qb'
         g = pd.read_csv(f'ktc_vs_dynasty_title{suf}.csv')
         curve = rt.pays(g.title5, g.ktc)

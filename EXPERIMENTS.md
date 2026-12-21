@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 20 · 2029 rights](fit/ktc/futures/RESULTS.md). Reconciled 60 missing assets in each league. Discounting the same historical class one more year lowers a first by 7.41% against KTC Mid changes of −7.1% SF and −8.0% 1QB. A round mean preserves top-slot upside without projecting team finishes three drafts out. This accounting check establishes no trade edge.
+
 [December 20 · starter and medical-return tests](fit/sf_qb/RESULTS.md). No change. SF / 1QB broad decision gains were −$18.19 / −$1.89 for a starter credit, −$2.12 / +$4.71 for young retention, +$1.43 / −$0.08 for refitting away brief relief appearances and −$0.13 / +$0.15 for medical credit. A post-hoc QB-specific level and payout rate gained +$1.14 / +$4.13, but 2023–24 SF absolute bias worsened by $11.14 [+$8.25, +$12.65]. Reuse the saved rule after locked January scoring. Two younger trades remain anecdotal.
 
 [December 20 · model or market?](fit/market/v2/CONFIDENCE-RESULTS.md) The 1QB WR13+ group averaged +$1 model error and +$21 market error on five to seven earned seasons. High under the new rule, sensitive to tolerance and offsetting misses. Every mature trade result is Low. Review SF QBs, 1QB offseason laggards and two 1QB youth trades. No coefficient change.

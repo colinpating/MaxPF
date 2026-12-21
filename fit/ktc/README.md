@@ -1,5 +1,7 @@
 # Value over the next five seasons in KTC, rosters, picks and trades (Nov 29-30, 2026)
 
+[Third draft, prices and timing](futures/RESULTS.md) · The publisher exports 180 rights per league. The third draft uses the second draft's historical class curve with equal slot probabilities per round. `pick_values.json` carries annual inputs before timing discounts. Use the sum of `t` and `extra` in `roster_titles.json` for trade prices. `extra` includes both 2032 and 2033 for 2029 picks. The lineup only uses `t`.
+
 [December 20 · provisional QB retention and TE evidence](../young_qb/SECOND.md). Only a player-specific risk withholds a recommendation. See [weekly review](REVIEW.md) before treating a gap as an opportunity.
 
 [December 19 · early rookie checkpoints](../blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.

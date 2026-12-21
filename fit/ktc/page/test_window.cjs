@@ -21,6 +21,14 @@ for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
   const pick = L.players.find(p=>p.o===me && p.p==='PICK');
+  const distant = L.players.filter(p => p.season === L.years[2] && p.p === 'PICK');
+  assert.equal(distant.length, 60);
+  for (const p of distant) {
+    assert(p.generic && p.extra > 0);
+    assert.deepEqual(p.t.slice(0, 2), [0, 0]);
+    for (const h of L.years.keys()) assert.equal(windowValue(L, [p], h), p.t[h]);
+    assert(Math.abs(p.t.reduce((x,y)=>x+y,0) + p.extra - p.t5) < .051);
+  }
   const state={trade:{[key]:[one(me).id,pick.id,one(other).id]},as:{[key]:me},
     example:{},loaded:{},over:{[key]:{}}};
   api.state(state);

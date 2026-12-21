@@ -65,7 +65,10 @@ class Sleeper:
         return self.get(f'league/{lid}/winners_bracket') or []
 
     def traded_picks(self, lid):
-        return self.get(f'league/{lid}/traded_picks') or []
+        rows = self.get(f'league/{lid}/traded_picks')
+        if not isinstance(rows, list):
+            raise ValueError('No valid pick ownership response')
+        return rows
 
     def transactions(self, lid, rnd):
         """The league's transactions in one round (week) of its season: trades, waivers, free agents."""

@@ -67,7 +67,10 @@ function build(L, season, meta) {
   const pool = L.players.filter(
     (p) => !blocked.has(p) && p.p !== 'PICK' && p.k > 0 && p.t && Number.isFinite(p.gap) && sum(p.t, HORIZON) >= 1,
   );
-  const lost = new Map(pool.map((p) => [p, change(p.o, p, null).map((v) => -v)]));
+  // The finder can trade quoted picks. Keep personnel-specific needs and
+  // the suggested player trade scoped to players with NFL evidence.
+  const tradable = pool.concat(L.players.filter(p => p.p === 'PICK' && p.k > 0 && p.t));
+  const lost = new Map(tradable.map((p) => [p, change(p.o, p, null).map((v) => -v)]));
   // Separate possible roster fits from actual swaps. A player can
   // upgrade another lineup even when no one-for-one return works.
   const fits = pool.flatMap((p) =>
@@ -79,8 +82,9 @@ function build(L, season, meta) {
   );
   const top = Math.max(...L.players.map((p) => p.k || 0));
   const deals = [];
-  for (const a of pool.filter((p) => p.o === me)) {
-    for (const b of pool.filter((p) => p.o !== me)) {
+  for (const a of tradable.filter((p) => p.o === me)) {
+    for (const b of tradable.filter((p) => p.o !== me)) {
+      if (a.generic && b.generic && a.season === b.season && a.rd === b.rd) continue;
       const { t1: get, t2: give } = ktcCalc([b.k], [a.k], top);
       if (!ktcNear(get, give) || get < Math.round(give * (1 - HAIRCUT))) continue;
       deals.push({ a, b, give, get, mine: change(me, a, b), other: change(b.o, b, a) });
@@ -106,6 +110,7 @@ function build(L, season, meta) {
       theirLoss: round(sum(lost.get(b), h)),
     };
   }
+  const playerDeal = d => d.a.p !== 'PICK' && d.b.p !== 'PICK';
   const needs = {};
   for (const h of new Set([1, Math.min(3, HORIZON), HORIZON])) {
     const spare = (p) => sum(p.t, h) >= 1 && sum(lost.get(p), h) <= 0.6 * sum(p.t, h);
@@ -131,7 +136,7 @@ function build(L, season, meta) {
         })
         .slice(0, 4);
     }
-    const matches = deals
+    const matches = deals.filter(playerDeal)
       .filter(
         (d) =>
           sum(d.mine, h) >= 0.05 &&
@@ -158,9 +163,12 @@ function build(L, season, meta) {
   }
   // Show the largest market/model disagreement first, then the closest
   // positional alternative. No requirement that the other side would say yes.
+  // Keep the headline and needs limited to players. The finder includes
+  // all quoted assets and sorts its results by the selected gain.
   const comparisons = deals
     .sort(
       (x, y) =>
+        Number(playerDeal(y)) - Number(playerDeal(x)) ||
         y.a.gap - x.a.gap ||
         Number(y.a.p === y.b.p) - Number(x.a.p === x.b.p) ||
         Math.abs(x.give - x.get) - Math.abs(y.give - y.get),
@@ -181,7 +189,7 @@ function build(L, season, meta) {
   }
   const header = { ...meta, review, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
-    insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: comparisons[0] || null, qbs, tiers },
+    insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB },
     trades: { ...header, comparisons },
   };

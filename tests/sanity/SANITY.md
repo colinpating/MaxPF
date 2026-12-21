@@ -36,12 +36,14 @@ Week 14 snapshot built 2026-12-20 · advisory only. SF first. A price point is $
 | Prospect units | OK | Annual columns reconcile for 316 prospects in both formats. |
 | sf slot order | OK | First and twelfth cost 19.29 and 6.28. Largest later-slot advantage 0.00. |
 | 1qb slot order | OK | First and twelfth cost 18.51 and 4.72. Largest later-slot advantage 0.00. |
-| sf unresolved reviews | OK | 43 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
-| sf eligible price gaps | OK | 26/50 leaders and 34/77 audited names eligible. A cluster alone must not suppress a signal. |
+| sf third draft | OK | 60 rights. A generic first averages $365.09. Check for no contribution before 2029 and full prices through 2033. |
+| 1qb third draft | OK | 60 rights. A generic first averages $332.05. Check for no contribution before 2029 and full prices through 2033. |
+| sf unresolved reviews | OK | 100 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
+| sf eligible price gaps | OK | 26/50 leaders and 212/312 audited names eligible. A cluster alone must not suppress a signal. |
 | sf forecast concerns | Look | Fernando Mendoza, Joe Milton |
 | sf position concentration | Look | WR 18/25 above, TE 14/25 below. Above means KTC pays more than usual. Check the shared quote curve and lineup scarcity. |
-| 1qb unresolved reviews | OK | 36 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
-| 1qb eligible price gaps | OK | 26/50 leaders and 32/68 audited names eligible. A cluster alone must not suppress a signal. |
+| 1qb unresolved reviews | OK | 85 reviews pending, 0 conflicting watchlist entries. Check both sides before calling a gap a bargain. |
+| 1qb eligible price gaps | OK | 26/50 leaders and 209/294 audited names eligible. A cluster alone must not suppress a signal. |
 | 1qb forecast concerns | Look | Fernando Mendoza, Joe Milton |
 | 1qb position concentration | Look | WR 25/25 above, RB 11/25 below. Above means KTC pays more than usual. Check the shared quote curve and lineup scarcity. |
 | Young starter games | Look | Fernando Mendoza 11.2 → 6.7, Joe Milton 3.8 → 1.1. Of 7 priced starters with at least three of four starts, check any projected games decline over 40% by year five. |

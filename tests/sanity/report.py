@@ -282,6 +282,27 @@ def report():
             )
 
     @section
+    def distant_picks():
+        curves = read(C / "pick_values.json")
+        for league in read(C / "roster_titles.json")["leagues"]:
+            key = league["key"]
+            draft = now + 3
+            rights = [p for p in league["players"] if p.get("season") == draft and p["p"] == "PICK"]
+            slots = np.array(curves[key][f"spots_{draft}"])
+            n = len(league["teams"])
+            rounds = slots.reshape(-1, n, 5).mean(axis=1) @ (w / 1.08**2)
+            bad = len({(r["rd"], r["frm"]) for r in rights}) != len(slots) or len(rights) != len(slots)
+            for r in rights:
+                cost = sum(r["t"]) + r.get("extra", 0)
+                bad |= any(r["t"][:2]) or abs(cost - rounds[r["rd"] - 1]) * 37 >= 0.005
+            show(
+                key + " third draft",
+                bad,
+                f"{len(rights)} rights. A generic first averages ${37 * rounds[0]:.2f}. "
+                f"Check for no contribution before {draft} and full prices through {draft + 4}.",
+            )
+
+    @section
     def market_review():
         for league in ["sf", "1qb"]:
             audit = read(C / f"desk/flags-{league}.json")

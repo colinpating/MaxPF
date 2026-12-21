@@ -34,8 +34,8 @@ def check(N):
             bad.append(f"{L['name']}: the KTC curve has {L.get('curve', {}).get('n')} veterans")
         if not 5 <= top <= 60:
             bad.append(f"{L['name']}: top value points {top}")
-        if not picks:
-            bad.append(f"{L['name']}: no picks valued")
+        if {p['season'] for p in picks} != set(L['years'][:3]):
+            bad.append(f"{L['name']}: missing a draft from the three-year inventory")
     return bad
 
 
@@ -69,6 +69,12 @@ def main():
         top = sorted([m for m in mv if abs(m[0]) >= 0.5], key=lambda m: -abs(m[0]))[:5]
         f = lambda m: f"{m[1]['n']} {m[2]['t5']:.1f} -> {m[1]['t5']:.1f}"
         print(f"{L['name']}:")
+        distant = L['years'][2]
+        rights = [p for p in L['players'] if p.get('season') == distant and p['p'] == 'PICK']
+        own = [p for p in rights if p['o'] == me]
+        dollars = sum(round(37 * (sum(p['t']) + p['extra']), 2) for p in own)
+        print(f"  {distant} generic class · {len(rights)} rights, {sum(p['o'] != p['frm'] for p in rights)} "
+              f"held by another team. You hold {len(own)} worth ${dollars:,.2f}.")
         print('  your players, 2027-31 value moves of 1+ point: ' + ('; '.join(map(f, mine)) if mine else 'none moved that much'))
         print('  biggest moves in the league: ' + ('; '.join(map(f, top)) if top else 'no player moved half a point'))
         on = sorted(p['n'] for k, p in now.items() if p['o'] == me and (k not in was or was[k]['o'] != me))
