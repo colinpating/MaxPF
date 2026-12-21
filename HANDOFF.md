@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 21 · [Controlled retests](fit/shortlist/RESULTS.md)
+
+Keep the Week 14 role-based medical credit and tapered displacement fit separate for the next fresh evaluation. Test the combination before any switch. Check scheduled absences, the return week and whether general recalibration explains the 1QB result. Do not touch the January locked scoring. No live change.
+
 ## December 21 · expected rookies through 2031
 
 MaxPF and the hub are paired on `codex/future-drafts`. Land MaxPF first and the hub before the next refresh. The existing weekly `desk.cjs` step now needs the matching `pick_values.json` beside the roster file. It writes a separate future lineup block inside each needs report. Build the standalone page after the reports and use `tools/copy_redux.py` as usual. No new data pull or schedule step. The 180 assets per league across three drafts remain the only tradable rights.
