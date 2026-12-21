@@ -19,6 +19,20 @@ from maxpf.scoring import league_points
 PRIZES = np.array([0, 3700, 1250, 500, 0, 0, 0])
 
 
+def starter_estimate(status, projection, submitted, position, prior):
+    """Use only information available when deciding who to start.
+    A dressed backup QB cannot inherit an earlier starting workload.
+    Prior contains genuine forecasts only, never our imputations.
+    """
+    if status in ('INA', 'RES', 'PUP', 'EXE', 'RET', 'CUT', 'DEV'):
+        return None
+    if projection > 0:
+        return projection
+    if status == 'ACT' and submitted and position != 'QB' and prior:
+        return float(np.median(prior[-3:]))
+    return None
+
+
 def game_status(L):
     """Dated NFL designations, not today's injury tag or a participation mask.
     Use GSIS first, including players without a Sleeper ID in the weekly file.
@@ -199,7 +213,7 @@ def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked, u
     return loss, gain
 
 
-def _week(L, client, db, w, games, players, ids, draws, history=None, statuses=None, scoring=None):
+def _week(L, client, db, w, games, players, ids, draws, history=None, statuses=None, scoring=None, production=None):
     """One row for a played week, one per MaxPF draw otherwise."""
     def position(pid):
         # A starter listed primarily at DB can occupy a WR or flex spot.
@@ -237,12 +251,12 @@ def _week(L, client, db, w, games, players, ids, draws, history=None, statuses=N
             raise ValueError(f"No weekly lineup projections for week {w}")
         scoring = scoring or L.scoring
 
-        def points(pid, data):
+        def points(pid, data, rules=scoring):
             stats = data.get(pid) or {}
             stats = stats.get('stats', stats)
-            if pos[index[pid]] == 'TE' and 'rec' in stats and scoring.get('bonus_rec_te'):
+            if pos[index[pid]] == 'TE' and 'rec' in stats and rules.get('bonus_rec_te'):
                 stats = dict(stats, bonus_rec_te=stats['rec'])
-            return league_points(stats, scoring)
+            return league_points(stats, rules)
         # Live unplayed games retain MaxPF expected points and availability.
         # Blank projections and actual inactives are different. Require
         # independent evidence before carrying a starter's projection forward.
@@ -255,24 +269,21 @@ def _week(L, client, db, w, games, players, ids, draws, history=None, statuses=N
             prior = (history or {}).get(pid, [])
             # Don't charge a player for being left in a lineup while out,
             # or treat a missing starter estimate as a free opening.
-            if status in ('INA', 'RES', 'PUP', 'EXE', 'RET', 'CUT', 'DEV'):
+            estimate = starter_estimate(status, projection, pid in submitted, pos[col], prior)
+            exp[:, col] = estimate or 0
+            if estimate is None:
                 unknown.append(col)
-                exp[:, col] = 0
-            elif projection > 0:
-                exp[:, col] = projection
-                if history is not None:
-                    history.setdefault(pid, []).append(projection)
-            elif status == 'ACT' and pid in submitted and pos[col] != 'QB' and prior:
-                # Active backup QBs can be dressed with no starting job.
-                # A previous starter projection cannot establish one now.
-                exp[:, col] = np.median(prior[-3:])
-            else:
-                exp[:, col] = 0
-                if pid in submitted:
-                    unknown.append(col)
+            elif projection > 0 and history is not None:
+                history.setdefault(pid, []).append(projection)
         if draws is None:
             actual = {pid: v for g in games for pid, v in (g['players_points'] or {}).items()}
             stats = client.week_stats(L.season, w, final=w < L.last_scored)
+            if production is not None:
+                # Profile production uses today’s scoring through completed
+                # weeks, independently of the original banked prize replay.
+                for pid in ids:
+                    if stats.get(pid):
+                        production[pid] = production.get(pid, 0.) + points(pid, stats, L.scoring)
             for pid, i in index.items():
                 scores[0, i] = (actual[pid] or 0) if pid in actual else points(pid, stats)
         # The two public formats share this starter order. Give empty
@@ -353,7 +364,7 @@ def build(L, client, capture, *, statuses):
     capture.clear()
     n = len(started)
     table = np.zeros((n, len(weeks), len(L.teams)))
-    swaps, owners, history = [], [], {}
+    swaps, owners, history, production = [], [], {}, {}
     for i, w in enumerate(weeks):
         games = draws = None
         if w <= L.last_scored or w in L.sim.live:
@@ -374,7 +385,7 @@ def build(L, client, capture, *, statuses):
             table[:, i] = started[:, j]
             draws = scores[:, j], expected[:, j]
         week, owner = _week(L, client, db, w, games, L.players, ids, draws,
-                            history, statuses.get(w), scoring)
+                            history, statuses.get(w), scoring, production)
         swaps.append(week)
         owners.append(owner)
     season = replace(L.sim, weeks=weeks, reg_weeks=reg, schedule=schedule)
@@ -409,4 +420,5 @@ def build(L, client, capture, *, statuses):
             keep = np.array([w in pending for w in L.sim.weeks])[None, :, None]
             rest = _margin(L.teams, L.sim, started, loss[:, cols]*keep, gain[:, cols]*keep)
         rows['n' + pid] = [float(round(past, 2)), float(round(rest, 2))]
-    return dict(through=L.last_scored, live=L.live_week or None, rows=rows)
+    return dict(through=L.last_scored, live=L.live_week or None, rows=rows,
+                points={"n" + pid: round(float(x), 2) for pid, x in production.items()})

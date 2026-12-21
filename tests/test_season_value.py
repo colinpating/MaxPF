@@ -87,6 +87,10 @@ def test_standalone_export_is_public_and_replaces_failed_run(tmp_path):
     desk.export_season(lg, replay, tmp_path)
     assert 'Private' not in path.read_text()
     with pytest.raises(ValueError):
+        desk.export_season(lg, dict(replay, points={'unknown': 12}), tmp_path)
+    desk.export_season(lg, dict(replay, points={'n1': 12.55}), tmp_path)
+    assert json.loads(path.read_text())['points'] == {'n1': 12.55}
+    with pytest.raises(ValueError):
         desk.export_season(lg, dict(replay, rows={'n2': [0, 0]}), tmp_path)
     desk.export_season(lg, None, tmp_path)
     assert json.loads(path.read_text())['failed'] and 'rows' not in json.loads(path.read_text())
@@ -256,7 +260,19 @@ def test_unrostered_te_uses_banked_rules_without_changing_forecast():
     games = [dict(players=['2'], starters=['2'], players_points={'2': 3})]
     client = SimpleNamespace(week_projections=lambda *_: {'1': {'rec': 5}, '2': {'rec': 2}},
                              week_stats=lambda *a, **kw: {'1': {'rec': 4}})
+    totals = {}
     (_, gain), _ = _week(lg, client, db, 1, games, players, ['1'], None,
-                         scoring={'rec': .5, 'bonus_rec_te': .75})
+                         production=totals, scoring={'rec': .5, 'bonus_rec_te': .75})
     assert gain[0, 0, 0] == 2
+    assert totals == {'1': 4}
     assert lg.scoring['bonus_rec_te'] == .5
+
+
+def test_history_and_live_use_the_same_starter_screen():
+    from tools.season_value import starter_estimate
+    for status in ('INA', 'RES', 'PUP'):
+        assert starter_estimate(status, 13, True, 'WR', [11]) is None
+    assert starter_estimate('ACT', 0, True, 'QB', [23, 24]) is None
+    assert starter_estimate('ACT', 0, False, 'RB', [8, 7]) is None
+    assert starter_estimate('ACT', 0, True, 'WR', [1, 11, 16, 14]) == 14
+    assert starter_estimate('ACT', 5, True, 'WR', [11, 16, 14]) == 5

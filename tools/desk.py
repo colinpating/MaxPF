@@ -121,6 +121,9 @@ def export_season(league, replay, directory):
                 or any(not re.fullmatch(r"n[0-9]{1,8}", uid) or len(v) != 2
                        or any(type(amount) not in (float, int) for amount in v) for uid, v in rows.items())):
             raise ValueError("Invalid season chart")
-        report.update(through=replay["through"], live=replay["live"], sims=league["sims"], rows=rows)
+        points = replay.get("points", {})
+        if not points.keys() <= roster or any(type(x) not in (float, int) for x in points.values()):
+            raise ValueError("Invalid production totals")
+        report.update(points=points, through=replay["through"], live=replay["live"], sims=league["sims"], rows=rows)
     Path(directory, f"season-{key}.json").write_text(
         json.dumps(report, allow_nan=False, separators=(",", ":")))
