@@ -27,7 +27,7 @@ Read [Colin’s football principles](PRINCIPLES.md) first.
 - Trace a team from banked weeks through the playoff bracket and draft order. Check byes, IR, taxi, flex eligibility, traded picks and the configurable fifth-place rule. Reconcile known weekly scores to the kept-roster MaxPF before evaluating predictions.
 - Match the baseline and challenger on seasons, rosters, scoring, cutoffs and random draws where possible. Check held-out error, signed bias, interval coverage and pick probabilities separately. Distinguish improvements from seed variation.
 - Check for future information entering a forecast. In an experiment replacing one input, verify other inputs really stay fixed, including availability when changing points per game.
-- Verify that a rookie pick, NFL draft slot, player value and title probability retain their own units. Check both league formats, TE premium and the different time horizons.
+- Check the [live PAR table and conversions](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) against both pricing paths. Verify that a rookie pick, NFL draft slot, player value and title probability retain their own units. Check both league formats, TE premium and the different time horizons.
 
 ### Football sense
 

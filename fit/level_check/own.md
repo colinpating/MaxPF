@@ -1,5 +1,7 @@
 # Should we use each league’s own replacement levels?
 
+> Historical level comparison. “Live” below refers to the baseline used in this study. Use the [current payout levels and rates](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) for pricing.
+
 **Recommend the league-specific waiver title levels for both trades and the draft.** The league-specific thresholds preserve each replay’s original scale. They improve recent 1QB veteran error versus live. No primary outcome shows a clear loss against either live or aligned. Against aligned the overall tests are inconclusive. This is the tie preference in the [decision rule](own-plan.md). Wide ranges leave room for real losses, especially in 1QB draft return.
 
 The cost is real in some positions. In 2021–24 SF, QB error rises .065 and TE error rises .021 versus live. SF QBs are less underpriced than under aligned levels. In 2016–20, 1QB TEs lose against both alternatives and SF TEs lose against aligned. The small 1QB rookie rank decline against aligned is also detectable. Those were secondary checks. Revisit when the 2022 class has five full returns.

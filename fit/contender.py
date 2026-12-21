@@ -1,12 +1,12 @@
 """Is a point worth more to a team that's already strong? The contender test (Nov 30, 2026).
 
-The trade check values every player by the title odds he adds to a random team (calibrate_levels.py's replays). A
+The historical trade check valued players by incremental title odds. Today's payout levels are in fit/ktc/README.md. A
 stud premium for contenders would mean the same points add more title odds to a strong team than to a weak one. This
 reruns those replays (2015-2025, Colin's league setups, real weekly points, 100 drafts x 40 schedules a season) and, in
 each draft, records how strong the team receiving the player was before the season (its best lineup on preseason
 levels, ranked 1-12 in the league) and the title odds the player added to it.
 
-Then, by preseason rank: title odds added per 100 points above the title level (the trade check's straight-line rate,
+Then, by preseason rank: title odds added per 100 points above the title level (the historical straight-line rate,
 fitted through the origin, a season below the level counting zero) against the rate for all teams, with 95% ranges
 from resampling whole seasons; and the team's own title odds.
 

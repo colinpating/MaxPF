@@ -183,7 +183,7 @@ Replace the relevant entry with the date, branch or PR, last tested commit, goal
 
 ## Where KTC Redux's aging work stands · December 17, 2026
 
-- **Live** · `fit/ktc/one_method.py`: one aging method, fitted separately to each position, plus the discount on low-value seasons ([#22](https://github.com/colinpating/MaxPF/pull/22), [#23](https://github.com/colinpating/MaxPF/pull/23)). The Wednesday refresh runs it. Nothing below is live.
+- **December 17 baseline** · `fit/ktc/one_method.py`: one aging method, fitted separately to each position, plus the discount on low-value seasons ([#22](https://github.com/colinpating/MaxPF/pull/22), [#23](https://github.com/colinpating/MaxPF/pull/23)). The Wednesday refresh now uses [money-weighted bars and rates](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Preserve the original assumptions for the locked comparison.
 - **Older QBs, closed** · They ran under their forecasts in base years 2016-24, mostly in years 3-5 (90% of forecast a year out, 46% five out, Super Dynasty). An age cut on QBs alone lowered that error, but on base years 2007-15 older QBs beat their forecasts (147% against 78% with equal training length). A few careers drive both. Don't add an age cut.
 - **Left out, could be revisited** · Scaling past QB seasons to a common scoring level, 75% blended: QBs 28+ 2.531 → 2.287 and 1.020 → 0.887 on 2021-24, under-28s slightly worse, all QBs worse in 2023 and 2024, best of 93 versions. Judged too small to add. ChatGPT would add it.
 - **Expert rankings** · A 25% mix of December dynasty rankings (DynastyProcess archive, 2020-24) lowered error about 1-2%. The owner declined it: the page should stay independent of the market.

@@ -1,5 +1,7 @@
 # Superflex payouts and close calls
 
+> Historical level comparison. “Live” below refers to the baseline used in this study. Use the [current payout levels and rates](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) for pricing.
+
 Local follow-up to the [active league study](README.md). See the [design](sf-plan.md) and [aggregate tables](sf-results.md). Colin's payouts are $3,700, $1,250, $500 and $40 per regular-season weekly high. All price tests refit both sides in the same units, discounted added prize dollars divided by 37. “Live” here means the published replacement thresholds with the other parameters refitted. These are simulated cross-player comparisons, not transactions observed on Sleeper. A negative realization can result from starting the wrong player, losing a matchup or playoff seeding, or simulation noise.
 
 ## Why close trades slipped

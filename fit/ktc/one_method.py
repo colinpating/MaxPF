@@ -2,8 +2,10 @@
 should age differently, with one consistent method of forecasting it).
 
 For QB, RB, WR and TE alike, fitted separately on each position's own players, four logistic fits for a season h years
-out: does he play at all; how many games; the share of those games in a season above replacement; and by how much when
-above. Their product is the season's points above replacement (PAR). Inputs: recent points a game (three seasons, the
+out. Estimate participation, games if active, the game-weighted chance that season PPG beats the bar, and the
+mean positive season margin per game. Training PAR = max(0, season points - games * bar). A bad week cancels
+part of a good week. The weekly input has a zero fantasy-point floor before aggregation. See ../par_floor/RESULTS.md.
+Inputs include recent points a game (three seasons, the
 decay weights MaxPF uses, pulled toward typical by four games), this season against last, games, NFL experience, draft
 pick, catches, and September 1 age. Age can only lower a fit, with the decline free to steepen at 24, 27, 30, 33 and 36,
 the same ages for everyone; how much is each position's own. Production above a star level (skill 2.0) adds nothing
@@ -13,8 +15,9 @@ seasons it was forecast from.
 Every past season is cut at the week the current one is at. Training: base seasons 2010 on, outcomes through last season.
 Games past that week (a Thursday night's) are left out.
 
-PAR becomes the page's value points by one rate a league, from the replays (replay_payout_<league>.csv): the slope
-through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
+For the NFL projection each league fits a slope through zero of a player-season's expected payout in $37 units
+on its PAR (replay_payout_<league>.csv). The draft contribution uses the same replacement levels and its own
+forecast conversion. See ../conversion/RESULTS.md. Both use the low-season correction learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
 For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
 NFL forecast. Young TE weights also use offensive snaps (te_evidence.py). Training still uses

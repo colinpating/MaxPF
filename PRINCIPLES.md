@@ -6,7 +6,7 @@ Start with the decision. Who would we pick, keep, buy or sell? What would the ot
 
 Maximize expected lifetime winnings. Count next season in full and divide each subsequent season by another 1.08. The practical estimate uses five annual forecasts, adjusted once for value after year five. The hybrid uses aging and survival from one season to the next, anchored to observed longer careers. Avoid adding a second tail or discounting twice.
 
-Value an extra player by what he adds over the alternative. Use the money-weighted replacement levels from the cleaned league replays. Count $3,700 for first, $1,250 for second, $500 for third and $40 per regular-season weekly high. A value point represents $37 of expected additional winnings on this scale. A lineup point, a point above replacement, a market quote and a dollar each answer different questions.
+Value an extra player by what he adds over the alternative. Use the [money-weighted replacement levels](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) from the cleaned league replays. Count $3,700 for first, $1,250 for second, $500 for third and $40 per regular-season weekly high. A value point represents $37 of expected additional winnings on this scale. A lineup point, a point above replacement, a market quote and a dollar each answer different questions.
 
 Use both leagues. Super Dynasty has superflex and the 2028 TE rules in every modeled year, including 2027. A TE catch scores 1.00, other catches 0.50. Die Nasty starts one QB and scores all catches at 0.50. Match the actual roster, scoring and schedule for league simulations.
 

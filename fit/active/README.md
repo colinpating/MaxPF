@@ -1,5 +1,7 @@
 # Active 12-team leagues and cash prizes
 
+> Historical level comparison. “Live” below refers to the baseline used in this study. Use the [current payout levels and rates](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) for pricing.
+
 Local research only. See the [protocol and owner correction](plan.md), [aggregate results](results.md) and [previous payout study](../payout/README.md). This branch inherits an earlier title-level proposal. Do not publish its inherited snapshots.
 
 **Keep the published December 17 started-point thresholds for veterans, rookies and picks.** The cleaned simulation improves the estimate of player contributions in active leagues. That supports using it as a research yardstick. It still overstates the SF dollar slope, and switching prices fails the close-trade rule in SF. No change to live values, exports, page, hub or either locked scoring milestone.

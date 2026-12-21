@@ -53,8 +53,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
 - Retirement and attrition: chance a player is gone next season and his games otherwise, from his own availability,
   draft slot and NFL years mixed with boosted models (by position, tier and age for players nflverse doesn't have).
 - Rookies follow the simulated draft order and pick ownership. Opponents use shuffled public consensus
-  (`tools/consensus_board.py`). The pick report and next season use the same highest remaining five-year title
-  value for your picks. The rookie's first-year level comes from his position and projected NFL draft slot
+  (`tools/consensus_board.py`). The pick report and next season use the same highest remaining [career-adjusted payout
+  price](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) for your picks. The rookie's first-year level comes from his position and projected NFL draft slot
   (`colinpating/NFL-prospect-model`).
 - Free agents' landing spots are unknown in November, so their ranges widen rather than guessing. Rerun after free
   agency, the NFL draft, the rookie draft and the schedule release.

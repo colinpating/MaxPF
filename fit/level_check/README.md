@@ -1,5 +1,7 @@
 # Which replacement levels belong on the trade page?
 
+> Historical level comparison. “Live” below refers to the baseline used in this study. Use the [current payout levels and rates](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) for pricing.
+
 [Protocol](plan.md) · [Paired results by position, class and year](results.md) · [Frozen tables](thresholds.py)
 
 **Update.** [The league-specific comparison](own.md) supersedes this aligned proposal. Reproduction instructions for the follow-up are below. The original review used aligned waiver title levels for Redux, prospect trade prices, picks and the MaxPF manager's rookie board. The veteran simulator forecasts lineup scoring and availability separately. It has no matching title PAR threshold to change. The consensus draft order stays fixed. The annual rookie conversion remains distinct from the conversion on observed player-seasons.

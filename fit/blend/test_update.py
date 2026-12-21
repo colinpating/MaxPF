@@ -1,8 +1,9 @@
 """Invariants for the deployed update and the frozen confirmation."""
 
 import json
-from pathlib import Path
+import os
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -11,7 +12,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 K = HERE.parent / "ktc"
 sys.path.insert(0, str(K))
-from credibility import components, inputs, weekly_weight, POSITIONS, update
+from credibility import POSITIONS, components, inputs, update, weekly_weight
 from prospect_years import fields
 
 SPEC = json.loads((HERE / "frozen.json").read_text())["winner"]
@@ -24,7 +25,7 @@ def test_continuous(pos):
     pars = np.tile(SPEC["coefficients"][pos], (len(games), 1))
     for exp in range(4):
 
-        def at(g, w=14):
+        def at(g, w=14, exp=exp):
             return weekly_weight(p, g, exp, w, SPEC)
 
         early, _ = components(
@@ -96,23 +97,46 @@ def test_export(key):
     assert selected.method.eq("one").all()
     doc = json.loads((current / "roster_titles.json").read_text())
     league = next(l for l in doc["leagues"] if l["key"] == key)
-    np.testing.assert_allclose(
-        weekly_weight(
-            selected.pos, selected.career_games, selected.exp, doc["week"], SPEC
-        ),
-        selected.prior_weight,
+    season = int(league["years"][0]) - 1
+    weight = weekly_weight(
+        selected.pos, selected.career_games, selected.exp, doc["week"], SPEC
     )
+    # Young TEs can lose up to half the calendar prior as they see snaps.
+    # Raw NFL files are external. Use them for an exact release check when supplied.
+    te = ((selected.pos == "TE") & (selected.exp <= 2)).to_numpy()
+    np.testing.assert_allclose(weight[~te], selected.prior_weight[~te])
+    if te.any():
+        from te_evidence import evidence, fade
+
+        linked = board.set_index("player_id").loc[selected.player_id[te]]
+        exp = season - linked.draft_class.to_numpy()
+        actual = selected.prior_weight[te].to_numpy()
+        progress = np.where(exp == 0, min(1, doc["week"] / 14), 1.0)
+        lower = weight[te] * (1 - 0.5 * progress) if doc["week"] else weight[te]
+        assert np.all((lower - 1e-12 <= actual) & (actual <= weight[te] + 1e-12))
+        other = "dynasty_title_1qb.csv" if key == "sf" else "dynasty_title.csv"
+        peer = pd.read_csv(current / other).set_index("player_id")
+        np.testing.assert_allclose(actual, peer.loc[linked.index, "prior_weight"])
+        if doc["week"] and (raw := os.environ.get("TE_EXPORT_RAW")):
+            units = evidence(
+                raw,
+                linked.index.to_series(),
+                linked.draft_class.to_numpy(),
+                season,
+                doc["week"],
+            )
+            np.testing.assert_allclose(
+                actual,
+                fade(weight[te], linked.pick.to_numpy(), units, doc["week"], exp),
+            )
+
+    exported = selected.set_index(["pos", "exp", "pick", "career_games"]).prior_weight
+    assert exported.index.is_unique
     for row in league["players"]:
         if row.get("src") == "blend":
             assert row["t5"] == pytest.approx(sum(row["t"]), abs=0.076)
             assert row["weight"] == pytest.approx(
-                weekly_weight(
-                    [row["p"]],
-                    [row["career"]],
-                    int(league["years"][0]) - 1 - row["cls"],
-                    doc["week"],
-                    SPEC,
-                )[0],
+                exported.loc[row["p"], season - row["cls"], row["pick"], row["career"]],
                 abs=1e-6,
             )
 
@@ -133,3 +157,24 @@ def test_first_season_knots(pos):
         assert w(week, 1) == pytest.approx(
             1 / (1 + np.exp(SPEC["coefficients"][pos][1]) * (1 + week / 17))
         )
+
+
+def test_snap_fade_reaches_the_blend(monkeypatch):
+    """Even without a raw snapshot, a calendar-only TE export must fail this fixture."""
+    import te_evidence
+
+    monkeypatch.setattr(te_evidence, "evidence", lambda *args: np.array([0.5]))
+    draft = pd.DataFrame(
+        {"player_id": ["te"], "pos": ["TE"], "draft_class": [2026], "pick": [100]}
+    )
+    draft[fields("sf")] = np.array([[1.0, 4, 3, 2, 1]])
+    draft["title_sf"] = draft[fields("sf")].values @ (1.08 ** -np.arange(5))
+    frame = draft[["player_id", "pos"]].assign(
+        method="one", exp=0, career_games=8, t2027=1.0
+    )
+    update(frame, draft, ["t2027"], "sf", 2026, 14, raw="fixture")
+    calendar = weekly_weight(["TE"], [8], 0, 14, SPEC)[0]
+    expected = (calendar + 1 / 65) / 2
+    assert expected < calendar
+    assert frame.prior_weight[0] == pytest.approx(expected)
+    assert frame.t2027[0] == pytest.approx(1 + 3 * expected)

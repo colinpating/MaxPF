@@ -477,6 +477,9 @@ check (`fit/ktc`) shows it for 2027 under each trade (`leagues/<league>_contende
 waiver pickups (below): Super Dynasty 1.12, 0.99, 0.96, 0.63; Die Nasty 1.10, 1.01, 0.82, 0.75, the same within the ranges.
 
 ## Replacement levels, measured (Nov 29 2026; `calibrate_levels.py`, `calibrate_report.py`)
+
+Historical calibration. The [current pricing table](ktc/README.md#one-price-for-trades-and-the-rookie-draft) uses payout dollars from cleaned replays.
+
 A player's value to a team is its best lineup with him less its best lineup without him; points above a replacement
 level L (his points less L a game in the games he plays, a season at least zero) is the shortcut, and L is what has to
 be right. This measures L for any league setup (`fit/leagues/<name>.json`: teams, lineup, scoring, and each real
@@ -520,7 +523,7 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
   worse than the straight line at the measured levels, and with the seasons known the line tracks them better (0.685
   against 0.660 superflex, 0.611 against 0.576 1QB): the higher level already rewards big seasons, so it stays.
 - MaxPF levels are far lower (4-6 a game for RB, WR and TE): best-in-hindsight lineups use depth players' big weeks.
-- Used since by: the prospect model (the title levels for every tab, and its title odds fitted to these replays' title
+- Historically used by the prospect model (the title levels for every tab, and its title odds fitted to these replays' title
   odds) and `fit/ktc` (the trade check: veterans and past rookies recalibrated to these replays' measured title odds,
   `fit/ktc/replay_title_odds_<league>.csv`). The big-season curve was briefly tried there too and dropped for the same
   reason as in the prospect model.
@@ -528,6 +531,9 @@ Points a game. Superflex league (TE catches 1.25; real rosters 4.8 QBs, 7.0 RBs,
   0.79, where a QB value point adds less the bigger the season: free slope 0.59).
 
 ## Replacement levels with waiver pickups (Dec 8, 2026; `calibrate_levels.py` with `CL_WAIVERS`, `waiver_usage.py`)
+
+Historical calibration. The [current pricing table](ktc/README.md#one-price-for-trades-and-the-rookie-draft) uses payout dollars from cleaned replays.
+
 Colin asked whether the replays' drafted teams were realistic; they had one gap: no waiver pickups, so a bye or an injury
 could only be covered from the roster, which made depth worth too much. Now every replay team can also start, each week,
 the k-th best free agent at each position by that week's projection (`waiver_line`). k is set so replay teams start
@@ -561,7 +567,7 @@ Same replays otherwise (150 drafts x 40 schedules, 2015-2025, 6,318 player-seaso
 - Where the levels fall (points a game of the N-th best, 8+ games, 2015-2025): 1QB QB 18.9 is the QB9 (QB12 17.7), RB
   9.9 the RB29, WR 10.5 the WR30, TE 8.75 the TE10; superflex QB 15.2 the QB20 (QB24 14.0), RB 9.3 the RB32, WR 9.9 the
   WR35, TE 9.3 (TE premium) the TE18. About the last starters, a little above them for 1QB QBs and WRs.
-- In use since Dec 8 (Colin: "ok rebuild but make sure this makes sense"): `fit/leagues/<league>_levels.json`, the
+- Used in the December 8 release (Colin: "ok rebuild but make sure this makes sense"): `fit/leagues/<league>_levels.json`, the
   prospect model's levels and title-odds curve, the trade check (`fit/ktc`: levels, rates and
   `replay_title_odds_<league>.csv`) and the contender edge (`contender.py`, now with the same pickups).
 
