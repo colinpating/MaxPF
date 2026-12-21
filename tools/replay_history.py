@@ -6,6 +6,7 @@ player's weekly eligibility and missing projection treatment can change.
 """
 import os
 import sys
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -13,22 +14,30 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / 'fit/active')]
+if __name__ == '__main__':
+    sys.path[:0] = [str(ROOT), str(ROOT / 'fit/active')]
 from tools.season_value import starter_estimate
-from sf_gap import Format, deal
-from colin import ancillary, calendar
-from sim import solve
-from panel import cached, recall, weekdata
 
 
-class Superflex(Format):
-    def claims(self, own, seed, bids):
-        # Hold transactions fixed when correcting lineup forecasts.
-        return deal(self.template_pool, seed, 'move:0.2:0.4')
+def paired_solver(pool, solve, seed, rho, bids, draws):
+    """Deal and settle waivers once, before changing any start estimates.
+
+    prep() reorders free agents by projection. Reusing seeds alone would
+    sample different players from the revised order on the second pass.
+    Both passes still prepare their own starting lineups.
+    """
+    pool.prep()
+    ownership = np.stack([pool.claims(pool.deal(s, rho), s, bids)
+                          for s in range(seed, seed + draws)])
+    ownership.setflags(write=False)
+    return partial(solve, pool, seed=seed, rho=rho, bids=bids, draws=draws,
+                   ownership=ownership)
 
 
 def submitted(year, weeks):
     """Only an anonymous yes/no start indicator leaves the local cache."""
+    from panel import cached, recall, weekdata
+
     leagues = recall('discovery')
     _, ids = weekdata(year)
     starts = set()
@@ -60,6 +69,15 @@ def adjust(pool, starts):
 
 
 def build(key, scratch):
+    # The offline solver requires the archived calibration paths and C library.
+    from sf_gap import Format, deal
+    from colin import ancillary, calendar
+    from sim import solve
+
+    class Superflex(Format):
+        def claims(self, own, seed, bids):
+            return deal(self.template_pool, seed, 'move:0.2:0.4')
+
     baseline = pd.read_csv(ROOT / f'fit/ktc/replay_payout_{key}.csv')
     changes = []
     # Earlier seasons already use dated status and a pregame QB hierarchy.
@@ -72,15 +90,13 @@ def build(key, scratch):
             calendar(p)
             p.kd = ancillary(year, p.W)
 
-        def replay(label):
-            return solve(p, scratch / f'{label}{key}{year}.csv',
-                         50173 + year * 251, .1, .2 if key == 'sf' else .3, 150)
-
+        replay = paired_solver(p, solve, seed=50173 + year * 251, rho=.1,
+                               bids=.2 if key == 'sf' else .3, draws=150)
         ref = baseline[baseline.season == year].set_index('pid').cash.sort_index()
-        actual = replay('baseline').set_index('pid').cash.sort_index()
+        actual = replay(scratch / f'baseline{key}{year}.csv').set_index('pid').cash.sort_index()
         pd.testing.assert_series_equal(ref, actual, atol=1e-7, rtol=0)
         adjust(p, submitted(year, p.W))
-        after = replay('display').set_index('pid').cash.sort_index()
+        after = replay(scratch / f'display{key}{year}.csv').set_index('pid').cash.sort_index()
         assert ref.index.equals(after.index)
         diff = pd.DataFrame(dict(season=year, original=ref, corrected=after))
         changes.append(diff[(ref - after).abs() > 1e-7])

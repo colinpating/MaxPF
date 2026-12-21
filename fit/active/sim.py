@@ -267,15 +267,20 @@ class Format:
         return [100 * m[0], m @ MONEY]
 
 
-def solve(p, out, seed, rho, bids, draws=150):
+def solve(p, out, seed, rho, bids, draws=150, *, ownership=None):
     from engine import fixtures
 
     p.prep()
+    if ownership is not None and ownership.shape != (draws, p.W, p.N):
+        raise ValueError("Expected one weekly ownership grid per draw")
     sums = np.zeros((len(p.test), 6))
     rng = np.random.default_rng(seed)
     residual = p.extra.copy()
     for j in range(draws):
-        own = p.claims(p.deal(seed + j, rho), seed + j, bids)
+        if ownership is None:
+            own = p.claims(p.deal(seed + j, rho), seed + j, bids)
+        else:
+            own = ownership[j]
         tar = rng.integers(0, p.T, len(p.test), dtype="i")
         if hasattr(p, "template"):
             ix = np.arange(p.T)
