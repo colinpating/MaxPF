@@ -107,9 +107,13 @@ def test_no_shifting_a_locked_flex_to_create_a_vacancy():
     assert free[0, 0, 6:].tolist() == [8, 13]
 
 
-def test_roll_forward_identical_games_no_double_counting():
+def test_roll_forward_identical_games_no_double_counting(monkeypatch):
     """A short invented league. Reveal one game, then playoffs, then final."""
     from tools.season_value import build
+    # Hold the fixtures fixed here. Realized and future amounts telescope
+    # exactly when both the games and schedule stay the same.
+    monkeypatch.setattr("tools.season_value._calendars",
+                        lambda season, n, teams: np.tile(np.arange(teams), (n, 1)))
 
     players = [sim.Player(str(i+1), 'Demo', 'QB', 'A', i, 20-i, 0, 0) for i in range(12)]
     db = {p.pid: {'position': 'QB'} for p in players}
@@ -118,7 +122,8 @@ def test_roll_forward_identical_games_no_double_counting():
                   roster_id=i+1, matchup_id=1+i % 6) for i, p in enumerate(players)]
     bracket = [dict(m=1, r=1, t1=4, t2=5), dict(m=2, r=1, t1=3, t2=6),
                dict(r=2, t1=1, t2_from={'w': 1}), dict(r=2, t1=2, t2_from={'w': 2})]
-    client = SimpleNamespace(players=lambda: db, winners_bracket=lambda _: bracket,
+    client = SimpleNamespace(players=lambda: db, league=lambda _: {'scoring_settings': {'pass_td': 1}},
+                             winners_bracket=lambda _: bracket,
                              matchups=lambda *a, **kw: games[::-1],
                              week_stats=lambda *a, **kw: projected, week_projections=lambda *a: projected)
 
@@ -134,7 +139,7 @@ def test_roll_forward_identical_games_no_double_counting():
                             sim=season, slots=parse_slots(['QB']), playoff_teams=6, reg_end=1,
                             last_scored=through, live_week=1 if live else None)
         x = np.tile(np.arange(20, 8, -1, dtype=float), (3, len(weeks), 1))
-        return build(L, client, [(x, x, x)])['rows']['n1']
+        return build(L, client, [(x, x, x)], statuses={})['rows']['n1']
 
     initial = replay(0)
     assert initial[0] == 0 and initial[1] > 0
@@ -156,3 +161,102 @@ def test_replacing_a_dual_eligible_receiver_removes_his_score():
                              week_stats=lambda *a, **kw: {})
     (_, gain), _ = _week(lg, client, db, 1, games, players, ['1'], None)
     assert gain[0, 1, 0] == 9
+
+
+def test_blank_archive_is_not_a_cheap_displacement():
+    """Submitted active starter with a blank, an inactive with a stale line,
+    and a truly empty position must not be assigned the same forecast."""
+    from tools.season_value import _week
+
+    lg = SimpleNamespace(season=2026, last_scored=4, scoring={'rec': 1}, slots=parse_slots(['WR']))
+    db = {pid: dict(position='WR') for pid in ('1', '2', '3', '4')}
+    players = [sim.Player(pid, 'Demo', 'WR', 'A', i, 10, 0, 0) for i, pid in enumerate(db)]
+    games = [dict(players=[pid], starters=[pid], players_points={pid: score})
+             for pid, score in zip(db, [2, 5, 0, 0])]
+    games.append(dict(players=[], starters=['0'], players_points={}))
+    raw = {'1': {'rec': 7}, '2': {'stats': {}}, '3': {'rec': 24}, '4': {}}
+    client = SimpleNamespace(week_projections=lambda *_: raw, week_stats=lambda *a, **kw: {})
+    statuses = {'1': 'ACT', '2': 'ACT', '3': 'INA', '4': 'ACT'}
+
+    def run():
+        return _week(lg, client, db, 4, games, players, list(db), None,
+                     {'2': [15, 14, 12], '3': [18]}, statuses)[0]
+
+    loss, gain = run()
+    assert gain[0, 1, 0] == 0     # 7 cannot bump a starter valued at 14
+    assert gain[0, 0, 1] == 3     # an active, submitted player can still enter
+    assert not gain[:, :, 2].any() and not loss[:, 2].any()
+    assert gain[0, 3, 0] == 0     # no history: abstain
+    assert gain[0, 4, 0] == 2     # real vacancy
+    games[1]['players_points']['2'] = 0
+    assert run()[1][0, 0, 1] == -2  # selection unchanged by the box score
+    raw['1']['rec'] = 16
+    assert run()[1][0, 1, 0] == 2   # a bona fide better projected option can start
+
+
+def test_calendar_pairs_are_repeatable_and_preserve_divisions():
+    from tools.season_value import _calendars
+
+    season = sim.Season([1, 2, 3, 4], [1], {1: [(0, 3), (1, 4), (2, 5)]},
+                        {}, 6, [[2], [3], [4]], division=[1, 1, 1, 2, 2, 2])
+    order = _calendars(season, 100, 6)
+    assert np.array_equal(order, _calendars(season, 100, 6))
+    assert np.all(np.sort(order) == np.arange(6))
+    assert np.all(np.array(season.division)[order] == season.division)
+    assert len(np.unique(order, axis=0)) > 20
+    teams = [sim.Team(i + 1, 'Demo') for i in range(6)]
+    field = np.arange(24, dtype=float).reshape(1, 4, 6)
+    paid = _prizes(teams, season, field, order[:1])
+    assert np.array_equal(paid[:, order[0]], _prizes(teams, season, field[:, :, order[0]]))
+    gain = np.zeros_like(field)
+    gain[0, 0, 1] = 14
+    future = np.zeros_like(field)
+    future[0, 1:, 1] = 23
+    loss = np.zeros_like(field)
+    def marginal(change, future=None):
+        return _margin(teams, season, field, loss, change, order=order[:1], future=future)
+    assert marginal(gain, future) == pytest.approx(marginal(gain + future) - marginal(future))
+
+
+def test_weekly_status_joins_public_ids_without_using_the_box_score():
+    from io import BytesIO
+    import pandas as pd
+    from tools.season_value import game_status
+    wire = BytesIO()
+    pd.DataFrame(dict(week=[1, 1, 1], game_type=['REG', 'REG', 'POST'], gsis_id=['g1', None, 'g1'],
+                      sleeper_id=[None, '2', '1'], status=['ACT', 'INA', 'RES'])).to_parquet(wire)
+    lg = SimpleNamespace(raw=[{'gsis': 'g1', 'pid': '1'}], season=2026, last_scored=1,
+                         fetch=lambda url: wire.getvalue())
+    assert game_status(lg) == {1: {'1': 'ACT', '2': 'INA'}}
+    lg.last_scored = 2
+    with pytest.raises(ValueError, match="roster status"):
+        game_status(lg)
+
+
+def test_active_backup_qb_does_not_inherit_an_old_start():
+    from tools.season_value import _week
+    lg = SimpleNamespace(season=2026, last_scored=3, scoring={'pass_td': 4}, slots=parse_slots(['QB']))
+    db = {pid: dict(position='QB') for pid in ['1', '2']}
+    players = [sim.Player(pid, 'Demo', 'QB', 'A', i, 10, 0, 0) for i, pid in enumerate(db)]
+    games = [dict(players=[pid], starters=[pid], players_points={pid: score})
+             for pid, score in [('1', 0), ('2', 18)]]
+    client = SimpleNamespace(week_projections=lambda *_: {'2': {'pass_td': 4}}, week_stats=lambda *a, **kw: {})
+    (_, gain), _ = _week(lg, client, db, 3, games, players, list(db), None,
+                         {'1': [20, 21]}, {'1': 'ACT', '2': 'ACT'})
+    assert gain[0, 1, 0] == 0
+    assert gain[0, 0, 1] == 0
+
+
+def test_unrostered_te_uses_banked_rules_without_changing_forecast():
+    from tools.season_value import _week
+    lg = SimpleNamespace(season=2026, last_scored=1, scoring={'rec': .5, 'bonus_rec_te': .5},
+                         slots=parse_slots(['TE']))
+    db = {pid: dict(position='TE') for pid in ['1', '2']}
+    players = [sim.Player('1', 'Demo', 'TE', 'A', 0, 10, 0, 0)]
+    games = [dict(players=['2'], starters=['2'], players_points={'2': 3})]
+    client = SimpleNamespace(week_projections=lambda *_: {'1': {'rec': 5}, '2': {'rec': 2}},
+                             week_stats=lambda *a, **kw: {'1': {'rec': 4}})
+    (_, gain), _ = _week(lg, client, db, 1, games, players, ['1'], None,
+                         scoring={'rec': .5, 'bonus_rec_te': .75})
+    assert gain[0, 0, 0] == 2
+    assert lg.scoring['bonus_rec_te'] == .5

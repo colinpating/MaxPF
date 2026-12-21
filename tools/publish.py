@@ -109,7 +109,7 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         # Separate display output only. Never attach it to L, res or latest.json.
         try:
             from tools import season_value
-            season_values[lid] = season_value.build(L, c, capture)
+            season_values[lid] = season_value.build(L, c, capture, statuses=season_value.game_status(L))
         except Exception:
             # Preserve the core refresh. Replace this week's chart with a gap.
             traceback.print_exc()

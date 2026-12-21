@@ -1,32 +1,73 @@
 """2026 player sheets ONLY. Never a model, price, insight, grading or research input.
 
 Like fit/payout/replay, compare the recipient's prizes without and with the
-player. Remove him from his original roster in BOTH arms. Here the contexts
-are the actual 12 rosters, fixtures and banked lineups, not shuffled leagues.
-Future games reuse the identical MaxPF draws in both arms. Repeat from the
-actual checkpoint for the remaining-only component. Full minus remaining
-attributes all interactions with earlier games (including seeding) to date.
+player. For games played, vary opponent assignments within divisions as
+in the historical replays. Compare full use to future-only use under the
+same calendar, keeping future lineups identical in both arms. For projected
+value compare future-only use to none on the real standings and bracket.
 """
 import re
+from io import BytesIO
 from dataclasses import replace
 
 import numpy as np
 
-from maxpf import league, sim
+from maxpf import league, sim, usage
 from maxpf.lineup import CORE, count_vectors
 from maxpf.scoring import league_points
 
 PRIZES = np.array([0, 3700, 1250, 500, 0, 0, 0])
 
 
-def _prizes(teams, season, points):
+def game_status(L):
+    """Dated NFL designations, not today's injury tag or a participation mask.
+    Use GSIS first, including players without a Sleeper ID in the weekly file.
+    """
+    import pandas as pd
+    name = f'roster_weekly_{L.season}.parquet'
+    raw = usage._cached('https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/' + name,
+                        name, 3600, L.fetch)
+    table = pd.read_parquet(BytesIO(raw), columns=['week', 'game_type', 'gsis_id', 'sleeper_id', 'status'])
+    gsis = {r['gsis']: r['pid'] for r in L.raw if r.get('gsis')}
+    result = {}
+    for r in table[table.game_type == 'REG'].itertuples():
+        pid = gsis.get(r.gsis_id)
+        if not pid and pd.notna(r.sleeper_id):
+            pid = str(r.sleeper_id).split('.')[0]
+        if pid:
+            result.setdefault(int(r.week), {})[pid] = r.status
+    if not result or not set(range(1, min(L.last_scored, 17) + 1)) <= result.keys():
+        raise ValueError('No NFL roster status for replay')
+    return result
+
+
+def _calendars(season, draws, teams):
+    """Assign actual teams to fixture slots once per draw, keeping divisions,
+    repeats and byes intact. Independent of the simulator's random stream."""
+    rng = np.random.default_rng(2026)
+    groups = np.zeros(teams, int) if season.division is None else np.asarray(season.division)
+    order = np.empty((draws, teams), int)
+    for division in np.unique(groups):
+        members = np.flatnonzero(groups == division)
+        order[:, members] = members[rng.random((draws, len(members))).argsort(1)]
+    return order
+
+
+def _prizes(teams, season, points, order=None):
     # MaxPF only breaks non-playoff draft order, which pays nothing.
     weeks = {w: i for i, w in enumerate(season.weeks)}
+    if order is not None:
+        points = np.take_along_axis(points, order[:, None, :], axis=2)
     r = sim._finish(teams, season, np.zeros_like(points), points, weeks, len(points))
-    return PRIZES[r.place] + 40 * r.high_wins
+    cash = PRIZES[r.place] + 40 * r.high_wins
+    if order is None:
+        return cash
+    original = np.empty_like(cash)
+    np.put_along_axis(original, order, cash, axis=1)
+    return original
 
 
-def _margin(teams, season, points, loss, gain, settled=0):
+def _margin(teams, season, points, loss, gain, settled=0, order=None, future=None):
     """Equal weight to every recipient, including the original owner."""
     if not np.any(gain):
         return 0.
@@ -35,18 +76,25 @@ def _margin(teams, season, points, loss, gain, settled=0):
     # head-to-head and weekly high ties. Keep forecast draws at native precision.
     if settled:
         np.round(without[:, :settled], 2, out=without[:, :settled])
-    base = _prizes(teams, season, without)
+    base = _prizes(teams, season, without, order)
     total = 0.
     for team in range(len(teams)):
         changed = gain[:, :, team].any(axis=1)
         if not changed.any():
             continue
         added = without[changed]
+        calendar = order[changed] if order is not None else None
+        reference = base[changed, team]
+        if future is not None and future[changed, :, team].any():
+            # A player can both help qualify and play in the playoffs.
+            # Attribute that interaction once, to his qualifying games.
+            added[:, :, team] += future[changed, :, team]
+            reference = _prizes(teams, season, added, calendar)[:, team]
         added[:, :, team] += gain[changed, :, team]
         if settled:
             settled_scores = added[:, :settled, team]
             np.round(settled_scores, 2, out=settled_scores)
-        total += (_prizes(teams, season, added)[:, team] - base[changed, team]).sum()
+        total += (_prizes(teams, season, added, calendar)[:, team] - reference).sum()
     return total / base.size
 
 
@@ -74,7 +122,7 @@ def _forecast_starters(expected, pos, members, slots):
     return ids
 
 
-def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked):
+def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked, unknown=()):
     """Single legal insertion, allowing flex moves, never choosing on actual scores.
 
     Original starters stay as submitted in played/live weeks. When a starter
@@ -91,6 +139,7 @@ def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked):
     for team, ids in enumerate(starters):
         # Dedicated slots must still be covered after a flex reshuffle.
         start_pos = pos[ids]
+        priced = ~np.isin(ids, unknown)
         expendable = np.zeros_like(ids, bool)
         for p in CORE:
             same = start_pos == p
@@ -126,7 +175,7 @@ def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked):
                 if not len(use):
                     continue
                 can = legal if done else live_legal
-                cut = np.where(can, expected[row, ids], np.inf)
+                cut = np.where(can & priced, expected[row, ids], np.inf)
                 lowest = cut.argmin(1)[:, None]
                 displaced = ids[row, lowest]
                 starts = expected[:, candidates[use]] > cut[row, lowest]
@@ -144,13 +193,13 @@ def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked):
                 take = (legal if done else live_legal) & (locked[ids] == done) & (reserve[row, column] > best)
                 best = np.where(take, expected[row, sub], best)
                 replacement = np.where(take, scores[row, sub], replacement)
-        r, s = np.where(to_candidate[ids] >= 0)
+        r, s = np.where((to_candidate[ids] >= 0) & priced)
         col = to_candidate[ids[r, s]]
         loss[r, col] = gain[r, team, col] = scores[r, ids[r, s]] - replacement[r, s]
     return loss, gain
 
 
-def _week(L, client, db, w, games, players, ids, draws):
+def _week(L, client, db, w, games, players, ids, draws, history=None, statuses=None, scoring=None):
     """One row for a played week, one per MaxPF draw otherwise."""
     def position(pid):
         # A starter listed primarily at DB can occupy a WR or flex spot.
@@ -181,19 +230,46 @@ def _week(L, client, db, w, games, players, ids, draws):
     else:
         scores, exp = draws
         exp = exp.copy()
+    unknown = []
     if games:
         projections = client.week_projections(L.season, w)
         if not projections:
             raise ValueError(f"No weekly lineup projections for week {w}")
+        scoring = scoring or L.scoring
+
         def points(pid, data):
             stats = data.get(pid) or {}
             stats = stats.get('stats', stats)
-            if pos[index[pid]] == 'TE' and 'rec' in stats and L.scoring.get('bonus_rec_te'):
+            if pos[index[pid]] == 'TE' and 'rec' in stats and scoring.get('bonus_rec_te'):
                 stats = dict(stats, bonus_rec_te=stats['rec'])
-            return league_points(stats, L.scoring)
+            return league_points(stats, scoring)
         # Live unplayed games retain MaxPF expected points and availability.
+        # Blank projections and actual inactives are different. Require
+        # independent evidence before carrying a starter's projection forward.
+        # No scoring, snaps or subsequent injury tags enter start decisions.
+        submitted = {pid for g in games for pid in g['starters']}
         for pid in locked:
-            exp[:, index[pid]] = max(0, points(pid, projections))
+            status = (statuses or {}).get(pid)
+            projection = points(pid, projections)
+            col = index[pid]
+            prior = (history or {}).get(pid, [])
+            # Don't charge a player for being left in a lineup while out,
+            # or treat a missing starter estimate as a free opening.
+            if status in ('INA', 'RES', 'PUP', 'EXE', 'RET', 'CUT', 'DEV'):
+                unknown.append(col)
+                exp[:, col] = 0
+            elif projection > 0:
+                exp[:, col] = projection
+                if history is not None:
+                    history.setdefault(pid, []).append(projection)
+            elif status == 'ACT' and pid in submitted and pos[col] != 'QB' and prior:
+                # Active backup QBs can be dressed with no starting job.
+                # A previous starter projection cannot establish one now.
+                exp[:, col] = np.median(prior[-3:])
+            else:
+                exp[:, col] = 0
+                if pid in submitted:
+                    unknown.append(col)
         if draws is None:
             actual = {pid: v for g in games for pid, v in (g['players_points'] or {}).items()}
             stats = client.week_stats(L.season, w, final=w < L.last_scored)
@@ -228,7 +304,7 @@ def _week(L, client, db, w, games, players, ids, draws):
         starters = [_forecast_starters(exp, pos, np.flatnonzero(team == t), L.slots)
                     for t in range(len(L.teams))]
     return _swaps(L.slots, pos, team, starters, exp, scores, candidates,
-                  np.array([pid in locked for pid in index])), team[candidates]
+                  np.array([pid in locked for pid in index]), unknown), team[candidates]
 
 
 def _check_bracket(L, client):
@@ -256,12 +332,16 @@ def _check_bracket(L, client):
                 raise ValueError("Completed playoff result differs from replay")
 
 
-def build(L, client, capture):
+def build(L, client, capture, *, statuses):
     """No IDs except public player IDs leave this function."""
     if L.season != 2026 or len(L.teams) != 12 or L.playoff_teams != 6:
         raise ValueError("Unsupported replay")
     _check_bracket(L, client)
     db = client.players()
+    # Reprice missing (e.g. then-free-agent) box scores and archived
+    # projections under the rules that produced the submitted totals.
+    # Do not mutate the MaxPF forecast rules or any captured player draw.
+    scoring = client.league(L.league_id)['scoring_settings']
     ids = [x['pid'] for x in L.raw if x['pos'] in CORE]
     if (len(set(ids)) != len(ids) or not all(re.fullmatch(r'[0-9]{1,8}', pid) for pid in ids)
             or len({p.pid for p in L.players}) != len(L.players)):
@@ -271,9 +351,9 @@ def build(L, client, capture):
     reg = list(range(1, L.reg_end + 1))
     scores, expected, started = (np.concatenate(batch) for batch in zip(*capture))
     capture.clear()
-    n = len(started) if L.last_scored < weeks[-1] else 1
+    n = len(started)
     table = np.zeros((n, len(weeks), len(L.teams)))
-    swaps, owners = [], []
+    swaps, owners, history = [], [], {}
     for i, w in enumerate(weeks):
         games = draws = None
         if w <= L.last_scored or w in L.sim.live:
@@ -293,7 +373,8 @@ def build(L, client, capture):
             j = L.sim.weeks.index(w)
             table[:, i] = started[:, j]
             draws = scores[:, j], expected[:, j]
-        week, owner = _week(L, client, db, w, games, L.players, ids, draws)
+        week, owner = _week(L, client, db, w, games, L.players, ids, draws,
+                            history, statuses.get(w), scoring)
         swaps.append(week)
         owners.append(owner)
     season = replace(L.sim, weeks=weeks, reg_weeks=reg, schedule=schedule)
@@ -305,6 +386,7 @@ def build(L, client, capture):
     if (not np.allclose(actual.pf[0], [t.pf for t in L.teams], atol=.01, rtol=0)
             or not np.array_equal(actual.wins[0], [t.wins + .5*t.ties for t in L.teams])):
         raise ValueError("Weekly scores do not match standings")
+    calendars = _calendars(season, n, len(teams))
     rows = {}
     fixed = {p.pid: p.fixed or {} for p in L.players}
     for col, pid in enumerate(ids):
@@ -314,7 +396,11 @@ def build(L, client, capture):
             if owner[col] >= 0:
                 loss[:, i, owner[col]] = removed[:, col]
             gain[:, i] = added[:, :, col]
-        total = _margin(teams, season, table, loss, gain, settled=L.last_scored)
+        # Don't subtract two different schedules or attribute a future
+        # substitution to games already played. A final live game counts once.
+        played = np.array([w <= L.last_scored or w in fixed[pid] for w in weeks])[None, :, None]
+        past = _margin(teams, season, table, loss, gain * played, settled=L.last_scored,
+                       order=calendars, future=gain * ~played)
         # Only unplayed games can change the run from today's bracket.
         pending = [w for w in L.sim.weeks if w > L.last_scored and w not in fixed[pid]]
         rest = 0.
@@ -322,5 +408,5 @@ def build(L, client, capture):
             cols = [w-1 for w in L.sim.weeks]
             keep = np.array([w in pending for w in L.sim.weeks])[None, :, None]
             rest = _margin(L.teams, L.sim, started, loss[:, cols]*keep, gain[:, cols]*keep)
-        rows['n' + pid] = [round(total - rest, 2), round(rest, 2)]
+        rows['n' + pid] = [float(round(past, 2)), float(round(rest, 2))]
     return dict(through=L.last_scored, live=L.live_week or None, rows=rows)
