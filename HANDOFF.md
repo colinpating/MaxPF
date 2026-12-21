@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 21 · trade check
+
+On `codex/trade-logic`, [the trade study](fit/market/v2/TRADE-LOGIC-RESULTS.md) recommends keeping the two questions separate. A manual drop comparison would help on crowded rosters. No automatic discount. Revisit with prospective dated roster, taxi and IR snapshots and actual cuts, especially as traded rights mature. No scheduler or hub changes.
+
 ## December 21 · expected rookies through 2031
 
 MaxPF and the hub are paired on `codex/future-drafts`. Land MaxPF first and the hub before the next refresh. The existing weekly `desk.cjs` step now needs the matching `pick_values.json` beside the roster file. It writes a separate future lineup block inside each needs report. Build the standalone page after the reports and use `tools/copy_redux.py` as usual. No new data pull or schedule step. The 180 assets per league across three drafts remain the only tradable rights.

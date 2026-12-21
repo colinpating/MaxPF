@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · trade check, research only.** [Keep the headline price and show both lineups](fit/market/v2/TRADE-LOGIC-RESULTS.md). The tested mix fell short on 2024–25 trades and alternatives. No publishing, price or calculator changes.
+
 **December 21 · local display review.** On `codex/philosophy-sweep`, [Redux](fit/ktc/page/README.md) and the Desk share lifetime dollars, market equivalents and discounted lineup labels. Use the current template with the existing weekly process. Price, waiver, model, approval and simulation inputs are unchanged. Land both source updates before the matching hub copy. No publication yet.
 
 **December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** Retain separate rates. Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
