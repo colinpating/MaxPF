@@ -15,7 +15,7 @@ def validate_config(config):
         raise ValueError("Desk requires both approved leagues. Review IDs at rollover.")
 
 
-def public_run(data, history, directory):
+def public_run(data, history, directory, *, season_values=None):
     """The Pages job stages the entire directory even after failure."""
     if data.get("username") != "cpdodger" or not history.keys() <= LEAGUES.keys():
         raise ValueError("Unapproved report")
@@ -34,6 +34,9 @@ def public_run(data, history, directory):
             validate(league["teams"], league.get("me"))
     with TemporaryDirectory(dir=Path(directory).parent) as scratch:
         export(data, scratch)
+        if season_values is not None:
+            for league in data["leagues"]:
+                export_season(league, season_values.get(league["id"]), scratch)
         for name, obj in (("latest", data), ("history", history)):
             text = json.dumps(obj, allow_nan=False, separators=(",", ":"))
             if (set(re.findall(r'"([0-9]{17,21})"', text)) - LEAGUES.keys()
@@ -102,3 +105,22 @@ if __name__ == "__main__":
     import sys
     folder = Path(sys.argv[1])
     export(json.loads((folder / "latest.json").read_text()), folder)
+
+
+def export_season(league, replay, directory):
+    """Allow-list the chart data. This sidecar is not a research dataset."""
+    key = LEAGUES[league["id"]]
+    failed = bool(league.get("error") or not replay or league.get("season") != 2026)
+    report = dict(schema=1, league=key, season=2026, run=league.get("updated"),
+                  displayOnly=True, failed=failed)
+    if not failed:
+        rows = replay["rows"]
+        roster = {"n" + r["pid"] for r in league["rosters"] if r["pos"] in ("QB", "RB", "WR", "TE")}
+        if (not roster or set(rows) != roster or replay["through"] != league["last_scored"]
+                or replay["live"] != (league["weekly"]["live"] or None)
+                or any(not re.fullmatch(r"n[0-9]{1,8}", uid) or len(v) != 2
+                       or any(type(amount) not in (float, int) for amount in v) for uid, v in rows.items())):
+            raise ValueError("Invalid season chart")
+        report.update(through=replay["through"], live=replay["live"], sims=league["sims"], rows=rows)
+    Path(directory, f"season-{key}.json").write_text(
+        json.dumps(report, allow_nan=False, separators=(",", ":")))

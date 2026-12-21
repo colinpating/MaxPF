@@ -92,7 +92,7 @@ def fifth_rule(setting, lid, name):
     return True if setting is None else bool(setting)
 
 
-def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=None, public=False):
+def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=None, public=False, season_values=None):
     if public and not user_id:
         raise ValueError('Missing Desk owner')
     fetch_csv = (lambda: open(games_csv).read()) if games_csv else None
@@ -103,7 +103,18 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
         L.notes.insert(0, 'Draft order: the 5th-place game’s winner picks before its loser.' if L.sim.fifth_winner_first
                        else 'Draft order: playoff teams strictly by finish, so the 5th-place game’s loser picks before '
                             'its winner.')
-    res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed)
+    capture = [] if public and season_values is not None and L.season == 2026 else None
+    res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed, capture=capture)
+    if capture is not None:
+        # Separate display output only. Never attach it to L, res or latest.json.
+        try:
+            from tools import season_value
+            season_values[lid] = season_value.build(L, c, capture)
+        except Exception:
+            # Preserve the core refresh. Replace this week's chart with a gap.
+            traceback.print_exc()
+        finally:
+            capture.clear()
     me = None
     for i, r in enumerate(sorted(c.rosters(lid), key=lambda r: r.get('roster_id', 0))):
         if user_id and (r.get('owner_id') == user_id or user_id in (r.get('co_owners') or [])):
@@ -342,10 +353,12 @@ def main():
         hist = {k: v for k, v in hist.items() if k in desk.LEAGUES}
     at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     out, failures = [], 0
+    season_values = {}
     for lid in leagues:
         print('league', lid, flush=True)
         try:
-            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir, cfg.get('fifth_place_winner_first'), public=cfg.get('dynasty_desk'))
+            d = run_league(c, lid, user_id, sims, seed, a.games_csv, a.usage_dir, cfg.get('fifth_place_winner_first'), public=cfg.get('dynasty_desk'),
+                           season_values=season_values)
             d['updated'] = at
             d['error'] = None
             h = hist.setdefault(lid, [])
@@ -368,11 +381,14 @@ def main():
         out.append(d)
     data = {"generated": at, "username": cfg.get("username"), "leagues": out}
     if cfg.get("dynasty_desk"):
-        desk.public_run(data, hist, a.out)
+        desk.public_run(data, hist, a.out, season_values=season_values)
     else:
         json.dump(data, open(p_latest, 'w'), separators=(',', ':'))
         json.dump(hist, open(p_hist, 'w'), separators=(',', ':'))
     print(f'wrote {p_latest} and {p_hist}; {len(out) - failures} of {len(out)} leagues updated')
+    if cfg.get("dynasty_desk") and any(
+            d.get("season") == 2026 and not d.get("error") and d["id"] not in season_values for d in out):
+        sys.exit("Season replay unavailable. Core MaxPF reports still saved.")
     if failures == len(out):
         sys.exit(1)
 
