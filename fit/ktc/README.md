@@ -96,12 +96,16 @@ then went back: the same curve was tested as the prospect model's target that af
 "Big-season target") and ranked players' title odds over three seasons slightly worse than the line at the measured
 levels (0.660 against 0.685 superflex), because the higher bar already rewards big seasons. `--curve` keeps it.
 
+## When does a bust count?
+
+[December 21 replay and trade checks](../par_floor/RESULTS.md). In the current NFL model, add each game's nonnegative fantasy score, subtract games times the money-weighted bar, then floor that season at zero. A 20 followed by a 4 at a bar of 10 earns 4 PAR. The third fit in one_method measures the game-weighted chance that a **season average** clears that bar. Actual replay payouts can be negative. The 5% limit applies only to changes in the career multiplier when age alone advances.
+
 ## One aging method for every position (Dec 17; `one_method.py`; Colin: "every position should age differently but should use a consistent method of evaluating/forecasting that age curve")
-- Live since Dec 17, 2026. `one_method.py` replaces the veterans' t2027-t2031 that `dynasty_title.py` writes (kept in `old_t*`).
+- Original Dec 17, 2026 specification. The live levels, rates and prospect updates are described above. `one_method.py` replaces the veterans' t2027-t2031 that `dynasty_title.py` writes (kept in `old_t*`).
   `recal.apply` leaves rows marked `method == 'one'` alone. The sections below on the Marcel-style and boosted projection,
   the season-by-age correction and the top pull-in now describe only the old projections, the baseline for comparisons.
   Picks, and 2025-26 rookies with fewer than 4 NFL games, are unchanged.
-- The method: four logistic fits a position (plays at all; games; share of games in a season above replacement; margin when
+- The method: four logistic fits a position (plays at all; games; game-weighted probability of season PPG above replacement; margin when
   above), multiplied into points above replacement (PAR). Same inputs and rules everywhere, each position fitted on its own
   players, age only able to lower a fit, no peak age set by hand. Its replacement levels (`LV`), from the aging study: QB
   13.4, RB 7.8, WR 8.3, TE 7.7 in Super Dynasty; 17.7, 8.5, 9.1, 7.5 in Die Nasty.

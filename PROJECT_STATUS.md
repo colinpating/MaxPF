@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · [Started busts and career safeguards](fit/par_floor/RESULTS.md).** Keep the seasonal floor and 75% weight with the 5% age guard. Forecasting the cost of started misses lost $0.83 / $2.18 per close decision. Clarified the training target and added tests. No price or release changes.
+
 **December 20 · 2029 picks, local for review.** [All 24 rosters](fit/ktc/futures/RESULTS.md) include their third rookie draft. Colin adds $645 SF and $568.40 1QB, still fourth and second. The 2027–28 lineups and odds hold. Land with the matching hub branch before refreshing.
 
 **December 20 · #48 follow-up.** Roster-wide [screen](fit/ktc/REVIEW.md) now runs before the Desk and standalone Redux suggestions. PUP and other medical reserves retain incumbent QB exposure. The four-start minimum runs every week for QBs in years 1–3. It now holds Haynes King in SF even without a job forecast. Week 14 prices and locked forecasts are unchanged. Land with hub #37.

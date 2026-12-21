@@ -2,8 +2,10 @@
 should age differently, with one consistent method of forecasting it).
 
 For QB, RB, WR and TE alike, fitted separately on each position's own players, four logistic fits for a season h years
-out: does he play at all; how many games; the share of those games in a season above replacement; and by how much when
-above. Their product is the season's points above replacement (PAR). Inputs: recent points a game (three seasons, the
+out. Estimate participation, games if active, the game-weighted chance that season PPG beats the bar, and the
+mean positive season margin per game. Training PAR = max(0, season points - games * bar). A bad week cancels
+part of a good week. The weekly input has a zero fantasy-point floor before aggregation. See ../par_floor/RESULTS.md.
+Inputs include recent points a game (three seasons, the
 decay weights MaxPF uses, pulled toward typical by four games), this season against last, games, NFL experience, draft
 pick, catches, and September 1 age. Age can only lower a fit, with the decline free to steepen at 24, 27, 30, 33 and 36,
 the same ages for everyone; how much is each position's own. Production above a star level (skill 2.0) adds nothing
