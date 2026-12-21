@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 21 · [Current-price retests](fit/retest/RESULTS.md)
+
+Keep the recent RB correction and January scoring sealed. Track the separate smooth log-pick credit alongside live, with a fade check at the fourth season. Keep consensus as an independent diagnostic only. Recheck the 1QB slope at the season close and follow up the annual teammate-passing fit on new data. No approval to publish or combine candidates.
+
 ## December 21 · [Controlled retests](fit/shortlist/RESULTS.md)
 
 Keep the Week 14 role-based medical credit and tapered displacement fit separate for the next fresh evaluation. Test the combination before any switch. Check scheduled absences, the return week and whether general recalibration explains the 1QB result. Do not touch the January locked scoring. No live change.

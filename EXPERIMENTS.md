@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 21 · [Current-price retests](fit/retest/RESULTS.md). With modern lifetime settlement a small early-pick RB adjustment gains $1.22 / $0.92 per choice. Blanket WR, QB rushing and near-bar QB premiums lose materially in at least one format. The full-season update gains on calls but loses 1QB calibration. These are retrospective, location-specific tests. Preserve the private January freezes.
+
 [December 21 · Medical RBs and direct lineup displacement](fit/shortlist/RESULTS.md). The fixed early choices cleared a $1 lifetime loss allowance on reused backtests. Medical +$0.26 / +$0.08 per close decision, concentrated in three backs. Tapered direct +$0.22 / +$0.25. Annual and lifetime RMSE improve slightly. The 1QB medical gain depends on the closing mark and the 1QB displacement target has no clear advantage over simple recalibration. Parallel evaluation only.
 
 [December 21 · Shared PAR conversion](fit/conversion/RESULTS.md). Keep the same replacement levels and the two existing conversions. On 531 rookies a realized PAR point earned essentially the NFL rate, but pre-conversion forecasts captured only 92.6% / 91.4% of production. The shared fit lost $1.88 / $4.24 per close decision and worsened rookie lifetime RMSE by $5.36 / $5.42 beyond whole-class uncertainty. SF WR vs QB2 gained $37.09 [−1.37, +77.56]. Separately reoptimizing both slopes hurt NFL forecasts. Recheck the matchup on new classes after locked scoring.
