@@ -1,5 +1,10 @@
 # MaxPF handoff
 
+## December 21 · draft #54 · weekly release gate
+
+See [calendar tests](fit/inseason/CALENDAR.md) and the [weekly procedure](fit/inseason/ARCHIVE.md#weekly-mover-attribution--schema-2).
+Keep the pointer and compressed record together. For a pricing release set REDUX_PRIOR_ROOT to the previous trusted checkout with fresh inputs. A blocked run leaves the report in scratch. Review individual exceptions before publication. No exceptions granted. Smooth the opening refit and W4 training cohort before treating early-season gaps as signals.
+
 ## December 21 · draft #54 · archive and young QBs
 
 [Job follow-up](fit/inseason/FOLLOWUP.md). The return0 fit passed all three

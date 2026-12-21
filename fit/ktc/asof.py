@@ -99,7 +99,61 @@ def amounts(directory, key, years):
     }
 
 
+def pick_model_hash():
+    files = [
+        K / "pick_values.py",
+        K / "curve.py",
+        K / "prospect_years.py",
+        K.parent / "history.py",
+        *K.glob("rookie_ranks_*.csv"),
+    ]
+    return fingerprint(
+        {**{p.name: digest(p) for p in files}, "levels": LV, "rules": RULE}
+    )
+
+
+def pick_inputs():
+    # The slot simulation reads older prospect prices too. Do not store the source rows.
+    source = Path(os.environ.get("PROSPECT_ROOT", "/home/claude/nfl-prospect-model"))
+    files = [source / "outputs" / f"{p}_players.json" for p in ("qb", "rb", "wr", "te")]
+    files.append(source / "data/nfl/draft_picks.csv")
+    return fingerprint({p.name: digest(p) for p in files})
+
+
+def model_hash():
+    model = [
+        *[
+            K / name
+            for name in (
+                "one_method.py",
+                "credibility.py",
+                "career_model.py",
+                "te_evidence.py",
+                "curve.py",
+                "prospect_years.py",
+                "pick_values.py",
+                "recal.py",
+                "dynasty_title.py",
+                "nflweek.py",
+            )
+        ],
+        K / "adjacent.json",
+        *K.glob("rookie_shares_*.json"),
+        *K.glob("replay_*.csv"),
+        *K.glob("rookie_ranks_*.csv"),
+        *K.glob("qb_starters.csv"),
+        *[K.parent / "young_qb" / f for f in ("starter.py", "roles.py", "medical.py")],
+        K.parent / "history.py",
+        K.parent / "blend/dated.json",
+        K.parent / "blend/frozen.json",
+        ROOT / "maxpf/next_params.json",
+    ]
+    return fingerprint({str(p.relative_to(ROOT)): digest(p) for p in model})
+
+
 def snapshot(directory, latest, raw, as_of, nfl_capture=None):
+    import moves
+
     doc = json.loads((directory / "roster_titles.json").read_text())
     teams = json.loads(latest.read_text())
     (season,) = {int(x["season"]) for x in teams["leagues"]}
@@ -130,18 +184,6 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
         for r in sched.itertuples()
         if r.week <= week
     }
-    model = [
-        *K.glob("*.py"),
-        *K.glob("*.json"),
-        *K.glob("replay_*.csv"),
-        *K.glob("rookie_ranks_*.csv"),
-        *K.glob("qb_starters.csv"),
-        *K.parent.glob("young_qb/*.py"),
-        K.parent / "history.py",
-        K.parent / "blend/dated.json",
-        K.parent / "blend/frozen.json",
-        ROOT / "maxpf/next_params.json",
-    ]
     board = [
         directory / "prospect_recent.csv",
         directory / "pick_values.json",
@@ -162,7 +204,7 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
     if set(assets) != set(roster) or set(assets) != {"sf", "1qb"}:
         raise ValueError("Missing format")
     return {
-        "schema": 1,
+        "schema": 2,
         "as_of": stamp,
         "season": season,
         "week": week,
@@ -181,8 +223,11 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
         "roster_sha256": digest(latest),
         "market_release": market,
         "market_sha256": digest(directory / "ktc.csv"),
-        "board_version": fingerprint({p.name: digest(p) for p in board}),
-        "model_hash": fingerprint({str(p.relative_to(ROOT)): digest(p) for p in model}),
+        "board_version": fingerprint(
+            {**{p.name: digest(p) for p in board}, "slot_inputs": pick_inputs()}
+        ),
+        "pick_model_hash": pick_model_hash(),
+        "model_hash": model_hash(),
         "provider_observed_utc": {
             "nflverse": utc(nfl_capture) if nfl_capture else None,
             "prospect": stamp,
@@ -196,12 +241,15 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
         "input_sha256": {p.name: digest(p) for p in inputs + board},
         "games": games,
         "players": assets,
+        "picks": moves.picks(directory / "pick_values.json", season),
     }
 
 
 if __name__ == "__main__":
     directory, latest, raw, root = map(Path, sys.argv[1:5])
-    print(
-        "Release record",
-        write_once(root, snapshot(directory, latest, raw, *sys.argv[5:])),
-    )
+    import moves
+    from reprice import prices
+
+    record = snapshot(directory, latest, raw, *sys.argv[5:])
+    moves.audit(record, root, directory, K / "current", prices)
+    print("Release record", write_once(root, record))

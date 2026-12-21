@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · draft #54 · [all-asset calendar guard](fit/inseason/CALENDAR.md).** Local only. Same evidence, different week broke the $25/10% limit 1,644 SF and 1,355 1QB times in 2015–25. Prioritize opening fits and W4 training eligibility. Refresh now checks every quote before publication. No price or task changes.
+
 **December 21 · draft #54 · [local QB follow-up](fit/inseason/FOLLOWUP.md).** Job-only clock jumps eliminated, ordinary starts rewarded and close calls +$1.82 SF / +$0.22 1QB with wide ranges. Ready as a replacement candidate for NFL years 1–3. No live change. Week 15 reference and fresh evidence outstanding. [Archive staging](fit/ktc/archive/README.md) needs a Wednesday task edit. Next P1 is college production in the private repository.
 
 **December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** Retain separate rates. Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.

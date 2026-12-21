@@ -637,6 +637,12 @@ as they were fixed before), and dynasty_title.py cuts every base season there. `
 published) and writes a note for Colin: the data's dates, his players whose 2027-31 title odds moved a point or more,
 each league's five biggest moves, and players on or off his rosters.
 
+The [calendar guard](../inseason/ARCHIVE.md#weekly-mover-attribution--schema-2)
+adds news, calendar and release dollars to the summary and records all
+assets in current/calendar.json. An uncovered jump above the greater
+of $25 and 10% at fixed information stops publication. For a changed
+pricing hash supply the trusted prior checkout via REDUX_PRIOR_ROOT.
+
 The [release archive](archive/README.md) holds the manifest and the unrounded
 annual vectors together. Wednesday runs need to stage both paths with
 `git add -- fit/ktc/current/ fit/ktc/archive/`. The previous task stages

@@ -10,7 +10,7 @@
 # dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, display.json, index.html, summary.txt, FLAGS.md, desk/) and the fitted
 # season-by-age correction to fit/ktc/season_age_<league>.json. The page to publish is fit/ktc/current/index.html; the
 # note for Colin is fit/ktc/current/summary.txt. Exits non-zero, with current/ left as the last good build's, if any
-# step or the final check (refresh_summary.py) fails.
+# step through the calendar audit fails.
 #
 # usage: bash fit/ktc/refresh.sh
 set -euo pipefail
@@ -96,9 +96,15 @@ cp "$W"/flags-{sf,1qb}.json "$W/desk/"
 grep -E '^## |^- New ' "$W/FLAGS.md"
 node "$K/page/desk.cjs" "$W/roster_titles.json" "$LATEST" "$W/desk"
 python3 "$K/page/build.py" "$W/roster_titles.json" "$W/index.html"
+# The calendar gate runs before the release is archived or current/ is touched.
+if [ -n "${REDUX_PRIOR_ROOT:-}" ]; then
+  cp "$K/current/calendar.json" "$W/previous_calendar.json"
+  export REDUX_BRIDGE="$W/prior-bridge.json"
+  python3 -I "$REDUX_PRIOR_ROOT/fit/ktc/reprice.py" "$W" "$LATEST" "${REDUX_ARCHIVE:-$K/archive}" "$REDUX_BRIDGE"
+fi
 python3 -I "$K/asof.py" "$W" "$LATEST" /tmp/nfl/raw "${REDUX_ARCHIVE:-$K/archive}" "$AS_OF" "$NFL_CAPTURE"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
-         ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt display.json FLAGS.md; do
+         ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt calendar.json display.json FLAGS.md; do
   cp "$W/$f" "$K/current/$f"
 done
 mkdir -p "$K/current/desk"

@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 21 · All prices at fixed information](fit/inseason/CALENDAR.md). The first four weeks account for 69% of 2,999 breaches in the 2015–25 weekly replay. Mahomes 2021 lost $227 at W4 in 1QB, including $132 from changes to training membership alone. A net-move threshold would miss Lemon in 2026. Audit calendar separately from news and releases. Incumbent price formulas unchanged.
+
 [December 21 · Sitting and regaining a QB job](fit/inseason/FOLLOWUP.md). Only Goff among nine first picks sat the first nine games. Broad coefficient restrictions lost $4.68/$4.13, concentrated in Hurts, Allen and Purdy. Local first-start constraints still penalized some returns. Including job recovery fixed the tested reversals, removed W14 jumps and gained $1.82/$0.22 versus live. Both player ranges span zero. Keep in shadow for release parity and fresh verification after January scoring. No extension to older QBs.
 
 [December 21 · Shared PAR conversion](fit/conversion/RESULTS.md). Keep the same replacement levels and the two existing conversions. On 531 rookies a realized PAR point earned essentially the NFL rate, but pre-conversion forecasts captured only 92.6% / 91.4% of production. The shared fit lost $1.88 / $4.24 per close decision and worsened rookie lifetime RMSE by $5.36 / $5.42 beyond whole-class uncertainty. SF WR vs QB2 gained $37.09 [−1.37, +77.56]. Separately reoptimizing both slopes hurt NFL forecasts. Recheck the matchup on new classes after locked scoring.
