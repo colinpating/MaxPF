@@ -232,7 +232,10 @@ def grid():
 def adjust(a, d, t, rates, opts, standalone=False):
     # Use only complete years prior to t. Repeated outcomes share one vote.
     d = d[d.season < t].copy()
-    tr = a[a.season < t].copy()
+    # Confirmation uses a fixed replay window even as the forecast origin
+    # advances. A missing player inside a replay year earned zero. A season
+    # outside the label window supplies no observations, even for older bases.
+    tr = a[a.season.isin(d.season)].copy()
     te = a[a.t == t].copy()
     tr["mass"] = 1 / tr.groupby(["player_id", "season"]).h.transform("size")
     key = pd.MultiIndex.from_arrays([tr.player_id, tr.season])

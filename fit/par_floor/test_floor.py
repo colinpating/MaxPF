@@ -91,3 +91,31 @@ def test_frozen_rules_and_coverage():
             z = pd.read_csv(D / (f + ".csv"))
             assert (z.flips <= z.pairs).all()
             assert (z.lo <= z.hi).all() and (z.plo <= z.phi).all()
+
+
+@pytest.mark.parametrize("standalone", [False, True])
+def test_label_window_freezes_training(standalone, monkeypatch, tmp_path):
+    """Only the missing *player* in the covered year gets a zero label."""
+    monkeypatch.setenv("B", str(tmp_path))
+    monkeypatch.setenv("RAW", str(tmp_path))
+    monkeypatch.syspath_prepend(str(D))
+    import pricing
+
+    monkeypatch.setattr(pricing, "design", lambda d, mode: np.ones((len(d), 1)))
+    labels = pd.DataFrame([dict(pid="active", season=2020, pos="WR",
+                                seasonal=0.0, cash=9.0)])
+    a = pd.DataFrame(
+        [(2019, 2020, "active"), (2019, 2020, "absent"),
+         (2020, 2021, "active"), (2020, 2022, "absent"),
+         *[(y, y + 1, "test") for y in range(2021, 2025)]],
+        columns=["t", "season", "player_id"],
+    ).assign(nfl=1.0, weight=0.0, factor=1.0)
+    a["h"] = a.season - a.t
+    # Unit ridge, two outcomes, one coefficient. Offset subtracts both forecasts.
+    for t in range(2021, 2025):
+        test, delta = pricing.adjust(
+            a[a.t.le(2020) | a.t.eq(t)], labels, t, {},
+            [("cash", "all", 1, 1)], standalone,
+        )
+        assert test.t.tolist() == [t]
+        assert delta.item() == pytest.approx((9 - 2 * standalone) / 3)

@@ -50,15 +50,19 @@ The early winner was projected starts with the narrow basis and full step. It cu
 
 | Paired comparison | SF | 1QB |
 |---|---:|---:|
-| Lifetime close decisions | −$0.83 [−2.04,+0.49] | −$2.18 [−3.90,−0.23] |
-| Entering classes 2021–24, 824 observations | −$0.82 [−2.20,+0.26] | −$1.18 [−2.28,−0.08] |
-| Earned money alone | −$0.40 | −$1.26 |
-| New draws with residual | −$0.80 | −$2.13 |
-| Lifetime RMSE | $165.62 → $166.11 | $152.55 → $153.81 |
-| Lifetime bias, estimate minus outcome | −$12.07 → −$15.10 | −$10.89 → −$14.44 |
-| Realized on predicted slope | 1.179 → 1.173 | 1.217 → 1.215 |
+| Lifetime close decisions | −$1.14 [−2.53,+0.72] | −$2.70 [−4.17,−0.38] |
+| Entering classes 2021–24, 824 observations | −$1.22 [−2.89,+0.03] | −$2.28 [−3.57,−0.86] |
+| Earned money alone | −$0.49 | −$1.45 |
+| New draws with residual | −$1.12 | −$2.64 |
+| Lifetime RMSE | $165.62 → $166.28 | $152.55 → $154.11 |
+| Lifetime bias, estimate minus outcome | −$12.07 → −$15.64 | −$10.89 → −$15.00 |
+| Realized on predicted slope | 1.179 → 1.172 | 1.217 → 1.215 |
 
-No single NFL player's removal from both sides reverses the decision (−$0.91 to −$0.59 / −$2.39 to −$1.70). The early direct-regression winner, the combined target, gains $0.52 / $0.57 but worsens RMSE by $1.82 [+0.36,+3.05] / $1.50 [+0.13,+2.71] and worsens calibration. The smaller combined correction is an exploratory 1QB lead (+$0.42 [+0.22,+0.62]). SF gets +$0.03 with worse absolute bias and slope and −$0.02 on recent classes. It lost in development. No late substitution. Revisit it on a future untouched block, especially the ability to predict starts close to the playoffs. [Trades](decisions.csv) · [annual consistency](by-base.csv) · [forecast guards](forecast.csv).
+No single NFL player's removal from both sides reverses the decision (−$1.24 to −$0.91 / −$2.94 to −$2.22). The early direct-regression winner, the combined target, gains $0.45 [−0.06,+0.96] / $0.76 [+0.37,+1.16]. Its RMSE changes by +$0.04 [−0.17,+0.18] / −$0.28 [−0.37,−0.14]. But absolute bias worsens by $1.97 [1.93,2.02] / $0.75 [0.73,0.78] and SF calibration gets worse. The smaller combined correction is an exploratory 1QB lead (+$0.40 [+0.21,+0.62]). SF gets +$0.02 with worse absolute bias and slope. It lost in development. No late substitution. Revisit both on an untouched block.
+
+**Correction after PR #52 review.** For origins 2022–24 the original fit admitted outcomes through the preceding year despite stopping replay labels at 2020. This penalized the standalone regression for imaginary losses and diluted the paired correction. Both paths now restrict training to covered seasons before weighting repeated observations. Only a missing player in a covered year receives zero. The selected rule's gains changed from −$0.83 / −$2.18 to −$1.14 / −$2.70 and its RMSE from $166.11 / $153.81 to $166.28 / $154.11. Standalone combined gains changed from +$0.52 / +$0.57 to +$0.45 / +$0.76. Withdraw the earlier finding that standalone RMSE deteriorated in both leagues. The bias guard still fails. Fresh replays reproduced all player-season inputs. Development choices, 2021 quotes, current examples and all career tests reproduced unchanged.
+
+[Trades](decisions.csv) · [annual consistency](by-base.csv) · [forecast guards](forecast.csv).
 
 ## B • Career safeguards
 
@@ -101,5 +105,5 @@ Maye has 10 statistical games and 11.2 points of weekly dispersion. A manager in
 ## Reading and reproduction
 
 * Trades compare choices within max($37, 25% of the anchor price) at the same origin. Each changed call gets the signed realized dollar spread, ties half. Average peers, anchors, then years. Both sides update. A has 695,967 / 773,838 directed comparisons and B has 505,039 / 568,414. Those counts are dependent. Use whole-year ranges. The secondary ranges resample anchor players keeping their appearances together with the peer book fixed. Both use 5,000 draws. Small numbers of years make either range indicative. The error files' old and new biases are signed. Intervals compare RMSE, absolute bias, and absolute slope distance from one. The position and age cell tables are unweighted within cells.
-* Use an external private scratch directory B, the [clean replay environment](../active/README.md) with S for the historical pools, O for the active replay files, F for SF experiments, OLD_PAYOUT for the earlier levels and C for the external Sleeper cache. Use the SF 1.00 inputs and original 1QB controls, and the historical NFL RAW files. Compile `starts.cpp` to `$B/starts.so` with `g++ -O3 -fPIC -shared`. Run `measure.py` in a fresh directory. The kernel checks every payout against the release. Run `verify.py` to check sampled starts against explicit roster moves in 2015 and 2025, excluding ambiguous reordering of ties. Set BOOK to the paired panels from `fit/sf_qb/base.py` and DRAW to the private 54,000-offset replay folder. Run `pricing.py`, then `pricing.py --standalone` only to reproduce development. Run `score.py` and `losses.py` for comparisons. The target names are seasonal, weekly, signed, start, marginal, the two phase-specific variants ending in 2, joint, and direct cash. The par_ variants learn paired differences, fit_ uses the forecast as offset. Only starts known before the cutoff enter features.
+* Use an external private scratch directory B, the [clean replay environment](../active/README.md) with S for the historical pools, O for the active replay files, F for SF experiments, OLD_PAYOUT for the earlier levels and C for the external Sleeper cache. Use the SF 1.00 inputs and original 1QB controls, and the historical NFL RAW files. Compile `starts.cpp` to `$B/starts.so` with `g++ -O3 -fPIC -shared`. Run `measure.py` in a fresh directory. The kernel checks every payout against the release. Run `verify.py` to check sampled starts against explicit roster moves in 2015 and 2025, excluding ambiguous reordering of ties. Set BOOK to the paired panels from `fit/sf_qb/base.py` and DRAW to the private 54,000-offset replay folder. Run `pricing.py`, then `pricing.py --standalone` only to reproduce development. Run `score.py` and `losses.py` for comparisons before `stress.py` reads their results. The target names are seasonal, weekly, signed, start, marginal, the two phase-specific variants ending in 2, joint, and direct cash. The par_ variants learn paired differences, fit_ uses the forecast as offset. Only starts known before the cutoff enter features.
 * Set ADJ to the existing private adjacent-study panel directory and META to the historical players parquet. Run `tail.py select`, then `tail.py confirm`, `stress.py`, `backs.py select`, `backs.py confirm`. For examples run `today.py` with Week 14 inputs and the full starter history back to 1999. Its repeat of current career pricing checks every NFL factor. No individual training or manager data should be copied to this folder.
