@@ -24,8 +24,8 @@ changes it recalculates pick expectations and differences and drops obsolete pai
 Use the regular publisher for any new simulation or roster.
 
 The removal comparison counts $3,700, $1,250 and $500 for the first three finishes and $40 per
-remaining regular-season weekly high, shared on a tie. It subtracts lost prizes divided by $37
-from the change in expected pick points. Both draft classes get five discounted annual inputs
+remaining regular-season weekly high, shared on a tie. The displayed difference subtracts lost prize dollars
+from the change in expected pick dollars. Both simulated draft classes get five discounted annual inputs
 from entry. This partial difference excludes the cost of replacing later production and any assets
 or opponent gains in a real deal. It does not justify a tank recommendation.
 
@@ -35,7 +35,7 @@ or opponent gains in a real deal. It does not justify a tank recommendation.
   the NFL prospect model's `boards/dynasty_mocks_2027.json`, shared with its 2027 class tab, whose consensus uses the
   same rule, so the two orders match (since Nov 30, 2026). Add new lists there, then run
   `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/prospect_model_2027.csv`, which copies the
-  model's board (NFL draft slots, values, payout prices in legacy title columns) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
+  model's board (NFL draft slots, values, payout prices in fields historically named for title odds) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
   per player per list), and `python -I tools/consensus_board.py 2027`. Rerun both after the NFL draft, when real picks
   replace projected ones.
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).

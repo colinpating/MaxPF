@@ -152,8 +152,8 @@ and the draft order.
 - **Rookies for your roster** (hub page): for each of the consensus top 30 (plus the prospect model's top 12), your
   title odds and MaxPF next season with him on your roster against without him, no other rookies drafted, on the same
   simulated seasons (each player gets his own random draws, so the only difference is him). His first season comes from
-  his position and projected NFL draft range, so players in the same range tie. The prospect model's legacy `title_`
-  fields now carry the average-roster payout estimate in units of $3,700. The next-season simulation estimates
+  his position and projected NFL draft range, so players in the same range tie. Draft dollars estimate discounted lifetime earnings
+  on an average roster. Rookie and veteran forecasts have separate conversion rates. The next-season simulation estimates
   the change in championship probability for your roster separately.
 - Each team can always add a waiver-level player at any position.
 - Next season's schedule and byes aren't out yet, so they're random.

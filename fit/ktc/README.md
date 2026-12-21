@@ -33,16 +33,18 @@ Keep `adjacent.json` and `career_model.py` paired with the prospect version. Imp
 
 ## Which values reach the page
 
+The same published player and pick streams drive the Desk and Redux. Sum the annual amounts and any later pick years before rounding for display. The KTC dollar equivalent uses the ratio of lifetime dollars to total KTC quotes for assets with both. It conveys relative market demand. The gap subtracts the usual quote at a given model price, estimated from veterans. The trade minimum still uses the original package calculation before display conversion.
+
 Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
 For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value and relative career adjustments
 but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
 `recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
 for comparison and roster totals. The roster JSON already contains discounted values.
-The trade box reports discounted payout value in $37 units. MaxPF's simulated title percentages appear separately.
+The trade box reports discounted lifetime prices in dollars. Its separate lineup change covers 2027–31. Expected 2030–31 rookies compete for lineup spots but carry no trade price. MaxPF's simulated title percentages appear separately.
 
 ## One price for trades and the rookie draft
 
-Both sides of the blend use the same money-weighted replacement levels in fantasy points per game played. The [cleaned 2015–25 replays](../money/README.md) count $3,700, $1,250 and $500 plus $40 per regular-season high. One value point equals $37 of expected incremental payout.
+Both sides of the blend use the same money-weighted replacement levels in fantasy points per game played. The [cleaned 2015–25 replays](../money/README.md) count $3,700, $1,250 and $500 plus $40 per regular-season high. The display uses dollars throughout. Internally, convert the annual roster fields to dollars by multiplying by 37.
 
 | League | QB | RB | WR | TE | NFL dollars per PAR | Draft dollars per PAR |
 |---|---:|---:|---:|---:|---:|---:|
@@ -53,8 +55,8 @@ Use full precision from [one_method.LV and RULE](one_method.py) and the prospect
 
 Rates shown are before the shared small-season correction and career adjustment. The NFL rate fits replay dollars to observed PAR. The draft rate balances total replay dollars against annual forecasts for held-out draft classes. Those forecasts miss some production on average. [Testing one rate](../conversion/RESULTS.md) found higher rookie error in both leagues. The annual blend combines contributions in the same dollar units. The manager’s rookie picks use these prices, while other simulated managers follow consensus. MaxPF simulates title probabilities separately.
 
-- Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
-- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Only the forecast seasons still ahead contribute to an updated draft price. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
+- Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply by 3,700 for dollars. For internal use only, the `prospect_recent.csv` totals and the ten undiscounted annual fields in both exports use the $37 conversion.
+- `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 and 2029 picks use historical estimates. Only the forecast seasons still ahead contribute to an updated draft price. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
 
 ### Earlier annual title study, before the payout proposal
 
@@ -84,7 +86,7 @@ Ty Simpson moves from 4.2 to 6.1 SF and 0.9 to 1.6 1QB on the roster page. De'Zh
 
 The full seven-class comparison gives no clear draft loss under the whole-class rule. In the more demanding check that removes one class from training and evaluation each time, all seven SF first-round ranges include zero. 1QB four-round returns are lower on two such runs, omitting 2018 or 2020. With export rounding instead of full precision, the 1QB changes are −.95 first and −.29 overall, still inconclusive. Revisit after the next complete class.
 
-## The unit in the earlier model
+## Historical title scale (retired from pricing)
 
 A player-season's title odds: the percentage points it adds to a team's chance of winning the title, from replays of
 Colin's leagues (fit/title_value.py and fit/calibrate_levels.py, 2015-2025, 150 drafts x 40 schedules a season). The
@@ -147,6 +149,10 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 - Pure machine learning (Dec 17; Colin asked): 60 boosted-tree versions, chosen on 2016-20, Super Dynasty. The best missed by 4.674
   against 4.609 there and 3.152 against 3.114 on 2021-24, behind in all four years. Averaged half and half with this method: 3.119.
 - To go back: remove the two `one_method.py` lines from `refresh.sh` and rebuild. For the discount alone, drop `b = discounts(...)` in `main` and the line after it.
+
+## Archived research from before the current pricing method
+
+The dated experiments below retain their original units and methods. For current prices use the [live table](#one-price-for-trades-and-the-rookie-draft) above. Tree weights describe earlier comparisons only.
 
 ## Replays with waiver pickups (Dec 8; Colin: "Hmm ok rebuild but make sure this makes sense")
 - MaxPF's replays now give every team a weekly waiver pickup at each position, set so replay teams start pickups as often
