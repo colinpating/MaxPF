@@ -637,6 +637,12 @@ as they were fixed before), and dynasty_title.py cuts every base season there. `
 published) and writes a note for Colin: the data's dates, his players whose 2027-31 title odds moved a point or more,
 each league's five biggest moves, and players on or off his rosters.
 
+The [release archive](archive/README.md) holds the manifest and the unrounded
+annual vectors together. Wednesday runs need to stage both paths with
+`git add -- fit/ktc/current/ fit/ktc/archive/`. The previous task stages
+only current/ and loses the archive when the workspace is discarded.
+Leave the archive out of the public page copy.
+
 The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,
 with `season_age_<league>.json` refitted in place for the baseline only; earlier weeks are in git history. The dated files from Nov 29-30

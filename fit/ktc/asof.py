@@ -1,5 +1,6 @@
 """Append-only Redux release record. Run from refresh.sh after the last validation."""
 
+import gzip
 import hashlib
 import json
 import os
@@ -39,20 +40,30 @@ def utc(stamp):
 def write_once(root, record):
     """Publish a complete file atomically. A retry cannot change the same vintage."""
     root.mkdir(parents=True, exist_ok=True)
-    path = root / (utc(record["as_of"]).replace(":", "-") + ".json")
+    legacy = root / (utc(record["as_of"]).replace(":", "-") + ".json")
     data = (
         json.dumps(record, sort_keys=True, allow_nan=False, separators=(",", ":"))
         + "\n"
     )
-    with tempfile.NamedTemporaryFile(mode="w", dir=root, delete=False) as f:
+    path = legacy.with_suffix(".json.gz")
+    if legacy.exists():
+        if legacy.read_text() != data:
+            raise FileExistsError(legacy)
+        if not path.exists():
+            return legacy
+    packed = gzip.compress(data.encode("utf-8"), compresslevel=9, mtime=0)
+    if len(packed) > 192 * 1024:
+        print("Review archive budget, compressed bytes", len(packed), file=sys.stderr)
+    with tempfile.NamedTemporaryFile(mode="wb", dir=root, delete=False) as f:
         tmp = Path(f.name)
         try:
-            f.write(data)
+            f.write(packed)
             f.flush()
             os.fsync(f.fileno())
             os.link(tmp, path)
         except FileExistsError:
-            if path.read_text() != data:
+            # Compare uncompressed bytes across gzip implementations.
+            if gzip.decompress(path.read_bytes()) != data.encode("utf-8"):
                 raise
         finally:
             tmp.unlink()

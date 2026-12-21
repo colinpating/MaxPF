@@ -1,5 +1,6 @@
 """Release gate. Set REDUX_REPLAY to a fresh offline run on the pinned inputs."""
 
+import gzip
 import json
 import os
 from pathlib import Path
@@ -20,10 +21,22 @@ def test_append_only(tmp_path):
     assert f == asof.write_once(tmp_path, row)
     with pytest.raises(FileExistsError):
         asof.write_once(tmp_path, dict(row, n=3))
-    assert json.loads(f.read_text()) == row
+    assert f.name == "2026-12-21T00-00-00Z.json.gz"
+    assert json.loads(gzip.decompress(f.read_bytes())) == row
+    assert f.read_bytes() == asof.write_once(tmp_path / "second", row).read_bytes()
     assert asof.utc(row["as_of"]) == "2026-12-21T00:00:00Z"
     with pytest.raises(ValueError):
         asof.utc("2026-12-21")
+
+
+def test_existing_plain_release_is_immutable(tmp_path):
+    row = {"as_of": "2026-12-21T00:00:00Z"}
+    plain = tmp_path / "2026-12-21T00-00-00Z.json"
+    plain.write_text(json.dumps(row, separators=(",", ":")) + "\n")
+    assert asof.write_once(tmp_path, row) == plain
+    with pytest.raises(FileExistsError):
+        asof.write_once(tmp_path, dict(row, different=True))
+    assert list(tmp_path.iterdir()) == [plain]
 
 
 @pytest.mark.parametrize("key", ["sf", "1qb"])
@@ -93,9 +106,9 @@ def test_fit_from_archived_inputs(tmp_path, league):
     doc = json.loads((C / "roster_titles.json").read_text())
     week = doc["week"]
     if os.environ.get("REDUX_EXPECT_WEEK"):
-        assert week == int(os.environ["REDUX_EXPECT_WEEK"]), (
-            "No reference for the requested release"
-        )
+        assert week == int(
+            os.environ["REDUX_EXPECT_WEEK"]
+        ), "No reference for the requested release"
     name = "dynasty_title" + ("_1qb" if league == "1qb" else "") + ".csv"
     frame = pd.read_csv(C / name, float_precision="round_trip")
     cols = list(frame.filter(regex="^t20"))

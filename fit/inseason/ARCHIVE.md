@@ -1,8 +1,27 @@
 # Releasing a reproducible trade quote
 
-The Redux refresh writes one append-only JSON record per successful input cut
-to fit/ktc/archive (or REDUX_ARCHIVE). Keep that directory across jobs and
-include new records in the refresh handoff. Reusing a timestamp for changed
+The Redux refresh writes one append-only gzip JSON record per successful
+input cut to [fit/ktc/archive](../ktc/archive/README.md) by default.
+For a fresh Wednesday workspace commit the new release alongside the
+usual exports. Replace the current-only staging command with
+
+```sh
+git add -- fit/ktc/current/ fit/ktc/archive/
+```
+
+The external task still needs that change. Leave REDUX_ARCHIVE unset.
+The override exists for local tests and separately managed storage.
+Never include this folder in the hub copy.
+
+Two offline Week 14 records measured 381,658 and 381,839 bytes including
+803 players per league, 8,030 full-precision annual values and the
+manifest. Gzip level 9 with no date in the header yielded 112,303 and
+112,391 bytes. Both unpacked byte for byte. Allow about 5.6 MiB per year
+at one release per week. Warn above 192 KiB per record (9.75 MiB/year)
+and revisit storage if that persists. Do not check in reconstructed
+vintages. Older plain JSON timestamps remain reserved.
+
+Reusing a timestamp for changed
 content fails before current/ is copied. This is file-level protection against
 replacement by the job, not tamper-proof storage. Retain the input files
 identified by the hashes separately. The record contains no raw rosters.
