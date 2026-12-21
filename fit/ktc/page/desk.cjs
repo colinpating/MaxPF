@@ -4,6 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { HAIRCUT, teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
 
+const { futureDrafts } = require('../futures/slots.cjs');
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
 const ids = { sf: '1312929287795400704', '1qb': '1312235232723730432' };
 const sum = (a, h) => a.slice(0, h).reduce((s, n) => s + n, 0);
@@ -26,12 +27,13 @@ function build(L, season, meta) {
   assert(!season.error && !season.next?.error && season.updated === meta.run);
   assert.equal(Math.min(season.reg_end, season.last_scored), Math.min(meta.week, season.reg_end));
   const rosters = L.teams.map((_, i) => L.players.filter((p) => p.o === i));
-  const score = (r) => years.map((_, j) => teamValue(L, r, j));
+  L.future = futureDrafts(L, season, curves[L.key]['spots_' + years[2]]);
+  const score = (r, i) => years.map((_, j) => teamValue(L, r, j, null, i));
   const base = rosters.map(score);
   function change(i, out, add) {
     const roster = rosters[i].filter((p) => p !== out);
     if (add) roster.push(add);
-    return score(roster).map((v, j) => v - base[i][j]);
+    return score(roster, i).map((v, j) => v - base[i][j]);
   }
   const upgrades = upgradeRoles(L,rosters,me,years);
   const rawAudit = fs.readFileSync(path.join(out, 'flags-' + L.key + '.json'));
@@ -190,7 +192,7 @@ function build(L, season, meta) {
   const header = { ...meta, review, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
     insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
-    needs: { ...header, needs, levels, blends, hiddenRB },
+    needs: { ...header, needs, levels, blends, hiddenRB, future: L.future },
     trades: { ...header, comparisons },
   };
 }
@@ -199,6 +201,7 @@ const [file, latest, out] = process.argv.slice(2);
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const D = read(file),
   S = read(latest);
+const curves = read(path.join(path.dirname(file), 'pick_values.json'));
 const display = read(path.join(path.dirname(file), 'display.json'));
 assert.equal(display.week, D.week);
 assert.equal(display.built, D.built);
