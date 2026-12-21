@@ -14,6 +14,12 @@ from fit.inseason.prices import D, book
 OUT = Path(__file__).resolve().parent
 if os.environ.get("SCHEDULE_ONLY") == "1":
     OUT = OUT / "schedule"
+elif os.environ.get("INSEASON_RETURNS") == "1":
+    OUT = OUT / "returns"
+    OUT.mkdir(exist_ok=True)
+elif os.environ.get("INSEASON_LOCAL") == "1":
+    OUT = OUT / "narrow"
+    OUT.mkdir(exist_ok=True)
 elif os.environ.get("INSEASON_SHAPE") == "1":
     OUT = OUT / "constrained"
     OUT.mkdir(exist_ok=True)

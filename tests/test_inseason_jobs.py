@@ -46,7 +46,7 @@ def facts():
     return model.labeled(prices, targets)
 
 
-@pytest.mark.parametrize("family", ["role", "full", "shape"])
+@pytest.mark.parametrize("family", ["role", "full", "shape", "local", "return"])
 def test_truncate_before_fitting_and_no_calendar_feature(family):
     d = facts()
     cut = d[d.t == 2015]
@@ -170,17 +170,21 @@ def test_corrupt_later_real_events_outcomes_and_reprice():
         a, _ = events.build(2024, 8, obs, earlier, players)
         assert len(a) == 1
         x = first.assign(**a[0])
-        for family in ("role", "full"):
-            x[[family + "2" + j for j in model.PARTS]] = model.predict(
-                x, model.learn(tr, 2024, family, 2)
+        for family in ("role", "full", "return"):
+            param = 0 if family == "return" else 2
+            x[[model.code(family, param) + j for j in model.PARTS]] = model.predict(
+                x, model.learn(tr, 2024, family, param)
             )
         q = folds.apply(x, {"rule": "role2", "trust": 1.0})
+        restored = folds.apply(x, {"rule": "return0", "trust": 1.0})
         return np.r_[
+            restored.new_games.to_numpy(),
             q.new_games.to_numpy(),
             q.full2first_y.to_numpy(),
             *[
-                prices.price(q, k, prices.pricing(k, 2024), "new")[1].ravel()
+                prices.price(row, k, prices.pricing(k, 2024), "new")[1].ravel()
                 for k in baseline.LEAGUES
+                for row in (q, restored)
             ],
         ]
 
@@ -194,3 +198,41 @@ def test_corrupt_later_real_events_outcomes_and_reprice():
         999.0
     )
     np.testing.assert_array_equal(expected, quote(changed, train))
+
+
+@pytest.mark.parametrize("family", ["local", "return"])
+def test_contrast_constraints_use_original_feature_scales(family):
+    from fit.inseason.local import contrasts, evidence
+
+    params = model.learn(facts(), 2015, family, 4)
+    _, _, sd, co = params
+    delta, start = contrasts(family == "return")
+    assert np.min((delta / np.r_[1.0, sd]) @ co.T - 0.04 * start[:, None]) >= -1e-7
+    for h in range(1, 6):
+
+        def response(s, bench=0, h=h):
+            a = pd.DataFrame(
+                [dict(slot=1, h=h, experience=0, age0=23, **evidence(9, s, bench))]
+            )
+            return model.predict(a, params)
+
+        assert np.all(np.diff(np.vstack([response(n) for n in range(5)]), axis=0) > 0)
+        assert np.all(response(3, 1) <= response(3) + 1e-7)
+
+
+def test_player_bootstrap_preserves_schedule_weights():
+    from fit.inseason.support import contributions
+
+    # Two QBs in one cut, then one QB the next year. Repeated identity stays together.
+    d = pd.DataFrame(
+        {
+            "t": [2020, 2020, 2021],
+            "week": [1, 1, 1],
+            "player_id": ["a", "b", "a"],
+            "margin": [4, 12, 10],
+        }
+    )
+    a, ci = contributions(d)
+    assert a.loc["a", "weight"] == 0.75
+    assert a.dollars.sum() == 9
+    np.testing.assert_allclose(ci, [8, 12])

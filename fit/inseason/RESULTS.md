@@ -1,10 +1,11 @@
 # Can Sunday move a QB's price without a Week 14 switch?
 
-**Keep this in shadow.** A pooled job forecast improves the early season and
-eliminates the December switch. Its most worrying mistake is that the first
-few ordinary starts can make it *less* confident in a top pick. The fix for
-that mistake lost real decision value in both formats. Keep the incumbent
-visible and compare with the next fresh season before changing prices.
+**Update for PR #54.** The [local return fit](FOLLOWUP.md) clears the
+three research gates for replacing the Week 14 job switch for QBs in
+NFL years 1–3. It fixes the sitting reversal and gained $1.82 SF and
+$0.22 1QB per close decision with wide ranges. This branch keeps the
+change in shadow pending release parity and fresh verification.
+The tables below preserve the original experiment and rejected broad fix.
 
 [Archive and release parity](ARCHIVE.md) · [Evaluation plan](PLAN.md) ·
 [Original schedule labels](schedule/) · [Constrained follow-up](constrained/)
@@ -288,6 +289,5 @@ remains open. The pinned build and both hub files are Week 14. All eight
 incumbent Desk exports matched byte for byte when replayed on that release.
 
 **Next.** Archive the first actual Week 15 reference and recheck after
-January scoring. Investigate protected sitters separately from healthy
-non-use and avoid attributing a missing game to job loss. The next approved
+January scoring. See the [subsequent sitter and return check](FOLLOWUP.md). The next approved
 P1 workstream is first-game college production in the private prospect repo.

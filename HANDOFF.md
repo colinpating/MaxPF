@@ -1,15 +1,20 @@
 # MaxPF handoff
 
-## December 21 · local archive and QB shadow review
+## December 21 · draft #54 · archive and young QBs
 
-[Reproduction and results](fit/inseason/RESULTS.md). Keep the visible starter
-rule. Preserve new fit/ktc/archive records at every successful trade refresh,
-or configure REDUX_ARCHIVE on durable storage. Verify Week 15 against its real
-export with REDUX_EXPECT_WEEK=15 and REDUX_REFIT=1. The branch currently
-pins Week 14. Do not substitute rollover fixtures. The audit follows the
-published policy and the shadow reads unrounded job forecasts at every cut.
-No publication or change to the locked January evaluation.
+[Job follow-up](fit/inseason/FOLLOWUP.md). The return0 fit passed all three
+research gates for replacing the W14 switch in NFL years 1–3. It remains
+outside live pricing. Keep the incumbent until the [real Week 15 parity
+check](fit/inseason/ARCHIVE.md) and fresh verification after locked scoring.
+Use REDUX_EXPECT_WEEK=15 with REDUX_REFIT=1 on the actual vintage. Keep
+medical holds. If integrated later, use the same full precision five
+horizons for the audit. Recheck 1QB dependence on residuals and individual
+careers. No deployment or sealed 2026 evaluation.
 
+Wednesday still needs an external staging edit. Keep REDUX_ARCHIVE unset,
+run `git add -- fit/ktc/current/ fit/ktc/archive/` after refresh succeeds
+and include both in the same commit. The writer warns above 192 KiB per
+record. Never backfill a reconstructed vintage. No hub change.
 
 ## December 21 · expected rookies through 2031
 

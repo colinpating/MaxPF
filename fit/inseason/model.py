@@ -14,6 +14,10 @@ from fit.young_qb.roles import logistic
 
 SHAPE = os.environ.get("INSEASON_SHAPE") == "1"
 GRID = list(product(["shape"] if SHAPE else ["role", "full"], [2, 12, 64]))
+if os.environ.get("INSEASON_LOCAL") == "1":
+    GRID = list(product(["local"], [0, 4, 10]))
+if os.environ.get("INSEASON_RETURNS") == "1":
+    GRID = list(product(["return"], [0, 4, 10]))
 PARTS = ["share_y", "first_y", "survive", "conditional"]
 
 
@@ -151,6 +155,12 @@ def learn(frame, origin, family, pen):
     g = train.games_y.to_numpy()
     w = weight(train)
     solver = bounded if family == "shape" else logistic
+    if family in ("local", "return"):
+        from fit.inseason.local import constrained
+
+        def solver(x, y, w, pen):
+            return constrained(x, y, w, sd, pen / 100, family == "return")
+
     co = np.stack(
         [
             solver(x, np.asarray(y, float), v, pen)
