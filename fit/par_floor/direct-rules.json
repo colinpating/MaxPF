@@ -1,0 +1,102 @@
+{
+  "sf": {
+    "cash": {
+      "seasonal": 2000,
+      "weekly": 100,
+      "signed": 20,
+      "start": 10000000000.0,
+      "marginal": 500,
+      "start2": 2000,
+      "marginal2": 2000,
+      "joint": 20
+    },
+    "title": {
+      "seasonal": 10000000000.0,
+      "weekly": 500,
+      "signed": 100,
+      "start": 10000000000.0,
+      "marginal": 2000,
+      "start2": 10000000000.0,
+      "marginal2": 10000000000.0,
+      "joint": 10000000000.0
+    }
+  },
+  "1qb": {
+    "cash": {
+      "seasonal": 2000,
+      "weekly": 100,
+      "signed": 100,
+      "start": 2000,
+      "marginal": 2000,
+      "start2": 2000,
+      "marginal2": 2000,
+      "joint": 2000
+    },
+    "title": {
+      "seasonal": 10000000000.0,
+      "weekly": 500,
+      "signed": 100,
+      "start": 10000000000.0,
+      "marginal": 2000,
+      "start2": 2000,
+      "marginal2": 2000,
+      "joint": 2000
+    }
+  },
+  "options": [
+    [
+      "joint",
+      "all",
+      500,
+      0.25
+    ],
+    [
+      "seasonal",
+      "all",
+      500,
+      0.25
+    ],
+    [
+      "start",
+      "all",
+      500,
+      0.125
+    ],
+    [
+      "marginal",
+      "all",
+      500,
+      0.125
+    ],
+    [
+      "cash",
+      "all",
+      500,
+      0.125
+    ],
+    [
+      "marginal2",
+      "all",
+      500,
+      0.125
+    ],
+    [
+      "start2",
+      "all",
+      500,
+      0.125
+    ],
+    [
+      "weekly",
+      "all",
+      500,
+      0.125
+    ],
+    [
+      "signed",
+      "all",
+      500,
+      0.125
+    ]
+  ]
+}

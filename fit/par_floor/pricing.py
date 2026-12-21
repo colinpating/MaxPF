@@ -131,7 +131,7 @@ def design(a,mode):
 def grid():
  return list(product(M+['cash'],['all','vol'],[10,100,500],[.125,.25,.5,.75,1.]))
 
-def adjust(a,d,t,rates,opts):
+def adjust(a,d,t,rates,opts,standalone=False):
  # Use only complete years prior to t. Repeated outcomes share one vote.
  d=d[d.season<t].copy()
  tr=a[a.season<t].copy()
@@ -143,6 +143,10 @@ def adjust(a,d,t,rates,opts):
  for m in sorted(set(o[0] for o in opts)):
     value=d.cash if m=='cash' else slopes(d,d,m,'cash',rates[m])
     delta=pd.Series(np.asarray(value)-live,index=pd.MultiIndex.from_frame(d[KEY])).reindex(key).fillna(0).to_numpy()
+    if standalone:
+        # Predict the rate-converted target with the incumbent as offset.
+        target=pd.Series(np.asarray(value),index=pd.MultiIndex.from_frame(d[KEY])).reindex(key).fillna(0).to_numpy()
+        delta=target-tr.nfl.to_numpy()
     y[m]=delta
  # Forecast changes of target at identical game odds, not raw replay returns.
  Y=np.column_stack(list(y.values()))
@@ -159,8 +163,8 @@ def adjust(a,d,t,rates,opts):
  assert np.isfinite(delta).all()
  return te,delta
 
-def select():
- opts=grid()
+def select(standalone=False):
+ opts=[o for o in grid() if not standalone or o[1]=='all']
  scores=[]
  cfg={}
  for lg in LG:
@@ -169,7 +173,7 @@ def select():
     v=panel(lg,2019)
     a=annual(v,lg,d)
     for t in [2018,2019]:
-        test,delta=adjust(a,d,t,measurement(d[d.season<t],'cash'),opts)
+        test,delta=adjust(a,d,t,measurement(d[d.season<t],'cash'),opts,standalone)
         use=(test.season<=2020).values
         y=d.set_index(KEY).cash.reindex(pd.MultiIndex.from_arrays([test.player_id,test.season])).fillna(0).values
         live=np.choose(test.h-1,[test['base'+str(j)].values for j in range(5)])*37
@@ -180,6 +184,7 @@ def select():
  best=x.sort_values('relative').drop_duplicates('target')
  print(best)
  cfg['options']=[opts[i] for i in best.index]
- (D/'rules.json').write_text(json.dumps(cfg,indent=2)+'\n')
- x.to_csv(D/'tuning.csv',index=False)
-if __name__=='__main__':select()
+ prefix='direct-' if standalone else ''
+ (D/(prefix+'rules.json')).write_text(json.dumps(cfg,indent=2)+'\n')
+ x.to_csv(D/(prefix+'tuning.csv'),index=False)
+if __name__=='__main__':select('--standalone' in sys.argv)
