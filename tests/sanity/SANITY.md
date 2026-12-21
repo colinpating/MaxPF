@@ -30,8 +30,8 @@ Week 14 snapshot built 2026-12-20 · advisory only. SF first. A price point is $
 | Second QB slot | OK | 24/24 top SF QBs cost more than in 1QB. Investigate any inversion. |
 | TE premium response | OK | Same top 12 TEs have median 8.67 vs 5.64. Both scoring and replacement move. |
 | TE rule date | OK | Catch settings through all five seasons ['100', '100', '100', '100', '100'] / ['50', '50', '50', '50', '50'] in hundredths. |
-| SF replacement | Look | Payout threshold minus old started-lineup proxy, QB/RB/WR/TE +1.88/+0.51/+0.72/+0.48. Different targets and replay settings can explain a point or more. |
-| 1QB replacement | OK | Payout threshold minus old started-lineup proxy, QB/RB/WR/TE -0.08/+0.57/+0.82/+0.06. Different targets and replay settings can explain a point or more. |
+| SF replacement | Look | Payout threshold minus old started-lineup proxy at the same catch scoring, QB/RB/WR/TE +1.88/+0.60/+0.79/+0.48. Different targets and replay settings can explain a point or more. |
+| 1QB replacement | OK | Payout threshold minus old started-lineup proxy at the same catch scoring, QB/RB/WR/TE -0.08/+0.57/+0.82/+0.06. Different targets and replay settings can explain a point or more. |
 | Discount once | OK | Largest difference from the public SF comparison is 0.00000 points. The comparison columns already include the discount. |
 | Prospect units | OK | Annual columns reconcile for 316 prospects in both formats. |
 | sf slot order | OK | First and twelfth cost 19.29 and 6.28. Largest later-slot advantage 0.00. |

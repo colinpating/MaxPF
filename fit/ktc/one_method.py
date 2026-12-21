@@ -15,8 +15,9 @@ seasons it was forecast from.
 Every past season is cut at the week the current one is at. Training: base seasons 2010 on, outcomes through last season.
 Games past that week (a Thursday night's) are left out.
 
-PAR becomes the page's value points by one rate a league, from the replays (replay_payout_<league>.csv): the slope
-through zero of a player-season's expected payout in $37 units on its PAR. Low-value seasons then take a discount learned from past
+For the NFL projection each league fits a slope through zero of a player-season's expected payout in $37 units
+on its PAR (replay_payout_<league>.csv). The draft contribution uses the same replacement levels and its own
+forecast conversion. See ../conversion/RESULTS.md. Both use the low-season correction learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
 For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
 NFL forecast. Young TE weights also use offensive snaps (te_evidence.py). Training still uses

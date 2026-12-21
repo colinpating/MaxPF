@@ -244,14 +244,14 @@ def report():
             + " in hundredths.",
         )
         for l, ref in [
-            ("100", [13.43, 7.93, 8.36, 7.74]),
+            ("100", [13.43, 7.84, 8.29, 7.74]),
             ("50", [17.72, 8.54, 9.05, 7.48]),
         ]:
             gap = np.array([om.LV[l][p] for p in om.POS]) - ref
             show(
                 ("SF" if l == "100" else "1QB") + " replacement",
                 max(abs(gap)) > 1,
-                "Payout threshold minus old started-lineup proxy, QB/RB/WR/TE "
+                "Payout threshold minus old started-lineup proxy at the same catch scoring, QB/RB/WR/TE "
                 + "/".join(f"{x:+.2f}" for x in gap)
                 + ". Different targets and replay settings can explain a point or more.",
             )

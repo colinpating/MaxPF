@@ -1,4 +1,6 @@
-# Value over the next five seasons in KTC, rosters, picks and trades (Nov 29-30, 2026)
+# KTC Redux · Lifetime prices for players, rosters, picks and trades
+
+[Current replacement levels and conversions](#one-price-for-trades-and-the-rookie-draft) · [Career adjustment](#career-pricing--december-19-2026) · [Season PAR](#when-does-a-bust-count)
 
 [Third draft, prices and timing](futures/RESULTS.md) · The publisher exports 180 rights per league. The third draft uses the second draft's historical class curve with equal slot probabilities per round. `pick_values.json` carries annual inputs before timing discounts. Use the sum of `t` and `extra` in `roster_titles.json` for trade prices. `extra` includes both 2032 and 2033 for 2029 picks. The lineup only uses `t`.
 
@@ -36,11 +38,20 @@ For rows marked `method=one`, use `t2027` through `t2031`. They include the low-
 but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
 `recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
 for comparison and roster totals. The roster JSON already contains discounted values.
-The trade box reports lineup value points. MaxPF's simulated title percentages appear separately.
+The trade box reports discounted payout value in $37 units. MaxPF's simulated title percentages appear separately.
 
 ## One price for trades and the rookie draft
 
-The [money-weighted proposal](../money/README.md) uses expected payout at the two league settings. One base point equals $37. The five annual weights now allocate a relative career price. Each league has its own annual PAR rate for veterans and a separate rate calibrated across rookies. Both groups share replacement levels and small-season adjustments. The manager’s picks use the same five-season prices as Redux. Other teams follow consensus. Actual title probabilities on the page still come from MaxPF.
+Both sides of the blend use the same money-weighted replacement levels in fantasy points per game played. The [cleaned 2015–25 replays](../money/README.md) count $3,700, $1,250 and $500 plus $40 per regular-season high. One value point equals $37 of expected incremental payout.
+
+| League | QB | RB | WR | TE | NFL dollars per PAR | Draft dollars per PAR |
+|---|---:|---:|---:|---:|---:|---:|
+| Super Dynasty | 15.31 | 8.44 | 9.08 | 8.22 | $2.83 | $3.28 |
+| Die Nasty | 17.64 | 9.11 | 9.87 | 7.54 | $3.20 | $3.82 |
+
+Use full precision from [one_method.LV and RULE](one_method.py) and the prospect model’s `tools/trade_par.py`. SF uses `100` and 1QB uses `50` throughout. The `125` row is historical. On the Desk, the signed points gap subtracts that bar for each game played. Trade PAR floors the season total at zero. The original prospect production grade uses its own research target.
+
+Rates shown are before the shared small-season correction and career adjustment. The NFL rate fits replay dollars to observed PAR. The draft rate balances total replay dollars against annual forecasts for held-out draft classes. Those forecasts miss some production on average. [Testing one rate](../conversion/RESULTS.md) found higher rookie error in both leagues. The annual blend combines contributions in the same dollar units. The manager’s rookie picks use these prices, while other simulated managers follow consensus. MaxPF simulates title probabilities separately.
 
 - Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply them by 100 to obtain points. In `prospect_recent.csv` the totals are already in points. The ten annual fields in both exports are undiscounted value points.
 - `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 picks stay on historical estimates. Only the forecast seasons still ahead contribute to an updated draft price. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
@@ -104,12 +115,10 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 - Original Dec 17, 2026 specification. The live levels, rates and prospect updates are described above. `one_method.py` replaces the veterans' t2027-t2031 that `dynasty_title.py` writes (kept in `old_t*`).
   `recal.apply` leaves rows marked `method == 'one'` alone. The sections below on the Marcel-style and boosted projection,
   the season-by-age correction and the top pull-in now describe only the old projections, the baseline for comparisons.
-  Picks, and 2025-26 rookies with fewer than 4 NFL games, are unchanged.
+  The original release left picks and rookies under four games unchanged. The smooth blend now updates the draft contribution.
 - The method: four logistic fits a position (plays at all; games; game-weighted probability of season PPG above replacement; margin when
   above), multiplied into points above replacement (PAR). Same inputs and rules everywhere, each position fitted on its own
-  players, age only able to lower a fit, no peak age set by hand. Its replacement levels (`LV`), from the aging study: QB
-  13.4, RB 7.8, WR 8.3, TE 7.7 in Super Dynasty; 17.7, 8.5, 9.1, 7.5 in Die Nasty.
-- PAR to value points: the slope through zero of the replays' d_title on PAR, 2015-25: 0.06070 and 0.07327 a point.
+  players, age only able to lower a fit, no peak age set by hand. The original [started-lineup comparison](../level_check/README.md) and its title-odds slope were superseded by the [payout calibration](#one-price-for-trades-and-the-rookie-draft). The results below retain their historical units.
 - (Before the low-value discount, below.) Rebuilt forecasts from base years 2021-24, each fitted on earlier seasons only with the PAR rate also refitted on earlier
   seasons, scored on the 4, 3, 2 and 1 seasons since (discounted), RMSE in value points against the replays, old -> new:
   Super Dynasty 3.298 -> 3.124, Die Nasty 3.183 -> 3.008, better in all four years in both. With the full 2015-25 rate, 3.125
@@ -126,7 +135,7 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
   forecasts of Dec 17 are to be scored after week 17. It barely lowers a QB's scoring with age (survivors).
 - Low-value seasons (Dec 17, `discounts`; Colin asked for a fix for cheap receivers): WRs projected 0.25 to 1 value point a
   season went on to 0.48 (2016-20) and 0.29 (2021-24) of it in Super Dynasty, 0.43 and 0.29 in Die Nasty. PAR came in under its
-  projection, and the replays pay less per point of PAR in small seasons. A season worth f < 2 now counts
+  projection, and the replays pay less per point of PAR in small seasons. Under that fit a season worth f < 2 counted
   f x (1 + b(1 - f/2)), b by position from past rolling misses, zero unless two standard errors from zero: Dec 17, WR -0.92 and
   -0.91, TE -0.18 and -0.37, QB and RB none. Chosen on 2016-20, confirmed on 2021-24. All players' RMSE: Super Dynasty 4.624 -> 4.609 and
   3.126 -> 3.114, Die Nasty 4.271 -> 4.239 and 3.012 -> 2.998, better in all nine base years in both; cheap WRs 2021-24 1.91 -> 1.55

@@ -26,8 +26,8 @@ recalibration: 0.590 against 0.573 (Super Dynasty), 0.526 against 0.515 (Die Nas
 Comparable players: the same position, seasons 2013-2025, weighted by how close they were in production (points a game
 over the last three seasons, counted 3:2:1 from the latest), age and share of games played. What they went on to produce 1-5
 seasons later (nothing for a player out of the league) is averaged with those weights (locally linear in production, so
-the very best aren't pulled toward the middle). Each season is valued at the league's measured levels and turned into
-title odds at the replays' straight-line rate, the unit the prospect model and MaxPF use:
+the very best aren't pulled toward the middle). The following levels and title rates reproduce this historical
+baseline only. For both sides of today's trade prices see one_method.LV and the payout table in README.md.
   sf  (Super Dynasty): QB 13.43, RB 7.84, WR 8.29, TE 7.74 (1.00 per TE catch); 0.06070 per 100 points
   1qb (Die Nasty):     QB 18.59, RB 9.59, WR 10.16, TE 8.42, half PPR for everyone;              0.094 per 100 points
 --curve puts each season on the replays' big-season curve instead (curve.py), before averaging. Not adopted: tested in

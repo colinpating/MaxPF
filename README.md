@@ -12,7 +12,8 @@ Mike Clay's ESPN projections are no longer used.
 
 MaxPF needs points per game and availability for each simulated week. Its next-season
 [form and boosted mix](maxpf/nextmodel.py) is separate from [KTC Redux](fit/ktc/README.md),
-which prices veterans over five seasons. The two share fitted season weights. Redux supplies
+which estimates lifetime winnings with five annual forecasts and one adjustment for later seasons.
+See the [shared replacement levels and separate conversions](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). The two share fitted season weights. Redux supplies
 the tank report's pick values and later-season estimates. MaxPF simulates title chances.
 
 When only Redux has refreshed on the **same** roster snapshot, run
@@ -34,7 +35,7 @@ or opponent gains in a real deal. It does not justify a tank recommendation.
   the NFL prospect model's `boards/dynasty_mocks_2027.json`, shared with its 2027 class tab, whose consensus uses the
   same rule, so the two orders match (since Nov 30, 2026). Add new lists there, then run
   `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/prospect_model_2027.csv`, which copies the
-  model's board (NFL draft slots, values, title odds) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
+  model's board (NFL draft slots, values, payout prices in legacy title columns) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
   per player per list), and `python -I tools/consensus_board.py 2027`. Rerun both after the NFL draft, when real picks
   replace projected ones.
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).

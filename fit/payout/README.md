@@ -1,5 +1,7 @@
 # Does payout weighting improve trade and draft prices?
 
+> Historical level comparison. “Live” below refers to the baseline used in this study. Use the [current payout levels and rates](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) for pricing.
+
 **Keep the December 17 started-point levels across veterans, prospects and picks for now.** Dollar value is the relevant objective for cash prizes. The payout thresholds fit realized production well, but the proposed switch fails the [frozen rule](plan.md) on recent Super Dynasty veteran error and Die Nasty close trades. Both losses are small and sensitive to design. The league-specific title-only proposal also loses to started levels on recent SF veteran error when measured against dollars. This result concerns the new yardstick. It does not invalidate the earlier title-only comparisons. No release, dashboard, export or hub update.
 
 [All paired results and position diagnostics](results.md) · [Replay audit](../replay_audit/README.md) · [Level protocol](../level_check/plan.md)

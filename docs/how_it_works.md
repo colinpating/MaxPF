@@ -138,8 +138,9 @@ and the draft order.
   estimated from his place at his position in the dynasty consensus). For example, a running back taken in the top 10
   starts at about 1.5× an average rostered back.
 - Your draft board and the next-season simulation use the same choices. At every pick you own, including traded
-  picks, take the highest remaining five-season title value in your league format. Each later season has 8% less
-  weight than the one before it. Ties go in consensus order. Unrated prospects follow rated ones. Without a usable
+  picks, take the highest remaining [career-adjusted payout price](../fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft)
+  in your league format. The price uses the same money-weighted replacement levels as veteran prices. It counts five
+  seasons with one adjustment for years 6–10 and divides each later season by another 1.08. Ties go in consensus order. Unrated prospects follow rated ones. Without a usable
   personal board everyone follows the shuffled consensus. The original slot determines the order, including the
   reversal of even rounds in a snake draft. Until NFL destinations are known each pick gets a separate random
   bye per simulated schedule. Two picks can still draw the same week.
@@ -151,9 +152,9 @@ and the draft order.
 - **Rookies for your roster** (hub page): for each of the consensus top 30 (plus the prospect model's top 12), your
   title odds and MaxPF next season with him on your roster against without him, no other rookies drafted, on the same
   simulated seasons (each player gets his own random draws, so the only difference is him). His first season comes from
-  his position and projected NFL draft range, so players in the same range tie. Beside it, the prospect model's title
-  odds for him: what he'd add to an average team over his first five seasons, each after the first counting 8% less
-  (its title_ fields; three seasons until Dec 7, 2026).
+  his position and projected NFL draft range, so players in the same range tie. The prospect model's legacy `title_`
+  fields now carry the average-roster payout estimate in units of $3,700. The next-season simulation estimates
+  the change in championship probability for your roster separately.
 - Each team can always add a waiver-level player at any position.
 - Next season's schedule and byes aren't out yet, so they're random.
 
