@@ -1,7 +1,7 @@
 // node fit/ktc/page/test_window.cjs [path to a built Redux page]
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const { windowValue, teamValue } = require('./lineup.cjs');
+const { windowValue, teamValue, lineupRoster } = require('./lineup.cjs');
 const html = fs.readFileSync(process.argv[2] || __dirname + '/../current/index.html', 'utf8');
 const data = html.split('id="data">')[1].split('</script>')[0];
 const script = html.split('<script>')[1].split('</script>')[0];
@@ -15,8 +15,19 @@ function element(id) {
   });
   return elements.get(id);
 }
+const { probabilities } = require('../futures/slots.cjs');
+const strengths = Array.from({length:12}, (_,i) => (i-5.5)/4);
+const q = probabilities(strengths, .25, true), normal = probabilities(strengths, .25, false);
+for (let i = 0; i < 12; i++) {
+  assert(Math.abs(q[i].reduce((s,p)=>s+p,0)-1) < 1e-9);
+  assert(Math.abs(q.reduce((s,r)=>s+r[i],0)-1) < 1e-9);
+  assert(Math.abs(q[i][6] - normal[i][7]) < 1e-9);
+  assert(Math.abs(q[i][7] - normal[i][6]) < 1e-9);
+}
+assert(q[0][0] > q[11][0]);
+assert(probabilities(strengths,0,true).flat().every(p=>p===1/12));
 const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,renderNeeds,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
+  'return {LG,renderNeeds,teamRows,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -35,6 +46,22 @@ for (const L of Object.values(api.LG)) {
   const B=api.windowRows(L,i=>L.players.filter(p=>p.o===i));
   const X=api.sides(L), A=api.windowTrade(L,me,X);
   const check = (a,b)=>assert(Math.abs(a-b)<1e-8);
+  const totals = api.teamRows(L);
+  const curve = require('../current/pick_values.json')[key]['spots_'+L.years[2]];
+  assert.equal(L.future.length,3);
+  for (const [j, rows] of L.future.entries()) {
+    assert.equal(rows.length, 12);
+    const prev = B.v.map(r=>r[j+1]);
+    for (let i=0; i<12; i++) {
+      assert.equal(rows[i].length,6);
+      for(let t=0; t<12; t++) if(prev[i]<prev[t]) assert(rows[i][0]<=rows[t][0]);
+    }
+    for (let rd=1;rd<=5;rd++) for (let age=0;age<3-j;age++) {
+      const offered = rows.reduce((s,r)=>s+r[rd][age],0);
+      const expected = curve.slice((rd-1)*12,rd*12).reduce((s,r)=>s+r[age],0) / (1+L.disc)**(j+2+age);
+      assert(Math.abs(offered-expected) < .000061);
+    }
+  }
   for (const [h] of L.years.entries()) {
     assert.equal(windowValue(L, [], h), 0);
     const future = {p:'PICK', season:L.years[1], t:L.years.map(()=>2)};
@@ -42,8 +69,23 @@ for (const L of Object.values(api.LG)) {
     assert.equal(windowValue(L, [{p:'TE', t:L.years.map(()=>-1)}], h), 0);
     for (const i of L.teams.keys()) {
       const roster = L.players.filter(p => p.o === i);
-      check(B.v[i][h], windowValue(L, roster, h));
-      check(B.v[i][h], teamValue(L, roster, h));
+      const pool = lineupRoster(L, roster, i);
+      assert.equal(pool.length, roster.length+10);
+      for (const p of pool.filter(a=>a.right || a.season>L.years[2])) {
+        const offset = p.season-L.years[0];
+        assert.deepEqual(p.t.slice(0,offset),Array(offset).fill(0));
+        if (p.right) {
+          assert.equal(p.right.o, i);
+          assert.deepEqual(p.t.slice(offset),L.future[0][p.right.frm][p.right.rd]);
+        }
+        assert.equal(p.t.length,5);
+        assert(p.t[offset]>0);
+      }
+      check(B.v[i][h], windowValue(L, roster, h, null, i));
+      check(B.v[i][h], teamValue(L, pool, h));
+      check(B.v[i][h], Object.values(totals[i].by[h]).reduce((s,n)=>s+n,0));
+      if (h < 2) check(B.v[i][h],teamValue(L,roster,h));
+      if (h > 2) assert(B.v[i][h] >= teamValue(L,pool.filter(a=>!(a.season>L.years[2])),h)-1e-9);
     }
     for (const table of [A,B]) {
       check(table.index.reduce((n,v)=>n+v[h],0),100*L.teams.length);
@@ -53,7 +95,9 @@ for (const L of Object.values(api.LG)) {
     check(A.v[other][h]-B.v[other][h],api.lineupDelta(L,other,X.get,X.give)[h]);
     check(A.v[(other+1)%L.teams.length][h],B.v[(other+1)%L.teams.length][h]);
   }
-  assert(api.windowRows(L,()=>[]).index.flat().every(x=>x===null));
+  const empty = api.windowRows(L,()=>[]);
+  assert(empty.index.every(r=>r.slice(0,3).every(x=>x===null) && r.slice(3).every(x=>x>0)));
+  assert(api.windowRows({...L,future:null},()=>[]).index.flat().every(x=>x===null));
   const M = L.maxpf_next;
   if (M?.season === L.years[0] && M.rows?.length) {
     const odds = new Map(M.rows.map(row=>[row.i,row]));

@@ -303,6 +303,23 @@ def report():
             )
 
     @section
+    def projected_drafts():
+        for key in ("sf", "1qb"):
+            rows = read(C / f"desk/needs-{key}.json")["future"]
+            curve = np.array(read(C / "pick_values.json")[key][f"spots_{now+3}"]).reshape(-1, 12, 5)
+            targets = curve.sum(axis=1)
+            bad = len(rows) != 3
+            for j, draft in enumerate(rows):
+                payments = np.array([t[1:] for t in draft])
+                weights = 1.08 ** -np.arange(2+j, 5, dtype=float)
+                bad |= payments.shape != (12, len(curve), 3-j) or np.any(payments < 0)
+                bad |= not np.allclose(payments.sum(axis=0), targets[:, :3-j]*weights, atol=.000061, rtol=0)
+            slots = [t[0] for draft in rows for t in draft]
+            show(key + " projected drafts", bad,
+                 f"Mean slots {min(slots):.1f}–{max(slots):.1f}. Check one full class per draft from "
+                 f"{now+3} through {now+5}, discounted only once. Only the first has trade rights.")
+
+    @section
     def market_review():
         for league in ["sf", "1qb"]:
             audit = read(C / f"desk/flags-{league}.json")
