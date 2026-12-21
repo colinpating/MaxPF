@@ -48,3 +48,22 @@ work. Treat it as development evidence, never independent new confirmation.
   Audit uses the exact five projections at all cuts. Retain safety holds.
   Isolate the job switch and also show unrelated calendar movement from
   other components. Inspect individual hardest cases before any release.
+
+## Subsequent checks after seeing the first results
+
+The first fit selected role2 at full trust throughout. Two issues surfaced.
+
+1. Schedule credits include quarterbacks with no snaps and no box score.
+   Preserve the incumbent as issued. For the alternate fit and audit, only
+   substitute a QB who took all recorded positive QB snaps and logged at least
+   one dropback when the listed QB has neither a stat line nor a snap.
+   Keep unresolved splits explicit. This corrects 40 events in 2022–25.
+2. An otherwise ordinary start could reduce the first overall rookie's
+   predicted future games. Try a separate smooth shape-constrained fit,
+   regularizing the extrapolation at pick 1 and constraining the marginal
+   effect of stronger starting evidence at each horizon. Force no calendar
+   effect. Keep the same training dates, inner selection, trust choices,
+   settlement and decision gates. Preserve the previous result. Do not
+   choose a replacement using these same outcomes.
+
+Both are post-hoc sensitivities. Repeat on new vintages before promotion.
