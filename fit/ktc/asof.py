@@ -76,12 +76,14 @@ def amounts(directory, key, years):
         raise ValueError("Ambiguous NFL identity")
     cols = [f"t{year}" for year in years]
     return {
-        r.player_id: dict(
-            method=r.method,
-            annual={y: float(getattr(r, c)) for y, c in zip(years, cols, strict=True)},
-            prior=None if pd.isna(r.prior_weight) else r.prior_weight,
-            career_factor=r.career_factor,
-        )
+        r.player_id: {
+            "method": r.method,
+            "annual": {
+                y: float(getattr(r, c)) for y, c in zip(years, cols, strict=True)
+            },
+            "prior": None if pd.isna(r.prior_weight) else r.prior_weight,
+            "career_factor": r.career_factor,
+        }
         for r in frame.itertuples()
     }
 
@@ -99,7 +101,10 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
         )
         for l in teams["leagues"]
     }
-    if any(pd.Timestamp(t) > pd.Timestamp(stamp) for t in [market, *roster.values()]):
+    observed = [market, *roster.values(), utc(teams["generated"])]
+    if nfl_capture:
+        observed.append(utc(nfl_capture))
+    if any(pd.Timestamp(t) > pd.Timestamp(stamp) for t in observed):
         raise ValueError("Input newer than as-of")
     sched = pd.read_parquet(
         raw / "sched.parquet",
@@ -119,6 +124,7 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
         *K.glob("*.json"),
         *K.glob("replay_*.csv"),
         *K.glob("rookie_ranks_*.csv"),
+        *K.glob("qb_starters.csv"),
         *K.parent.glob("young_qb/*.py"),
         K.parent / "history.py",
         K.parent / "blend/dated.json",
@@ -128,9 +134,9 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
     board = [
         directory / "prospect_recent.csv",
         directory / "pick_values.json",
-        *ROOT.glob(f"data/*_{season+1}.csv"),
+        *ROOT.glob(f"data/*_{season + 1}.csv"),
     ]
-    inputs = [raw / "sched.parquet", raw / "players.parquet"]
+    inputs = [raw / "sched.parquet", raw / "players.parquet", raw / "contracts.parquet"]
     for prefix in [
         "stats_player_week",
         "roster_weekly",
@@ -144,34 +150,42 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
     }
     if set(assets) != set(roster) or set(assets) != {"sf", "1qb"}:
         raise ValueError("Missing format")
-    return dict(
-        schema=1,
-        as_of=stamp,
-        season=season,
-        week=week,
-        phase="preseason" if not week else "regular" if week < 17 else "fantasy-close",
-        scoring_version="payout37-sf100-1qb50-v1",
-        levels={k: LV[RULE[k][0]] for k in assets},
-        dollars_per_unit=37,
-        annual_basis="career-adjusted units before time discount",
-        discount={x["key"]: x["disc"] for x in doc["leagues"]},
-        roster_cutoff=roster,
-        transaction_snapshot_cutoff=roster,
-        roster_sha256=digest(latest),
-        market_release=market,
-        market_sha256=digest(directory / "ktc.csv"),
-        board_version=fingerprint({p.name: digest(p) for p in board}),
-        model_hash=fingerprint({str(p.relative_to(ROOT)): digest(p) for p in model}),
-        provider_observed_utc=dict(
-            nflverse=utc(nfl_capture) if nfl_capture else None, prospect=stamp
-        ),
-        provider_utc=dict(
-            rosters=utc(teams["generated"]), market=market, nflverse=None, prospect=None
-        ),
-        input_sha256={p.name: digest(p) for p in inputs + board},
-        games=games,
-        players=assets,
-    )
+    return {
+        "schema": 1,
+        "as_of": stamp,
+        "season": season,
+        "week": week,
+        "phase": "preseason"
+        if not week
+        else "regular"
+        if week < 17
+        else "fantasy-close",
+        "scoring_version": "payout37-sf100-1qb50-v1",
+        "levels": {k: LV[RULE[k][0]] for k in assets},
+        "dollars_per_unit": 37,
+        "annual_basis": "career-adjusted units before time discount",
+        "discount": {x["key"]: x["disc"] for x in doc["leagues"]},
+        "roster_cutoff": roster,
+        "transaction_snapshot_cutoff": roster,
+        "roster_sha256": digest(latest),
+        "market_release": market,
+        "market_sha256": digest(directory / "ktc.csv"),
+        "board_version": fingerprint({p.name: digest(p) for p in board}),
+        "model_hash": fingerprint({str(p.relative_to(ROOT)): digest(p) for p in model}),
+        "provider_observed_utc": {
+            "nflverse": utc(nfl_capture) if nfl_capture else None,
+            "prospect": stamp,
+        },
+        "provider_utc": {
+            "rosters": utc(teams["generated"]),
+            "market": market,
+            "nflverse": None,
+            "prospect": None,
+        },
+        "input_sha256": {p.name: digest(p) for p in inputs + board},
+        "games": games,
+        "players": assets,
+    }
 
 
 if __name__ == "__main__":

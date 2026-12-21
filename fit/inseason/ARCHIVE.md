@@ -28,7 +28,11 @@ and display offline using the cached NFL inputs, published roster snapshot,
 frozen market and prospect_recent with the matching board. Set REDUX_REPLAY
 to that clean output directory and run
 `python -m pytest tests/test_inseason_archive.py`. Without that variable the
-test checks internal arithmetic only. Repeat against the next actual release.
+test checks internal arithmetic only. For a separate independent incumbent refit from the archived legacy legs
+set REDUX_REFIT=1 and point RAW at the matching NFL files. Set
+REDUX_EXPECT_WEEK=15 with that refit to require the next reference explicitly.
+The release check fails if the reference still reports 14. Repeat against
+the next actual release.
 Both formats matched the published players, owners, teams, picks, rounded
 totals and display payloads (excluding build time), including all 709 current
 method vectors at 1e-8. Of 940 annual entries across the 94 fallback players

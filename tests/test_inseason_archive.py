@@ -3,9 +3,11 @@
 import json
 import os
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
+
 from fit.ktc import asof
 
 K = asof.K
@@ -13,7 +15,7 @@ C = K / "current"
 
 
 def test_append_only(tmp_path):
-    row = dict(as_of="2026-12-21T03:00:00+03:00", n=2.235132312321394)
+    row = {"as_of": "2026-12-21T03:00:00+03:00", "n": 2.235132312321394}
     f = asof.write_once(tmp_path, row)
     assert f == asof.write_once(tmp_path, row)
     with pytest.raises(FileExistsError):
@@ -77,3 +79,52 @@ def test_release_vectors(key):
         json.loads((directory / "display.json").read_text())[key]
         == json.loads((C / "display.json").read_text())[key]
     )
+
+
+@pytest.mark.parametrize("league", ["sf", "1qb"])
+@pytest.mark.skipif(
+    not os.environ.get("REDUX_REFIT"), reason="Needs the pinned NFL cache"
+)
+def test_fit_from_archived_inputs(tmp_path, league):
+    """Repeat the four fits from the pinned vintage, retaining only legacy inputs."""
+    import subprocess
+    import sys
+
+    doc = json.loads((C / "roster_titles.json").read_text())
+    week = doc["week"]
+    if os.environ.get("REDUX_EXPECT_WEEK"):
+        assert week == int(os.environ["REDUX_EXPECT_WEEK"]), (
+            "No reference for the requested release"
+        )
+    name = "dynasty_title" + ("_1qb" if league == "1qb" else "") + ".csv"
+    frame = pd.read_csv(C / name, float_precision="round_trip")
+    cols = list(frame.filter(regex="^t20"))
+    draft = frame.copy()
+    draft[cols] = draft[["old_" + c for c in cols]].to_numpy()
+    draft = draft.drop(
+        columns=[
+            "method",
+            "career_factor",
+            "tail_points",
+            "prior_weight",
+            "career_games",
+            *["old_" + c for c in cols],
+        ]
+    )
+    draft.to_csv(tmp_path / name, index=False)
+    env = dict(os.environ, PROSPECTS_FILE=str(C / "prospect_recent.csv"))
+    subprocess.run(
+        [
+            sys.executable,
+            str(K / "one_method.py"),
+            league,
+            str(tmp_path / name),
+            str(week),
+        ],
+        check=True,
+        cwd=tmp_path,
+        env=env,
+    )
+    result = pd.read_csv(tmp_path / name).set_index("player_id").loc[frame.player_id]
+    np.testing.assert_allclose(result[cols], frame[cols], rtol=0, atol=1e-8)
+    assert result.method.tolist() == frame.method.tolist()
