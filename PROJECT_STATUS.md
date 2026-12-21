@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 21 · [Settlement audit](fit/retest/scoring/RESULTS.md), local research.** All 86 ideas and ten follow-ups rescored. Market marks reverse 15 of 172 original format estimates. No harmful idea becomes a robust winner. No price or publication changes.
+
 **December 21 · [Ten follow-ups](fit/retest/ten/RESULTS.md), local research.** Parallel candidates only. Proposed season-close update belongs with #54. Keep market information out of live prices.
 
 **December 21 · [Current-price retests](fit/retest/RESULTS.md), local research.** Two prior parallel tests, one additional RB candidate and a consensus comparison outside the price pipeline. No release or model change.

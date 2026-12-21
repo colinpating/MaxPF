@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 21 · [Settlement and changed calls](fit/retest/scoring/RESULTS.md). Using the market close instead of our own prices cuts the original RB over WR gain from $13.58/$10.21 to $2.97/$5.91. The season-close follow-up still gains $4.18/$3.43. Keep it in parallel. Wait for new cases before interpreting the long-horizon gains. No live changes.
+
 December 21 · [Ten mechanism retests](fit/retest/ten/RESULTS.md). Season close after smoothing gains $1.45/$2.34 per decision. Displacement with fading RB investment and guarded medical credit gains $0.25/$0.30. Limit relief credit to actual cameos. Keep testing patient development, tail strength and same-cost RB offers. Reject the standalone weekly volatility premium after charging started losses. Market benchmark only. No live change.
 
 December 21 · [Current-price retests](fit/retest/RESULTS.md). With modern lifetime settlement a small early-pick RB adjustment gains $1.22 / $0.92 per choice. Blanket WR, QB rushing and near-bar QB premiums lose materially in at least one format. The full-season update gains on calls but loses 1QB calibration. These are retrospective, location-specific tests. Preserve the private January freezes.

@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 21 · [Scoring trade decisions](fit/retest/scoring/RESULTS.md)
+
+Keep the original eligible book alongside balanced and raw per-change results. Recheck guarded QB development first on unseen careers. Recent market-marked calls lose $2.68/$2.72 per eligible decision despite large older gains. Keep 2026 sealed. The private project holds its 24 entry tables.
+
 ## December 21 · [Ten follow-ups](fit/retest/ten/RESULTS.md)
 
 Gather parallel evidence for the final closed update with #54, displacement, fading young-back capital and the narrow medical and cameo rules. Track consensus separately. Keep the January freezes. Do not add shadow results or market inputs to the site. Check the final-cut calendar path before rollout. The [tables](fit/retest/ten/TABLES.md) separate repeated historical estimates from new evidence.
