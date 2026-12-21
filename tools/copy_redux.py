@@ -29,6 +29,7 @@ def copy(hub):
         raise ValueError("Rebuild the HTML from current rosters first")
     refresh(snapshot)
     holds = json.loads(page.read_text().split("const HOLDS = ")[1].split(";")[0])
+    future = json.loads(page.read_text().split("const FUTURE = ")[1].split(";")[0])
     files = [page]
     extra = {}
     display = json.loads((source / "display.json").read_text())
@@ -61,6 +62,8 @@ def copy(hub):
                 roster, = [x for x in snapshot["leagues"] if LEAGUES[x["id"]] == key]
                 if any(audit[k] != report[k] for k in ("run","league","built","week","market")):
                     raise ValueError("Review this week's gaps before copying the Desk")
+                if report["future"] != future[key]:
+                    raise ValueError("Rebuild the lineup estimates for both pages")
                 rights = [(r["season"], r["round"], r["from"], r["owner"]) for r in roster["pick_owners"]]
                 priced = [(r["season"], r["rd"], r["frm"], r["o"]) for r in league["players"] if r["p"] == "PICK"]
                 if sorted(rights) != sorted(priced):
@@ -84,7 +87,7 @@ def copy(hub):
                         basis["rows"][flag["id"]]["context"] = flag["reason"]
                 extra[f"basis-{key}.json"] = json.dumps(basis,
                     separators=(",", ":"), allow_nan=False) + "\n"
-                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review), allow_nan=False,
+                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=future[key]), allow_nan=False,
                                                           separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:

@@ -1,5 +1,11 @@
 # KTC Redux lineup values and simulated title chances
 
+## December 21 · common lineup basis
+
+The [future draft check](../futures/WINDOW.md) covers both pages and the offline finder. When valuing a team pass the team index to `teamValue` or `windowValue`, including after removing a player. The index tells the scorer who owns the later, untradeable opportunities. An isolated asset has no such entitlement. Keep the actual trade inventory untouched.
+
+The third draft follows its original franchise for slot strength and its owner for lineup credit. Later drafts belong to the projected team. Every comparison uses the same pre-trade distribution. Run `desk.cjs` before building HTML so both releases agree.
+
 ## Shared front office
 
 The hub owns `office/office.css` and `office/office.js`. Change them there and run `python3 tools/office.py --sync` in the hub with the three repositories side by side. Commit the matching copies here. The regular `build.py` command inlines them into the single HTML file for both the private artifact and the public copy. Keep the data refresh command unchanged. `tools/copy_redux.py` checks the built bytes against the paired hub, and the hub’s `python3 tools/office.py` verifies the whole set. Browser navigation uses the selected league. The standalone file links to Pages in the same tab.

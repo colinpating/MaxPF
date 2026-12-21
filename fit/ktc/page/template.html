@@ -453,7 +453,7 @@ button.clear, .seg, .tf-chk, .band select, .band input, .band .add button, .band
       <p>The top four by projected strength form a comparison group. In historical replays scoring gains tended to matter more for stronger teams. The trade box shows a separate sensitivity check using the team's 2027 rank. A small gap around fourth place is weak evidence for an all-in move.</p>
       <h3>Draft picks</h3>
       <p>MaxPF estimates each team’s slot in 2027 and 2028. For 2027, we use the prospect forecasts for the players likely to be available at each spot in the consensus order. We count five seasons through 2031.</p>
-      <p>We count five seasons through 2032 for 2028 picks and through 2033 for 2029 picks. Each 2029 right is a generic-class estimate averaging the whole round. KTC Mid is the comparison quote. There is no team finish forecast for 2029. Lineup changes use 2027–31. Until we have class projections, we use results from the 2013–21 NFL classes. We estimate the rookie draft order from position and NFL draft slot using FantasyPros rankings from 2021–25.</p>
+      <p>We count five seasons through 2032 for 2028 picks and through 2033 for 2029 picks. Each 2029 right is a generic-class estimate averaging the whole round. KTC Mid is the comparison quote. For lineups only, the 2029–31 classes reflect the original team’s projected strength the year before. Each team keeps its own five picks in 2030 and 2031. These rookies can contribute from draft year and carry no trade price. We hold draft expectations fixed when comparing offers. Lineup changes use 2027–31. Until we have class projections, we use results from the 2013–21 NFL classes. We estimate the rookie draft order from position and NFL draft slot using FantasyPros rankings from 2021–25.</p>
     </div>
     <div>
       <h3>How it's built</h3>
@@ -496,9 +496,11 @@ const sg = x => Math.abs(x) < 0.05 ? '0.0' : (x > 0 ? '+' : '−') + Math.abs(x)
 const kf = x => x == null ? '—' : x.toLocaleString('en-US');
 const ks = x => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString('en-US');
 const HOLDS = /*HOLDS*/;
+const FUTURE = /*FUTURE*/;
 const LG = {}, KEYS = [];
 for (const L of D.leagues) {
   L.ix = {};
+  L.future = FUTURE[L.key];
   L.held = new Set((HOLDS[L.key] || []).map(i => L.players[i]));
   for (const p of L.players) { p.id = p.n + '|' + p.p; L.ix[p.id] = p; }
   L.ktop = Math.max(...L.players.map(p => p.k || 0));
@@ -562,7 +564,7 @@ const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd
 function lineupDelta(L, team, out, inn) {
   const before = L.players.filter(p => own(L, p) === team), gone = new Set(out.map(p => p.id));
   const after = before.filter(p => !gone.has(p.id)).concat(inn);
-  return L.years.map((_, h) => teamValue(L, after, h) - teamValue(L, before, h));
+  return L.years.map((_, h) => teamValue(L, after, h, null, team) - teamValue(L, before, h, null, team));
 }
 
 function renderTrade(L) {
@@ -791,9 +793,9 @@ function teamRows(L) {
     kt.set(p, L.years.map((_, h) => t5 > 0 ? x * (t[h] || 0) / t5 : x / H));
   }
   return L.teams.map((name, ti) => {
-    const roster = L.players.filter(p => p.o === ti);
+    const roster = lineupRoster(L, L.players.filter(p => p.o === ti), ti);
     return {ti, name, by: L.years.map((_, h) => teamParts(L, roster, p => (p.t ? p.t[h] || 0 : 0))),
-            kv: kc ? L.years.map((_, h) => psum(teamParts(L, roster, p => kt.has(p) ? kt.get(p)[h] : (p.t ? p.t[h] || 0 : 0)))) : null};
+            kv: kc ? L.years.map((_, h) => psum(teamParts(L, roster, p => kt.has(p.right || p) ? kt.get(p.right || p)[h] : (p.t ? p.t[h] || 0 : 0)))) : null};
   });
 }
 function renderTeams(L) {
@@ -801,7 +803,7 @@ function renderTeams(L) {
   const ylab = yr === 'all' ? `${L.years[0]}–${String(L.years[L.years.length - 1]).slice(2)}` : String(L.years[yr]);
   $('tvYr').innerHTML = [['all', `${L.years[0]}–${String(L.years[L.years.length - 1]).slice(2)}`]].concat(L.years.map((y, h) => [String(h), String(y)]))
     .map(([k, lab]) => `<button type="button" data-yr="${k}" aria-pressed="${String(k) === String(yr)}">${lab}</button>`).join('');
-  $('tvS').textContent = `Lineup value points, ${ylab} / ${L.name}`;
+  $('tvS').textContent = `Lineup value points, ${ylab} / ${L.name} · includes expected rookies from future drafts`;
   $('tvKey').innerHTML = TV_POS.map(k => `<span><i class="sw" style="background:var(--c-${k})"></i>${TV_LAB[k]}</span>`).join('');
   const rows = teamRows(L).map(r => {
     const P = {QB: 0, RB: 0, WR: 0, TE: 0, PICK: 0, other: 0};
@@ -846,7 +848,7 @@ const CONTEND = 4;
 function windowRows(L, rosterOf) {
   const v = L.teams.map((_, i) => {
     const roster = rosterOf(i);
-    return L.years.map((_, h) => windowValue(L, roster, h));
+    return L.years.map((_, h) => windowValue(L, roster, h, null, i));
   });
   const mean = L.years.map((_, h) => v.reduce((s, row) => s + row[h], 0) / v.length);
   const index = v.map(row => row.map((x,h) => mean[h] > 0 ? 100 * x / mean[h] : null));
@@ -934,7 +936,7 @@ function renderWindow(L) {
   $('winT').innerHTML = `<thead><tr><th class="pl">Team</th>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
   $('winN').textContent = showOdds ?
     `MaxPF / ${M.season} before the trade. Each percentage is the share of simulations reaching that outcome. Pick is the average slot of the team’s own pick, even if traded. Scroll to compare teams.` :
-    'An index of 114 means 14% more lineup value than the league average that season. Each rank appears below its score. The top four are shaded. Projections cover rostered players and valued picks through the 2029 draft. The 2029 picks use a generic class and enter lineups in 2029.';
+    'An index of 114 means 14% more lineup value than the league average that season. Each rank appears below its score. The top four are shaded. Each lineup includes expected rookies from future drafts. The prior season’s weaker lineups tend to pick earlier. Only picks through 2029 can be traded.';
 }
 
 // This static page cannot run the MaxPF engine. A result belongs to exactly
@@ -999,8 +1001,8 @@ function renderNeeds(L) {
   const R = L.teams.map((_, i) => L.players.filter(p => p.o === i));
   const v = (p, h) => (p.t ? p.t[h] || 0 : 0);
   const fmt = n => (Math.round((n + 1e-9) * 100) / 100).toFixed(2);
-  const base = L.years.map((_, h) => teamValue(L, R[t], h));
-  const parts = R.map(r => L.years.map((_, h) => teamParts(L, r, p => v(p, h))));
+  const base = L.years.map((_, h) => teamValue(L, R[t], h, null, t));
+  const parts = R.map((r,i) => L.years.map((_, h) => teamParts(L, lineupRoster(L,r,i), p => v(p, h))));
   const rows = upgradeRoles(L,R,t,L.years).map(({role,pos,delta:add}) => {
     const rank = L.years.map((_, h) => 1 + parts.filter((P, i) => i !== t && P[h][pos] > parts[t][h][pos]).length);
     return {role,pos,add,add5:add.reduce((a,b)=>a+b,0),rank};
@@ -1014,7 +1016,7 @@ function renderNeeds(L) {
   // depth: what the lineup loses without each player, against his own value points
   const sur = R[t].filter(p => HOLDS[L.key] && !L.held.has(p) && p.p !== 'PICK' && p.t && p.k > 0 && Number.isFinite(p.gap) && p.t.reduce((a,b)=>a+b,0) >= 1).map(p => {
     const without = R[t].filter(q => q !== p);
-    const loss = L.years.reduce((a, _, h) => a + base[h] - teamValue(L, without, h), 0);
+    const loss = L.years.reduce((a, _, h) => a + base[h] - teamValue(L, without, h, null, t), 0);
     return {p, loss, value: p.t.reduce((a,b)=>a+b,0)};
   }).filter(z => z.loss <= 0.6 * z.value).sort((a,b)=>b.value-a.value).slice(0, 5);
   const kc = !!L.curve;
@@ -1111,10 +1113,10 @@ function tfStart(L, key) {
   const me = S.as[L.key], top = L.ktop, H = L.years.length;
   const R = L.teams.map((_, t) => L.players.filter(p => p.o === t));
   const ok = p => !L.held.has(p) && p.k != null && p.k > 0 && p.t5 != null;
-  const base = R.map(r => L.years.map((_, h) => teamValue(L, r, h)));
+  const base = R.map((r,i) => L.years.map((_, h) => teamValue(L, r, h, null, i)));
   const gain = (t, out, inn) => {
     const gone = new Set(out), after = R[t].filter(p => !gone.has(p)).concat(inn);
-    let s = 0; for (let h = 0; h < H; h++) s += teamValue(L, after, h) - base[t][h];
+    let s = 0; for (let h = 0; h < H; h++) s += teamValue(L, after, h, null, t) - base[t][h];
     return s;
   };
   const pairs = a => { const r = []; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
