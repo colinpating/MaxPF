@@ -1,5 +1,15 @@
 # MaxPF handoff
 
+## December 21 · draft #54 · continuity challenger
+
+[Results](fit/inseason/smooth/RESULTS.md) and [reproduction](fit/inseason/smooth/README.md).
+Advance the combined local method to review only. Do not replace the live
+fit with the pooled regression or change the release gate. Confirm on new
+vintages after locked scoring, especially missed games that managers could
+anticipate, early high-value TE calls, RB games and late weeks. Check both
+formats against dated releases, including actual W15, before proposing a
+pricing release. No deployment or change to Wednesday tasks.
+
 ## December 21 · draft #54 · weekly release gate
 
 See [calendar tests](fit/inseason/CALENDAR.md) and the [weekly procedure](fit/inseason/ARCHIVE.md#weekly-mover-attribution--schema-2).

@@ -4,6 +4,7 @@ December 21, 2026. A base is the forecast year. An entry is the NFL draft class.
 
 | Study in the [experiment log](../EXPERIMENTS.md) or companion work | Years already used |
 |---|---|
+| [Weekly NFL fits](inseason/smooth/RESULTS.md) | Reused 2015–19+ inner folds, expanding 2020–24 decisions, annual labels and common residual through 2025. Neighboring fits and TE price splits are post-hoc. 2015–25 sensitivity and W14 2026 illustrations only. |
 | [Calendar guard](inseason/CALENDAR.md) | Reused 2015–25 templates, current inputs through W14 for sensitivity only. Neither forecast evaluation nor any completed 2026 outcome. |
 | [Weekly QB jobs](inseason/RESULTS.md) | Inner origins from 2015, expanding confirmation origins 2020–24, annual labels and common residual through 2025. Reused QB cohorts. Starter reconciliation, the broad constraint and both [local transition checks](inseason/FOLLOWUP.md) are post-hoc. The return variant was added after reviewing the Young example and the first narrow stress grid. 2025 origin and current cut for illustrations only. Completed 2026 remains sealed. |
 | [Shared conversion](conversion/RESULTS.md) | Reused draft classes 2015–21 with preceding Week 14 veterans and replay years 2015–25, plus common end-2025 residual. Dated refits 2019–25 use outcomes through entry minus two. Historical overlapping seasons, vintage blend and corrected prospect features. The SF rookie WR versus QB2 split needs new evidence. No new 2026 scoring. |

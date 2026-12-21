@@ -1,0 +1,21 @@
+lg,from_week,test,n,p95,maximum,worst,before,after,percent,relative,blocked,excess
+sf,0,full,5072,48.281,130.810,Saquon Barkley 2020 W1,1061.831,931.021,36.246,Arian Foster 2016 W1,598,64.576
+sf,0,stack,5072,28.842,100.419,Saquon Barkley 2020 W1,1084.255,983.836,25.030,Aaron Jones 2022 W1,213,39.253
+sf,1,full,4723,21.034,81.193,Mike Evans 2017 W2,566.312,485.119,30.792,Christian Watson 2023 W2,46,31.018
+sf,1,stack,4723,29.447,102.433,Saquon Barkley 2020 W2,1072.659,970.226,25.120,Arian Foster 2016 W2,197,40.344
+sf,3,full,4605,18.874,65.243,Rob Gronkowski 2015 W4,940.250,875.007,23.214,Arian Foster 2015 W4,18,19.185
+sf,3,stack,4605,26.348,64.065,Todd Gurley 2019 W4,772.336,708.270,24.099,Dak Prescott 2025 W4,122,18.650
+sf,7,full,5302,19.120,77.076,Jaxon Smith-Njigba 2023 W8,316.816,239.739,30.803,Quentin Johnston 2023 W8,33,45.395
+sf,7,stack,5302,26.249,73.197,Jaxon Smith-Njigba 2023 W8,300.919,227.722,31.660,Quentin Johnston 2023 W8,112,43.105
+sf,13,full,5592,16.224,39.558,Puka Nacua 2023 W14,733.206,693.648,15.205,Jonathan Mingo 2023 W14,8,10.408
+sf,13,stack,5592,22.918,62.786,Christian McCaffrey 2019 W14,1208.586,1145.800,19.837,Mark Andrews 2025 W14,61,18.995
+1qb,0,full,5072,44.796,130.630,Saquon Barkley 2020 W1,1111.265,980.635,34.722,Matt Forte 2016 W1,500,66.386
+1qb,0,stack,5072,27.452,109.163,Saquon Barkley 2020 W1,1127.174,1018.010,25.941,Aaron Jones 2022 W1,210,42.723
+1qb,1,full,4723,19.438,78.718,Mike Evans 2015 W2,579.421,500.703,27.919,Dion Lewis 2016 W2,42,28.988
+1qb,1,stack,4723,28.356,110.655,Saquon Barkley 2020 W2,1109.570,998.915,27.508,Isaiah Likely 2024 W2,187,42.580
+1qb,3,full,4605,16.058,53.728,Julio Jones 2015 W4,1082.972,1029.244,22.941,Arian Foster 2015 W4,16,16.713
+1qb,3,stack,4605,23.500,70.831,Christian McCaffrey 2019 W4,1211.066,1140.235,20.935,Evan Engram 2023 W4,91,13.865
+1qb,7,full,5302,16.732,77.313,Jerry Jeudy 2020 W8,358.618,281.305,34.423,Quentin Johnston 2023 W8,37,48.164
+1qb,7,stack,5302,23.271,71.370,Jaxon Smith-Njigba 2023 W8,258.469,187.098,35.253,Quentin Johnston 2023 W8,87,45.524
+1qb,13,full,5592,14.715,37.877,Jaxon Smith-Njigba 2023 W14,272.679,234.802,15.966,Amon-Ra St. Brown 2021 W14,10,11.996
+1qb,13,stack,5592,20.384,73.328,Christian McCaffrey 2019 W14,1284.242,1210.913,22.406,Travis Kelce 2024 W14,42,11.954

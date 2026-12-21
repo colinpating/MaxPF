@@ -1,5 +1,12 @@
 # MaxPF experiment log
 
+[December 21 · Opening and game four](fit/inseason/smooth/RESULTS.md).
+One pooled NFL regression missed on games and dollars. Gradual training
+weight alone gained $0.77 / $0.54 but retained weekly cliffs. The post-hoc
+neighboring-fit package with the evidence-driven prior and continuous jobs
+passed the original and expanded gates, gaining $0.67 / $0.45 overall.
+The residual drives gains. SF TE decisions lost $0.83. Retest fresh.
+
 [December 21 · All prices at fixed information](fit/inseason/CALENDAR.md). The first four weeks account for 69% of 2,999 breaches in the 2015–25 weekly replay. Mahomes 2021 lost $227 at W4 in 1QB, including $132 from changes to training membership alone. A net-move threshold would miss Lemon in 2026. Audit calendar separately from news and releases. Incumbent price formulas unchanged.
 
 [December 21 · Sitting and regaining a QB job](fit/inseason/FOLLOWUP.md). Only Goff among nine first picks sat the first nine games. Broad coefficient restrictions lost $4.68/$4.13, concentrated in Hurts, Allen and Purdy. Local first-start constraints still penalized some returns. Including job recovery fixed the tested reversals, removed W14 jumps and gained $1.82/$0.22 versus live. Both player ranges span zero. Keep in shadow for release parity and fresh verification after January scoring. No extension to older QBs.

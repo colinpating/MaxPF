@@ -1,0 +1,141 @@
+lg,name,pos,old,new,change,method
+1qb,Josh Allen,QB,453.28,608.64,155.36,A
+1qb,Trey McBride,TE,550.48,645.61,95.13,A
+1qb,Joe Burrow,QB,314.18,399.18,85.00,A
+1qb,Brock Purdy,QB,343.15,423.39,80.23,A
+1qb,Harold Fannin Jr.,TE,351.04,424.98,73.94,A
+1qb,Dak Prescott,QB,247.24,317.79,70.56,A
+1qb,Kenneth Walker III,RB,540.10,598.34,58.24,A
+1qb,Ashton Jeanty,RB,919.66,976.56,56.89,A
+1qb,Jahmyr Gibbs,RB,938.02,987.65,49.63,A
+1qb,Jordan Love,QB,209.29,252.34,43.05,A
+sf,Josh Allen,QB,710.54,883.27,172.73,A
+sf,Dak Prescott,QB,393.72,524.61,130.89,A
+sf,Brock Purdy,QB,566.30,685.31,119.02,A
+sf,Joe Burrow,QB,533.87,647.19,113.32,A
+sf,Trey McBride,TE,819.13,905.48,86.35,A
+sf,Harold Fannin Jr.,TE,488.93,570.79,81.86,A
+sf,Jordan Love,QB,347.23,423.97,76.73,A
+sf,Patrick Mahomes,QB,334.48,398.09,63.61,A
+sf,Kenneth Walker III,RB,534.80,589.65,54.85,A
+sf,Ashton Jeanty,RB,891.06,942.19,51.13,A
+1qb,Jeremiyah Love,RB,758.64,779.94,21.30,B
+1qb,Josh Allen,QB,453.28,440.19,-13.09,B
+1qb,Ashton Jeanty,RB,919.66,931.34,11.68,B
+1qb,Omar Cooper Jr.,WR,127.23,138.20,10.96,B
+1qb,Trey McBride,TE,550.48,540.44,-10.04,B
+1qb,Carnell Tate,WR,635.14,644.81,9.67,B
+1qb,Jordyn Tyson,WR,81.85,90.22,8.37,B
+1qb,Cam Ward,QB,164.90,171.67,6.77,B
+1qb,Tyler Shough,QB,127.36,133.45,6.09,B
+1qb,Brock Bowers,TE,576.65,582.58,5.93,B
+sf,Jeremiyah Love,RB,735.68,757.06,21.38,B
+sf,Josh Allen,QB,710.54,697.23,-13.32,B
+sf,Ashton Jeanty,RB,891.06,903.77,12.71,B
+sf,Omar Cooper Jr.,WR,161.05,173.62,12.57,B
+sf,Carnell Tate,WR,667.15,678.49,11.35,B
+sf,Trey McBride,TE,819.13,808.11,-11.01,B
+sf,Jordyn Tyson,WR,106.89,117.58,10.69,B
+sf,Brock Bowers,TE,807.18,817.13,9.95,B
+sf,Brock Purdy,QB,566.30,557.49,-8.81,B
+sf,Tyler Shough,QB,206.48,214.82,8.34,B
+1qb,Josh Allen,QB,453.28,595.97,142.70,AB
+1qb,Jeremiyah Love,RB,758.64,851.63,92.99,AB
+1qb,Trey McBride,TE,550.48,632.81,82.33,AB
+1qb,Omar Cooper Jr.,WR,127.23,207.86,80.63,AB
+1qb,Brock Purdy,QB,343.15,421.98,78.83,AB
+1qb,Joe Burrow,QB,314.18,391.15,76.97,AB
+1qb,Ashton Jeanty,RB,919.66,994.55,74.89,AB
+1qb,Dak Prescott,QB,247.24,317.79,70.56,AB
+1qb,Harold Fannin Jr.,TE,351.04,417.62,66.58,AB
+1qb,Carnell Tate,WR,635.14,693.20,58.06,AB
+sf,Josh Allen,QB,710.54,875.63,165.08,AB
+sf,Dak Prescott,QB,393.72,525.03,131.31,AB
+sf,Brock Purdy,QB,566.30,678.63,112.33,AB
+sf,Joe Burrow,QB,533.87,636.63,102.76,AB
+sf,Omar Cooper Jr.,WR,161.05,249.72,88.67,AB
+sf,Jeremiyah Love,RB,735.68,821.15,85.47,AB
+sf,Harold Fannin Jr.,TE,488.93,560.06,71.12,AB
+sf,Trey McBride,TE,819.13,889.60,70.47,AB
+sf,Ashton Jeanty,RB,891.06,958.78,67.72,AB
+sf,Jordyn Tyson,WR,106.89,173.45,66.55,AB
+1qb,Jeremiyah Love,RB,758.64,794.31,35.67,K
+1qb,KC Concepcion,WR,336.26,370.95,34.69,K
+1qb,Makai Lemon,WR,134.76,168.52,33.75,K
+1qb,Ashton Jeanty,RB,919.66,947.86,28.20,K
+1qb,Omar Cooper Jr.,WR,127.23,154.89,27.65,K
+1qb,Carnell Tate,WR,635.14,662.04,26.90,K
+1qb,Puka Nacua,WR,774.45,801.34,26.89,K
+1qb,Luther Burden III,WR,234.23,258.86,24.62,K
+1qb,Emeka Egbuka,WR,179.26,202.78,23.52,K
+1qb,Brock Bowers,TE,576.65,599.30,22.65,K
+sf,Makai Lemon,WR,173.96,212.62,38.66,K
+sf,KC Concepcion,WR,377.53,412.89,35.36,K
+sf,Brock Bowers,TE,807.18,842.25,35.07,K
+sf,Jeremiyah Love,RB,735.68,770.31,34.63,K
+sf,Puka Nacua,WR,766.17,798.12,31.96,K
+sf,Omar Cooper Jr.,WR,161.05,192.50,31.45,K
+sf,Carnell Tate,WR,667.15,697.29,30.15,K
+sf,Ashton Jeanty,RB,891.06,920.27,29.21,K
+sf,Tyler Shough,QB,206.48,235.22,28.74,K
+sf,Cam Ward,QB,311.84,339.85,28.01,K
+1qb,Damien Martinez,RB,16.53,19.32,2.80,C
+1qb,Jarquez Hunter,RB,31.17,33.61,2.44,C
+1qb,Ashton Jeanty,RB,919.66,922.10,2.44,C
+1qb,Kenyon Sadiq,TE,195.78,197.74,1.96,C
+1qb,TreVeyon Henderson,RB,174.60,176.29,1.70,C
+1qb,Bucky Irving,RB,455.14,453.58,-1.56,C
+1qb,Eli Stowers,TE,49.08,50.44,1.35,C
+1qb,Max Klare,TE,42.05,43.35,1.29,C
+1qb,Jonathon Brooks,RB,115.87,117.11,1.23,C
+1qb,Marlin Klein,TE,56.75,57.88,1.13,C
+sf,Damien Martinez,RB,17.34,20.16,2.82,C
+sf,Jarquez Hunter,RB,33.14,35.70,2.56,C
+sf,Kenyon Sadiq,TE,298.99,301.47,2.48,C
+sf,Ashton Jeanty,RB,891.06,893.23,2.17,C
+sf,Eli Stowers,TE,72.29,74.17,1.88,C
+sf,Max Klare,TE,58.34,60.19,1.84,C
+sf,TreVeyon Henderson,RB,179.73,181.40,1.67,C
+sf,Marlin Klein,TE,83.77,85.31,1.54,C
+sf,Bucky Irving,RB,448.58,447.06,-1.52,C
+sf,Nate Boerkircher,TE,107.77,109.11,1.34,C
+1qb,Josh Allen,QB,453.28,595.97,142.70,stack
+1qb,Jeremiyah Love,RB,758.64,851.63,92.99,stack
+1qb,Trey McBride,TE,550.48,632.81,82.33,stack
+1qb,Omar Cooper Jr.,WR,127.23,207.86,80.63,stack
+1qb,Brock Purdy,QB,343.15,421.98,78.83,stack
+1qb,Joe Burrow,QB,314.18,391.15,76.97,stack
+1qb,Ashton Jeanty,RB,919.66,996.25,76.58,stack
+1qb,Dak Prescott,QB,247.24,317.79,70.56,stack
+1qb,Harold Fannin Jr.,TE,351.04,416.84,65.79,stack
+1qb,Carnell Tate,WR,635.14,693.20,58.06,stack
+sf,Josh Allen,QB,710.54,875.63,165.08,stack
+sf,Dak Prescott,QB,393.72,525.03,131.31,stack
+sf,Brock Purdy,QB,566.30,678.63,112.33,stack
+sf,Joe Burrow,QB,533.87,636.63,102.76,stack
+sf,Omar Cooper Jr.,WR,161.05,249.72,88.67,stack
+sf,Jeremiyah Love,RB,735.68,821.15,85.47,stack
+sf,Fernando Mendoza,QB,155.85,234.15,78.30,stack
+sf,Trey McBride,TE,819.13,889.60,70.47,stack
+sf,Harold Fannin Jr.,TE,488.93,559.03,70.10,stack
+sf,Ashton Jeanty,RB,891.06,960.28,69.22,stack
+1qb,Jeremiyah Love,RB,758.64,794.31,35.67,full
+1qb,KC Concepcion,WR,336.26,370.95,34.69,full
+1qb,Makai Lemon,WR,134.76,168.52,33.75,full
+1qb,Ashton Jeanty,RB,919.66,950.02,30.36,full
+1qb,Omar Cooper Jr.,WR,127.23,154.89,27.65,full
+1qb,Carnell Tate,WR,635.14,662.04,26.90,full
+1qb,Puka Nacua,WR,774.45,801.22,26.77,full
+1qb,Fernando Mendoza,QB,85.88,112.52,26.64,full
+1qb,Luther Burden III,WR,234.23,258.77,24.54,full
+1qb,Emeka Egbuka,WR,179.26,202.86,23.60,full
+sf,Fernando Mendoza,QB,155.85,199.21,43.36,full
+sf,Makai Lemon,WR,173.96,212.62,38.66,full
+sf,KC Concepcion,WR,377.53,412.89,35.36,full
+sf,Brock Bowers,TE,807.18,841.82,34.64,full
+sf,Jeremiyah Love,RB,735.68,770.31,34.63,full
+sf,Puka Nacua,WR,766.17,798.01,31.85,full
+sf,Omar Cooper Jr.,WR,161.05,192.50,31.45,full
+sf,Ashton Jeanty,RB,891.06,922.15,31.09,full
+sf,Carnell Tate,WR,667.15,697.29,30.15,full
+sf,Tyler Shough,QB,206.48,235.05,28.57,full
