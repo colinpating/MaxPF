@@ -207,7 +207,7 @@ def _play_bracket(entries, rounds, pts, wk_index):
     return top
 
 
-def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500):
+def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500, *, capture=None):
     rng = np.random.default_rng(seed)
     T, W = len(teams), len(season.weeks)
     wk_index = {w: i for i, w in enumerate(season.weeks)}
@@ -254,6 +254,10 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         for k, (done, todo) in live.items():     # a week under way: the lineups as set, final games as scored
             for t in range(T):
                 ACT[s0:s0 + n, k, t] = done[t] + (scores[:, k, todo[t]].sum(1) if len(todo[t]) else 0)
+        if capture is not None:
+            # Read-only display consumer after the run. ACT is a view so completed
+            # playoff scores below are included. No extra draws or forecast inputs.
+            capture.append((scores, expected, ACT[s0:s0 + n]))
     for w, pts in season.fixed_points.items():
         if w in wk_index:
             ACT[:, wk_index[w], :] = np.asarray(pts, np.float32)[None, :]
@@ -284,22 +288,8 @@ def _finish(teams, season, MAX, ACT, wk_index, n_sims):
         if season.median_win:
             rank = (-a).argsort(1).argsort(1)
             wins += rank < T // 2
-    key = wins + 0.5 * ties
-    seeds = np.lexsort((-pf, -key), axis=1)                                 # wins first, then points for
+    seeds = _seeds(wins, ties, pf, season)
     P = min(season.playoff_teams, T)
-    div = np.asarray(season.division) if season.division is not None else None
-    if div is not None and len(set(div.tolist())) > 1 and P >= len(set(div.tolist())):
-        # Sleeper: each division winner makes the playoffs and they take the top seeds (by record, then points
-        # for); the remaining spots go to the best of the rest
-        rank = np.argsort(seeds, axis=1)                                    # 0 = best overall
-        big = T + 1
-        winners = np.stack([np.argmin(np.where(div[None, :] == d, rank, big), axis=1) for d in sorted(set(div.tolist()))], 1)
-        rows_ = np.arange(n_sims)[:, None]
-        winners = np.take_along_axis(winners, np.argsort(rank[rows_, winners], axis=1), 1)
-        rest_rank = rank.copy()
-        rest_rank[rows_, winners] = big + rest_rank[rows_, winners]
-        rest = np.argsort(rest_rank, axis=1)[:, :T - winners.shape[1]]
-        seeds = np.concatenate([winners, rest], 1)
     playoffs = np.zeros((n_sims, T), bool)
     place = np.zeros((n_sims, T), int)
     slot = np.zeros((n_sims, T), int)
@@ -324,3 +314,24 @@ def _finish(teams, season, MAX, ACT, wk_index, n_sims):
     week_maxpf = MAX.mean(0).T if len(season.weeks) else np.zeros((T, 0))
     return Result(teams=teams, n_sims=n_sims, slot=slot, maxpf=maxpf, pf=pf, wins=wins + 0.5 * ties,
                   playoffs=playoffs, place=place, week_maxpf=week_maxpf, games=games, high_wins=highs)
+
+
+def _seeds(wins, ties, pf, season):
+    n_sims, T = wins.shape
+    key = wins + 0.5 * ties
+    seeds = np.lexsort((-pf, -key), axis=1)                                 # wins first, then points for
+    P = min(season.playoff_teams, T)
+    div = np.asarray(season.division) if season.division is not None else None
+    if div is not None and len(set(div.tolist())) > 1 and P >= len(set(div.tolist())):
+        # Sleeper: each division winner makes the playoffs and they take the top seeds (by record, then points
+        # for); the remaining spots go to the best of the rest
+        rank = np.argsort(seeds, axis=1)                                    # 0 = best overall
+        big = T + 1
+        winners = np.stack([np.argmin(np.where(div[None, :] == d, rank, big), axis=1) for d in sorted(set(div.tolist()))], 1)
+        rows_ = np.arange(n_sims)[:, None]
+        winners = np.take_along_axis(winners, np.argsort(rank[rows_, winners], axis=1), 1)
+        rest_rank = rank.copy()
+        rest_rank[rows_, winners] = big + rest_rank[rows_, winners]
+        rest = np.argsort(rest_rank, axis=1)[:, :T - winners.shape[1]]
+        seeds = np.concatenate([winners, rest], 1)
+    return seeds
