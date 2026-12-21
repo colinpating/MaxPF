@@ -12,7 +12,7 @@ def trades(d,cols):
     q=g[cols].values
     y=g.truth.values
     diff=q[:,0,None]-q[:,0]
-    ok=(np.abs(diff)<=np.maximum(37,.25*q[:,0,None]))&(g.player_id.values[:,None]!=g.player_id.values)
+    ok=(np.abs(diff)<=np.maximum(37,.25*q[:,0,None]))&(g.player_id.to_numpy()[:,None]!=g.player_id.to_numpy())
     n=ok.sum(1)
     r=g[['start','player_id','pos']].copy()
     r['pairs']=n
