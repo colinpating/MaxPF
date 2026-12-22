@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 22 · Insights, local
+
+Review [the mature purchase check](fit/market/v2/EXPLICIT.md) with Colin before shipping. Land MaxPF before the matching hub branch. Four approved JSON files go through the research copy tool. No refresh, price or calculator changes. Revisit in January with a new season before treating a category as an individual trade instruction.
+
 ## December 21 · draft #54 · continuity challenger
 
 [Results](fit/inseason/smooth/RESULTS.md) and [reproduction](fit/inseason/smooth/README.md).

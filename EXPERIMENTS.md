@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+[December 22 · Price errors and close trades](fit/market/v2/EXPLICIT.md). Die Nasty WR13+ cost $152 for $131 earned and $151 lifetime. Alternatives returned $132 more after costs. Taking the other position when Desk preferred it gained $72, then lost $37 after both sides passed risk exclusions. Retain historical evidence and withhold mechanical sell rules.
+
 [December 21 · Opening and game four](fit/inseason/smooth/RESULTS.md).
 One pooled NFL regression missed on games and dollars. Gradual training
 weight alone gained $0.77 / $0.54 but retained weekly cliffs. The post-hoc

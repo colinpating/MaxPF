@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 22 · local review · [actionable Insights](fit/market/v2/EXPLICIT.md).** Historical group grades and individual offers are separate. Die Nasty WR13+ nearly covered cost, but equally priced alternatives did better. No automatic sale. Pair with hub `codex/insights-explicit` after review.
+
 **December 21 · draft #54 · [opening and game four](fit/inseason/smooth/RESULTS.md).** Only the combination of exposure-weighted neighboring fits, a rookie prior driven by opportunities and the continuous QB job rule clears the aggregate gates. Calendar breaches 2,999 → 0. Lifetime dollars per close decision +$0.67 SF / +$0.45 1QB. Shadow only pending TE, known absence and fresh-vintage checks.
 
 **December 21 · draft #54 · [all-asset calendar guard](fit/inseason/CALENDAR.md).** Local only. Same evidence, different week broke the $25/10% limit 1,644 SF and 1,355 1QB times in 2015–25. Prioritize opening fits and W4 training eligibility. Refresh now checks every quote before publication. No price or task changes.

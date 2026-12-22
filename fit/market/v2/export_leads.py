@@ -2,9 +2,10 @@
 
 import argparse
 import csv
-import confidence_cards
 import json
 from pathlib import Path
+
+import confidence_cards
 
 HERE = Path(__file__).resolve().parent
 
@@ -22,18 +23,98 @@ def dollars(n):
 def follow_up(lg):
     """Reviewed historical investigations. Revisit with the January settlement."""
     if lg == "sf":
-        return {"QB": (
-            "In August 2021, Hurts, Allen and Burrow accounted for the miss. Without them our forecast was $17 high. "
-            "The newer starter rules cut the original $50 shortfall to $41 in a replay. "
-            "A lower QB cutoff and revised payout rate gained about $1 per close trade but priced 2023–24 starters $12 high on average. "
-            "Check the individual job before paying extra for a second QB."
-        )}
+        return {
+            "QB": (
+                "In August 2021, Hurts, Allen and Burrow accounted for the miss. Without them our forecast was $17 high. "
+                "The newer starter rules cut the original $50 shortfall to $41 in a replay. "
+                "A lower QB cutoff and revised payout rate gained about $1 per close trade but priced 2023–24 starters $12 high on average. "
+                "Check the individual job before paying extra for a second QB."
+            )
+        }
     return {
         "H2": (
             "Without five purchases of Derrick Henry and Davante Adams, our forecast was only $1 low. "
             "Extra credit for missed time changed one of 559 simulated choices. Check the returning player’s workload before buying."
         ),
         "younger": "Both deals came from one league in 2020. Two trades cannot tell us what to pay for youth.",
+    }
+
+
+def explicit(lg, report):
+    """Approved aggregate fields only. Retain the original all-years accounting."""
+    cards, audits = report["leads"], report["audit"]
+    groups = {"G": "first", "D": "older"}
+    fields = [
+        "n",
+        "players",
+        "cost",
+        "gross",
+        "paid",
+        "price_model",
+        "halfedge",
+        "marketedge",
+        "trim",
+        "cleanhalfedge",
+        "cleanN",
+        "premium",
+        "output",
+        "equalN",
+        "epL",
+        "epH",
+        "edgeL",
+        "edgeH",
+        "calls",
+        "flips",
+        "dollars",
+        "cross",
+    ]
+    with (HERE / "explicit_history.csv").open() as f:
+        hist = {row["key"]: row for row in csv.DictReader(f) if row["lg"] == lg}
+
+    with (HERE / "explicit_directions.csv").open() as f:
+        directions = {row["key"]: row for row in csv.DictReader(f) if row["lg"] == lg}
+
+    def select(key, columns):
+        return {
+            k: round(float(hist[key][k])) if hist[key][k] else None for k in columns
+        }
+
+    checks = {}
+    for card in cards:
+        code = card["id"]
+        key = groups.get(code, code)
+        checks[code] = select(key, fields)
+        direction = directions["veteranVsOthers" if code == "depth" else key]
+        checks[code].update(
+            {
+                "direct" + k: round(float(direction[k]))
+                for k in [
+                    "players",
+                    "calls",
+                    "dollars",
+                    "screen",
+                    "cleanN",
+                    "delete3",
+                    "cross",
+                ]
+            }
+        )
+        checks[code]["winPct"] = round(100 * float(direction["win"]))
+        assert checks[code]["n"] == audits[code]["n"]
+        assert abs(float(hist[key]["paid"]) - audits[code]["earned"]) < 0.02
+
+    return {
+        "schema": 1,
+        "league": lg,
+        "asof": report["asof"],
+        "settlement": "half-model-half-market",
+        "last": 2021,
+        "first": 2021 if lg == "sf" else 2019,
+        "groups": checks,
+        "wr": {
+            k: select(k, ["n", "players", "priceBias", "modelBias", "halfedge", "trim"])
+            for k in ("WR1", "WR13", "WR25", "WR49", "early", "est", "toRB")
+        },
     }
 
 
@@ -120,7 +201,9 @@ def build(lg):
     add(
         "depth",
         -1,
-        "Receivers ranked 13th or lower trailed similarly priced players in estimated lifetime winnings.",
+        "Super Dynasty’s WRs outside the top 12 beat their price, so don’t sell on rank alone."
+        if sf
+        else "Veteran WRs outside the top 12 lagged in Die Nasty, so ask for a starting back or a first.",
         "We ranked receivers by August price. Paying for a breakout before the targets arrive can leave you short on points.",
         "Ask a WR-needy team about a starter. Check both lineups.",
         "Keep the receiver if you see a clear path to leading his team in targets.",
@@ -138,7 +221,7 @@ def build(lg):
         add(
             "D",
             -1,
-            "Superflex quarterbacks aged 30 and up trailed similarly priced players in estimated lifetime winnings.",
+            "In Super Dynasty, pass on a premium for a QB aged 30 or older unless you need a second starter.",
             "A scarce starter can lose his job sooner than his price suggests. A team down to one starter may still pay for immediate starts.",
             "Pay for a second starter if you need one, but check his job security.",
             "Avoid paying for several seasons when only one looks secure.",
@@ -151,7 +234,7 @@ def build(lg):
         add(
             "TE",
             1,
-            "At similar prices, tight ends beat other positions on estimated lifetime winnings in Super Dynasty.",
+            "Super Dynasty’s top TE returns came from a few players, so pay for targets over name value.",
             "Here a tight end earns a full point per catch while other receivers earn half. The market board uses standard scoring.",
             "Look for a tight end who already earns steady targets.",
             "Check the route to a starting job before paying for the scoring bonus.",
@@ -162,7 +245,7 @@ def build(lg):
         add(
             "G",
             1,
-            "In April, first-round rookie picks beat similarly priced players on estimated lifetime winnings.",
+            "In April, ask for a weekly starter before giving up a Die Nasty first.",
             "The pick became the rookie ranked at that slot in June. Most of the advantage was still in the rookie’s August 2026 price.",
             "Ask for an established starter before giving up a first.",
             "Keep the pick if you can wait for the rookie to develop.",
@@ -176,7 +259,7 @@ def build(lg):
         add(
             "QB",
             1,
-            "In 1QB, quarterbacks beat similarly priced players at other positions on estimated lifetime winnings.",
+            "In Die Nasty, pay for a clear upgrade at QB and skip the expensive backup.",
             "A difference at one starting spot can last for years. Allen, Jackson and Mahomes accounted for much of the gain.",
             "Pay up only for an upgrade to your starter.",
             "Look for a secure job and rushing upside. A backup may add little.",
@@ -189,7 +272,7 @@ def build(lg):
         add(
             "swap",
             1,
-            "At similar August prices, running backs beat receivers on estimated lifetime winnings.",
+            "In Die Nasty, compare a receiver you can spare with a back who gets goal-line carries.",
             "Backs earned more through 2025 and our model also gave them more value left. Workloads can change quickly.",
             "Check a goal-line back if you can spare a starting receiver.",
             "Be wary of a short window. A committee can erase the advantage.",
@@ -201,7 +284,7 @@ def build(lg):
         "residual": "model",
         "league": lg,
         "tradingCost": 0,
-        "asof": "Dec 20, 2026",
+        "asof": "Dec 22, 2026",
         "basis": "lifetime",
         "exit": "2026-08-28",
         "discount": 0.08,
@@ -232,7 +315,11 @@ def build(lg):
                     "RBs aged 25–26",
                     "Player range spans $0. Market close flips the sign.",
                 ),
-                ("A", "WRs 21–23, rounds 1–2", "Prizes lagged. Player range spans $0. The group lost to its alternatives on earned money."),
+                (
+                    "A",
+                    "WRs 21–23, rounds 1–2",
+                    "Prizes lagged. Player range spans $0. The group lost to its alternatives on earned money.",
+                ),
                 (
                     "F",
                     "November firsts",
@@ -274,14 +361,16 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     for lg in ("sf", "1qb"):
-        path = HERE / f"research-{lg}.json"
-        text = (
-            json.dumps(
-                build(lg), ensure_ascii=False, allow_nan=False, separators=(",", ":")
+        report = build(lg)
+        for name, doc in [("research", report), ("mature", explicit(lg, report))]:
+            path = HERE / f"{name}-{lg}.json"
+            text = (
+                json.dumps(
+                    doc, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+                )
+                + "\n"
             )
-            + "\n"
-        )
-        if not args.check:
-            path.write_text(text)
-        if path.read_text() != text:
-            raise SystemExit("Stale " + path.name)
+            if not args.check:
+                path.write_text(text)
+            if path.read_text() != text:
+                raise SystemExit("Stale " + path.name)
