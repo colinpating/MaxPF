@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 22 · published · [actionable Insights](fit/market/v2/EXPLICIT.md).** Historical group grades and individual offers are separate. Die Nasty WR13+ nearly covered cost, but equally priced alternatives did better. No automatic sale. Pair with hub `codex/insights-explicit` after review.
+
 **December 22 · [idea scoring standard](fit/SCORING.md).** Agreed with Colin: earned money plus a neutral residual, market cross-check, −$1 harm line, shadow tracking for inconclusive ideas. No price changes.
 
 **December 21 · draft #54 · [opening and game four](fit/inseason/smooth/RESULTS.md).** Only the combination of exposure-weighted neighboring fits, a rookie prior driven by opportunities and the continuous QB job rule clears the aggregate gates. Calendar breaches 2,999 → 0. Lifetime dollars per close decision +$0.67 SF / +$0.45 1QB. Shadow only pending TE, known absence and fresh-vintage checks.
