@@ -1211,8 +1211,16 @@ measured years two and three from rookie Week 14. Flag those two entering
 years only. Round 1–3 backs get the low caution. Later picks and undrafted
 backs require eight statistical games and positive signed rookie PAR in
 that league through Week 14. Floor each weekly score at zero before
-subtracting replacement for every statistical game. No quote or trade filter
-uses a flag. Applying this result to year three alone is less certain.
+subtracting replacement for every statistical game. These cautions leave prices and the full finder unchanged. They prevent recommendations in the weekly team plan. Applying this result to year three alone is less certain.
+
+### Weekly team plan
+
+[The generator](page/team_plan.cjs) runs inside the Wednesday Desk export. Both `trades-*.json` files carry a plan with local array indices into the paired values and finder. Review holds, listed statuses, RB cautions and provisional QB roles stay out of all actions. The copy step rejects a stale owner, flagged action or mismatched offer.
+
+- Fill the starting slots by lifetime prize dollars, including the usual preference for a viable second QB in superflex. Count other players as bench. Count all owned picks separately. Rank each component across the 12 rosters. The first draft also gets its own rank.
+- Use the established annual calculator with future drafts and four quarter-weight reserves for lineup ranks. Take the best three consecutive ranks on average, earliest on ties. Show the gain from adding a median starter at each position independently. A top-two QB value includes both players, while the upgrade column tests one addition.
+- For veteran receivers outside the top 12, require at least $37 of value, a premium of at least $20 over KTC’s usual quote and a scaled KTC price above Desk. This is a conversation threshold, not a new backtest. Targets must help a below-median position in the best stretch, clear the $37 minimum, and cost no more on either comparison.
+- Start from the original one-for-one finder. Keep nonnegative lifetime changes. Prefer gains of at least $1 in each lineup over five seasons. Otherwise require a sale or discounted need, with at least $1 gained both overall and in the best stretch. For those one-sided offers, protect thin positions and require at least one year of upside if the partner loses more in lineup value than the entire lifetime price received. These are display choices. Always show the cost to the other team. The counterparty might refuse even a deal that helps both.
 
 `refresh.sh` needs Node 18 or newer. After the usual checks it generates eight
 small JSON files under `current/desk/`. The template and report generator
@@ -1224,6 +1232,7 @@ hub=../vibe-projects-hub
 node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/latest.json" fit/ktc/current/desk
 python3 fit/ktc/page/build.py fit/ktc/current/roster_titles.json fit/ktc/current/index.html
 node fit/ktc/page/test_window.cjs
+node fit/ktc/page/test_team_plan.cjs
 python3 -I tools/copy_redux.py "$hub"
 (cd "$hub" && python3 tools/check_desk.py)
 ```

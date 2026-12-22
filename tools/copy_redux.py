@@ -51,6 +51,25 @@ def copy(hub):
                 raise ValueError("Refresh Redux against the current MaxPF run first")
             if report["review"] != review:
                 raise ValueError("Refresh the Desk after reviewing this week's gaps")
+            if tab == "trades":
+                plan = report.get("plan", {})
+                if plan.get("owner") != league["me"]:
+                    raise ValueError("Rebuild the weekly team plan with the finder")
+                actions = set(plan["sell"] + plan["monitor"] + [t["id"] for t in plan["targets"]])
+                for offer in plan["offers"]:
+                    actions.update((offer["out"], offer["into"]))
+                    a, b = (league["players"][offer[k]] for k in ("out", "into"))
+                    deal = report["comparisons"][offer["index"]]
+                    if (a["o"] != league["me"] or b["o"] == league["me"] or
+                            (a["n"], b["n"], league["teams"][b["o"]]) !=
+                            (deal["send"], deal["receive"], deal["partner"])):
+                        raise ValueError("Offer no longer matches the finder")
+                provisional = {f["asset"] for f in audit["flags"]
+                               if audit["jobs"].get(f["id"], {}).get("provisional")}
+                for i in actions:
+                    p = league["players"][i]
+                    if i in blocked or i in provisional or p.get("s") or p["n"] in flags:
+                        raise ValueError("Team plan includes a player under review")
             if tab == "insights" and report["checks"] != {str(i): reason for i, reason in blocked.items()}:
                 raise ValueError("Inconsistent player warnings")
             if report.get("rbFlags") != flags:

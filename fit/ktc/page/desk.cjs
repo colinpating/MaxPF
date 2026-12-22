@@ -193,7 +193,8 @@ function build(L, season, meta) {
   return {
     insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB, future: L.future },
-    trades: { ...header, comparisons },
+    trades: { ...header, comparisons,
+      plan: require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, upgrades, change) },
   };
 }
 
