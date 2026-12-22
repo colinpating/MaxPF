@@ -1,5 +1,10 @@
 # MaxPF handoff
 
+## December 22 · idea scoring standard and shadow list
+
+[How an idea is judged](fit/SCORING.md): earned money plus the rest of the career at a 50/50 incumbent/challenger blend, market as a cross-check, mature origins weighted most, −$1 per close decision as the harm line. Research branches: `codex/retest-all` (127 distinct ideas, 86 retested), `codex/scoring-logic` (settlement sensitivity), `codex/trade-logic` (trade box kept as is).
+Shadow next to live prices from the weekly archive: fading young-RB draft capital, relief-QB appearances, medical-return RB credit, displaced starter, patient QB development and tail strength (mature careers support both; 2021–24 origins do not). Bundle what holds up with the in-season continuity release before 2027 Week 1. Week 18 and a season-close refresh go into the continuity work, not a separate adjustment. Weekly upside stays rejected.
+
 ## December 21 · draft #54 · continuity challenger
 
 [Results](fit/inseason/smooth/RESULTS.md) and [reproduction](fit/inseason/smooth/README.md).
