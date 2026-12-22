@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 22 · local · [Two Insights views](fit/ktc/README.md#dynasty-desk-reports).** Pair with hub `codex/insights-two-layers` after review. Wednesday’s finder now includes the roster plan. The revised buyer wording and receiver checks use the reviewed [study copy](fit/market/v2/EXPLICIT.md). Already priced assets and the underlying comparisons are unchanged.
+
 **December 22 · published · [actionable Insights](fit/market/v2/EXPLICIT.md).** Historical group grades and individual offers are separate. Die Nasty WR13+ nearly covered cost, but equally priced alternatives did better. No automatic sale. Pair with hub `codex/insights-explicit` after review.
 
 **December 22 · [idea scoring standard](fit/SCORING.md).** Agreed with Colin: earned money plus a neutral residual, market cross-check, −$1 harm line, shadow tracking for inconclusive ideas. No price changes.

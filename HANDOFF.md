@@ -1,8 +1,10 @@
 # MaxPF handoff
 
-## December 22 · Insights, local
+## December 22 · Market and Your team, local
 
-Review [the mature purchase check](fit/market/v2/EXPLICIT.md) with Colin before shipping. Land MaxPF before the matching hub branch. Four approved JSON files go through the research copy tool. No refresh, price or calculator changes. Revisit in January with a new season before treating a category as an individual trade instruction.
+Review the buyer wording and updated study files in both branches together. The top 12 trailed on average but could have come out ahead. The other three receiver groups in Die Nasty stayed behind in the player checks. The January review should repeat the deletion and player checks before keeping these headlines.
+
+Review the [weekly shortlists](fit/ktc/README.md#dynasty-desk-reports) with Colin. Land MaxPF before the paired hub branch `codex/insights-two-layers`. If the league snapshot changes, rerun the usual Wednesday refresh and paired copy. The [mature study](fit/market/v2/EXPLICIT.md) remains a separate reviewed release. Recheck it in January. No prices or scheduled jobs changed.
 
 ## December 22 · idea scoring standard and shadow list
 

@@ -1,6 +1,7 @@
 """Offline aggregate contract and small counterexamples for the Insights export."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -136,3 +137,22 @@ def test_full_book_reconstructs_both_previous_settlements():
                 (desk.loc[code, "net"] + market.loc[code, "net"]) / 2,
                 atol=0.0002,
             )
+
+
+def test_buyer_claims_and_uncertainty():
+    # Cohort averages, three deletions on either side and the 95% player
+    # resample answer different questions. Never turn the stars into a sale.
+    data = explicit("1qb", build("1qb"))
+    tiers = [data["wr"][k] for k in ("WR1", "WR13", "WR25", "WR49")]
+    assert [x["halfedge"] for x in tiers] == [-265, -260, -117, -95]
+    assert all(max(x["trimOne"], x["trim"]) < 0 for x in tiers)
+    assert [(x["epL"], x["epH"]) for x in tiers] == [
+        (-565, 29), (-438, -70), (-204, -23), (-143, -30)]
+    assert [tiers[0][k] for k in ("price_model", "paid", "cost")] == [448, 610, 725]
+    for lg in ("sf", "1qb"):
+        report = build(lg)
+        groups = explicit(lg, report)["groups"]
+        for card in report["leads"]:
+            g = groups[card["id"]]
+            if "$" in card["title"]:
+                assert re.findall(r"\$(\d+)", card["title"]) == [str(abs(g["halfedge"]))]
