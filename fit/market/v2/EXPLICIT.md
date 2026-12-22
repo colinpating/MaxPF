@@ -32,3 +32,18 @@ Today’s KTC gaps for WR1–12, 13–24, 25–48 and 49+ average +$17/36/39/25 
 ## Reproduction
 
 Use the original lifetime, confidence and trade-lifetime cache environment with WORK pointing outside a repository. Run `python explicit.py --extract` followed by `python directions.py`. Keep caches private. Only the three aggregate CSVs feed review. Run `python export_leads.py`, `python export_leads.py --check` and `python -m pytest -q` here. Copy only the reviewed JSON pairs through the hub’s `tools/research_study.py`. The older full-period estimates in Evidence retain their original model-only close. Nothing changes weekly pricing.
+
+### Reading the December 22 receiver comparison
+
+Each row compares buyers at the same August prices (within 5%) with other players outside that row. Another receiver can qualify. Picks cannot. The April first-round comparison is separate. The career difference deducts price on each side and includes estimated future prizes. The paid-versus-earned column stops at 2025.
+
+[Die Nasty results](explicit_history.csv), per purchase, for 2019–21. All four averages trailed even after deleting three influential players. Only the three groups outside the top 12 also stayed behind across their 95% player ranges.
+
+| WR price rank | Average shortfall | After one deletion | After three | 95% range resampling receivers |
+| --- | ---: | ---: | ---: | --- |
+| 1–12 | $265 | $179 | $39 | $565 worse to $29 better |
+| 13–24 | $260 | $216 | $59 | $438 to $70 worse |
+| 25–48 | $117 | $72 | $43 | $204 to $23 worse |
+| 49 and lower | $95 | $77 | $59 | $143 to $30 worse |
+
+The star forecast averaged $448 against $610 earned and a $725 price. The Desk missed low by $162, more than the market missed high by $115. Keep the high-confidence grade scoped to WR13 and lower as a group. None of the splits establishes an individual sale. All four Super Dynasty player ranges allow either direction. [Checks](test_explicit.py) use the original aggregate results without new fitting.

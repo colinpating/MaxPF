@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 22 · [Receiver tiers](fit/market/v2/EXPLICIT.md). The top 12 averaged $265 worse and still trailed by $39 without three influential players, but the player range ran from $565 worse to $29 better. State the average and the uncertainty together. All three lower groups stayed behind on both checks. The comparison excluded picks.
+
 [December 22 · Weekly roster decisions](fit/ktc/page/team_plan.cjs). The current Super Dynasty WR13–24 premium averages $36 on the usual-quote measure, but Olave is just $2 above. In Die Nasty, Burden is $30 above usual while his scaled quote still falls short of his Desk price. Require both comparisons for a sale inquiry. The weekly shortlist changes no price, historical grade or finder result.
 
 [December 22 · Price errors and close trades](fit/market/v2/EXPLICIT.md). Die Nasty WR13+ cost $152 for $131 earned and $151 lifetime. Alternatives returned $132 more after costs. Taking the other position when Desk preferred it gained $72, then lost $37 after both sides passed risk exclusions. Retain historical evidence and withhold mechanical sell rules.

@@ -17,7 +17,7 @@ def study(name, league):
 
 def dollars(n):
     digits = 2 if abs(n) < 1 else 0
-    return ("−" if n < 0 else "+") + f"${abs(n):,.{digits}f}"
+    return f"${abs(n):,.{digits}f} " + ("less" if n < 0 else "more" if n > 0 else "difference")
 
 
 def follow_up(lg):
@@ -26,8 +26,8 @@ def follow_up(lg):
         return {
             "QB": (
                 "In August 2021, Hurts, Allen and Burrow accounted for the miss. Without them our forecast was $17 high. "
-                "The newer starter rules cut the original $50 shortfall to $41 in a replay. "
-                "A lower QB cutoff and revised payout rate gained about $1 per close trade but priced 2023–24 starters $12 high on average. "
+                "The new starter rules cut the $50 shortfall to $41. "
+                "A lower QB cutoff and revised payout rate gained about $1 per trade but priced 2023–24 starters $12 high on average. "
                 "Check the individual job before paying extra for a second QB."
             )
         }
@@ -112,7 +112,7 @@ def explicit(lg, report):
         "first": 2021 if lg == "sf" else 2019,
         "groups": checks,
         "wr": {
-            k: select(k, ["n", "players", "priceBias", "modelBias", "halfedge", "trim"])
+            k: select(k, ["n", "players", "priceBias", "modelBias", "halfedge", "trim", "trimOne", "epL", "epH", "price_model", "paid", "cost"])
             for k in ("WR1", "WR13", "WR25", "WR49", "early", "est", "toRB")
         },
     }
@@ -196,32 +196,32 @@ def build(lg):
             "TE": "tight ends",
             "PICK": "draft picks",
         }[k]
-        return f"Dec 18 position prices · the model valued {label} at {dollars(gap['perTeam'][k])} per team relative to KTC."
+        return f"Dec 18 position prices · the model valued {label} at {dollars(gap['perTeam'][k])} per team than KTC."
 
     add(
         "depth",
         -1,
-        "Super Dynasty’s WRs outside the top 12 beat their price, so don’t sell on rank alone."
+        "Receivers outside the top 12 beat their cost but trailed similar buys by $32."
         if sf
-        else "Veteran WRs outside the top 12 lagged in Die Nasty, so ask for a starting back or a first.",
+        else "In Die Nasty, every receiver tier trailed similarly priced players on average.",
         "We ranked receivers by August price. Paying for a breakout before the targets arrive can leave you short on points.",
         "Ask a WR-needy team about a starter. Check both lineups.",
         "Keep the receiver if you see a clear path to leading his team in targets.",
         (
             "In 2021 the market priced these receivers below what they earned. Their alternatives earned even more."
             if sf
-            else "The model missed high and low in different years. After removing risky cases, both sides priced these receivers too high."
+            else "Both prices ran high after removing risky cases."
         ),
         [
-            f"Dec 18 position prices · the model was {dollars(gap['depth']['WR'])} per team against KTC for receivers ranked 13th or lower, but {dollars(gap['top12']['WR'])} for the top 12.",
-            trades("rb", "the running back over the receiver"),
+            f"Dec 18 position prices · Desk valued WR13 and lower at {dollars(gap['depth']['WR'])} per team than KTC and the top 12 at {dollars(gap['top12']['WR'])}.",
+            trades("rb", "the manager getting the back"),
         ],
     )
     if sf:
         add(
             "D",
             -1,
-            "In Super Dynasty, pass on a premium for a QB aged 30 or older unless you need a second starter.",
+            "Quarterbacks aged 30 or older returned $154 less than similarly priced players.",
             "A scarce starter can lose his job sooner than his price suggests. A team down to one starter may still pay for immediate starts.",
             "Pay for a second starter if you need one, but check his job security.",
             "Avoid paying for several seasons when only one looks secure.",
@@ -234,32 +234,32 @@ def build(lg):
         add(
             "TE",
             1,
-            "Super Dynasty’s top TE returns came from a few players, so pay for targets over name value.",
+            "Three standouts drove a $105 advantage for tight ends.",
             "Here a tight end earns a full point per catch while other receivers earn half. The market board uses standard scoring.",
             "Look for a tight end who already earns steady targets.",
             "Check the route to a starting job before paying for the scoring bonus.",
-            "McBride and Kittle helped the lifetime estimate. On the older purchases, both prices missed low.",
+            "McBride and Kittle helped the estimate. Both prices ran low.",
             [position("TE"), trades("te", "the tight end side in premium leagues")],
         )
     else:
         add(
             "G",
             1,
-            "In April, ask for a weekly starter before giving up a Die Nasty first.",
-            "The pick became the rookie ranked at that slot in June. Most of the advantage was still in the rookie’s August 2026 price.",
+            "April firsts returned $194 more than similarly priced players.",
+            "We used the rookie ranked at that slot in June.",
             "Ask for an established starter before giving up a first.",
             "Keep the pick if you can wait for the rookie to develop.",
-            "Our August estimate accounts for about two thirds of the gain. Prizes alone could be a tie.",
+            "Much of the gain in the longer study depended on our August estimate.",
             [
                 f"Following actual rookie selections in the {int(rows['G']['draftYears'])} available draft years instead gave {dollars(float(rows['G']['draft']))} per pick.",
                 position("PICK"),
-                trades("picks", "picks of all rounds against players"),
+                trades("picks", "the manager getting picks"),
             ],
         )
         add(
             "QB",
             1,
-            "In Die Nasty, pay for a clear upgrade at QB and skip the expensive backup.",
+            "Quarterbacks returned $225 more than similarly priced players.",
             "A difference at one starting spot can last for years. Allen, Jackson and Mahomes accounted for much of the gain.",
             "Pay up only for an upgrade to your starter.",
             "Look for a secure job and rushing upside. A backup may add little.",
@@ -272,12 +272,12 @@ def build(lg):
         add(
             "swap",
             1,
-            "In Die Nasty, compare a receiver you can spare with a back who gets goal-line carries.",
+            "Running backs returned $132 more than similarly priced receivers.",
             "Backs earned more through 2025 and our model also gave them more value left. Workloads can change quickly.",
             "Check a goal-line back if you can spare a starting receiver.",
             "Be wary of a short window. A committee can erase the advantage.",
             "Just nine actual trades matched. A straight swap may be hard to find.",
-            [position("RB"), trades("rb", "the running back over the receiver")],
+            [position("RB"), trades("rb", "the manager getting the back")],
         )
     return {
         "schema": 2,
@@ -305,20 +305,20 @@ def build(lg):
                     "H1",
                     "Model vs market",
                     (
-                        "Player range spans $0. The group lost to its alternatives on earned money."
+                        "Other players earned more, but the comparison could go either way."
                         if sf
-                        else "The answer depends on which dated forecast we check."
+                        else "The result changes with the forecast used."
                     ),
                 ),
                 (
                     "B",
                     "RBs aged 25–26",
-                    "Player range spans $0. Market close flips the sign.",
+                    "Players varied widely. Market estimates reverse the result.",
                 ),
                 (
                     "A",
                     "WRs 21–23, rounds 1–2",
-                    "Prizes lagged. Player range spans $0. The group lost to its alternatives on earned money.",
+                    "Other players earned more, but the comparison could go either way.",
                 ),
                 (
                     "F",
