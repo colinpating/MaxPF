@@ -1,9 +1,24 @@
-Trade check rebuilt Dec 20: NFL through week 14, rosters as of Dec 18, KTC as of Dec 18.
+Trade check rebuilt Dec 23: NFL through week 15, rosters as of Dec 22, KTC as of Dec 18.
 Super Dynasty:
   2029 generic class · 60 rights, 3 held by another team. You hold 5 worth $645.00.
-  your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: no player moved half a point
+  your players, 2027-31 value moves of 1+ point: Fernando Mendoza 4.2 -> 6.4
+  biggest moves in the league: Fernando Mendoza 4.2 -> 6.4; Tetairoa McMillan 14.4 -> 16.3; Omar Cooper Jr. 4.4 -> 2.9; CeeDee Lamb 16.0 -> 14.6; Drake London 10.1 -> 8.7
 Die Nasty 🤮:
   2029 generic class · 60 rights, 2 held by another team. You hold 5 worth $568.40.
-  your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: no player moved half a point
+  your players, 2027-31 value moves of 1+ point: Tetairoa McMillan 13.7 -> 15.7; Carnell Tate 17.2 -> 15.6; Luther Burden III 6.3 -> 7.6
+  biggest moves in the league: Tetairoa McMillan 13.7 -> 15.7; Carnell Tate 17.2 -> 15.6; Drake London 9.3 -> 7.8; Fernando Mendoza 2.3 -> 3.7; CeeDee Lamb 15.2 -> 13.8
+
+Calendar guard · discounted dollars · news / clock / release
+First comparison without an archived method. News includes any prior method difference.
+sf: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
+  Drake London  -34.66 / -18.27 / +0.00  -> $320.29
+  Tetairoa McMillan  +89.13 / -17.51 / +0.00  -> $604.65
+  Carnell Tate  -20.72 / -33.48 / +0.00  -> $612.94
+  Omar Cooper Jr.  -38.33 / -15.75 / +0.00  -> $106.97
+  Fernando Mendoza  +84.25 / -4.13 / +0.00  -> $235.96
+1qb: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
+  CeeDee Lamb  -43.83 / -6.55 / +0.00  -> $512.14
+  Drake London  -35.79 / -16.88 / +0.00  -> $289.90
+  Tetairoa McMillan  +92.27 / -15.40 / +0.00  -> $581.98
+  Carnell Tate  -25.92 / -32.53 / +0.00  -> $576.69
+  Fernando Mendoza  +49.99 / -0.06 / +0.00  -> $135.81
