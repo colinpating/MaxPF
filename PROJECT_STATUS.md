@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 24 · research only · [RB efficiency](fit/rb_efficiency/RESULTS.md).** Small carry-share gains and improved lifetime RMSE. Die Nasty fails the decision downside limit. No production or board change.
+
 **December 24 · local · [Typical-team Season $](tools/SEASON_DOLLARS.md).** History and the current split use positive season PAR and the first-year or veteran dollar rate. Evidence isolates the effect of the manager's actual starts. Merge MaxPF before hub `codex/typical-team-seasons`. No price, odds or grading changes.
 
 **December 22 · local · [Two Insights views](fit/ktc/README.md#dynasty-desk-reports).** Pair with hub `codex/insights-two-layers` after review. Wednesday’s finder now includes the roster plan. The revised buyer wording and receiver checks use the reviewed [study copy](fit/market/v2/EXPLICIT.md). Already priced assets and the underlying comparisons are unchanged.
