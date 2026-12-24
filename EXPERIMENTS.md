@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 24 · [Factorial price replay](fit/ev/RESULTS.md). After halving, the full update gains $0.67 / $0.89, but the capital term loses in SF, displaced starters lose in 1QB and smoothing depends on one SF player. Revisit with fresh complete seasons. Stage efficiency alone at $0.46 / $0.52. A half-season-share difference inside a runner's season goes with 0.37 fewer yards per carry for the larger role. Avoid charging him a second time through teammate YPC.
+
 December 22 · [Receiver tiers](fit/market/v2/EXPLICIT.md). The top 12 averaged $265 worse and still trailed by $39 without three influential players, but the player range ran from $565 worse to $29 better. State the average and the uncertainty together. All three lower groups stayed behind on both checks. The comparison excluded picks.
 
 [December 22 · Weekly roster decisions](fit/ktc/page/team_plan.cjs). The current Super Dynasty WR13–24 premium averages $36 on the usual-quote measure, but Olave is just $2 above. In Die Nasty, Burden is $30 above usual while his scaled quote still falls short of his Desk price. Require both comparisons for a sale inquiry. The weekly shortlist changes no price, historical grade or finder result.

@@ -1,6 +1,6 @@
 # How a model idea is judged
 
-Agreed with Colin on December 22, 2026. Use this for every challenger to the live NFL, rookie or prospect pricing.
+Agreed with Colin on December 24, 2026. Use this for every challenger to the live NFL, rookie or prospect pricing.
 
 1. **Best version first.** Build each idea at its best version, with an inner tuning loop on earlier years only. Fixes chosen after seeing errors stay provisional until a later season checks them.
 2. **Large-sample accuracy leads.** Games, points per game, annual PAR and lifetime error, bias, interval coverage and width, log loss or Brier. These carry the most weight.
@@ -11,10 +11,10 @@ Agreed with Colin on December 22, 2026. Use this for every challenger to the liv
    Decisions whose value is mostly earned (2016–19 origins) are the strongest evidence. Recent origins, where most of the value is still unearned, count as weaker evidence.
 5. **Report plainly.** The number of flipped calls, the share that were right, the dollars per flip, dollars per close decision with season-block and player ranges, the detectable effect, and whether the result rests on one or two players.
 6. **Football direction.** Real news must move prices the right way, for example starts, benchings, injuries and returns. Show five named players before and after, and the hardest change to believe.
-7. **Verdicts.**
-   - **Adopt:** accuracy is no worse, the lower end of dollars per close decision is no worse than −$1 under both the main score and the cross-check, and the football checks pass.
-   - **Harmful:** the whole range is worse than −$1, there is leakage, or the change moves prices the wrong way.
-   - **Inconclusive:** anything else. These run in shadow next to live prices using the weekly archive in `fit/ktc/archive/`, and are judged on new weeks.
-8. **No calendar or threshold jumps.** A challenger must also pass the calendar-only acceptance test (`tests/test_calendar_guard.py`): no move larger than the bigger of $25 or 10% of price, with information held fixed.
+7. **Adopt on expected value.** Require equal or better large-sample accuracy and correct football responses. Count half the measured gain to allow for selection. That expectation must be positive in each league and survive removing any one or two players on either side. Check the complete release and the incremental effect of each ingredient in that release. Drop failing ingredients and rerun the reduced package. A whole primary range below zero is evidence of harm. A range crossing zero describes uncertainty and carries no veto. Investigate reversals under the market settlement. Keep an unproven change in research.
+8. **No calendar or threshold jumps.** Hold news fixed. No move larger than the bigger of $25 or 10% of price (`tests/test_calendar_guard.py`). Check the release on all players, including any inherited exceptions.
+9. **After switching.** Archive both annual dollar vectors every refresh on identical information. Compare against the previous method at each refresh. When season payout labels have matured, compare first-year forecasts on matched players using realized replay dollars. Request rollback review if mean new squared error exceeds old by over 5% across eight distinct consecutive settled weekly snapshots in either league, with at least 100 matched players per week. Treat weeks as repeated looks at the same season. Check the largest contributors before reverting. Show pending counts until the full window matures. Never substitute projected money for earned money.
 
-Results from older objectives, models or payout replays are a reason to retest, not evidence. See `design` notes in the retest branches (`codex/retest-all`, `codex/scoring-logic`).
+The EV release uses frozen Week 14 decisions from the intersection of available years, 2021–24. Each origin gets equal weight, then each asset, then each eligible peer. The accuracy check is lifetime dollar RMSE on affected forecasts with unchanged assets retained for the aggregate, plus the component studies’ opportunity and annual scores. Use the same closing blend for the two sides of each test. Recompute with each ingredient omitted. Report a market settlement and older evidence where available. Frozen data and candidate selection predate this evaluation, so treat the results as reused holdouts. No 2026 outcomes.
+
+Older objectives, models or payout replays motivate retests. See the retest branches (`codex/retest-all`, `codex/scoring-logic`).

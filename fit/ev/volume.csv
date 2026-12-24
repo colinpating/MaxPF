@@ -1,0 +1,11 @@
+group,metric,runs,slope,lo,hi
+player_id/t,box,92191,0.132751,0.048963,0.216540
+player_id/t,stacked,92191,0.046563,0.015293,0.077833
+player_id/t,yards_gained,92247,-0.738644,-1.072657,-0.404631
+player_id/t,expected,92247,-0.034026,-0.092412,0.024360
+player_id/t,diff,92247,-0.704618,-1.039645,-0.369590
+player_id/t/team,box,92191,0.133402,0.047902,0.218902
+player_id/t/team,stacked,92191,0.045954,0.014878,0.077030
+player_id/t/team,yards_gained,92247,-0.708591,-1.027097,-0.390085
+player_id/t/team,expected,92247,-0.031808,-0.092043,0.028428
+player_id/t/team,diff,92247,-0.676783,-0.994332,-0.359235

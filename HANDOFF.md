@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 24 · RB efficiency release candidate
+
+Review [evidence](fit/ev/RESULTS.md) and [players](fit/ev/MOVERS.md) with Colin. Keep the MaxPF and hub snapshots together. No scheduled job changes. Commit the archive along with current on each refresh. The previous quote is recoverable from the snapshot's annual values plus shadow overrides. Read summary.txt for pending outcomes or REVIEW ROLLBACK. Update frozen.json from closed training years before pricing a new NFL season, and supply settled replay labels annually. Real Week 18 and eight mature snapshots are pending.
+
 ## December 24 · Typical-team season display, local
 
 Review the [ten-player comparison](tools/SEASON_DOLLARS.md) before publishing. Land MaxPF first, then the paired hub branch. The existing Tuesday run emits schema 2. The hub rebuilds history from the pinned public football stats and its own profile games. Keep the old payout studies and replay labels unchanged. Review 2026 and advance the display years and conversion pins separately after the sealed evaluation.

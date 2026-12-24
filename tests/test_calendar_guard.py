@@ -297,7 +297,9 @@ def test_three_week_attribution():
     d = transitions(True)
     for week in (12, 13, 14):
         for w in (week - 1, week):
-            prices_at_clock = prices(ROOT / "fit/ktc/current", week, w)
+            # Frozen December 20 study used the pre-efficiency board and raw files.
+            directory = Path(os.getenv("REDUX_CALENDAR_INPUTS", ROOT / "fit/ktc/current"))
+            prices_at_clock = prices(directory, week, w, previous=True)
             for lg in moves.FORMATS:
                 q = d[(d.t == 2026) & (d.w == week) & (d.lg == lg)].set_index(
                     "player_id"
