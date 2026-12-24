@@ -1,6 +1,7 @@
 """2026 player sheets ONLY. Never a model, price, insight, grading or research input.
 
-Like fit/payout/replay, compare the recipient's prizes without and with the
+The optional viewer path reports only the effect of their own completed starts.
+The legacy average is retained for offline reconciliation. Like fit/payout/replay, compare the recipient's prizes without and with the
 player. For games played, vary opponent assignments within divisions as
 in the historical replays. Compare full use to future-only use under the
 same calendar, keeping future lineups identical in both arms. For projected
@@ -343,7 +344,23 @@ def _check_bracket(L, client):
                 raise ValueError("Completed playoff result differs from replay")
 
 
-def build(L, client, capture, *, statuses):
+def _viewer_swings(teams, season, points, viewer, losses):
+    """Actual fixtures. Change one starter at a time only in the viewer's
+    completed lineups. Keep all other scores and unplayed draws paired."""
+    if not losses:
+        return {}
+    baseline = _prizes(teams, season, points)[:, viewer]
+    result = {}
+    for pid, by_week in losses.items():
+        without = points.copy()
+        for j, loss in by_week.items():
+            without[:, j, viewer] = np.round(points[:, j, viewer] - loss, 2)
+        swing = baseline - _prizes(teams, season, without)[:, viewer]
+        result["n" + pid] = round(float(swing.mean()), 2)
+    return result
+
+
+def build(L, client, capture, *, statuses, viewer=None):
     """No IDs except public player IDs leave this function."""
     if L.season != 2026 or len(L.teams) != 12 or L.playoff_teams != 6:
         raise ValueError("Unsupported replay")
@@ -365,6 +382,7 @@ def build(L, client, capture, *, statuses):
     n = len(started)
     table = np.zeros((n, len(weeks), len(L.teams)))
     swaps, owners, history, production = [], [], {}, {}
+    losses = {}
     for i, w in enumerate(weeks):
         games = draws = None
         if w <= L.last_scored or w in L.sim.live:
@@ -384,8 +402,15 @@ def build(L, client, capture, *, statuses):
             j = L.sim.weeks.index(w)
             table[:, i] = started[:, j]
             draws = scores[:, j], expected[:, j]
+        if viewer is not None and w > L.last_scored:
+            continue
         week, owner = _week(L, client, db, w, games, L.players, ids, draws,
                             history, statuses.get(w), scoring, production)
+        if viewer is not None:
+            for pid in games[viewer]["starters"]:
+                if pid in ids and owner[ids.index(pid)] == viewer:
+                    losses.setdefault(pid, {})[i] = float(week[0][0, ids.index(pid)])
+            continue
         swaps.append(week)
         owners.append(owner)
     season = replace(L.sim, weeks=weeks, reg_weeks=reg, schedule=schedule)
@@ -397,6 +422,8 @@ def build(L, client, capture, *, statuses):
     if (not np.allclose(actual.pf[0], [t.pf for t in L.teams], atol=.01, rtol=0)
             or not np.array_equal(actual.wins[0], [t.wins + .5*t.ties for t in L.teams])):
         raise ValueError("Weekly scores do not match standings")
+    if viewer is not None:
+        return _viewer_swings(teams, season, table, viewer, losses)
     calendars = _calendars(season, n, len(teams))
     rows = {}
     fixed = {p.pid: p.fixed or {} for p in L.players}

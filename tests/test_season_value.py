@@ -70,8 +70,9 @@ def test_capture_does_not_change_simulation():
     season = sim.Season([1, 2, 3], [], {}, {}, 6, [[1], [2], [3]], fixed_points={1: list(range(6))})
     args = players, teams, parse_slots(['QB']), season
     before = sim.simulate(*args, n_sims=31, seed=113, chunk=15)
-    capture = []
-    after = sim.simulate(*args, n_sims=31, seed=113, chunk=15, capture=capture)
+    capture, active = [], []
+    after = sim.simulate(*args, n_sims=31, seed=113, chunk=15, capture=capture, participation=active)
+    assert np.concatenate(active).shape == (31, 3, 6)
     assert np.array_equal(before.slot, after.slot)
     assert np.array_equal(before.place, after.place)
     assert np.array_equal(before.week_maxpf, after.week_maxpf)
@@ -81,14 +82,23 @@ def test_capture_does_not_change_simulation():
 def test_standalone_export_is_public_and_replaces_failed_run(tmp_path):
     lid = next(iter(desk.LEAGUES))
     lg = dict(id=lid, updated='example', season=2026, last_scored=2, weekly={'live': 3},
-              rosters=[dict(pid='1', pos='QB', name='Private'), dict(pid='2', pos='K')], sims=50)
-    replay = dict(through=2, live=3, rows={'n1': [-1.5, 2.0]}, other='Private')
+              rosters=[dict(pid='1', pos='QB', name='Private', yexp=1), dict(pid='2', pos='K')], sims=50)
+    replay = dict(through=2, live=3, rows={'n1': [0., 2.0]}, other='Private',
+                  games={'n1': 1}, points={'n1': 12.55}, ownerSwing={'n1': -20.},
+                  asOf='2026-01-07T10:00:00+00:00')
     path = tmp_path / f'season-{desk.LEAGUES[lid]}.json'
     desk.export_season(lg, replay, tmp_path)
     assert 'Private' not in path.read_text()
+    assert json.loads(path.read_text())["schema"] == 2
+    with pytest.raises(ValueError):
+        desk.export_season(lg, dict(replay, ownerSwing={'other': 1}), tmp_path)
+    with pytest.raises(ValueError):
+        desk.export_season(lg, dict(replay, games={'n1': 4}), tmp_path)
     with pytest.raises(ValueError):
         desk.export_season(lg, dict(replay, points={'unknown': 12}), tmp_path)
     desk.export_season(lg, dict(replay, points={'n1': 12.55}), tmp_path)
+    with pytest.raises(ValueError, match="Season dollars"):
+        desk.export_season(lg, dict(replay, rows={'n1': [50., 0.]}), tmp_path)
     assert json.loads(path.read_text())['points'] == {'n1': 12.55}
     with pytest.raises(ValueError):
         desk.export_season(lg, dict(replay, rows={'n2': [0, 0]}), tmp_path)
@@ -276,3 +286,49 @@ def test_history_and_live_use_the_same_starter_screen():
     assert starter_estimate('ACT', 0, False, 'RB', [8, 7]) is None
     assert starter_estimate('ACT', 0, True, 'WR', [1, 11, 16, 14]) == 14
     assert starter_estimate('ACT', 5, True, 'WR', [11, 16, 14]) == 5
+
+
+@pytest.mark.parametrize("key,nfl,draft", [("sf", 2.826129, 3.275353), ("1qb", 3.201067, 3.819286)])
+def test_typical_cash_is_per_season_not_per_positive_week(key, nfl, draft):
+    from tools.typical import dollars, split, LV, RULE
+    for pos, bar in LV[RULE[key][0]].items():
+        for rookie, rate in [(True, draft), (False, nfl)]:
+            assert dollars(key, pos, rookie, 2 * bar + 4, 2) == pytest.approx(4 * rate, abs=.00001)
+            assert dollars(key, pos, rookie, bar - 2, 1) == 0
+            # A later bust eats into a good start. Missing the game costs nothing.
+            scores = np.array([[bar - 4], [0.]])
+            active = np.array([[True], [False]])
+            first, later = split(key, pos, rookie, bar + 2, 1, scores, active)
+            assert first == round(2 * rate, 2)
+            assert first + later == pytest.approx(round(rate, 2))
+            assert split(key, pos, rookie, 2 * bar + 4, 2, scores[:, :0], active[:, :0]) == [round(4 * rate, 2), 0]
+
+
+def test_typical_live_and_playoff_games_once_without_owner_dependence():
+    from tools.typical import build, dollars
+    lid = next(lid for lid, k in desk.LEAGUES.items() if k == "sf")
+    players = [sim.Player(str(i), 'Demo', 'TE', 'A', i, 10, 0, 0) for i in range(2)]
+    for p in players:
+        p.fixed = {2: 50}
+    lg = SimpleNamespace(league_id=lid, season=2026, last_scored=1, live_week=2,
+                         sim=SimpleNamespace(weeks=[1, 2, 3]), players=players,
+                         scoring={"rec": .5, "bonus_rec_te": .5},
+                         raw=[dict(pos='TE', pid=p.pid, owner=p.owner, yexp=1) for p in players])
+    c = SimpleNamespace(week_stats=lambda _, w, **kw: {p.pid: dict(gp=1, rec=10) for p in players})
+    x = np.array([[[99., 99.], [50., 50.], [12., 12.]]])
+    out = build(lg, c, [(x, x, None)], [x > 0])
+    assert out["games"] == {"n0": 2, "n1": 2}
+    assert out["points"] == {"n0": 20, "n1": 20}
+    assert out["rows"]["n0"] == out["rows"]["n1"]
+    assert sum(out["rows"]["n0"]) == pytest.approx(round(dollars("sf", "TE", False, 32, 3), 2))
+
+
+def test_owner_context_only_replaces_the_viewers_start():
+    from tools.season_value import _viewer_swings
+    teams = [sim.Team(i + 1, str(i), wins=10-i) for i in range(6)]
+    season = sim.Season([1, 2, 3, 4], [1], {}, {}, 6, [[2], [3], [4]])
+    table = np.array([[[100, 100, 20, 20, 10, 9], [0, 0, 70, 70, 50, 50],
+                       [90, 90, 70, 70, 50, 50], [100, 80, 60, 40, 0, 0]]], float)
+    assert _viewer_swings(teams, season, table, 0, {"9": {0: 10}, "8": {3: 21}}) == {
+        "n9": 20., "n8": 2450.}
+    assert table[0, 0, 0] == 100

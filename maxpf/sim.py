@@ -207,7 +207,7 @@ def _play_bracket(entries, rounds, pts, wk_index):
     return top
 
 
-def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500, *, capture=None):
+def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500, *, capture=None, participation=None):
     rng = np.random.default_rng(seed)
     T, W = len(teams), len(season.weeks)
     wk_index = {w: i for i, w in enumerate(season.weeks)}
@@ -254,6 +254,8 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         for k, (done, todo) in live.items():     # a week under way: the lineups as set, final games as scored
             for t in range(T):
                 ACT[s0:s0 + n, k, t] = done[t] + (scores[:, k, todo[t]].sum(1) if len(todo[t]) else 0)
+        if participation is not None:
+            participation.append(act)  # a zero score alone cannot distinguish an absence
         if capture is not None:
             # Read-only display consumer after the run. ACT is a view so completed
             # playoff scores below are included. No extra draws or forecast inputs.

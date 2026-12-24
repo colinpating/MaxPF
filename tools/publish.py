@@ -104,21 +104,29 @@ def run_league(c, lid, user_id, sims, seed, games_csv, usage_dir=None, fifth=Non
                        else 'Draft order: playoff teams strictly by finish, so the 5th-place game’s loser picks before '
                             'its winner.')
     capture = [] if public and season_values is not None and L.season == 2026 else None
-    res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed, capture=capture)
-    if capture is not None:
-        # Separate display output only. Never attach it to L, res or latest.json.
-        try:
-            from tools import season_value
-            season_values[lid] = season_value.build(L, c, capture, statuses=season_value.game_status(L))
-        except Exception:
-            # Preserve the core refresh. Replace this week's chart with a gap.
-            traceback.print_exc()
-        finally:
-            capture.clear()
+    participation = [] if capture is not None else None
+    res = simulate(L.players, L.teams, L.slots, L.sim, n_sims=sims, seed=seed, capture=capture,
+                   participation=participation)
     me = None
     for i, r in enumerate(sorted(c.rosters(lid), key=lambda r: r.get('roster_id', 0))):
         if user_id and (r.get('owner_id') == user_id or user_id in (r.get('co_owners') or [])):
             me = i
+    if capture is not None:
+        # Never feed current-season display values back to any fit or simulation.
+        try:
+            from tools import typical, season_value
+            chart = typical.build(L, c, capture, participation)
+            season_values[lid] = chart
+            # Owner context is optional. It depends on weekly projections and
+            # the real schedule. Neither may block or alter the production chart.
+            if me is not None:
+                chart["ownerSwing"] = season_value.build(
+                    L, c, capture, statuses=season_value.game_status(L), viewer=me)
+        except Exception:
+            traceback.print_exc()
+        finally:
+            capture.clear()
+            participation.clear()
     now_rows, now_probs = rows_now(L, res)
     out = {'id': lid, 'name': L.name, 'season': L.season, 'last_scored': L.last_scored, 'reg_end': L.reg_end,
            'reg_left': list(L.sim.reg_weeks), 'playoff_teams': L.playoff_teams, 'slots': L.slots.label(), 'notes': L.notes,
@@ -388,7 +396,7 @@ def main():
     print(f'wrote {p_latest} and {p_hist}; {len(out) - failures} of {len(out)} leagues updated')
     if cfg.get("dynasty_desk") and any(
             d.get("season") == 2026 and not d.get("error") and d["id"] not in season_values for d in out):
-        sys.exit("Season replay unavailable. Core MaxPF reports still saved.")
+        sys.exit("Season display unavailable. Core MaxPF reports still saved.")
     if failures == len(out):
         sys.exit(1)
 

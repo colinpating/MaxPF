@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 24 · Typical-team season display, local
+
+Review the [ten-player comparison](tools/SEASON_DOLLARS.md) before publishing. Land MaxPF first, then the paired hub branch. The existing Tuesday run emits schema 2. The hub rebuilds history from the pinned public football stats and its own profile games. Keep the old payout studies and replay labels unchanged. Review 2026 and advance the display years and conversion pins separately after the sealed evaluation.
+
 ## December 22 · Market and Your team, local
 
 Review the buyer wording and updated study files in both branches together. The top 12 trailed on average but could have come out ahead. The other three receiver groups in Die Nasty stayed behind in the player checks. The January review should repeat the deletion and player checks before keeping these headlines.

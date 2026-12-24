@@ -111,7 +111,7 @@ def export_season(league, replay, directory):
     """Allow-list the chart data. This sidecar is not a research dataset."""
     key = LEAGUES[league["id"]]
     failed = bool(league.get("error") or not replay or league.get("season") != 2026)
-    report = dict(schema=1, league=key, season=2026, run=league.get("updated"),
+    report = dict(schema=2, league=key, season=2026, run=league.get("updated"),
                   displayOnly=True, failed=failed)
     if not failed:
         rows = replay["rows"]
@@ -121,9 +121,27 @@ def export_season(league, replay, directory):
                 or any(not re.fullmatch(r"n[0-9]{1,8}", uid) or len(v) != 2
                        or any(type(amount) not in (float, int) for amount in v) for uid, v in rows.items())):
             raise ValueError("Invalid season chart")
-        points = replay.get("points", {})
-        if not points.keys() <= roster or any(type(x) not in (float, int) for x in points.values()):
+        from datetime import datetime
+        from tools.typical import dollars
+        points, games = replay["points"], replay["games"]
+        if (points.keys() != roster or games.keys() != roster
+                or any(type(x) not in (float, int) or x < 0 for x in points.values())
+                or any(type(g) is not int or not 0 <= g <= (replay["live"] or replay["through"])
+                       for g in games.values())):
             raise ValueError("Invalid production totals")
-        report.update(points=points, through=replay["through"], live=replay["live"], sims=league["sims"], rows=rows)
+        for player in league["rosters"]:
+            uid = "n" + player["pid"]
+            if uid not in roster:
+                continue
+            cash = dollars(key, player["pos"], player["yexp"] == 0, points[uid], games[uid])
+            if rows[uid][0] != round(float(cash), 2) or sum(rows[uid]) < -1e-6:
+                raise ValueError("Season dollars disagree with the production log")
+        if "ownerSwing" in replay:
+            owner = replay["ownerSwing"]
+            if not owner.keys() <= roster or any(type(x) not in (float, int) for x in owner.values()):
+                raise ValueError("Invalid viewer data")
+            report["ownerSwing"] = owner
+        stamp = datetime.fromisoformat(replay["asOf"])
+        report.update(asOf=stamp.isoformat(), games=games, points=points, through=replay["through"], live=replay["live"], sims=league["sims"], rows=rows)
     Path(directory, f"season-{key}.json").write_text(
         json.dumps(report, allow_nan=False, separators=(",", ":")))
