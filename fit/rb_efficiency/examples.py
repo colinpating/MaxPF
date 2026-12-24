@@ -160,13 +160,13 @@ def directed(a, pred):
     ).to_csv(D / "direction.csv", index=False, float_format="%.7f")
 
 
-def concentration(pred):
+def concentration(pred, folder=D, scratch=EXTRA):
     # Recompute the whole book after excluding a player as *either* side.
     # Reweight the remaining peers after each deletion without creating offers.
     rows = []
     cuts = []
     for lg in PAR:
-        a = price(lg, pred)
+        a = price(lg, pred, scratch)
         calls = pairs(a)
         for settle in ["blend", "market"]:
             df = calls.pivot_table(
@@ -220,10 +220,10 @@ def concentration(pred):
     pd.DataFrame(
         rows,
         columns="lg settle base dropMin missingMin dropMax missingMax noHenry worstLeaveYear".split(),
-    ).to_csv(D / "influence.csv", index=False, float_format="%.5f")
+    ).to_csv(folder / "influence.csv", index=False, float_format="%.5f")
     pd.DataFrame(
         cuts, columns="lg settle price pairs flips perflip book".split()
-    ).to_csv(D / "tiers.csv", index=False, float_format="%.5f")
+    ).to_csv(folder / "tiers.csv", index=False, float_format="%.5f")
 
 
 if __name__ == "__main__":

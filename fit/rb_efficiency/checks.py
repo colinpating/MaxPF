@@ -41,11 +41,15 @@ def probes():
     pd.DataFrame(
         records, columns="ahead quintile n control efficiency actual miss lo hi".split()
     ).to_csv(D / "warning.csv", index=False, float_format="%.6f")
+    interval_table(pred)
+
+
+def interval_table(pred, folder=D, scratch=EXTRA):
     # Leave one origin out of descriptive lifetime intervals. No true past
     # end-of-2025 settlements could have existed at an origin in 2016–24.
     notes = []
     for lg in PAR:
-        d = price(lg, pred)
+        d = price(lg, pred, scratch)
         v = d[d.anchor].copy()
         v["band"] = pd.cut(v.old, [-1, 37, 100, 300, np.inf])
         for key in ("blend", "market"):
@@ -61,7 +65,7 @@ def probes():
                     [lg, key, rule, len(correct), np.mean(correct), np.mean(widths)]
                 )
     pd.DataFrame(notes, columns="format settle model n coverage width".split()).to_csv(
-        D / "lifetime_intervals.csv", index=False, float_format="%.5f"
+        folder / "lifetime_intervals.csv", index=False, float_format="%.5f"
     )
 
 

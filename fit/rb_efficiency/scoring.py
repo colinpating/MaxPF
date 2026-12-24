@@ -9,7 +9,7 @@ W = 1.08 ** -np.arange(5)
 SEED = 191219
 
 
-def price(lg, pred):
+def price(lg, pred, scratch=EXTRA):
     # Use the actual annual components. Change only years 1–3 of the NFL arm.
     arch = pd.read_pickle(DW / f"sfqb/{lg}-later.pkl").copy()
     arch["week"] = 14
@@ -83,7 +83,7 @@ def price(lg, pred):
     assert v.loc[~mask, "shift"].eq(0).all() and v.new.min() >= -1e-8
     now = v[(v.t == 2026) & mask].copy()
     now[["name", ID, "old", "new", "shift", "weight"]].to_csv(
-        EXTRA / f"current-{lg}.csv", index=False
+        scratch / f"current-{lg}.csv", index=False
     )
     end = v[v.t == 2025].set_index(ID)
     market = pd.read_pickle(DW / f"scoring/mark-{lg}.pkl").set_index("pid")
@@ -107,7 +107,7 @@ def price(lg, pred):
     return a
 
 
-def pairs(a):
+def pairs(a, reference="old"):
     pieces = []
     for t, d in a.groupby("t"):
         q = d[d.anchor]
@@ -118,7 +118,10 @@ def pairs(a):
         )
         x = q.iloc[k]
         y = d.iloc[j]
-        act = (np.sign(x.new.values - y.new.values) - np.sign(gap[k, j])) / 2
+        act = (
+            np.sign(x.new.values - y.new.values)
+            - np.sign(x[reference].values - y[reference].values)
+        ) / 2
         r = pd.DataFrame(
             dict(t=t, p=x.pid.values, q=y.pid.values, act=act, kind=y.kind.values)
         )
@@ -235,7 +238,7 @@ def metrics(a, key, y, b, c, cut, low=0, high=np.inf):
     return out
 
 
-def review(pred):
+def review(pred, features=FEATS, folder=D, scratch=EXTRA):
     scores = []
     dec = []
     perf = []
@@ -259,7 +262,7 @@ def review(pred):
             errors.append([f"{k}{h}", *rmse_change(d, k, k + "0", k + "1")])
             if h == 23:
                 continue
-            for f in ["joint"] + FEATS:
+            for f in ["joint"] + list(features):
                 name = k + ("1" if f == "joint" else "_" + f)
                 for cut in ("all", "measured"):
                     g = (
@@ -276,7 +279,7 @@ def review(pred):
                     )
     base = pd.read_parquet(EXTRA / "base.parquet")
     for lg in PAR:
-        a = price(lg, pred)
+        a = price(lg, pred, scratch)
         r = pairs(a)
         for group, sub in [
             ("all", r),
@@ -324,7 +327,7 @@ def review(pred):
         ),
     ]:
         pd.DataFrame(rows, columns=cols.split()).to_csv(
-            D / (name + ".csv"), index=False, float_format="%.7f"
+            folder / (name + ".csv"), index=False, float_format="%.7f"
         )
 
 

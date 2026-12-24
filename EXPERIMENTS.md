@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 24 · [RB estimated yards and targets per route](fit/rb_efficiency/ROUTES.md). With rushing, replacing yards per target reduced target-share error 3.343 → 3.307 percentage points. Head-to-head decisions +$0.49 SF / −$0.72 1QB. Preserve YPT. Revisit with actual pass-block and route tags.
+
 December 24 · [Young RB efficiency](fit/rb_efficiency/RESULTS.md). 630 workload snapshots, 579 quoted. Next carry-share RMSE 13.64 → 13.60 percentage points. +$5.29 / +$4.13 per close decision, but the 1QB lower bounds are −$1.45 and −$1.65 under the market check. Inconclusive. The weakest fifth warrants role review. Do not penalize backs on a lone rushing metric.
 
 December 22 · [Receiver tiers](fit/market/v2/EXPLICIT.md). The top 12 averaged $265 worse and still trailed by $39 without three influential players, but the player range ran from $565 worse to $29 better. State the average and the uncertainty together. All three lower groups stayed behind on both checks. The comparison excluded picks.

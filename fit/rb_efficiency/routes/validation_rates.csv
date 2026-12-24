@@ -1,0 +1,13 @@
+minDB,metric,estimator,n,bias,mae,corr
+1,receiving_yards,simple,664,-0.055046,0.149578,0.908950
+1,receiving_yards,routes,664,-0.000373,0.090877,0.948401
+1,targets,simple,664,-0.010691,0.029169,0.872218
+1,targets,routes,664,-0.001446,0.018194,0.920194
+50,receiving_yards,simple,380,-0.044837,0.118060,0.950038
+50,receiving_yards,routes,380,0.013117,0.063691,0.982748
+50,targets,simple,380,-0.007762,0.019989,0.923423
+50,targets,routes,380,0.002059,0.010883,0.971825
+150,receiving_yards,simple,175,-0.033318,0.102443,0.957211
+150,receiving_yards,routes,175,0.020166,0.054641,0.984739
+150,targets,simple,175,-0.005702,0.017349,0.925072
+150,targets,routes,175,0.003261,0.009090,0.972103

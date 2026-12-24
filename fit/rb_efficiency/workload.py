@@ -66,7 +66,25 @@ def controls(a):
     )[CONTROL].to_numpy(float)
 
 
-def setup(a):
+# Each metric's denominator, prior, scale, teammate correction and relative pseudo-count.
+PARAMS = dict(
+    zip(
+        FEATS,
+        zip(
+            VOLS,
+            [4.2, 0.40, 0.10, 0, 1.85, 6.0],
+            STD,
+            [1.0, 0.045, 0.033, 0.0, 0.0, 0.0],
+            [1.0, 1.0, 1.0, 1.0, 1.0, 0.3],
+        ),
+    )
+)
+PARAMS.update(
+    yprr=("routes", 1.0, 0.6, 0.0, 1.5), tprr=("routes", 0.17, 0.07, 0.0, 1.5)
+)
+
+
+def setup(a, features=FEATS):
     # Earlier evidence is taken only from already observable checkpoints.
     lag = (
         a.loc[a.week.eq(14)]
@@ -75,14 +93,13 @@ def setup(a):
     )
 
     def expr(r):
-        count = r[VOLS].fillna(0).to_numpy(float)
-        rates = r[FEATS].to_numpy(float)
-        center = np.array([4.2, 0.40, 0.10, 0, 1.85, 6.0])
+        volumes, center, _, adjust, _ = zip(*(PARAMS[key] for key in features))
+        count = r[list(volumes)].fillna(0).to_numpy(float)
+        rates = r[list(features)].to_numpy(float)
+
         dev = np.nan_to_num(rates - center) * count
         teammate = (
-            (r.mates.fillna(4.2).to_numpy() - 4.2)[:, None]
-            * count
-            * np.array([1.0, 0.045, 0.033, 0.0, 0.0, 0.0])
+            (r.mates.fillna(4.2).to_numpy() - 4.2)[:, None] * count * np.array(adjust)
         )
         return count, dev, teammate
 
@@ -99,7 +116,8 @@ def residual(x, train, now, y, alpha):
     return y[train] - avg - u @ beta, avg + z[now] @ beta
 
 
-def fit_fold(a, stuff, h, t, w):
+def fit_fold(a, stuff, h, t, w, features=FEATS):
+    _, _, scale, _, pseudo = zip(*(PARAMS[key] for key in features))
     train = (a.t + h < t) & a.week.eq(14)
     now = (a.t == t) & a.week.eq(w)
     target = a[[k + str(h) for k in ROLE]].values
@@ -123,13 +141,13 @@ def fit_fold(a, stuff, h, t, w):
     cloud = []
     for k, context, prior in dict.fromkeys(g[:3] for g in GRID):
         n, tot, other = [c + prior * l for c, l in zip(cur, prev)]
-        vol = n / (n + k * np.array([1.0, 1.0, 1.0, 1.0, 1.0, 0.3]))
+        vol = n / (n + k * np.array(pseudo))
         # Fit expected efficiency from volume and production in earlier seasons.
         # Leave contextual correction explicit. Missing feeds get a zero update.
-        rates = (tot - context * other) / n.clip(1) / STD
+        rates = (tot - context * other) / n.clip(1) / np.array(scale)
         u = x[:, : -len(CONTEXT)]
         dev = []
-        for j in range(len(FEATS)):
+        for j in range(len(features)):
             weight = vol[train, j]
             if weight.sum() <= 0:
                 dev.append(np.zeros(len(a)))
@@ -158,15 +176,15 @@ def fit_fold(a, stuff, h, t, w):
     return np.array(base), cloud, prices
 
 
-def predictions(a):
-    stuff = setup(a)
+def predictions(a, features=FEATS):
+    stuff = setup(a, features)
     rec = []
     for h in range(1, 4):
         losses = {}
         for t, w in [(y, 14) for y in range(2011 + h, 2026)] + [(2025, 17), (2026, 15)]:
             m = (a.t == t) & (a.week == w)
             q = a.loc[m].copy()
-            base, cloud, prices = fit_fold(a, stuff, h, t, w)
+            base, cloud, prices = fit_fold(a, stuff, h, t, w, features)
             # Only use previous predictions whose labels had actually closed.
             completed = [d for year, d in losses.items() if year + h < t]
             if completed:
@@ -218,7 +236,7 @@ def predictions(a):
                 d[k] = y[:, n]
                 d[k + "0"] = b[:, n]
                 d[k + "1"] = new[:, n]
-                for i, key in enumerate(FEATS):
+                for i, key in enumerate(features):
                     d[k + "_" + key] = np.clip(
                         b[:, n] + z[:, i] * solo[i, n], 0, LIMIT[n]
                     )

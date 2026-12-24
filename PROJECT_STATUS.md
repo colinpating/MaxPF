@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 24 · research · [RB receiving roles](fit/rb_efficiency/ROUTES.md).** Route proxies improve next-year target forecasts slightly. Keep live quotes and the original research control. No rollout.
+
 **December 24 · research only · [RB efficiency](fit/rb_efficiency/RESULTS.md).** Small carry-share gains and improved lifetime RMSE. Die Nasty fails the decision downside limit. No production or board change.
 
 **December 24 · local · [Typical-team Season $](tools/SEASON_DOLLARS.md).** History and the current split use positive season PAR and the first-year or veteran dollar rate. Evidence isolates the effect of the manager's actual starts. Merge MaxPF before hub `codex/typical-team-seasons`. No price, odds or grading changes.

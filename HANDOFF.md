@@ -2,7 +2,7 @@
 
 ## December 24 · RB efficiency, research only
 
-[Results and next check](fit/rb_efficiency/RESULTS.md). Keep live pricing. Test the downside warning with fresh weekly snapshots, especially for expensive backs. The 2026 examples were not used for evaluation.
+[Results and next check](fit/rb_efficiency/RESULTS.md). Keep live pricing. [Receiving follow-up](fit/rb_efficiency/ROUTES.md) favors retaining yards per target alongside estimates of pass involvement for research. Test the downside warning with fresh weekly snapshots, especially for expensive backs. The 2026 examples were not used for evaluation.
 
 ## December 24 · Typical-team season display, local
 

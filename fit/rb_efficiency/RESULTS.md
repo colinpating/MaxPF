@@ -1,5 +1,7 @@
 # Does early RB efficiency warn of lost work?
 
+[Receiving follow-up](ROUTES.md) · Estimated pass-play involvement helps predict targets. Keep YPT for now.
+
 **Keep the current prices. Use poor rushing as a question about the next depth chart.** The most concerning fifth of the held-out forecasts earned 16.3% of team carries the next year, against 19.7% expected without efficiency and 17.6% with it. That 3.4 percentage point shortfall versus the control spans 1.2–6.1 points across season resamples. The most favorable fifth beat the control by only 0.5 points. These are descriptive groups chosen after the test, with no cutoff in pricing. The downward signal weakens in years two and three. [All groups](warning.csv)
 
 Lifetime error improved in both formats. The uncertainty in Die Nasty still allowed a loss greater than $1 per close decision. The 2016–19 cohorts also fail that screen in both formats. In particular, discounting a star on efficiency alone looks risky. The 2026 observations below illustrate the method only.
