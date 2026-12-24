@@ -1,6 +1,5 @@
 """Translate the incremental role to dollars, then replay the fixed decision book."""
 
-import json
 from fit.rb_efficiency.panel import os, pd, np, Path, EXTRA, PAR, ROLE, K, ID, FEATS
 
 DW = Path(os.environ.get("DW", "/tmp/rbe/dw"))
@@ -9,56 +8,36 @@ W = 1.08 ** -np.arange(5)
 SEED = 191219
 
 
-def price(lg, pred, scratch=EXTRA):
-    # Use the actual annual components. Change only years 1–3 of the NFL arm.
-    arch = pd.read_pickle(DW / f"sfqb/{lg}-later.pkl").copy()
-    arch["week"] = 14
-    hist = pd.read_parquet(EXTRA / "base.parquet").query("lg==@lg")
-    arch = arch.merge(hist[K + ["rate", "beta"]], on=K, how="left", validate="m:1")
-    close = pd.read_pickle(DW / f"scoring/close-{lg}.pkl").assign(week=17)
-    close["rate"] = close.k * 37
-    current = pd.read_csv(
-        D.parent
-        / "ktc/current"
-        / ("dynasty_title" + ("_1qb" if lg == "1qb" else "") + ".csv")
-    )
-    today = current.rename(
-        columns={
-            "prior_weight": "weight",
-            "career_factor": "factor",
-            **{f"t{2027+j}": f"base{j}" for j in range(5)},
-        }
-    )
-    today["weight"] = today.weight.fillna(0)
-    today = today.assign(
+def week15(lg):
+    # Pin the 66 study backs from 52bee20, before the efficiency release.
+    # Use the original dynasty_title CSVs (including four legacy fallback
+    # quotes) and the first three prospect amounts from prospect_recent and
+    # rookie_shares. Neither leg may follow future refreshes of current/.
+    baseline = pd.read_csv(D / "week15_baseline.csv", float_precision="round_trip")
+    today = baseline.loc[baseline.league == lg].drop(columns="league")
+    if len(today) != 66 or not today.player_id.is_unique:
+        raise ValueError(f"Incomplete Week 15 RB baseline for {lg}")
+    return today.assign(
         t=2026,
         week=15,
+        pos="RB",
         beta=0,
         rate=2.826129149767888 if lg == "sf" else 3.2010671201381937,
     )
-    recent = pd.read_csv(D.parent / "ktc/current/prospect_recent.csv")
-    shares = json.loads((D.parent / f"ktc/rookie_shares_{lg}.json").read_text())[
-        "shares"
-    ]["RB"]["share"]
+
+
+def nfl_part(part):
+    # Preserve the entire prospect leg even if the NFL component reaches zero.
     for i in range(3):
+        part[f"n{i}"] = (
+            part[f"base{i}"] - part.weight * part[f"p{i}"].fillna(0)
+        ) / (1 - part.weight).clip(lower=1e-12)
+        assert part.loc[part.pos.eq("RB"), f"n{i}"].min() >= -1e-8
+    return part
 
-        def prior(r):
-            h = int(2027 + i - r.draft_class)
-            if h < 5:
-                return r[f"title_points_{lg}_{h+1}"]
-            return r[f"title_{lg}"] * shares[h] if h < len(shares) else 0.0
 
-        priors = recent[recent.pos.eq("RB")].set_index(ID).apply(prior, axis=1)
-        today[f"p{i}"] = today.player_id.map(priors).fillna(0)
-    # Both the candidate and the current quote must retain the entire
-    # prospect leg, including when the NFL component reaches zero.
-    for part in [today, close]:
-        for i in range(3):
-            part[f"n{i}"] = (
-                part[f"base{i}"] - part.weight * part[f"p{i}"].fillna(0)
-            ) / (1 - part.weight).clip(lower=1e-12)
-            assert part.loc[part.pos.eq("RB"), f"n{i}"].min() >= -1e-8
-    v = pd.concat([arch, close, today], ignore_index=True)
+def quotes(lg, pred, scratch, *, history=()):
+    v = pd.concat([*history, nfl_part(week15(lg))], ignore_index=True)
     c = pred[(pred.t >= 2016) & ~((pred.t == 2025) & (pred.week != 17))]
     u = (
         c.pivot(index=K, columns="h", values=lg + "Delta")
@@ -85,6 +64,18 @@ def price(lg, pred, scratch=EXTRA):
     now[["name", ID, "old", "new", "shift", "weight"]].to_csv(
         scratch / f"current-{lg}.csv", index=False
     )
+    return v
+
+
+def price(lg, pred, scratch=EXTRA):
+    # Use the actual annual components. Change only years 1–3 of the NFL arm.
+    arch = pd.read_pickle(DW / f"sfqb/{lg}-later.pkl").copy()
+    arch["week"] = 14
+    hist = pd.read_parquet(EXTRA / "base.parquet").query("lg==@lg")
+    arch = arch.merge(hist[K + ["rate", "beta"]], on=K, how="left", validate="m:1")
+    close = pd.read_pickle(DW / f"scoring/close-{lg}.pkl").assign(week=17)
+    close["rate"] = close.k * 37
+    v = quotes(lg, pred, scratch, history=[arch, nfl_part(close)])
     end = v[v.t == 2025].set_index(ID)
     market = pd.read_pickle(DW / f"scoring/mark-{lg}.pkl").set_index("pid")
     a = v[v.t <= 2024].copy()

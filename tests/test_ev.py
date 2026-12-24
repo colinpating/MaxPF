@@ -193,3 +193,21 @@ def test_fixed_evidence_week15():
             rtol=0,
         )
         assert all(abs(new[p] - v) <= limit(v) for p, v in old.items())
+
+
+def test_week15_research_rerun_matches_backs(tmp_path):
+    """Replay all seven arms from raw PAR deltas, without the external fold caches."""
+    from fit.ev.optimize import MODES
+    from fit.rb_efficiency.scoring import quotes
+
+    # t=2026 rows from each arm's prediction parquet, before price conversion.
+    fixture = Path(__file__).parent / "fixtures/ev_deltas.csv"
+    pred = pd.read_csv(fixture, float_precision="round_trip")
+    rows = []
+    for arm in [*MODES, "selected", "previous"]:
+        for lg in ("sf", "1qb"):
+            quotes(lg, pred[pred.arm == arm], tmp_path)
+            current = pd.read_csv(tmp_path / f"current-{lg}.csv")
+            rows.append(current.assign(arm=arm, league=lg))
+    actual = pd.concat(rows).to_csv(index=False, float_format="%.5f")
+    assert actual.encode() == (MODEL.parent / "backs.csv").read_bytes()
