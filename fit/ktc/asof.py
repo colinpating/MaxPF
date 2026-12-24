@@ -144,6 +144,8 @@ def model_hash():
         *K.glob("qb_starters.csv"),
         *[K.parent / "young_qb" / f for f in ("starter.py", "roles.py", "medical.py")],
         K.parent / "history.py",
+        *[K.parent / "ev" / p for p in ("runtime.py","frozen.json","situation.py","optimize.py")],
+        *[K.parent / "rb_efficiency" / p for p in ("routes.py","panel.py","workload.py")],
         K.parent / "blend/dated.json",
         K.parent / "blend/frozen.json",
         ROOT / "maxpf/next_params.json",
@@ -204,7 +206,13 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
     if set(assets) != set(roster) or set(assets) != {"sf", "1qb"}:
         raise ValueError("Missing format")
     return {
-        "schema": 2,
+        "schema": 3,
+        "shadow_family": "rb-opportunity-v1",
+        "rb_inputs": {p.name: digest(p) for p in [
+            raw / "ngs_rushing.csv.gz", raw / f"advstats_week_rush_{season}.parquet",
+            raw / f"play_by_play_{season}.parquet"]},
+        "shadow_overrides": {lg: json.loads((directory / f"shadow-{lg}.json").read_text())
+                             for lg in assets},
         "as_of": stamp,
         "season": season,
         "week": week,
@@ -252,4 +260,9 @@ if __name__ == "__main__":
 
     record = snapshot(directory, latest, raw, *sys.argv[5:])
     moves.audit(record, root, directory, K / "current", prices)
+    import rollback
+    section = rollback.monitor(record, root, K)
+    print(section)
+    with (directory / "summary.txt").open("a") as report:
+        report.write(section)
     print("Release record", write_once(root, record))

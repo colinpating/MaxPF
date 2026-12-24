@@ -1,5 +1,7 @@
 # Which seasons have we already seen?
 
+December 24 · [Opportunity and release replay](ev/RESULTS.md). Reused 2016–24 decisions, mature 2016–19 sensitivity and 2021–24 intersection for four ingredients. Opportunity labels through 2025, with inner training restricted to targets before the origin. 2026 only for quotes and fixed-input checks. Keep all 2026 outcomes sealed.
+
 December 21, 2026. A base is the forecast year. An entry is the NFL draft class. The same player, season and payout draw can appear in several studies and in both leagues. These comparisons help choose a method. They do not create fresh independent evidence.
 
 | Study in the [experiment log](../EXPERIMENTS.md) or companion work | Years already used |

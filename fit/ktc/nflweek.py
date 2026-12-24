@@ -33,3 +33,20 @@ def poss_at(week, raw=RAW, season=2026):
 
 if __name__ == '__main__':
     print(week_now())
+
+
+def evidence_week(raw, season):
+    """A partial W18 is never a completed season. The fantasy clock stops at 17."""
+    week, _ = week_now(raw, season)
+    if week < 17:
+        return week
+    sched = pd.read_parquet(f'{raw}/sched.parquet', filters=[
+        ('season', '=', season), ('game_type', '=', 'REG'), ('week', '=', 18)])
+    final = len(sched) == 16 and sched[['home_score','away_score']].notna().all().all()
+    if not final:
+        return 17
+    played = pd.read_parquet(f'{raw}/stats_player_week_{season}.parquet',
+        filters=[('week', '=', 18), ('season_type', '=', 'REG')], columns=['team'])
+    if played.team.nunique() != 32:
+        raise ValueError('Final Week 18 schedule ahead of weekly stats')
+    return 18

@@ -58,12 +58,12 @@ RULE = {'sf': ['100'] * 5, '1qb': ['50'] * 5}
 YEARS = [f't{y}' for y in range(NOW + 1, NOW + 6)]
 
 
-def weekly():
+def weekly(*, final=False):
     out = []
     for y in range(2008, NOW + 1):
         d = pd.read_parquet(f'{RAW}/stats_player_week_{y}.parquet', columns=['player_id', 'season', 'week', 'season_type',
                             'position', 'fantasy_points_ppr', 'receptions', 'rushing_yards'])
-        out.append(d[(d.season_type == 'REG') & d.position.isin(POS) & d.week.between(1, 16 if y <= 2020 else 17)])
+        out.append(d[(d.season_type == 'REG') & d.position.isin(POS) & d.week.between(1, 16 if y <= 2020 else 18 if final and y == NOW else 17)])
     d = pd.concat(out, ignore_index=True)
     assert not d.duplicated(['player_id', 'season', 'week']).any()
     d['rec'] = d.receptions.fillna(0)
@@ -79,7 +79,7 @@ def seasons(d):
 
 def panel(week, cur, *, expanded=False, prospects=None, clock=None):
     """One row per player and base season, as he stood after `week`; cur: this season's dynasty_title.csv (pos, exp, pick)."""
-    d = weekly()
+    d = weekly(final=True) if week == 18 else weekly()
     assert d[d.season == NOW].week.max() >= week, ('raw data only reaches week', d[d.season == NOW].week.max(), 'not', week)
     whole, cut = seasons(d), seasons(d[d.week <= week])
     look = lambda S, pid, yr: S.reindex(pd.MultiIndex.from_arrays([pid, yr])).reset_index(drop=True)
@@ -279,7 +279,7 @@ def main():
     league, path = sys.argv[1:3]
     sys.path.insert(0, K)
     import nflweek
-    week = int(sys.argv[3]) if len(sys.argv) > 3 else nflweek.week_now()[0]
+    week = int(sys.argv[3]) if len(sys.argv) > 3 else nflweek.evidence_week(RAW, NOW)
     O = pd.read_csv(path)
     old = [c for c in O.columns if c.startswith('old_t')]
     if old:                                     # run twice: start again from the old projections
@@ -302,7 +302,12 @@ def main():
     # Provisional after the post-hoc B review. Never use today's jobs for the historical fits.
     sys.path.insert(0, os.path.abspath(os.path.join(K, "../..")))
     from fit.young_qb.starter import forecast
-    jobs = forecast(RAW, NOW, week)
+    if week == 18:
+        from reprice import jobs_at, roles
+        jobs = jobs_at(NOW, 18, 17, roles.features(NOW, 18, RAW, live=True)[0],
+                       roles.features(NOW-1, 17, RAW, live=False))
+    else:
+        jobs = forecast(RAW, NOW, week)
     diagnostics = []
     P, fifth = project(B, league, with_fifth=True, jobs=jobs, diagnostics=diagnostics)
     if diagnostics:
@@ -332,7 +337,19 @@ def main():
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
     O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
     O['method'] = np.where(has, 'one', 'old')
+    # Archive both methods with identical evidence. The new terms only touch
+    # the NFL portion of the first three years, before the existing blend.
+    from fit.ev.runtime import adjustments, apply
+    previous = O.copy()
+    update(previous, board, YEARS, league, NOW, week, raw=RAW)
+    apply(O, YEARS, league, k, O.career_factor, adjustments(RAW, NOW, week))
     update(O, board, YEARS, league, NOW, week, raw=RAW)
+    changed = (previous[YEARS] != O[YEARS]).any(axis=1)
+    assert O.pos[changed].eq("RB").all()
+    shadow = previous[changed].set_index("player_id")[YEARS]
+    with open(os.path.join(os.path.dirname(path), f"shadow-{league}.json"), "w") as fp:
+        json.dump({pid: dict(zip([str(NOW+j) for j in range(1,6)], row))
+                   for pid, row in zip(shadow.index, shadow.to_numpy().tolist())}, fp, allow_nan=False)
     O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
     O = O.sort_values('title5', ascending=False)
     O.to_csv(path, index=False)

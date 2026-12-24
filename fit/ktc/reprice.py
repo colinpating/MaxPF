@@ -38,8 +38,11 @@ def jobs_at(t, evidence, clock, observed, training):
     return p.set_index(["player_id", "h"])
 
 
-def prices(directory, evidence, clock):
+def prices(directory, evidence, clock, *, previous=False):
     """Current quoted players only. The fallback below four games is unpriced."""
+    from fit.ev.runtime import adjustments, apply
+    delta = {} if previous else adjustments(om.RAW, om.NOW, evidence)
+    clock = min(17, clock)
     cur = pd.read_csv(directory / "dynasty_title.csv")
     board = pd.read_csv(directory / "prospect_recent.csv")
     current, whole = om.panel(
@@ -79,6 +82,7 @@ def prices(directory, evidence, clock):
         scale, _ = om.extend_prices(lg, rows.reset_index())
         x[om.YEARS] = z * scale[:, None]
         x = x.reset_index().assign(method="one", career_games=x.career.to_numpy())
+        apply(x, om.YEARS, lg, k, scale, delta)
         update(x, board, om.YEARS, lg, om.NOW, clock, raw=om.RAW, through=evidence)
         out[lg] = dict(zip(x.player_id, x[om.YEARS].values.tolist()))
     return out

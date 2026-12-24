@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 24 · local candidate · [RB opportunity](fit/ev/RESULTS.md).** Only the efficiency component survives the combined review. Half-credit gain $0.46 SF / $0.52 1QB per matched decision. [Colin’s rosters and top 25](fit/ev/MOVERS.md). The research replay now pins the pre-update Week 15 quotes and reproduces [all 56 comparisons](fit/ev/backs.csv) byte for byte. Review with the paired hub copy before publication. Historical calendar exceptions remain.
+
 **December 24 · local · [Typical-team Season $](tools/SEASON_DOLLARS.md).** History and the current split use positive season PAR and the first-year or veteran dollar rate. Evidence isolates the effect of the manager's actual starts. Merge MaxPF before hub `codex/typical-team-seasons`. No price, odds or grading changes.
 
 **December 22 · local · [Two Insights views](fit/ktc/README.md#dynasty-desk-reports).** Pair with hub `codex/insights-two-layers` after review. Wednesday’s finder now includes the roster plan. The revised buyer wording and receiver checks use the reviewed [study copy](fit/market/v2/EXPLICIT.md). Already priced assets and the underlying comparisons are unchanged.

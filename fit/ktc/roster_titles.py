@@ -172,7 +172,7 @@ def main():
     latest, out = sys.argv[1:3]
     D = json.load(open(latest))
     kf = pd.read_csv(KTC_FILE, usecols=lambda c: c == 'scraped', nrows=1)
-    week, _ = nflweek.week_now()
+    week = nflweek.evidence_week(os.environ.get('RAW', '/tmp/nfl/raw'), 2026)
     res = {'asof': D['generated'][:10], 'week': week, 'boost': boosted.share_at(week), 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
            'ktc_asof': kf.scraped.iloc[0][:10] if 'scraped' in kf else re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
     for L in D['leagues']:

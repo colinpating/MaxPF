@@ -1,5 +1,7 @@
 # KTC Redux · Lifetime prices for players, rosters, picks and trades
 
+[December 24 candidate](../ev/RESULTS.md) · For first through third NFL seasons, adjust RB workload for situational rushing and estimated receiving opportunities before blending. The weekly job downloads public play data, Next Gen Stats rushing and PFR advanced rushing via nflverse. The next three annual prices can move. At the end of the regular season accept Week 18 evidence once all games and weekly stats are final. Keep Week 17 fantasy scoring. Archive schema 3 stores previous-method annual differences for the [rollback review](../SCORING.md).
+
 [Current replacement levels and conversions](#one-price-for-trades-and-the-rookie-draft) · [Career adjustment](#career-pricing--december-19-2026) · [Season PAR](#when-does-a-bust-count)
 
 [Third draft, prices and timing](futures/RESULTS.md) · The publisher exports 180 rights per league. The third draft uses the second draft's historical class curve with equal slot probabilities per round. `pick_values.json` carries annual inputs before timing discounts. Use the sum of `t` and `extra` in `roster_titles.json` for trade prices. `extra` includes both 2032 and 2033 for 2029 picks. The lineup only uses `t`.

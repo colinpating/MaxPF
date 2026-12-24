@@ -35,6 +35,7 @@ python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null
 
 log "nflverse data (this season's files fresh)"
 python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh --qb-history
+python3 -I "$REPO/fit/ev/download.py" /tmp/nfl/raw 2026
 NFL_CAPTURE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 log "2026 through (week, games): $(python3 "$K/nflweek.py")"
 
