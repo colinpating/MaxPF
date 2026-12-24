@@ -105,22 +105,34 @@ def build(key, scratch):
 
 def production(raw):
     """Public draft identity and regular-season stats. No forecast or private row."""
-    people = pd.read_parquet(raw / 'players.parquet', columns=['gsis_id','draft_year','draft_pick','position'])
-    people = people[people.position.isin(['QB','RB','WR','TE','FB'])].dropna()
-    people = people[people.draft_year.between(2008,2025)].drop_duplicates('gsis_id')
-    people['draft'] = 'd' + people.draft_year.astype(int).astype(str) + '-' + people.draft_pick.astype(int).astype(str)
-    assert not people.draft.duplicated().any()
+    people = pd.read_parquet(raw / 'players.parquet',
+                             columns=['gsis_id', 'draft_year', 'draft_pick', 'position', 'rookie_season'])
+    people = people.dropna(subset=['gsis_id']).drop_duplicates('gsis_id').copy()
+    people['entry'] = people.draft_year.fillna(people.rookie_season).fillna(0).astype(int)
+    drafted = people[people.draft_year.between(2008, 2025) & people.draft_pick.notna()]
+    people['draft'] = 'd' + drafted.entry.astype(str) + '-' + drafted.draft_pick.astype(int).astype(str)
+    assert not people.draft.dropna().duplicated().any()
     records = []
     for year in range(2008, 2026):
         frame = pd.read_parquet(raw / f'stats_player_week_{year}.parquet',
-                                columns=['season_type','player_id','fantasy_points_ppr','receptions'])
-        frame = frame[frame.season_type == 'REG']
-        totals = frame.groupby('player_id')[['fantasy_points_ppr','receptions']].sum()
-        totals['half'] = (totals.fantasy_points_ppr - .5 * totals.receptions).round(2)
+                                columns=['season_type', 'player_id', 'week', 'fantasy_points_ppr', 'receptions'])
+        frame = frame[frame.season_type == 'REG'].copy()
+        assert not frame.duplicated(['player_id', 'week']).any()
+        # Use every NFL regular-season game in the log. Match one_method's
+        # weekly score floor before subtracting replacement for the season.
+        frame['full'] = frame.fantasy_points_ppr.fillna(0).clip(lower=0)
+        frame['half'] = (frame.fantasy_points_ppr.fillna(0) - .5 * frame.receptions.fillna(0)).clip(lower=0)
+        totals = frame.groupby('player_id').agg(half=('half', 'sum'), full=('full', 'sum'),
+                                                games=('week', 'size')).round(2)
         totals['season'] = year
         records.append(totals)
     data = people.merge(pd.concat(records), left_on='gsis_id', right_index=True)
-    return data[['draft','gsis_id','season','half','receptions']].sort_values(['draft','season'])
+    # A player may be listed at a defensive position today. Retain his
+    # receiving or rushing seasons under his public offensive draft profile.
+    core = data.position.isin(['QB', 'RB', 'WR', 'TE', 'FB'])
+    data = data[core | (data.draft.notna() & (data.full > 0))]
+    return data[['draft', 'gsis_id', 'entry', 'season', 'half', 'full', 'games']].sort_values(
+        ['draft', 'gsis_id', 'season'])
 
 
 if __name__ == '__main__':
