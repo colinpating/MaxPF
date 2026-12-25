@@ -41,4 +41,29 @@ Keep it. Accuracy ties, the trade gain leans on the 2014 class, and every lighte
 - **Moving only disagreements** ([disagree.py](disagree.py)). Same split, smaller. The points pattern is strong but rests on about 50 players a side, and a price rule doesn't yet beat today's.
 - **Marking down fourth-round backs** ([backs.py](backs.py)). They were priced at $119 / $119 after the late-rookie pull and returned $74 / $67 (2022–25: $111 → $69 / $111 → $72). Half the markdown cut their miss from $190 to $185 / $192 to $183, trades −$0.23 / +$0.70, draft return −$0.3 / +$14.3 a pick. Promising, but a step at pick 106 is a cutoff with no football reason, since later backs returned what we charged ($41 → $44 / $38 → $40).
 
-Next: refit the shape of the pick curve for backs, steeper after round 3 and higher in rounds 2–3, with no step.
+## Redrawing the draft-pick curve
+
+Every position's price falls with the square root of the pick. [curve.py](curve.py) lets each career year bend freely. [curve2.py](curve2.py) uses one smooth bend per position, held toward today's curve, with or without the 1999–2007 classes. The bend is always learned without the class being priced. [curve3.py](curve3.py) scores it in lifetime dollars and [dip.py](dip.py) tests fourth-round backs alone.
+
+No bend at any strength improved held-out points for any position. In dollars, best design (one bend, older classes included, middle strength):
+
+| Redrawn | Miss 2010–21 (RMSE) | Close trades | Classes ahead on trades |
+|---|---:|---:|---:|
+| Backs | $312 → $316 / $326 → $329 | −$2.94 / −$1.09 | 2 / 4 of 8 |
+| Receivers | $261 → $267 / $252 → $259 | −$3.29 / −$3.47 | 2 / 1 of 8 |
+| Quarterbacks | $302 → $314 / $207 → $218 | −$3.94 / −$4.44 | 0 / 0 of 8 |
+| Tight ends | $265 → $270 / $217 → $221 | −$0.46 / −$0.27 | 2 / 2 of 8 |
+| All four | $283 → $289 / $263 → $268 | −$10.63 / −$9.27 | 1 / 1 of 8 |
+
+**Fourth-round backs hold up on classes the model never used.** From 1999–2007, on the pick curve alone, they scored 46% / 49% below projection and beat it in 1 of 9 classes. Rounds 2 and 3 were 16% / 19% and 4% / 3% below, so their 2008–25 surplus didn't repeat. Receivers in round 4 ran 19% / 20% below.
+
+A smooth cut for backs (starts at pick 98, full from 112 to 132, gone by 160):
+
+| Keep | Miss on those backs, 2010–21 | 2022–25 | Returned per $1 | Close trades | Draft return per pick |
+|---|---:|---:|---:|---:|---:|
+| 100% (today) | $212.0 / $212.7 | $155.2 / $150.2 | $0.78 / $0.72 | | |
+| 80% | $207.8 / $207.0 | $153.5 / $148.1 | $0.91 / $0.85 | +$0.07 / +$0.36 | −$0.2 / +$3.6 |
+| **70%** | **$206.5 / $205.0** | **$153.6 / $148.1** | **$1.00 / $0.93** | **−$0.35 / +$0.80** | **−$0.7 / +$15.7** |
+| 60% | $205.6 / $203.5 | $154.3 / $148.8 | $1.11 / $1.03 | −$1.12 / +$0.23 | −$1.4 / +$14.6 |
+
+At 70%, 13 of 16 classes get closer in both leagues. The trade loss is the 2021 class. The cut and its range were chosen after seeing 2008–25, so 1999–2007 is the only clean check of the pattern and there is none of the size. Before the NFL draft, average the cut over where a back might be picked.
