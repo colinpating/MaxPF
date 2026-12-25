@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 25 · awaiting Colin's review · [What rookie picks returned](fit/ktc/rookie_classes/README.md).** Hit rate, value of a hit and picks against same-price players for the 2010–25 classes, in real superflex order. No price changed. The far-off pick trim is off the list: it came from the newest classes and our own estimates. `study.py` writes the two files behind Draft / Pick values. Pair with hub `claude/pick-hit-rates`.
+
 **December 25 · awaiting Colin's review · [KTC values](fit/ktc/compare_ktc.py).** Super Dynasty now uses KTC's TE+ setting, and scores move from December 18 to 24. League-wide, our tight end prices sat $1,958 above KTC on the old setting and $599 above on TE+ (same December 18 scores). No model price changed. The Wednesday refresh had kept old scores because one player had a zero. [The loader](fit/ktc/ktc_lists.py) now drops up to five such rows. Merge with hub `claude/ktc-right-values`, MaxPF first.
 
 **December 25 · published · [one KTC price](fit/ktc/market_price.py).** KTC $ with its calculator's star premium now drives the weekly review, the finder's order, the team plan, KTC Redux and the position history. No player price changed. [Jeanty check](fit/rb_efficiency/role_loss.py) found no model error to fix.

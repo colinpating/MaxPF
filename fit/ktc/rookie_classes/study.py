@@ -1,14 +1,20 @@
-"""What rookie picks returned, 2010-2025, against players at the same KTC price. Research only, no price changes.
+"""What rookie picks returned, 2010-2025: how often they hit, what a hit was worth, and how they did against players at the
+same KTC price. Research only, no price changes.
 
 Every rookie goes at his place in a consensus taken after the NFL draft. His value is replayed prize dollars for 2015-25
 (points above replacement converted by position for other seasons) plus today's price for what is left, discounted 8% a
-year to his draft. Prices keep a five-season scale, so they are multiplied by 1 + excess (adjacent.json) to compare with
-full careers. The player side uses expert dynasty rankings each December, because the KTC archive only keeps names KTC
-still lists. The rank that costs as much as a first comes from today's KTC scores.
+year to his rookie season. Dollars use the site's five-season scale: full careers divided by 1 + excess (adjacent.json).
+A hit returned at least FLOOR, the "anything at all" line. It paid off at PAID, about what KTC charges for a first. Only
+classes through SETTLED count, because an estimate of what is left passes for a hit before a young player has had time to miss.
+
+Picks against players: rank each summer's dynasty start-ups without that summer's rookies, as our December list has none.
+Take the players within WIDE places of the rank that costs as much as a first on KTC today and follow both. The KTC archive
+can't supply the boards because it only keeps names KTC still lists.
 
 usage: python3 study.py INPUTS LATEST.json      (needs fit/ktc/current and the nflverse weekly files in RAW)
-INPUTS holds orders.pkl ({league: {class: [(name, gsis_id, pos, nfl_pick)]}}) and december.csv (league, year, rank,
-gsis_id, pos). They are compiled from the sources in README.md and stay outside Git.
+INPUTS holds orders.pkl ({league: {class: [(name, gsis_id, pos, nfl_pick)]}}) and summer.csv (one-quarterback start-ups: year,
+rank, gsis_id, pos), compiled from the sources in README.md and kept outside Git. superflex.py supplies the 2010-20
+superflex orders and start-ups. Writes summary.json, classes.csv and the two files behind Dynasty Desk's Draft / Pick values.
 """
 import json
 import os
@@ -18,13 +24,21 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-K = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+K = HERE.parent
 RAW = Path(os.environ.get("RAW", "/tmp/nfl/raw"))
 sys.path.insert(0, str(K))
 import one_method  # noqa: E402
 
 RULE = {"sf": "100", "1qb": "50"}
-TIERS = ("Early", "Mid", "Late")
+TIERS = ("Early 1st", "Mid 1st", "Late 1st", "Early 2nd", "Mid 2nd", "Late 2nd")
+FLOOR, PAID = 50, 250
+SETTLED = 2021                  # classes with six seasons or more: 94% of their value is already won
+LAST = 2025                     # the newest class shown
+WIDE = 10
+OFFENSE = ("QB", "RB", "WR", "TE", "FB")
+ORDER = {"sf": "Slots average superflex rookie drafts on MyFantasyLeague through 2020, then FantasyPros consensus after the NFL draft.",
+         "1qb": "Slots come from MyFantasyLeague rookie drafts through 2016, an average of 40-plus rankings for 2017–19, then FantasyPros consensus after the NFL draft."}
 
 
 def lifetime(p):
@@ -60,62 +74,92 @@ def dollars(lg, pos, latest):
     return s.set_index(["player_id", "season"]).usd.to_dict(), left, book
 
 
+def split(v):
+    """Hit rate times value when hit, plus the little the misses returned, makes the average."""
+    v = np.asarray(v, float)
+    hit = v >= FLOOR
+    return dict(count=len(v), hit=round(float(hit.mean()), 4), paid=round(float((v >= PAID).mean()), 4), worth=round(float(v[hit].mean())),
+                average=round(float(v.mean())), median=round(float(np.median(v))))
+
+
 def main():
     inputs, latest = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
-    orders, dec = pd.read_pickle(inputs / "orders.pkl"), pd.read_csv(inputs / "december.csv")
+    orders = pd.read_pickle(inputs / "orders.pkl")
+    summer = {"1qb": pd.read_csv(inputs / "summer.csv"), "sf": pd.read_csv(HERE / "superflex_boards.csv")}
+    real = pd.read_csv(HERE / "superflex_orders.csv")
+    drafted_as = {(r.cls, r.gsis_id): r.pos for r in real.itertuples()}
+    orders["sf"] |= {c: list(z[["player", "gsis_id", "pos", "slot"]].itertuples(index=False, name=None))
+                     for c, z in real.groupby("cls")}
+    orders["1qb"] = {c: [(n, g, drafted_as.get((c, g), p), k) for n, g, p, k in o] for c, o in orders["1qb"].items()}
     ktc = pd.read_csv(K / "current/ktc.csv")
-    picks = json.loads((K / "current/pick_values.json").read_text())
+    nfl = pd.read_parquet(RAW / "players.parquet", columns=["gsis_id", "position"]).drop_duplicates("gsis_id").set_index("gsis_id").position
+    prices = json.loads((K / "current/pick_values.json").read_text())
     out, summary = [], {}
     for lg in ("sf", "1qb"):
-        pos = dict(zip(dec.gsis_id, dec.pos)) | {g: p for o in orders[lg].values() for _, g, p, _ in o}
+        board = summer[lg]
+        pos = dict(zip(board.gsis_id, board.pos)) | {g: p for o in orders[lg].values() for _, g, p, _ in o}
         usd, left, book = dollars(lg, pos, latest)
-        full = 1 + json.loads((K / "adjacent.json").read_text())[lg]["excess"]
+        career = 1 + json.loads((K / "adjacent.json").read_text())[lg]["excess"]
         score = "sf" if lg == "sf" else "oneqb"
         quoted = [p for p in book["players"] if p.get("t") and (p.get("k") or 0) > 0]
         rate = sum(map(lifetime, quoted)) / sum(p["k"] ** 1.9 for p in quoted)
+        market = sorted((p for p in quoted if p["p"] != "PICK"), key=lambda p: -p["k"])
 
         def worth(g, start):
-            earned = sum(usd.get((g, y), 0) / 1.08 ** (y - start) for y in range(start, one_method.NOW + 1))
-            return earned, full * left.get(g, 0) / 1.08 ** (one_method.NOW + 1 - start)
+            won = sum(usd.get((g, y), 0) / 1.08 ** (y - start) for y in range(start, one_method.NOW + 1)) / career
+            return won, left.get(g, 0) / 1.08 ** (one_method.NOW + 1 - start)
 
-        rows = [(c, i, *worth(g, c)) for c, o in orders[lg].items() for i, (_, g, _, _) in enumerate(o[:36], 1)]
-        d = pd.DataFrame(rows, columns=["cls", "slot", "earned", "left"]).assign(value=lambda x: x.earned + x.left)
-        d["round"] = (d.slot + 11) // 12
-        for (c, r), z in d[d["round"] <= 2].groupby(["cls", "round"]):
-            out.append(dict(league=lg, cls=c, round=r, mean=round(z.value.mean()), median=round(z.value.median()),
-                            under50=int((z.value < 50).sum()), earned_share=round(z.earned.sum() / z.value.sum(), 2)))
-        board = dec[dec.league == lg]
-        board = board.assign(value=[sum(worth(g, y + 1)) for g, y in zip(board.gsis_id, board.year)])
-        price = np.sort(ktc[ktc.pos != "PICK"][score].to_numpy(float))[::-1] ** 1.9
-        slots = {s: full * np.array([37 * sum(v / 1.08 ** i for i, v in enumerate(x[:5])) for x in picks[lg][f"spots_{s}"]])
+        rows = [(c, i, n, g, p, *worth(g, c)) for c, o in orders[lg].items() for i, (n, g, p, _) in enumerate(o[:36], 1)]
+        d = pd.DataFrame(rows, columns=["cls", "slot", "name", "gsis_id", "pos", "won", "left"]).assign(value=lambda x: x.won + x.left)
+        d["round"], d["tier"] = (d.slot + 11) // 12, (d.slot - 1) // 4
+        past = d[d.cls <= SETTLED]
+        for (c, r), z in d[(d["round"] <= 2) & (d.cls <= LAST)].groupby(["cls", "round"]):
+            out.append(dict(league=lg, cls=c, round=r, **split(z.value), won_share=round(z.won.sum() / z.value.sum(), 2)))
+        new = {(y, x[1]) for l in orders for y, o in orders[l].items() for x in o}
+        board = board[[k not in new for k in zip(board.year, board.gsis_id)]].copy()
+        board["rank"] = board.groupby("year").cumcount() + 1
+        board["value"] = [sum(worth(g, y)) for g, y in zip(board.gsis_id, board.year)]
+        quote = np.sort(ktc[ktc.pos != "PICK"][score].to_numpy(float))[::-1] ** 1.9
+        slots = {s: np.array([37 * sum(v / 1.08 ** i for i, v in enumerate(x[:5])) for x in prices[lg][f"spots_{s}"]])
                  for s in (2027, 2028)}
-        res = {}
-        for r in (1, 2):
-            z = d[(d["round"] == r) & (d.cls <= 2025)].value
-            res[f"round {r}, 2010-25"] = dict(mean=round(z.mean()), median=round(z.median()), under50=round((z < 50).mean(), 2),
-                                              ours=round(slots[2028][12 * r - 12:12 * r].mean()))
-            for s in (2027, 2028):
-                q = ktc[(ktc.pos == "PICK") & (ktc.season == s) & (ktc["round"] == r)]
-                cost = (q[score] ** 1.9).mean()
-                rank, wide, lag = int((price > cost).sum() + 1), 10 if r == 1 else 20, s - 2027
-                years = [y for y in sorted(board.year.unique()) if y + 1 + lag <= one_method.NOW]
-                a = board[board["rank"].between(rank - wide, rank + wide) & board.year.isin(years)].value
-                b = d[(d["round"] == r) & d.cls.isin([y + 1 + lag for y in years])].value / 1.08 ** lag
-                res[f"{s} round {r}"] = dict(ktc=round(rate * cost), same_price_as_player=rank,
-                                            players=dict(mean=round(a.mean()), median=round(a.median()), under50=round((a < 50).mean(), 2)),
-                                            picks=dict(mean=round(b.mean()), median=round(b.median()), under50=round((b < 50).mean(), 2)))
-        pool = board[board["rank"] <= 300].groupby("year").value.sum()
-        now = full * sum(sorted(left.values(), reverse=True)[:300])
-        three = d[d.slot <= 36].groupby("cls").value.sum()
-        for lag, s in ((1, 2027), (2, 2028)):
-            act = [three[y + lag] / 1.08 ** (lag - 1) / pool[y] for y in pool.index if y + lag <= 2025]
-            res[f"three rounds of {s} against the top 300 players"] = dict(
-                actual=round(float(np.mean(act)), 3), ours=round(slots[s][:36].sum() / 1.08 ** (lag - 1) / now, 3))
-        res["top 300 players, full careers"] = dict(actual=round(pool.mean()), ours=round(now))
+        res = dict(rounds={r: split(past[past["round"] == r].value) | dict(ours=round(slots[2028][12 * r - 12:12 * r].mean())) for r in (1, 2)},
+                   tiers={t: split(past[past.tier == i].value) | dict(ours=round(slots[2028][4 * i:4 * i + 4].mean())) for i, t in enumerate(TIERS)},
+                   positions={f"{a} {p}": split(z.value) for a, lo, hi in (("1.01-1.04", 1, 4), ("1.05-1.12", 5, 12)) for p in one_method.POS
+                              if len(z := past[past.slot.between(lo, hi) & (past.pos == p)])}, versus=[])
+        # The next draft's first starts winning when the players do. A first two drafts away gives up a season.
+        for wait in (0, 1):
+            q = ktc[(ktc.pos == "PICK") & (ktc.season == 2027 + wait) & (ktc["round"] == 1)]
+            cost = (q[score] ** 1.9).mean()
+            rank, years = int((quote > cost).sum() + 1), [y for y in sorted(board.year.unique()) if y + wait <= SETTLED]
+            near = board[board["rank"].between(rank - WIDE, rank + WIDE) & board.year.isin(years)]
+            firsts = d[(d["round"] == 1) & d.cls.isin([y + wait for y in years])].assign(value=lambda x: x.value / 1.08 ** wait)
+            by = {int(y): round(firsts[firsts.cls == y + wait].value.mean() - near[near.year == y].value.mean()) for y in years}
+            ours = [lifetime(p) for p in market[rank - WIDE - 1:rank + WIDE]]
+            res["versus"].append(dict(wait=wait, rank=rank, ktc=round(rate * cost), picks=split(firsts.value), players=split(near.value),
+                                      by_summer=by, ours=dict(picks=round(slots[2027 + wait][:12].mean() / 1.08 ** wait), players=round(np.mean(ours)))))
+        res["two rounds against the best 100 players"] = {}
+        for wait in (0, 1):
+            actual = [d[(d["round"] <= 2) & (d.cls == y + wait)].value.sum() / 1.08 ** wait / board[(board.year == y) & (board["rank"] <= 100)].value.sum()
+                      for y in sorted(board.year.unique()) if y + wait <= SETTLED]
+            res["two rounds against the best 100 players"][2027 + wait] = dict(
+                actual=round(float(np.mean(actual)), 3), median=round(float(np.median(actual)), 3),
+                ours=round(slots[2027 + wait][:24].sum() / 1.08 ** wait / sum(map(lifetime, market[:100])), 3))
+        firsts = [(ktc[(ktc.pos == "PICK") & (ktc.season == y) & (ktc["round"] == 1)][score] ** 1.9).mean() for y in (2027, 2028, 2029)]
+        res["KTC marks a first down each year"] = [round(1 - b / a, 3) for a, b in zip(firsts, firsts[1:])]
         summary[lg] = res
-    here = Path(__file__).parent
-    pd.DataFrame(out).to_csv(here / "classes.csv", index=False)
-    (here / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+        # No price means no estimate. nflverse lists Travis Hunter at cornerback, so the book skips him.
+        show = {int(c): [[n, p, round(w, 1), None if c > SETTLED and nfl.get(g) not in OFFENSE else round(x, 1)]
+                         for n, g, p, w, x in zip(z["name"], z.gsis_id, z.pos, z.won, z.left)]
+                for c, z in d[(d.cls <= LAST) & (d.slot <= 24)].groupby("cls")}
+        built = json.loads((K / "current/roster_titles.json").read_text())["built"]
+        site = dict(schema=1, league=lg, prices=built, floor=FLOOR, paid=PAID, settled=SETTLED, order=ORDER[lg], classes=show,
+                    boards=[int(board.year.min()), int(board.year.max())],
+                    typical=[res["tiers"][t]["ours"] for t in TIERS[:3]], markdown=res["KTC marks a first down each year"][0],
+                    versus=[{k: v[k] for k in ("wait", "rank")} | dict(ahead=sum(x > 0 for x in v["by_summer"].values()), summers=len(v["by_summer"])) | {k: {a: v[k][a] for a in ("count", "hit", "paid", "worth", "average")}
+                                                                  for k in ("picks", "players")} for v in res["versus"]])
+        (HERE / f"returns-{lg}.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")) + "\n")
+    pd.DataFrame(out).to_csv(HERE / "classes.csv", index=False)
+    (HERE / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
 
 
