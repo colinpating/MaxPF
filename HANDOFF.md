@@ -1,8 +1,12 @@
 # MaxPF handoff
 
+## December 25 · What rookie picks returned, published
+
+[Notes](fit/ktc/rookie_classes/README.md). The hub's Draft / Pick values reads `returns-{sf,1qb}.json`. The weekly job leaves both alone, so rerun the study after the season. `inputs.py` needs two files from the DynastyProcess data repo and rebuilds the inputs kept outside Git. `mfl_orders.py` asks MyFantasyLeague for a page or two a second and took about an hour without its cache. Three questions are open: whether the 2027 class deserves its discount, whether late first-round backs are priced too high on the rookie board, and whether late tight ends are priced too low.
+
 ## December 25 · KTC values, published
 
-Branch `claude/clearer-price-charts` (awaiting review with its hub pair) only gives the Redux trade bar round dollar lines. This was a KTC-only rebuild on the December 23 fit with December 22 rosters, so there is no new archive entry. The next Wednesday refresh writes one. The matched-purchase studies still use DynastyProcess prices with no tight end bonus. Their Super Dynasty TE result needs a rerun at TE+ before anyone acts on it.
+The Redux trade bar now has round dollar lines that fit a phone. This was a KTC-only rebuild on the December 23 fit with December 22 rosters, so there is no new archive entry. The next Wednesday refresh writes one. The matched-purchase studies still use DynastyProcess prices with no tight end bonus. Their Super Dynasty TE result needs a rerun at TE+ before anyone acts on it.
 
 ## December 25 · KTC $ everywhere, published
 
