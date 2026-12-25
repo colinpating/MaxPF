@@ -8,7 +8,8 @@ class priced by fits that never saw it. Three prices for the same held-out point
   level      one rate, then every rookie scaled so all other classes returned $1 per $1
 
 Four checks: points forecast against points scored, dollars returned per dollar of price for rookies and veterans on one
-yardstick, choices in rookie drafts, and close rookie-for-veteran trades.
+yardstick, choices in rookie drafts, and close rookie-for-veteran trades. Holding out one class at a time makes the first one come
+out near 100% almost by construction, so it can't show that forecasts are unbiased. fresh.py has the tests that can.
 
 usage: RAW=... python3 fit/conversion/fourteen.py PROSPECTS LATEST.json INPUTS
 PROSPECTS is a checkout of the private prospect model after ./update.sh --offline (it needs work/). INPUTS holds orders.csv from
@@ -138,11 +139,14 @@ def main():
         value = study.dollars(lg, v.drop_duplicates("player_id").set_index("player_id").pos.to_dict(), LATEST)
         disc = om.discounts(v, lg, k)
         for t0 in range(2013, 2021):
-            o = om.project(v, lg, t0)
+            o, frame = om.project(v, lg, t0, with_fifth=True)
             g = v[(v.t == t0) & (v.h == 1)].drop_duplicates("player_id")
-            f = o.loc[g.player_id].values * k
+            par = o.loc[g.player_id].values
+            f = par * k
             f = f * (1 + g.pos.map(disc).values[:, None] * (1 - f / 2).clip(min=0))
-            w = pd.DataFrame(dict(gid=g.player_id.values, cls=t0 + 1, pos=g.pos.values, p=37 * f @ W))
+            age, _ = om.extend_prices(lg, frame.loc[g.player_id].reset_index().assign(
+                age=g.age.values + 1, pos=g.pos.values, par=par[:, -1], k=k, beta=g.pos.map(disc).values, live=f @ W))
+            w = pd.DataFrame(dict(gid=g.player_id.values, cls=t0 + 1, pos=g.pos.values, p=37 * f @ W * np.asarray(age)))     # age-adjusted, as rookies are
             rows.append(w.assign(got=returned_rows(lg, w, value)))
         w = pd.concat(rows, ignore_index=True)
         res["veterans_returned_per_dollar"] = ratio(w, w.p)
@@ -158,8 +162,6 @@ def main():
                                            per_pick=[round(base.groupby("cls").got.mean().mean()), round(new.groupby("cls").got.mean().mean())])
 
         # Close trades, rookies against veterans within the larger of $37 or 25%. Five seasons of replayed dollars.
-        s = d[d.cls > 2014].groupby("pos")[["f", "a"]].sum()
-        long_run = (s.f / s.a).to_dict()      # each position scored as forecast over 14 classes, so undo 2015-21's luck
         gain = {}
         for c in range(2015, 2022):
             o = om.project(B[(B.g + B.prev >= 4) | (B.exp.between(0, 3) & (B.pick < 300))], lg, c - 1)
@@ -172,13 +174,12 @@ def main():
             p0 = 37 * annual(r, *held(c)) @ W
             near, use = np.abs(p0[:, None] - vp[None]) <= np.maximum(37, .25 * p0[:, None]), p0 >= 20
             for n, p in {"one rate": 37 * annual(r, k, own[c]) @ W, "level": 37 * up[c] * annual(r, k, own[c]) @ W}.items():
-                for luck, y in {"as it happened": ry, "long run": ry * r.pos.map(long_run).values}.items():
-                    move = (np.sign(p[:, None] - vp[None]) - np.sign(p0[:, None] - vp[None])) / 2
-                    each = (move * (y[:, None] - vy[None]) * near).sum(1) / np.maximum(1, near.sum(1))
-                    gain.setdefault((n, luck), []).append(each[use].mean())
-        res["close_trades"] = {f"{n}, {l}": dict(gain=round(float(np.mean(x)), 2), classes_up=int(sum(np.array(x) > 0)),
+                move = (np.sign(p[:, None] - vp[None]) - np.sign(p0[:, None] - vp[None])) / 2
+                each = (move * (ry[:, None] - vy[None]) * near).sum(1) / np.maximum(1, near.sum(1))
+                gain.setdefault(n, []).append(each[use].mean())
+        res["close_trades"] = {n: dict(gain=round(float(np.mean(x)), 2), classes_up=int(sum(np.array(x) > 0)),
                                                  range=[round(float(b), 2) for b in np.percentile([np.mean(np.array(x)[RNG.integers(0, 7, 7)]) for _ in range(4000)], [2.5, 97.5])])
-                               for (n, l), x in gain.items()}
+                               for n, x in gain.items()}
         print(lg, json.dumps(res, indent=1), flush=True)
     (HERE / "fourteen.json").write_text(json.dumps(out) + "\n")
 
