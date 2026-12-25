@@ -1,6 +1,6 @@
 // Manager-specific, generated alongside the finder. Only indices within the
 // reviewed release leave this module. Never modify valuations or simulate games.
-const { windowValue, HAIRCUT } = require('./lineup.cjs');
+const { windowValue, HAIRCUT, ktcPricer } = require('./lineup.cjs');
 const sum = (a) => a.reduce((s, n) => s + n, 0);
 const money = (x) => Math.round(3700 * x) / 100;
 const cents = (p) => (p.t ? Math.round(3700 * (sum(p.t) + (p.extra || 0))) : 0);
@@ -40,8 +40,7 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, upgrades, change
   const years = L.years.slice(0, 5);
   const own = rosters[me],
     ids = new Map(players.map((p, i) => [p, i]));
-  const priced = players.filter((p) => p.t && p.k > 0);
-  const rate = total(priced) / sum(priced.map((p) => p.k));
+  const quote = ktcPricer(players, (p) => cents(p) / 100);
   const values = rosters.map((r) => split(r, lineup, years[0]));
   const annual = rosters.map((r, o) => years.map((_, h) => windowValue(L, r, h, null, o)));
   const rank = (series) => 1 + series.filter((v) => v > series[me] + 1e-9).length;
@@ -70,20 +69,19 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, upgrades, change
   const runs = ranks.slice(2).map((_, h) => sum(ranks.slice(h, h + 3)));
   const peak = runs.indexOf(Math.min(...runs));
   const windowGain = (x) => money(sum(x.slice(peak, peak + 3)));
-  const market = (p) => rate * p.k;
-  const premium = (p) => rate * p.gap;
+  // What KTC charges above our price, with the star premium its calculator adds.
+  const premium = (p) => quote(p.k) - cents(p) / 100;
   const held = (p) => blocked.has(p) || !!p.s || !!rbFlags[p.n] || provisional.includes(ids.get(p));
-  const eligible = (p) => !held(p) && p.k > 0 && cents(p) >= 3700 && Number.isFinite(p.gap);
+  const eligible = (p) => !held(p) && p.k > 0 && cents(p) >= 3700;
   const caution = own
     .filter((p) => p.p !== 'PICK' && held(p))
     .sort((a, b) => cents(b) - cents(a))
     .map((p) => ids.get(p));
-  // A better quote than the usual one may still buy fewer lifetime dollars.
   const receivers = players.filter((p) => p.p === 'WR' && p.k > 0);
   const rankWR = (p) => 1 + receivers.filter((q) => q.k > p.k).length;
   const examine = own.filter((p) => p.p === 'WR' && eligible(p) && !p.r && rankWR(p) > 12);
   const sell = examine
-    .filter((p) => premium(p) >= 20 && market(p) > cents(p) / 100)
+    .filter((p) => premium(p) >= 20)
     .sort((a, b) => premium(b) - premium(a))
     .slice(0, 3)
     .map((p) => ids.get(p));
@@ -93,7 +91,7 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, upgrades, change
     .slice(0, 2)
     .map((p) => ids.get(p));
   const need = new Set(needs.filter((n) => n.rank > 6 && n.upgrade > 0).map((n) => n.pos));
-  const discount = (p) => eligible(p) && premium(p) <= 0 && market(p) <= cents(p) / 100;
+  const discount = (p) => eligible(p) && premium(p) <= 0;
   const choices = [];
   for (const [index, d] of deals.entries()) {
     const { a, b, mine, other, get, give } = d;

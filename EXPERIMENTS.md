@@ -1,5 +1,9 @@
 # MaxPF experiment log
 
+December 25 · [Does Jeanty's price miss his lost carries?](fit/rb_efficiency/role_loss.py) No correction. He fell from 76% of Raiders carries in Weeks 1–4 to 50% after. Across 186–237 backs in NFL years 1–3, a fall that size moved prizes by −$5 to +$26 a year with standard errors of $13–17. Backs drafted in the top 40 with similar scoring earned $873 SF / $858 1QB over five years, against $888 / $917 for him. Averages lean on McCaffrey, Gibbs and Barkley. The median complete window was $688 / $703 (10 backs), and backs under 3.9 a carry averaged $691 / $675. Treat $690–$890 as the plausible range. Revisit if Washington keeps taking half the carries.
+
+December 25 · [KTC price with the star premium](fit/ktc/market_price.py). On the same snapshot the Super Dynasty sells, targets and offers are unchanged. In Die Nasty, Brock Bowers replaces Harold Fannin as the tight end target. The [position history](fit/market/v2/star_premium.py) moves the Super Dynasty QB gap from −$22 to −$146 a team. The converted December share matches KTC's full list within 0.01 points. Months before 2023 rest on partial archives.
+
 December 24 · [Factorial price replay](fit/ev/RESULTS.md). After halving, the full update gains $0.67 / $0.89, but the capital term loses in SF, displaced starters lose in 1QB and smoothing depends on one SF player. Revisit with fresh complete seasons. Stage efficiency alone at $0.46 / $0.52. A half-season-share difference inside a runner's season goes with 0.37 fewer yards per carry for the larger role. Avoid charging him a second time through teammate YPC.
 
 December 22 · [Receiver tiers](fit/market/v2/EXPLICIT.md). The top 12 averaged $265 worse and still trailed by $39 without three influential players, but the player range ran from $565 worse to $29 better. State the average and the uncertainty together. All three lower groups stayed behind on both checks. The comparison excluded picks.

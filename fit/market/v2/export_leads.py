@@ -193,6 +193,7 @@ def build(lg):
         label = {
             "QB": "quarterbacks",
             "RB": "running backs",
+            "WR": "receivers",
             "TE": "tight ends",
             "PICK": "draft picks",
         }[k]
@@ -213,7 +214,7 @@ def build(lg):
             else "Both prices ran high after removing risky cases."
         ),
         [
-            f"Dec 18 position prices · Desk valued WR13 and lower at {dollars(gap['depth']['WR'])} per team than KTC and the top 12 at {dollars(gap['top12']['WR'])}.",
+            position("WR"),
             trades("rb", "the manager getting the back"),
         ],
     )

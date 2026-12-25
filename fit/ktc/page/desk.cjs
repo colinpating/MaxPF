@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { HAIRCUT, teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
+const { HAIRCUT, ktcPricer, teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
 
 const { futureDrafts } = require('../futures/slots.cjs');
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
@@ -67,7 +67,7 @@ function build(L, season, meta) {
   const cleared = audit.flags.filter(f => !blocked.has(L.players[f.asset])).map(f => f.asset);
   const provisional = audit.flags.filter(f => audit.jobs[f.id]?.provisional).map(f => f.asset);
   const pool = L.players.filter(
-    (p) => !blocked.has(p) && p.p !== 'PICK' && p.k > 0 && p.t && Number.isFinite(p.gap) && sum(p.t, HORIZON) >= 1,
+    (p) => !blocked.has(p) && p.p !== 'PICK' && p.k > 0 && p.t && sum(p.t, HORIZON) >= 1,
   );
   // The finder can trade quoted picks. Keep personnel-specific needs and
   // the suggested player trade scoped to players with NFL evidence.
@@ -83,6 +83,9 @@ function build(L, season, meta) {
     })),
   );
   const top = Math.max(...L.players.map((p) => p.k || 0));
+  const price = (p) => 37 * (sum(p.t) + (p.extra || 0));
+  const quoted = ktcPricer(L.players, price);
+  const premium = (p) => quoted(p.k) - price(p);
   const deals = [];
   for (const a of tradable.filter((p) => p.o === me)) {
     for (const b of tradable.filter((p) => p.o !== me)) {
@@ -171,13 +174,13 @@ function build(L, season, meta) {
     .sort(
       (x, y) =>
         Number(playerDeal(y)) - Number(playerDeal(x)) ||
-        y.a.gap - x.a.gap ||
+        premium(y.a) - premium(x.a) ||
         Number(y.a.p === y.b.p) - Number(x.a.p === x.b.p) ||
         Math.abs(x.give - x.get) - Math.abs(y.give - y.get),
     )
     .map((d) => quote(d, HORIZON));
   const qbs = L.players
-    .filter((p) => !blocked.has(p) && p.p === 'QB' && p.k > 0 && Number.isFinite(p.gap))
+    .filter((p) => !blocked.has(p) && p.p === 'QB' && p.k > 0)
     .sort((a, b) => b.k - a.k)
     .slice(0, 6)
     .map((p) => [p.n, p.gap]);

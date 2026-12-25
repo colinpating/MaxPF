@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 25 · KTC $ everywhere, awaiting review
+
+Review Colin's screenshots, then merge MaxPF and hub `claude/ktc-price-everywhere` together, MaxPF first. The snapshot is the same December 23 build with only the conversion changed. The veteran curve's `gap` stays in the exports for the RB display guard. `flag_reviews.json` entries now need `premium` in dollars instead of `gap`. [star_premium.py](fit/market/v2/star_premium.py) converts a raw positional export once and refuses to run twice, so rerun `positional.py` first if that study is rebuilt.
+
 ## December 24 · RB efficiency release candidate
 
 Review [evidence](fit/ev/RESULTS.md) and [players](fit/ev/MOVERS.md) with Colin. Keep the MaxPF and hub snapshots together. No scheduled job changes. Commit the archive along with current on each refresh. The previous quote is recoverable from the snapshot's annual values plus shadow overrides. Read summary.txt for pending outcomes or REVIEW ROLLBACK. Update frozen.json from closed training years before pricing a new NFL season, and supply settled replay labels annually. Real Week 18 and eight mature snapshots are pending.

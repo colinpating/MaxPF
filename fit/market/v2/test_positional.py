@@ -123,13 +123,8 @@ def test_exports(lg, n):
     assert data["players"] == n and data["slots"] == 48 and data["week"] == 14
     assert len(data["months"]) == 95
     assert "generic" in data["basis"]
-    assert set(data["published"]["live"]["composition95"]) == {
-        "QB",
-        "RB",
-        "WR",
-        "TE",
-        "PICK",
-    }
+    assert data["ktcPower"] == 1.9
+    assert set(data["published"]["live"]["perTeam"]) == {"QB", "RB", "WR", "TE", "PICK"}
     assert (
         data["published"]["live"]["total"] != data["today"][f"ktc-{n}"]["live"]["total"]
     )
@@ -173,16 +168,29 @@ def test_exports(lg, n):
                         )
     last = data["months"][-1]
     assert last["ktc"]["direct"] == n and last["ktc"]["pickDirect"] == 48
-    for market in ["ktc", "dp"]:
-        for rule, z in data["today"][f"{market}-{n}"].items():
-            assert abs(sum(z["perTeam"].values())) < 0.31
-            assert abs(sum(z["sameCurve"].values())) < 0.31
-            if rule != "transition":
-                assert z["share"] == last[market][rule]
-            for p, gap in z["perTeam"].items():
-                assert abs(z["top12"][p] + z["depth"][p] - gap) < 0.16
-                lo, hi = z["composition95"][p]
-                assert lo < hi
+    assert set(data["today"]) == {f"ktc-{n}"}
+    for rule, z in data["today"][f"ktc-{n}"].items():
+        assert abs(sum(z["perTeam"].values())) < 0.31
+        if rule != "transition":
+            assert z["share"] == last["ktc"][rule]
+        for p, gap in z["perTeam"].items():
+            expected = (z["share"][p] - last["ktc"]["share"][p]) / 100 * z["total"] / 12
+            assert gap == pytest.approx(expected, abs=0.06)
+
+
+@pytest.mark.parametrize("lg,column,n", [("sf", "sf", 300), ("1qb", "oneqb", 288)])
+def test_latest_share_matches_the_full_ktc_list(lg, column, n):
+    # current/ moves on each week, so only the matching board can be compared.
+    k = pd.read_csv(HERE.parents[1] / "ktc/current/ktc.csv")
+    last = json.loads((HERE / f"positional-{lg}.json").read_text())["months"][-1]
+    if not k.scraped.iloc[0].startswith(last["ktcDate"]):
+        pytest.skip("The weekly KTC list has moved on")
+    p = k[k.pos != "PICK"].nlargest(n, column)[["pos", column]]
+    tiers = k[k.name.str.match(rf"{last['draft']} (Early|Mid|Late) ")][["pos", column]]
+    x = pd.concat([p, *[tiers] * 4])
+    s = (x[column] ** 1.9).groupby(x.pos).sum()
+    for role, share in last["ktc"]["share"].items():
+        assert share == pytest.approx(100 * s[role] / s.sum(), abs=0.01)
 
 
 def test_flat_dp_prices_never_overwrite_observed_ktc():

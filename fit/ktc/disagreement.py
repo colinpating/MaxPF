@@ -9,6 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from fit.ktc.market_price import premiums
 from fit.ktc.one_method import NOW, RAW
 from fit.young_qb.medical import unavailable
 from fit.young_qb.starter import enabled
@@ -244,6 +245,8 @@ def patterns(rows):
 def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     members = {(r["owner"], r["pos"], r["name"]): r for r in roster["rosters"]}
     players = [(idx, p) for idx, p in enumerate(league["players"]) if p["p"] != "PICK"]
+    # KTC $ minus our price, with KTC's star premium. The same number the Desk sorts by.
+    premium = premiums(league["players"])
     watch = {x["id"] for x in prior.get("flags", []) if x["type"] != OK}
     flags = []
     passed = []
@@ -273,27 +276,24 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
             for j, p in players
             if (p["o"] == league["me"]) == (sign == 1)
             and p.get("k")
-            and (p.get("gap") or 0) * sign > 0
+            and premium.get(j, 0) * sign > 0
             and p.get("s") in ("", None, "Questionable")
             and sum(p.get("t") or []) >= 1
         ]
         for_watch.update(
-            j for j, p in sorted(rows, key=lambda x: -sign * x[1]["gap"])[:5]
+            j for j, p in sorted(rows, key=lambda x: -sign * premium[x[0]])[:5]
         )
 
     # Ranking controls the pattern report only. Even a neutral or missing
     # quote can appear in roster insights, so screen every non-pick first.
-    def gap(p):
-        return (p.get("gap") or 0) if p.get("k") else 0
-
     groups = {"above": [], "below": [], "unranked": []}
     for j, p in players:
-        delta = gap(p)
+        delta = premium.get(j, 0)
         side = "above" if delta > 0 else "below" if delta < 0 else "unranked"
         groups[side].append((j, p))
 
     for side, matches in groups.items():
-        matches.sort(key=lambda row: -abs(gap(row[1])))
+        matches.sort(key=lambda row: -abs(premium.get(row[0], 0)))
         for rank, (idx, p) in enumerate(matches, 1):
             r = members[p["o"], p["p"], p["n"]]
             uid = "n" + str(r["pid"])
@@ -323,6 +323,7 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
                     side=side,
                     rank=rank if top else None,
                     gap=p.get("gap"),
+                    premium=premium.get(idx),
                     type=kind,
                     reason=reason,
                     tags=tags,
@@ -335,7 +336,7 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
     for row in flags:
         review = approvals.pop(row["id"], None)
         if review is not None:
-            if (row["gap"], row["side"]) != (review["gap"], review["side"]):
+            if (row["premium"], row["side"]) != (review["premium"], review["side"]):
                 raise ValueError("Changed price gap needs fresh review")
             row.update(type=OK, reason=review["evidence"])
             row["tags"].append("reviewed")
@@ -415,7 +416,7 @@ def run(directory, latest, previous):
     )
     notes = [
         "# Weekly model review",
-        f"Week {week} · KTC {meta['market']}. Above means KTC exceeds its usual quote at this model price. Each side uses 25 rostered players, excluding picks. Every player is screened. Watch rows include all additional holds, young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Shared tags invite investigation. Only material player-level risks withhold suggestions. See [research and thresholds](../REVIEW.md).",
+        f"Week {week} · KTC {meta['market']}. Above means KTC $, with its star premium, exceeds our price. Each side uses 25 rostered players, excluding picks. Every player is screened. Watch rows include all additional holds, young QBs, unresolved reviews and potential watchlist replacements. Four shared tags trigger a pattern. Shared tags invite investigation. Only material player-level risks withhold suggestions. See [research and thresholds](../REVIEW.md).",
         "",
     ]
     for l in doc["leagues"]:
@@ -449,12 +450,12 @@ def run(directory, latest, previous):
         notes.extend(
             [
                 "",
-                "| Side | Player | Gap | Review | Signals | Reason |",
+                "| Side | Player | KTC $ minus ours | Review | Signals | Reason |",
                 "|---|---|---:|---|---|---|",
             ]
         )
         for r in report["flags"]:
-            quote = f"{r['gap']:+}" if r["gap"] is not None else "—"
+            quote = "—" if r["premium"] is None else f"{'−' if r['premium'] < 0 else '+'}${abs(r['premium']):,.0f}"
             notes.append(
                 f"| {r['side']} {r['rank'] or 'watch'} | {r['name']} | {quote} | {r['type'].replace('_', ' ')} | {', '.join(r['tags'])} | {r['reason']} |"
             )
