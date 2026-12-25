@@ -20,7 +20,8 @@ check"), built from `page/` with the latest `roster_titles_*.json`.
 ## Super Dynasty scoring · December 18, 2026
 
 Use the 2028 rule from the first year of every forecast, including 2027. A TE reception scores 1.00 total,
-and other catches score 0.50. Use standard KTC superflex for all players. The historical experiments below
+and other catches score 0.50. Since December 25 KTC's side uses its TE+ setting (`compare_ktc.SETTING`), because its
+[guide](https://keeptradecut.com/about/tight-end-premium) puts a bonus of half a point a catch there. Die Nasty has no bonus. The historical experiments below
 describe their original inputs. See [the rerun](SF_100.md) for calibration, the independent payout check and the draft rollover.
 
 ## Career pricing · December 19, 2026

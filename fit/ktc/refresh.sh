@@ -81,7 +81,7 @@ log "draft picks"
 python3 "$K/pick_values.py" "$LATEST" "$K/rookie_ranks_2021-2025.csv" "$W/pick_values.json"
 
 log "KTC against the projections"
-python3 "$K/compare_ktc.py" --league sf --tep 0
+python3 "$K/compare_ktc.py" --league sf
 python3 "$K/compare_ktc.py" --league 1qb
 
 log "page"

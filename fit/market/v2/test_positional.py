@@ -180,12 +180,14 @@ def test_exports(lg, n):
 
 @pytest.mark.parametrize("lg,column,n", [("sf", "sf", 300), ("1qb", "oneqb", 288)])
 def test_latest_share_matches_the_full_ktc_list(lg, column, n):
-    # current/ moves on each week, so only the matching board can be compared.
-    k = pd.read_csv(HERE.parents[1] / "ktc/current/ktc.csv")
+    k = pd.read_csv(HERE.parents[1] / "ktc/history/sources/ktc_2026-12-18.csv")
+    k[column + "_base"] = k[column]
+    if lg == "sf":  # KTC's TE+ setting
+        te = k.pos == "TE"
+        k["sf"] = k.sf.where(~te, (1.1 * k.sf + k.sf_rank / 500 * 250 + 50).clip(upper=9998))
     last = json.loads((HERE / f"positional-{lg}.json").read_text())["months"][-1]
-    if not k.scraped.iloc[0].startswith(last["ktcDate"]):
-        pytest.skip("The weekly KTC list has moved on")
-    p = k[k.pos != "PICK"].nlargest(n, column)[["pos", column]]
+    assert k.scraped.iloc[0].startswith(last["ktcDate"])
+    p = k[k.pos != "PICK"].nlargest(n, column + "_base")[["pos", column]]
     tiers = k[k.name.str.match(rf"{last['draft']} (Early|Mid|Late) ")][["pos", column]]
     x = pd.concat([p, *[tiers] * 4])
     s = (x[column] ** 1.9).groupby(x.pos).sum()

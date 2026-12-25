@@ -3,7 +3,7 @@
 Inputs, from the folder it runs in: the projections from dynasty_title.py for each league (dynasty_title.csv in Super
 Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) after one_method.py updates veteran values.
 recal.py preserves those rows, recalibrates the baseline and discounts later seasons. Other inputs include KTC's
-values in each league's format (ktc_2026-11-30.csv by compare_ktc.load_ktc: standard superflex in Super
+values in each league's format (ktc_2026-11-30.csv by compare_ktc.load_ktc: superflex with TE+ in Super
 Dynasty, 1QB in Die Nasty) and the veterans what KTC pays is fit on (compare_ktc.py's ktc_vs_dynasty_title.csv and
 ktc_vs_dynasty_title_1qb.csv). Each player's and pick's gap is his KTC value minus that curve at his value points,
 rookies included (they are left out of the fit only). Rosters come from the MaxPF page's latest.json
@@ -132,7 +132,7 @@ def tier_of(spot):
 # KTC's pick values, superflex and 1QB: every tier of rounds 1-4, 2027-29 (ktc_2026-11-30.csv)
 KTC_PICKS = {}
 for _lg in ('sf', '1qb'):
-    _kp = load_ktc(_lg, 0)
+    _kp = load_ktc(_lg)
     _kp = _kp[_kp.pos == 'PICK']
     KTC_PICKS[_lg] = {(int(a), b, int(c)): int(v) for a, b, c, v in zip(_kp.season, _kp.tier, _kp['round'], _kp.ktc)}
 
@@ -180,7 +180,7 @@ def main():
         key = 'sf' if sf else '1qb'
         O = league_values('' if sf else '_1qb')
         # KTC in the league's format, and what it pays for value points (the curve through its veterans, compare_ktc.py)
-        K = load_ktc(key, 0)
+        K = load_ktc(key)
         K = K[K.pos != 'PICK'].drop_duplicates(['key', 'pos'], keep=False)
         kv = {(k, p): int(v) for k, p, v in zip(K.key, K.pos, K.ktc)}
         G = pd.read_csv('ktc_vs_dynasty_title.csv' if sf else 'ktc_vs_dynasty_title_1qb.csv')
@@ -251,7 +251,7 @@ def main():
         v = [z for z in rows if 't5' in z and z['p'] != 'PICK']
         print(f"{L['name']}: {len(rows)} players, {len(v)} valued, {sum(z.get('src') == 'blend' for z in rows)} updated draft forecasts, {sum(z.get('f') == 'few' for z in rows)} with few games, "
               f"{len(unmatched)} without NFL games in 2025-26 ({', '.join(unmatched[:12])}{'...' if len(unmatched) > 12 else ''})")
-        print(f"   KTC ({'standard superflex' if sf else '1QB'}): {sum('k' in z for z in rows if z['p'] != 'PICK')} players and {sum('k' in z for z in prow)} of {len(prow)} picks; "
+        print(f"   KTC ({'superflex, TE+' if sf else '1QB'}): {sum('k' in z for z in rows if z['p'] != 'PICK')} players and {sum('k' in z for z in prow)} of {len(prow)} picks; "
               f"not in KTC's list: {', '.join(noktc)}; the curve through {len(G)} veterans, at 0/1/5/10/20 value points "
               f"{', '.join(str(int(round(float(at(curve, x))))) for x in (0, 1, 5, 10, 20))}")
         tot = pd.DataFrame(v).groupby('o').t5.sum().sort_values(ascending=False)

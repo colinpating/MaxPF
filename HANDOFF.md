@@ -1,8 +1,12 @@
 # MaxPF handoff
 
-## December 25 · KTC $ everywhere, awaiting review
+## December 25 · KTC values, awaiting review
 
-Review Colin's screenshots, then merge MaxPF and hub `claude/ktc-price-everywhere` together, MaxPF first. The snapshot is the same December 23 build with only the conversion changed. The veteran curve's `gap` stays in the exports for the RB display guard. `flag_reviews.json` entries now need `premium` in dollars instead of `gap`. [star_premium.py](fit/market/v2/star_premium.py) converts a raw positional export once and refuses to run twice, so rerun `positional.py` first if that study is rebuilt.
+Merge MaxPF and hub `claude/ktc-right-values` together, MaxPF first. This was a KTC-only rebuild on the December 23 fit with December 22 rosters, so there is no new archive entry. The next Wednesday refresh writes one. The matched-purchase studies still use DynastyProcess prices with no tight end bonus. Their Super Dynasty TE result needs a rerun at TE+ before anyone acts on it.
+
+## December 25 · KTC $ everywhere, published
+
+The snapshot is the same December 23 build with only the conversion changed. The veteran curve's `gap` stays in the exports for the RB display guard. `flag_reviews.json` entries now need `premium` in dollars instead of `gap`. [star_premium.py](fit/market/v2/star_premium.py) converts a raw positional export once and refuses to run twice, so rerun `positional.py` first if that study is rebuilt.
 
 ## December 24 · RB efficiency release candidate
 
