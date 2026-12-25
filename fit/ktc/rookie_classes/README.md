@@ -11,13 +11,13 @@ Dollars are replayed winnings discounted 8% a year to the rookie season and divi
 | Classes 2010–21 | SF hit | Paid off | When it hits | Average | Ours | 1QB hit | Paid off | When it hits | Average | Ours |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Early 1st | 75% | 58% | $824 | $618 | $618 | 75% | 58% | $823 | $618 | $617 |
-| Mid 1st | 71% | 46% | $508 | $364 | $378 | 69% | 38% | $522 | $363 | $332 |
-| Late 1st | 56% | 35% | $594 | $335 | $282 | 40% | 21% | $515 | $205 | $213 |
+| Mid 1st | 71% | 46% | $508 | $364 | $378 | 67% | 35% | $513 | $346 | $332 |
+| Late 1st | 56% | 35% | $594 | $335 | $282 | 42% | 23% | $531 | $222 | $213 |
 | Early 2nd | 58% | 23% | $336 | $200 | $217 | 44% | 21% | $289 | $127 | $173 |
-| Mid 2nd | 44% | 21% | $412 | $181 | $160 | 35% | 15% | $419 | $152 | $145 |
-| Late 2nd | 38% | 23% | $390 | $151 | $124 | 42% | 13% | $286 | $121 | $111 |
+| Mid 2nd | 44% | 21% | $412 | $181 | $160 | 38% | 15% | $411 | $157 | $145 |
+| Late 2nd | 38% | 23% | $390 | $151 | $124 | 40% | 15% | $321 | $129 | $111 |
 | All firsts | 67% | 47% | $649 | $439 | $426 | 61% | 39% | $644 | $395 | $387 |
-| All seconds | 47% | 22% | $374 | $177 | $167 | 40% | 16% | $326 | $133 | $143 |
+| All seconds | 47% | 22% | $374 | $177 | $167 | 40% | 17% | $338 | $138 | $143 |
 
 | Firsts by position | Picks | Hit | Paid off | When it hits | Average |
 |---|---:|---:|---:|---:|---:|
@@ -37,13 +37,13 @@ Dollars are replayed winnings discounted 8% a year to the rookie season and divi
 | Super Dynasty, next draft | 71% | 50% | $724 | $518 | #41 | 78% | 51% | $490 | $384 | +35% | +19% | +10% | 5 of 7 |
 | Super Dynasty, two drafts away | 70% | 55% | $701 | $494 | #59 | 72% | 37% | $405 | $291 | +69% | +50% | +49% | 7 of 7 |
 | Die Nasty, next draft | 67% | 39% | $681 | $452 | #28 | 78% | 50% | $581 | $457 | −1% | −20% | −8% | 3 of 6 |
-| Die Nasty, two drafts away | 69% | 44% | $632 | $439 | #50 | 60% | 26% | $383 | $228 | +93% | +61% | +60% | 6 of 6 |
+| Die Nasty, two drafts away | 69% | 44% | $632 | $439 | #50 | 60% | 26% | $380 | $228 | +93% | +61% | +60% | 6 of 6 |
 
 [Every class](classes.csv) · [summary](summary.json) · [study](study.py) · [draft orders](mfl_orders.csv) and [superflex start-ups](superflex_boards.csv) from [this script](mfl_orders.py). Dynasty Desk shows the result under Draft / Pick values from `returns-sf.json` and `returns-1qb.json`.
 
 ## Withdrawn
 
-- **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 22.8% (1QB) of what the best 100 players did, medians 19.2% and 20.1%. We price them at 20.1% and 21.6%. No trim.
+- **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 23.2% (1QB) of what the best 100 players did, medians 19.2% and 20.0%. We price them at 20.1% and 21.6%. No trim.
 - **"Firsts two drafts away bust less often," in Super Dynasty.** An estimate of what's left passes for a hit before a young player has had time to miss: 34 of 36 firsts from 2023–25 counted. Hit rates now stop at 2021. There, far-off firsts missed 30% of the time against 28% for the players and won on bigger hits. In Die Nasty they do miss less, 31% against 40%.
 - The first version ranked superflex classes before 2021 by moving quarterbacks up a one-quarterback list. Real drafts put Mahomes, Watson and Herbert in the first round, where that estimate had left them out.
 
@@ -57,7 +57,7 @@ Dollars are replayed winnings discounted 8% a year to the rookie season and divi
 
 - Two independent reviews. The first found the kept-star leagues, asked for the $250 line, split positions by slot and spotted the KTC markdown. The second rebuilt every figure with its own code and compared the method with the rest of the site.
 - Published one-quarterback lists agree with the real drafts on 10 to 12 of 12 firsts a year ([NBC Sports](https://www.nbcsports.com/fantasy/football/news/article-numbers-dynasty-rookie-pick-hit-rates) 2010–16, Footballguys [2017](https://forums.footballguys.com/threads/dynasty-2017-draft-prospects.740897/latest), [2018](https://forums.footballguys.com/threads/dynasty-2018-draft-class.753698/page-51) and [2019](https://forums.footballguys.com/threads/dynasty-2019-nfl-draft-class.764771/page-58), FantasyPros 2020).
-- Two drafts away, windows of 10 to 20 spots and ranks up to four places either side give +57% to +96% (SF) and +64% to +149% (1QB). Counting only money already won it is +61% and +83%. Without the 2017 class it is +53% and +76%.
+- Two drafts away, windows of 10 to 20 spots and ranks up to four places either side give +57% to +96% (SF) and +64% to +148% (1QB). Counting only money already won it is +61% and +82%. Without the 2017 class it is +53% and +75%.
 - The next draft's first is less certain: +17% to +58% (SF) and −11% to +13% (1QB) over the same choices.
 - Our generic price comes partly from the same classes (2013–21), so the match by tier is a consistency check.
 
