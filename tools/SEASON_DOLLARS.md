@@ -6,18 +6,20 @@ Use the production conversion because it gives identical NFL production the same
 
 [Tuesday's publisher](publish.py) and the hub history builder both use [typical.py](typical.py). A game with a negative fantasy score contributes zero fantasy points, as in [the pricing fit](../fit/ktc/one_method.py). Add those game scores and subtract the full-precision position bar once per game played. Keep this signed gap in ± pts. Multiply **only the positive season surplus** by the rate in value points per point, then by $37. No time discount, forecast-error correction or additional career value belongs on a completed season.
 
-| League | QB | RB | WR | TE | $/point in first NFL season | $/point later |
-|---|---:|---:|---:|---:|---:|---:|
-| Super Dynasty | 15.31 | 8.44 | 9.08 | 8.22 | 3.27535 | 2.82613 |
-| Die Nasty | 17.64 | 9.11 | 9.87 | 7.54 | 3.81929 | 3.20107 |
+| League | QB | RB | WR | TE | $/point |
+|---|---:|---:|---:|---:|---:|
+| Super Dynasty | 15.31 | 8.44 | 9.08 | 8.22 | 2.82613 |
+| Die Nasty | 17.64 | 9.11 | 9.87 | 7.54 | 3.20107 |
 
-The first-year convention uses the requested rookie rate for a player's entry season. Prices themselves mix predictions from the draft and NFL models. The [higher draft rate](../fit/conversion/RESULTS.md) corrects a forecast shortfall. It does not prove that a rookie point earns more. Future quotes keep their existing blend, small-season correction and years 6+ adjustment. Recheck the pinned slopes against the completed-season NFL fit and the prospect board's live conversion on rollover. These reports never recalibrate prices.
+**Every season uses one rate (changed December 25).** First seasons had used the draft rate, which ran 16% (SF) and 19% (1QB) higher. That rate [corrects a forecast shortfall](../fit/conversion/RESULTS.md), and a rookie point earns no more once played: $2.84 against $2.83 a point in Super Dynasty and $3.13 against $3.21 in Die Nasty. TreVeyon Henderson's 2025 goes from $129 to $108 in Die Nasty. Replays gave him $93 and similar back seasons $85, since a modest surplus wins fewer weeks per point than a large one. Forecast prices keep both rates. Recheck the pinned rate on rollover. These reports never recalibrate prices.
 
 * History uses full regular seasons through 2025, including the final NFL week, as in the NFL tab. For drafted players the denominator includes the profile's games with offensive snaps but no box score. For other historical roster links use nflverse weekly stat lines. SF tight ends score one point per reception, everyone else half a point.
 * The 2026 sidecar is display only. Count completed weeks and finalized games in a live week once, using Sleeper stat lines or offensive snaps. Include every simulated game left on the fantasy schedule, through Week 17. For each draw combine the actual points and games with remaining points and games, then apply the season floor. Projected change is the average final amount less the amount so far. It may be negative. Zero points in a game still incur the bar, an absence does not. Do not use any of these data as forecast labels.
 * Evidence is separate. Replay only games in completed weeks when the Desk manager actually started this player. Replace him with the best projected eligible bench option on that week's roster under banked scoring, leaving other scores and future draws fixed. Compare the manager's expected winnings including weekly highs on the real schedule. This is a counterfactual estimate. A zero can mean that no prize changed. Omit this detail if no recorded starts or replay unavailable.
 
 ## How much the measures differ
+
+The averages and examples below predate the single rate, so their first seasons read 16% (SF) or 19% (1QB) high.
 
 The old $98.77 for Olave already averaged **all 12** recipient lineups and varied schedules. It did not measure his owner's elimination. His 2025 figure came from simulated rosters. Use matched rows without counting a draft profile twice via its roster link.
 

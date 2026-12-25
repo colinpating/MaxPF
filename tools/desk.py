@@ -133,7 +133,7 @@ def export_season(league, replay, directory):
             uid = "n" + player["pid"]
             if uid not in roster:
                 continue
-            cash = dollars(key, player["pos"], player["yexp"] == 0, points[uid], games[uid])
+            cash = dollars(key, player["pos"], points[uid], games[uid])
             if rows[uid][0] != round(float(cash), 2) or sum(rows[uid]) < -1e-6:
                 raise ValueError("Season dollars disagree with the production log")
         if "ownerSwing" in replay:
