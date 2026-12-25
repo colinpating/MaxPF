@@ -1,0 +1,166 @@
+{
+ "sf": {
+  "round 1, 2010-25": {
+   "mean": 526,
+   "median": 302,
+   "under50": 0.24,
+   "ours": 506
+  },
+  "2027 round 1": {
+   "ktc": 329,
+   "same_price_as_player": 39,
+   "players": {
+    "mean": 616,
+    "median": 516,
+    "under50": 0.08
+   },
+   "picks": {
+    "mean": 591,
+    "median": 475,
+    "under50": 0.13
+   }
+  },
+  "2028 round 1": {
+   "ktc": 267,
+   "same_price_as_player": 56,
+   "players": {
+    "mean": 393,
+    "median": 193,
+    "under50": 0.22
+   },
+   "picks": {
+    "mean": 488,
+    "median": 345,
+    "under50": 0.1
+   }
+  },
+  "round 2, 2010-25": {
+   "mean": 244,
+   "median": 46,
+   "under50": 0.51,
+   "ours": 198
+  },
+  "2027 round 2": {
+   "ktc": 140,
+   "same_price_as_player": 97,
+   "players": {
+    "mean": 177,
+    "median": 78,
+    "under50": 0.44
+   },
+   "picks": {
+    "mean": 203,
+    "median": 46,
+    "under50": 0.52
+   }
+  },
+  "2028 round 2": {
+   "ktc": 113,
+   "same_price_as_player": 117,
+   "players": {
+    "mean": 132,
+    "median": 34,
+    "under50": 0.57
+   },
+   "picks": {
+    "mean": 150,
+    "median": 46,
+    "under50": 0.52
+   }
+  },
+  "three rounds of 2027 against the top 300 players": {
+   "actual": 0.178,
+   "ours": 0.181
+  },
+  "three rounds of 2028 against the top 300 players": {
+   "actual": 0.158,
+   "ours": 0.183
+  },
+  "top 300 players, full careers": {
+   "actual": 60782,
+   "ours": 49048
+  }
+ },
+ "1qb": {
+  "round 1, 2010-25": {
+   "mean": 471,
+   "median": 212,
+   "under50": 0.31,
+   "ours": 455
+  },
+  "2027 round 1": {
+   "ktc": 275,
+   "same_price_as_player": 28,
+   "players": {
+    "mean": 553,
+    "median": 391,
+    "under50": 0.13
+   },
+   "picks": {
+    "mean": 545,
+    "median": 297,
+    "under50": 0.21
+   }
+  },
+  "2028 round 1": {
+   "ktc": 227,
+   "same_price_as_player": 50,
+   "players": {
+    "mean": 307,
+    "median": 215,
+    "under50": 0.26
+   },
+   "picks": {
+    "mean": 446,
+    "median": 268,
+    "under50": 0.15
+   }
+  },
+  "round 2, 2010-25": {
+   "mean": 177,
+   "median": 21,
+   "under50": 0.57,
+   "ours": 168
+  },
+  "2027 round 2": {
+   "ktc": 139,
+   "same_price_as_player": 95,
+   "players": {
+    "mean": 158,
+    "median": 48,
+    "under50": 0.5
+   },
+   "picks": {
+    "mean": 135,
+    "median": 19,
+    "under50": 0.57
+   }
+  },
+  "2028 round 2": {
+   "ktc": 118,
+   "same_price_as_player": 117,
+   "players": {
+    "mean": 109,
+    "median": 18,
+    "under50": 0.6
+   },
+   "picks": {
+    "mean": 104,
+    "median": 19,
+    "under50": 0.65
+   }
+  },
+  "three rounds of 2027 against the top 300 players": {
+   "actual": 0.187,
+   "ours": 0.185
+  },
+  "three rounds of 2028 against the top 300 players": {
+   "actual": 0.167,
+   "ours": 0.198
+  },
+  "top 300 players, full careers": {
+   "actual": 49914,
+   "ours": 39456
+  }
+ }
+}
