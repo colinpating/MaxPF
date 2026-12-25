@@ -5,7 +5,7 @@ usage: see panel.py. Prints totals.
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 exec(open(os.path.join(ROOT,'fit/rookie_bias/receiver.py')).read().split("OUT={}")[0].replace('os.path.abspath(__file__)','os.path.abspath("'+__file__+'")'))
-sys.path.insert(0,ROOT+'/fit/ktc'); import credibility as cr; sys.path.insert(0,'/tmp/wtpm/tools')
+sys.path.insert(0,ROOT+'/fit/ktc'); import credibility as cr
 from importlib.machinery import SourceFileLoader; tn=SourceFileLoader('tn',os.environ['NEW_PROS']+'/tools/trade_par.py').load_module()
 spec=json.loads(open(ROOT+'/fit/blend/frozen.json').read())['winner']; save={}
 for lg in('sf','1qb'):
