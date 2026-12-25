@@ -53,6 +53,11 @@ for pos in ("qb", "rb", "wr", "te"):
             rows[-1].update(
                 {k: v for k, v in r.items() if k.startswith("title_points_")}
             )
+            # Players already in the NFL keep the draft prices the mixing weights were fitted on. The prospect model
+            # exports them as blend_* and explains why in boards/trade_par.json.
+            if r.get("blend_sf") is not None:
+                rows[-1].update({f"title_{k}": 100 * float(r[f"blend_{k}"]) for k in ("sf", "1qb")})
+                rows[-1].update({"title" + k[5:]: v for k, v in r.items() if k.startswith("blend_points_")})
             seasons = college.get((r["player"], r["draft_class"]), []) if pos == "te" else []
             if len(seasons) > 1:  # one season says little about a convert such as Jimmy Graham
                 rows[-1].update(college_share=max(s[0] for s in seasons), college_yards=max(s[1] for s in seasons))
