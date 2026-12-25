@@ -8,10 +8,10 @@ exec(open(os.path.join(ROOT,'fit/rookie_bias/receiver.py')).read().split("OUT={}
 O=pickle.load(open(os.environ['SCRATCH']+'/out.pkl','rb')); cut=lambda pk:1-.3*np.interp(pk,[98,112,132,160],[0,1,1,0])
 for lg in('sf','1qb'):
     d,fr=F.forecasts(lg,rates[lg],S); d=d[d.gid.notna()].reset_index(drop=True); d['got']=F.returned_rows(lg,d,study.dollars(lg,dict(zip(d.gid,d.pos)),F.LATEST,2008)); k=F.NFL[lg]; slope,t=rates[lg]['live']; w=O[lg]['w']; R=om.replay_points(lg)
-    c=np.where(d.pos=='RB',cut(d.pick.astype(float)),1.); raw_=F.lifetime(d,fr,lambda x:k,lambda x:t,career[lg]); nod=F.lifetime(d,fr,lambda x:k,lambda x:{**t,'WR':0.},career[lg])
+    c=np.where(d.pos=='RB',cut(d.pick.astype(float)),1.); raw_=F.lifetime(d,fr,lambda x:slope,lambda x:t,career[lg]); keep=F.lifetime(d,fr,lambda x:1.1*k,lambda x:t,career[lg]); nod=F.lifetime(d,fr,lambda x:1.1*k,lambda x:{**t,'WR':0.},career[lg])
     loo=lambda b:d.cls.map({y:d.got[d.cls!=y].sum()/b[d.cls!=y].sum() for y in F.CLASSES})
-    V={'today':raw_*slope/k,'today+cut':raw_*c*slope/k,'10% no disc':nod*1.10,'10% no disc+cut':nod*c*1.10,'balanced no disc+cut':nod*c*loo(nod*c),'10% keep disc+cut':raw_*c*1.10}
-    print('=====',lg,'raise needed: no discount',round(100*(d.got.sum()/nod.sum()-1),1),'no discount with cut',round(100*(d.got.sum()/(nod*c).sum()-1),1))
+    V={'today':raw_,'today+cut':raw_*c,'10% no disc':nod,'10% no disc+cut':nod*c,'balanced no disc+cut':nod*c*loo(nod*c),'10% keep disc+cut':keep*c}
+    print('=====',lg,'raise needed: no discount',round(100*(1.1*d.got.sum()/nod.sum()-1),1),'no discount with cut',round(100*(1.1*d.got.sum()/(nod*c).sum()-1),1))
     at=rk[rk.league==lg].drop_duplicates(['cls','gsis_id']).set_index(['cls','gsis_id'])['rank']; d['rank']=[at.get((a,g),np.nan) for a,g in zip(d.cls,d.gid)]; zz=d[d.cls>=2010]; base=F.picks(zz,V['today'][zz.index],1,48)
     # fresh classes, prizes through 2025
     rows=[]
@@ -20,8 +20,8 @@ for lg in('sf','1qb'):
         for idx,par,_ in tp.project(dd[(dd.draft_class<=2021)|dd.pick.notna()],S,lg,rates[lg]):
             g=dd.set_index('row').loc[idx]; y=int(g.draft_class.iloc[0])
             if not 2022<=y<=2025: continue
-            b0=tp.price(par,k,[t[p]]*len(g)); b1=tp.price(par,k,[0. if p=='WR' else t[p]]*len(g)); m=cut(g.pick.astype(float).values)[:,None] if p=='RB' else 1.
-            q={'today':b0*slope/k,'today+cut':b0*m*slope/k,'10% no disc':b1*1.1,'10% no disc+cut':b1*m*1.1,'balanced no disc+cut':b1*m*d.got.sum()/(nod*c).sum(),'10% keep disc+cut':b0*m*1.1}
+            b0=tp.price(par,slope,[t[p]]*len(g)); b1=tp.price(par,1.1*k,[0. if p=='WR' else t[p]]*len(g)); b2=tp.price(par,1.1*k,[t[p]]*len(g)); m=cut(g.pick.astype(float).values)[:,None] if p=='RB' else 1.
+            q={'today':b0,'today+cut':b0*m,'10% no disc':b1,'10% no disc+cut':b1*m,'balanced no disc+cut':b1*m*d.got.sum()/(nod*c).sum(),'10% keep disc+cut':b2*m}
             for h in range(2026-y): rows.append(pd.DataFrame(dict(who=g.gsis_id.values,pos=p,won=37*R.reindex(pd.MultiIndex.from_arrays([g.gsis_id,[y+h]*len(g)])).fillna(0).values*W[h],**{n:37*x[:,h]*W[h] for n,x in q.items()})))
     f=pd.concat(rows); fp=f.groupby(['who','pos'],as_index=False).sum()
     for n,p in V.items():

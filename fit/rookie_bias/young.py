@@ -17,7 +17,7 @@ for lg in('sf','1qb'):
             par=np.stack(g.par); kk=raise_*k; pts=tp.price(par,kk,[b[pos]]*len(g)); f=fr[pos].loc[g.row].assign(k=kk,beta=b[pos],par=par[:,-1],live=pts@W); sc,_=tp.extend(f,career[lg]['held'].get(str(cls),career[lg]['live'])); out[g.index]=pts*sc[:,None]
         if cutb: out*=np.where(d.pos=='RB',tn.back_share(d.pick.fillna(300),[True]*len(d)),1.)[:,None]
         return out
-    PR={'old':annual(slope/k,t,False),'new':annual(1.1,{**t,'WR':0.},True),'10% only':annual(1.1,{**t,'WR':0.},False)}
+    PR={'old':annual(slope/k,t,False),'new':annual(1.1,{**t,'WR':0.},True),'cut only':annual(slope/k,t,True)}
     idx=pd.Series(d.index,index=d.gid); val=study.dollars(lg,v.drop_duplicates('player_id').set_index('player_id').pos.to_dict(),F.LATEST); disc=om.discounts(v,lg,k); rows=[]
     for t0 in range(2014,2021):
         o,ff=om.project(v,lg,t0,with_fifth=True); g=v[(v.t==t0)&(v.h==1)].drop_duplicates('player_id'); par=o.loc[g.player_id].values; f=par*k; f=f*(1+g.pos.map(disc).values[:,None]*(1-f/2).clip(min=0))
@@ -33,12 +33,12 @@ for lg in('sf','1qb'):
         w['wt'],w['young']=wt,young; w['pick']=[d.pick[idx[x]] if x in idx.index else np.nan for x in w.gid]; rows.append(w)
     w=pd.concat(rows,ignore_index=True); save[lg]=w; y=w[w.young&(w.exp<=2)]
     r=lambda g,c:round(g.got.sum()/g[c].sum(),2); e=lambda g,c:round(((g[c]-g.got)**2).mean()**.5,1)
-    print('=====',lg,'all young',len(y),{c:(r(y,c),e(y,c)) for c in('nfl','old','10% only','new')},'| vets exp4+',r(w[w.exp>=4],'nfl'))
-    for p in tp.POS: g=y[y.pos==p]; print(p,len(g),{c:(r(g,c),e(g,c)) for c in('old','10% only','new')})
+    print('=====',lg,'all young',len(y),{c:(r(y,c),e(y,c)) for c in('nfl','old','cut only','new')},'| vets exp4+',r(w[w.exp>=4],'nfl'))
+    for p in tp.POS: g=y[y.pos==p]; print(p,len(g),{c:(r(g,c),e(g,c)) for c in('old','cut only','new')})
     b=y[y.pos=='RB']; 
-    for x,g in b.groupby(pd.cut(b.pick,[0,32,64,105,150,262])): print('  RB picks',x,len(g),'avg',round(g.old.mean()),'got',round(g.got.mean()),{c:(r(g,c),e(g,c)) for c in('old','10% only','new')})
+    for x,g in b.groupby(pd.cut(b.pick,[0,32,64,105,150,262])): print('  RB picks',x,len(g),'avg',round(g.old.mean()),'got',round(g.got.mean()),{c:(r(g,c),e(g,c)) for c in('old','cut only','new')})
     for x,g in b.groupby('exp'): print('  RB exp',x,len(g),{c:(r(g,c),e(g,c)) for c in('old','new')})
-    for n in('new','10% only'):
+    for n in('new','cut only'):
         G=[]
         for c in range(2015,2022):
             a=y[y.cls==c]; V=w[(w.cls==c)&(w.exp>=4)]

@@ -45,15 +45,15 @@ Keep it. Accuracy ties, the trade gain leans on the 2014 class, and every lighte
 
 Every position's price falls with the square root of the pick. [curve.py](curve.py) lets each career year bend freely. [curve2.py](curve2.py) uses one smooth bend per position, held toward today's curve, with or without the 1999–2007 classes. The bend is always learned without the class being priced. [curve3.py](curve3.py) scores it in lifetime dollars and [dip.py](dip.py) tests fourth-round backs alone.
 
-No bend at any strength improved held-out points for any position. In dollars, best design (one bend, older classes included, middle strength):
+Only one bend improved held-out points, backs with the older classes included, and it still lost money. In dollars, best design (one bend, older classes included, middle strength):
 
 | Redrawn | Miss 2010–21 (RMSE) | Close trades | Classes ahead on trades |
 |---|---:|---:|---:|
-| Backs | $312 → $316 / $326 → $329 | −$2.94 / −$1.09 | 2 / 4 of 8 |
-| Receivers | $261 → $267 / $252 → $259 | −$3.29 / −$3.47 | 2 / 1 of 8 |
-| Quarterbacks | $302 → $314 / $207 → $218 | −$3.94 / −$4.44 | 0 / 0 of 8 |
-| Tight ends | $265 → $270 / $217 → $221 | −$0.46 / −$0.27 | 2 / 2 of 8 |
-| All four | $283 → $289 / $263 → $268 | −$10.63 / −$9.27 | 1 / 1 of 8 |
+| Backs | $312 → $317 / $326 → $330 | −$2.34 / −$0.46 | 2 / 3 of 8 |
+| Receivers | $261 → $267 / $252 → $259 | −$2.72 / −$3.36 | 2 / 1 of 8 |
+| Quarterbacks | $302 → $314 / $207 → $218 | −$3.96 / −$4.38 | 0 / 0 of 8 |
+| Tight ends | $265 → $270 / $217 → $221 | −$0.39 / −$0.27 | 2 / 2 of 8 |
+| All four | $283 → $289 / $263 → $268 | −$9.41 / −$8.46 | 2 / 2 of 8 |
 
 **Fourth-round backs hold up on classes the model never used.** From 1999–2007, on the pick curve alone, they scored 46% / 49% below projection and beat it in 1 of 9 classes. Rounds 2 and 3 were 16% / 19% and 4% / 3% below, so their 2008–25 surplus didn't repeat. Receivers in round 4 ran 19% / 20% below.
 
@@ -74,15 +74,15 @@ Colin asked why every rookie was raised 16% when forecasts run only 10% short. T
 
 | | SF | 1QB |
 |---|---:|---:|
-| All rookies, returned per $1 | $1.02 → $1.01 | $1.00 → $1.01 |
+| All rookies, returned per $1 | $1.01 → $1.01 | $0.99 → $1.01 |
 | Backs | $0.88 → $0.96 | $0.85 → $0.96 |
-| Receivers | $1.13 → $0.94 | $1.20 → $0.95 |
-| Quarterbacks | $1.17 → $1.23 | $1.10 → $1.19 |
+| Receivers | $1.10 → $0.94 | $1.14 → $0.95 |
+| Quarterbacks | $1.17 → $1.23 | $1.12 → $1.21 |
 | Tight ends | $1.05 → $1.10 | $1.13 → $1.23 |
-| RMSE | $275.6 → $274.8 | $257.2 → $256.0 |
-| Close trades (without the 2014 class) | +$0.23 (−$1.85) | +$1.71 (−$1.22) |
+| RMSE | $275.5 → $274.8 | $257.2 → $255.9 |
+| Close trades (without the 2014 class) | +$1.00 (−$0.64) | +$2.80 (+$0.14) |
 | 2022–25, five seasons so far: backs | $1.35 → $1.48 | $1.30 → $1.47 |
-| 2022–25: receivers | $0.91 → $0.81 | $0.93 → $0.80 |
+| 2022–25: receivers | $0.89 → $0.81 | $0.89 → $0.80 |
 
 Close to a tie on results. The reason to switch is that each number now measures one thing. The weak spot is the top three rookies in each draft. They already returned more than their price and now look cheaper still: $1.21 → $1.25 / $1.10 → $1.18 in 2010–21 and $1.08 → $1.13 / $1.11 → $1.19 in 2022–25. The late-rookie pull still helps with the new prices (past the 24th rookie, RMSE $185.2 → $183.5 / $167.6 → $166.7 and $115 → $121 / $158 → $172 a pick).
 
@@ -92,8 +92,8 @@ Close to a tie on results. The reason to switch is that each number now measures
 
 | | Today | Full new formula | Only the fourth-round cut |
 |---|---:|---:|---:|
-| All young players, RMSE | $288.0 / $268.2 | $288.3 / $268.9 | $287.9 / $268.1 |
-| Backs, returned per $1 | $1.10 / $1.09 | $1.14 / $1.14 | $1.12 / $1.10 |
+| All young players, RMSE | $287.9 / $268.2 | $288.3 / $268.9 | $287.8 / $268.1 |
+| Backs, returned per $1 | $1.10 / $1.09 | $1.14 / $1.13 | $1.12 / $1.10 |
 | Fourth-round backs, returned per $1 | $0.53 / $0.50 | $0.61 / $0.58 | $0.60 / $0.56 |
 | Close trades with veterans | | −$0.44 / −$1.57 | −$0.22 / +$0.17 |
 

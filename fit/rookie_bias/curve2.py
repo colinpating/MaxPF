@@ -31,8 +31,11 @@ for lg in('sf','1qb'):
         o=old[(old.lg==lg)&(old.pos==p)]; uo=np.sqrt(o.pick.values.astype(float)); To=o.a.values
         ref=np.column_stack([u,C.cub(u)]); Bn,Bo=basis(u,ref),basis(uo,ref)
         for useold in(0,1):
-            fo=C.fit(u[:,None],T,uo[:,None],0,0.)      # slot-only curve on the newer classes, for the old ones
-            def gam(train_mask,f,lam): 
+            seen={}
+            def gam(train_mask,f,lam):
+                key=train_mask.tobytes()
+                if useold and key not in seen: seen[key]=C.fit(u[train_mask][:,None],T[train_mask],uo[:,None],0,0.)     # slot-only curve from the same classes, for the old ones
+                fo=seen.get(key)
                 if useold: return mult(np.r_[f,fo],np.r_[T[train_mask],To],np.r_[Bn[train_mask],Bo],lam,np.r_[np.zeros(train_mask.sum()),np.ones(len(To))])
                 return mult(f,T[train_mask],Bn[train_mask],lam)
             tot=np.zeros(len(LAM)); pick={}; adj=np.ones(len(T)); full=np.zeros((len(LAM),len(T)))
