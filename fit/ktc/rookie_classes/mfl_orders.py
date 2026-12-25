@@ -1,8 +1,9 @@
 """Where dynasty drafts took each player, 2010-2020. FantasyPros has no superflex dynasty list before October 2020.
 
 Reads public drafts on MyFantasyLeague and sorts leagues by lineup: one quarterback, or room for two. Rookie drafts held after
-the NFL draft give the order of each class (mfl_orders.csv). Superflex dynasty start-ups give a board of all players each
-summer (superflex_boards.csv). Offense only. Responses are cached outside Git. Asks for a page or two a second.
+the NFL draft give the order of each class (mfl_orders.csv). Superflex dynasty start-ups held from May on give a board of all
+players each summer (superflex_boards.csv). Leagues named as mocks are skipped. Offense only. Responses are cached outside Git.
+Asks for a page or two a second.
 
 usage: python3 mfl_orders.py CACHE IDS.csv      (IDS maps mfl_id to gsis_id)
 """
@@ -80,6 +81,8 @@ def two_quarterbacks(limit):
 
 def drafts(year, league, name, players):
     """This league's rookie drafts since the NFL draft and its superflex dynasty start-up."""
+    if "mock" in name.lower():
+        return []
     start, found = dt.datetime(year, *DRAFT[year], 22).timestamp(), []
     for unit in rows(get(year, TYPE="draftResults", L=league), "draftResults", "draftUnit"):
         picks = [p for p in rows(unit, "draftPick") if p.get("player") not in (None, "", "----", "0000")]
@@ -92,7 +95,7 @@ def drafts(year, league, name, players):
         if new(picks[:30]) >= .75 * len(picks[:30]):
             kind = "rookies" if min(times) >= start else None
         else:
-            summer = year >= BOARDS and (2, 1) <= (first.month, first.day) <= (9, 5)
+            summer = year >= BOARDS and (5, 1) <= (first.month, first.day) <= (9, 5)
             kind = "start-up" if summer and len(picks) >= 120 and new(offense[:60]) <= 25 and DYNASTY.search(name) and not REDRAFT.search(name) else None
         limits = kind and {p["name"]: p["limit"] for p in rows(get(year, TYPE="league", L=league), "league", "starters", "position")}
         form = kind and ("sf" if two_quarterbacks(limits.get("QB", "")) else "1qb" if limits.get("QB") in ("1", "1-1") else None)

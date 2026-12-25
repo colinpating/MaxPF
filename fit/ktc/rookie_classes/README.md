@@ -1,71 +1,94 @@
 # What rookie picks returned, 2010–2025
 
-December 25, 2026 · Research only. Colin asked whether our higher pick prices are a view or a model flaw, then for older classes, rankings from after the NFL draft, real superflex orders, and hit rate apart from the value of a hit. No price changed.
+December 25, 2026 · Research only. Colin asked whether our higher pick prices are a view or a model flaw, then for older classes, rankings from after the NFL draft, real superflex orders, hit rate apart from the value of a hit, 3rds, and how often a pick beats its cost. No price changed.
 
-**It's a view, and for firsts two drafts away a cautious one.** They beat players drafted near their KTC rank by 69% in Super Dynasty and 93% in Die Nasty, ahead in all 13 summers. Our prices say 49% and 60%. KTC marks a first down 16–19% for each extra year. Our 8% discount takes 7%.
+**It's a view, and for 1sts two drafts away a cautious one.** They beat players drafted near their KTC rank by 70% in Super Dynasty and 92% in Die Nasty, ahead in all 13 summers. Our prices say 49% and 60%. KTC marks a 1st down 15–19% for each extra year. Our 8% discount takes 7%.
 
-Firsts hit 67% of the time in Super Dynasty and 61% in Die Nasty, and paid off 47% and 39%. The price of a pick holds both parts, because it averages what every past player at that spot returned (2028–29) or what we forecast for each prospect (2027). It has no separate hit chance and no charge for risk.
+**Most picks lose money and a few stars carry the average.** Only early 1sts beat today's KTC price more than half the time. The average beats it at 7 of 7 spots in Super Dynasty and 6 of 7 in Die Nasty. Without each spot's three best picks that falls to 3 and 2.
 
-Dollars are replayed winnings discounted 8% a year to the rookie season and divided by 1.19 (SF) or 1.18 (1QB) to match the site's five-season scale. What's left of a career counts half at our price and half at KTC $, as in [how an idea is judged](../../SCORING.md). A hit returned at least $50. A line at $0 would pass about half the busts, including Kevin White ($0) and Josh Doctson ($1). It paid off at $250, about what KTC charges for a first. "Ours" is our price for a generic class in its draft year.
+**Late tight ends beat late receivers.** In the 3rd round they paid off 39% and 48% of the time against 19% and 10% for receivers, on 23 and 21 picks. The average holds at $170 and $106 without the two best. Quarterbacks taken there in Die Nasty paid off 62%, on only 13 picks. 3rds take patience: 19% and 22% of their return came in the first two seasons.
 
-| Classes 2010–21 | SF hit | Paid off | When it hits | Average | Ours | 1QB hit | Paid off | When it hits | Average | Ours |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Early 1st | 75% | 58% | $824 | $618 | $618 | 75% | 58% | $823 | $618 | $617 |
-| Mid 1st | 71% | 46% | $508 | $364 | $378 | 67% | 35% | $513 | $346 | $332 |
-| Late 1st | 56% | 35% | $594 | $335 | $282 | 42% | 23% | $531 | $222 | $213 |
-| Early 2nd | 58% | 23% | $336 | $200 | $217 | 44% | 21% | $289 | $127 | $173 |
-| Mid 2nd | 44% | 21% | $412 | $181 | $160 | 38% | 15% | $411 | $157 | $145 |
-| Late 2nd | 38% | 23% | $390 | $151 | $124 | 40% | 15% | $321 | $129 | $111 |
-| All firsts | 67% | 47% | $649 | $439 | $426 | 61% | 39% | $644 | $395 | $387 |
-| All seconds | 47% | 22% | $374 | $177 | $167 | 40% | 17% | $338 | $138 | $143 |
+Dollars are replayed winnings discounted 8% a year to the rookie season and divided by 1.19 (SF) or 1.18 (1QB) to match the site's five-season scale. What's left of a career counts half at our price and half at KTC $, as in [how an idea is judged](../../SCORING.md). A hit returned at least $50. A line at $0 would pass almost half the busts among 1sts, including Kevin White ($0) and Josh Doctson ($1). A pick paid off when it returned more than KTC charges now for a 2027 pick at that spot. "Ours" is our price for a generic class in its draft year. The price of a pick averages what every past player at that spot returned (2028–29) or what we forecast for each prospect (2027), so it already counts the misses. It has no separate charge for risk.
 
-| Firsts by position | Picks | Hit | Paid off | When it hits | Average |
-|---|---:|---:|---:|---:|---:|
-| Super Dynasty, 1.01–1.04 QB | 10 | 70% | 60% | $613 | $431 |
-| Super Dynasty, 1.01–1.04 RB | 24 | 88% | 67% | $877 | $767 |
-| Super Dynasty, 1.01–1.04 WR | 14 | 57% | 43% | $870 | $497 |
-| Super Dynasty, 1.05–1.12 QB | 22 | 68% | 55% | $558 | $381 |
-| Super Dynasty, 1.05–1.12 RB | 32 | 50% | 28% | $588 | $300 |
-| Super Dynasty, 1.05–1.12 WR | 36 | 69% | 44% | $555 | $386 |
-| Die Nasty, 1.01–1.04 RB | 30 | 87% | 63% | $835 | $723 |
-| Die Nasty, 1.01–1.04 WR | 16 | 50% | 44% | $905 | $455 |
-| Die Nasty, 1.05–1.12 RB | 36 | 47% | 25% | $591 | $281 |
-| Die Nasty, 1.05–1.12 WR | 48 | 52% | 35% | $597 | $312 |
+| Super Dynasty, 2010–21 | KTC now | Hit | Paid off | When it hits | Average | Without its best three | Ours |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Early 1st | $429 | 75% | 52% | $824 | $618 | $513 | $618 |
+| Mid 1st | $313 | 71% | 46% | $543 | $390 | $326 | $378 |
+| Late 1st | $246 | 56% | 33% | $549 | $310 | $217 | $282 |
+| Early 2nd | $177 | 58% | 31% | $336 | $200 | $134 | $217 |
+| Mid 2nd | $132 | 44% | 35% | $412 | $181 | $90 | $160 |
+| Late 2nd | $110 | 38% | 31% | $390 | $151 | $91 | $124 |
+| Any 3rd | $76 | 26% | 24% | $458 | $119 | $89 | $85 |
+| All 1sts | $329 | 67% | 44% | $649 | $439 | $402 | $426 |
+| All 2nds | $140 | 47% | 33% | $374 | $177 | $143 | $167 |
 
-| A first against players drafted near its KTC rank | Hit | Paid off | When it hits | Average | KTC rank | Hit | Paid off | When it hits | Average | Edge | Without its best three | Ours | Summers ahead |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Super Dynasty, next draft | 71% | 50% | $724 | $518 | #41 | 78% | 51% | $490 | $384 | +35% | +19% | +10% | 5 of 7 |
-| Super Dynasty, two drafts away | 70% | 55% | $701 | $494 | #59 | 72% | 37% | $405 | $291 | +69% | +50% | +49% | 7 of 7 |
-| Die Nasty, next draft | 67% | 39% | $681 | $452 | #28 | 78% | 50% | $581 | $457 | −1% | −20% | −8% | 3 of 6 |
-| Die Nasty, two drafts away | 69% | 44% | $632 | $439 | #50 | 60% | 26% | $380 | $228 | +93% | +61% | +60% | 6 of 6 |
+| Die Nasty, 2010–21 | KTC now | Hit | Paid off | When it hits | Average | Without its best three | Ours |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Early 1st | $345 | 75% | 52% | $823 | $618 | $502 | $617 |
+| Mid 1st | $259 | 67% | 35% | $513 | $346 | $265 | $332 |
+| Late 1st | $221 | 42% | 25% | $531 | $222 | $139 | $213 |
+| Early 2nd | $160 | 44% | 25% | $289 | $127 | $84 | $173 |
+| Mid 2nd | $136 | 38% | 29% | $411 | $157 | $78 | $145 |
+| Late 2nd | $120 | 40% | 23% | $321 | $129 | $68 | $111 |
+| Any 3rd | $78 | 26% | 24% | $363 | $94 | $68 | $69 |
+| All 1sts | $275 | 61% | 38% | $644 | $395 | $353 | $387 |
+| All 2nds | $139 | 40% | 26% | $338 | $138 | $108 | $143 |
 
-[Every class](classes.csv) · [summary](summary.json) · [study](study.py) · [draft orders](mfl_orders.csv) and [superflex start-ups](superflex_boards.csv) from [this script](mfl_orders.py). Dynasty Desk shows the result under Draft / Pick values from `returns-sf.json` and `returns-1qb.json`.
+| By position | SF picks | Hit | Paid off | Average | 1QB picks | Hit | Paid off | Average |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1.01–1.04 QB | 10 | 70% | 50% | $431 | | | |  |
+| 1.01–1.04 RB | 24 | 88% | 58% | $767 | 30 | 87% | 57% | $723 |
+| 1.01–1.04 WR | 14 | 57% | 43% | $497 | 16 | 50% | 44% | $455 |
+| 1.05–1.12 QB | 22 | 68% | 50% | $381 | | | |  |
+| 1.05–1.12 RB | 32 | 50% | 28% | $300 | 36 | 47% | 25% | $281 |
+| 1.05–1.12 WR | 36 | 69% | 44% | $386 | 48 | 52% | 38% | $312 |
+| 2nd round QB | 19 | 42% | 26% | $198 | 27 | 56% | 37% | $187 |
+| 2nd round RB | 47 | 53% | 36% | $189 | 46 | 39% | 24% | $116 |
+| 2nd round WR | 66 | 38% | 26% | $148 | 59 | 29% | 20% | $105 |
+| 2nd round TE | 12 | 75% | 67% | $259 | 12 | 67% | 33% | $267 |
+| 3rd round QB | 17 | 24% | 18% | $186 | 13 | 62% | 62% | $288 |
+| 3rd round RB | 50 | 26% | 24% | $52 | 49 | 27% | 20% | $68 |
+| 3rd round WR | 54 | 19% | 19% | $80 | 61 | 10% | 10% | $35 |
+| 3rd round TE | 23 | 43% | 39% | $305 | 21 | 48% | 48% | $207 |
+
+| A 1st against players drafted near its KTC rank | KTC now | Hit | Paid off | Average | KTC rank | Hit | Paid off | Average | Edge | Without its best three | Ours | Summers ahead |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Super Dynasty, next draft | $329 | 71% | 46% | $518 | #41 | 76% | 38% | $350 | +48% | +30% | +10% | 6 of 7 |
+| Super Dynasty, two drafts away | $267 | 70% | 54% | $494 | #59 | 71% | 36% | $291 | +70% | +50% | +49% | 7 of 7 |
+| Die Nasty, next draft | $275 | 67% | 39% | $452 | #28 | 78% | 49% | $457 | −1% | −20% | −8% | 3 of 6 |
+| Die Nasty, two drafts away | $227 | 69% | 44% | $439 | #50 | 60% | 31% | $228 | +92% | +61% | +60% | 6 of 6 |
+
+[Every class](classes.csv) · [summary](summary.json) · [study](study.py) · [draft orders](mfl_orders.csv) and [superflex start-ups](superflex_boards.csv) from [this script](mfl_orders.py). Dynasty Desk shows the result under Draft / Pick values from `returns-sf.json` and `returns-1qb.json`. There the price and the share that paid off follow the current KTC quote.
 
 ## Withdrawn
 
-- **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 23.2% (1QB) of what the best 100 players did, medians 19.2% and 20.0%. We price them at 20.1% and 21.6%. No trim.
-- **"Firsts two drafts away bust less often," in Super Dynasty.** An estimate of what's left passes for a hit before a young player has had time to miss: 34 of 36 firsts from 2023–25 counted. Hit rates now stop at 2021. There, far-off firsts missed 30% of the time against 28% for the players and won on bigger hits. In Die Nasty they do miss less, 31% against 40%.
+- **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 23.2% (1QB) of what the best 100 players did, medians 19.3% and 20.0%. We price them at 20.1% and 21.6%. No trim.
+- **"1sts two drafts away bust less often," in Super Dynasty.** An estimate of what's left passes for a hit before a young player has had time to miss: 34 of 36 1sts from 2023–25 counted. Hit rates now stop at 2021. There, far-off 1sts missed 30% of the time against 29% for the players and won on bigger hits. In Die Nasty they do miss less, 31% against 40%.
 - The first version ranked superflex classes before 2021 by moving quarterbacks up a one-quarterback list. Real drafts put Mahomes, Watson and Herbert in the first round, where that estimate had left them out.
+- "Paid off" was first a flat $250 for every pick. Colin asked for each pick's own cost.
 
 ## Where the orders come from
 
-- Through 2020: public rookie drafts on MyFantasyLeague held between the NFL draft and July 15, sorted by lineup. Superflex: 2010 (8), 2012 (13), 2013 (13), 2014 (10), 2015 (13), 2016 (32), 2017 (39), 2018 (45), 2019 (48), 2020 (58). 2011 had too few by then, so it takes the quarterbacks' places from 12 drafts before the season and the rest from one-quarterback drafts. One quarterback: 2010 (90), 2011 (81), 2012 (90), 2013 (128), 2014 (63), 2015 (59), 2016 (46), 2017 (35), 2018 (38), 2019 (36), 2020 (35).
+- Through 2020: public rookie drafts on MyFantasyLeague held between the NFL draft and July 15, sorted by lineup, with that year's rookies only and leagues named as mocks skipped. Superflex: 2010 (8), 2012 (13), 2013 (13), 2014 (10), 2015 (13), 2016 (32), 2017 (39), 2018 (48), 2019 (48), 2020 (56). 2011 had too few by then, so it takes the quarterbacks' places from 12 drafts before the season and the rest from one-quarterback drafts. One quarterback: 2010 (90), 2011 (81), 2012 (90), 2013 (128), 2014 (62), 2015 (59), 2016 (46), 2017 (35), 2018 (37), 2019 (36), 2020 (35).
 - From 2021: FantasyPros in late May or early June, from the DynastyProcess archive. Its superflex list starts in October 2020.
-- Players: superflex dynasty start-ups on MyFantasyLeague (2014 (8), 2015 (24), 2016 (28), 2017 (10), 2018 (23), 2019 (16), 2020 (40)) and August start-ups on Fantasy Football Calculator for one quarterback, without that summer's rookies. Start-ups held after teams kept their stars are screened out. The KTC archive drops names KTC no longer lists, so its old boards are missing the busts.
+- Players: superflex dynasty start-ups on MyFantasyLeague from May to early September (2014 (6), 2015 (7), 2016 (13), 2017 (8), 2018 (21), 2019 (14), 2020 (29)) and start-up mock drafts on Fantasy Football Calculator over the same months for one quarterback, both without that summer's rookies. Start-ups held after teams kept their stars are screened out. The KTC archive drops names KTC no longer lists, so its old boards are missing the busts.
 
 ## Checks
 
-- Two independent reviews. The first found the kept-star leagues, asked for the $250 line, split positions by slot and spotted the KTC markdown. The second rebuilt every figure with its own code and compared the method with the rest of the site.
-- Published one-quarterback lists agree with the real drafts on 10 to 12 of 12 firsts a year ([NBC Sports](https://www.nbcsports.com/fantasy/football/news/article-numbers-dynasty-rookie-pick-hit-rates) 2010–16, Footballguys [2017](https://forums.footballguys.com/threads/dynasty-2017-draft-prospects.740897/latest), [2018](https://forums.footballguys.com/threads/dynasty-2018-draft-class.753698/page-51) and [2019](https://forums.footballguys.com/threads/dynasty-2019-nfl-draft-class.764771/page-58), FantasyPros 2020).
-- Two drafts away, windows of 10 to 20 spots and ranks up to four places either side give +57% to +96% (SF) and +64% to +148% (1QB). Counting only money already won it is +61% and +82%. Without the 2017 class it is +53% and +75%.
-- The next draft's first is less certain: +17% to +58% (SF) and −11% to +13% (1QB) over the same choices.
+- Two independent reviews. The first found the kept-star leagues, split positions by slot and spotted the KTC markdown. The second rebuilt every figure with its own code, compared the method with the rest of the site, and asked for one row for 3rds, live KTC prices and the averages without the stars.
+- Published one-quarterback lists agree with the real drafts on 10 to 12 of 12 1sts a year ([NBC Sports](https://www.nbcsports.com/fantasy/football/news/article-numbers-dynasty-rookie-pick-hit-rates) 2010–16, Footballguys [2017](https://forums.footballguys.com/threads/dynasty-2017-draft-prospects.740897/latest), [2018](https://forums.footballguys.com/threads/dynasty-2018-draft-class.753698/page-51) and [2019](https://forums.footballguys.com/threads/dynasty-2019-nfl-draft-class.764771/page-58), FantasyPros 2020).
+- Two drafts away, windows of 10 to 20 spots and ranks up to four places either side give +55% to +87% (SF) and +64% to +148% (1QB), ahead every summer. Counting only money already won it is +61% and +82%. Without the 2017 class it is +54% and +75%.
+- The next draft's 1st is less settled: +24% to +64% (SF) and −11% to +13% (1QB) over the same choices. With mocks and start-ups from before May the SF figure was +35%, not +48%.
+- Order inside the third round is loose. Early, mid and late 3rds averaged $199, $87 and $70 in Super Dynasty across all drafts, and $123, $163 and $58 in drafts at least 36 rookies deep. The whole round barely moves ($118 and $115), so it gets one row. On the deep drafts 3rd-round tight ends still paid off 38% and 48% of the time.
 - Our generic price comes partly from the same classes (2013–21), so the match by tier is a consistency check.
 
 ## Limits
 
-- The comparison uses KTC ranks from December 24, 2026. Nobody recorded what far-off firsts cost in those summers. The superflex start-ups took 3–5 tight ends in the first 60 picks, and KTC's setting for Super Dynasty has 7.
-- Quarterbacks are valued for an average roster. A team short at the position gains more. Too few tight ends went in round one to judge.
+- Costs and ranks are KTC's from December 24, 2026, not what picks cost then. Insights has April prices for 2019–21, but most of those summers have none for a 1st two drafts away.
+- The dollars cover a whole career, even for a player a manager would have cut before he broke out. That flatters 3rds most.
+- The superflex start-ups took 2–5 tight ends in the first 60 picks, and KTC's setting for Super Dynasty has 7. Tight ends may go earlier in a league that pays them extra.
+- Quarterbacks are valued for an average roster. A team short at the position gains more.
 - About 6% of the settled classes' value is still an estimate. The 2026 season and those before 2015 are converted from fantasy points, because the replays cover 2015–25.
-- Insights tests firsts bought each April at dated prices and adds past winnings without the five-season scaling. Its Die Nasty edge for 2019–21 ($194 a pick) isn't comparable with these figures.
+- Insights tests 1sts bought each April at dated prices and adds past winnings without the five-season scaling. Its Die Nasty edge for 2019–21 ($194 a pick) isn't comparable with these figures.
 - The book has no price for Travis Hunter, listed at cornerback.
-- `returns-*.json` carries prices from the day it was built. Rerun `study.py` and copy both files to the hub's `dynasty/` after the season or when those prices move. The weekly job doesn't do it.
+- `returns-*.json` carries what was left of each career on the day it was built. Rerun `study.py` and copy both files to the hub's `dynasty/` after the season. The weekly job doesn't do it.
