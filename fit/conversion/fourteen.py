@@ -53,6 +53,12 @@ def learn(z):
     return out
 
 
+def pairs(d, replay, k):
+    """Annual forecast and replayed value for every season the replays cover."""
+    return pd.DataFrame([(r.gid, r.cls, r.pos, r.par[h] * k, replay.get((r.gid, r.cls + h), 0.)) for r in d.itertuples() for h in range(5) if r.cls + h >= 2015],
+                        columns="pid cls pos f v".split())
+
+
 def forecasts(lg, rates, seasons):
     rows, frames = [], {}
     for pos in tp.POS:
@@ -116,17 +122,19 @@ def main():
         per = lambda g: round(g.f.sum() / g.a.sum(), 2)
         res["points_forecast_over_scored"] = dict(all=per(d), **{p: per(g) for p, g in d.groupby("pos")}, **{"2008-14": per(d[d.cls < 2015]), "2015-21": per(d[d.cls > 2014])})
         d = d[d.gid.notna()].reset_index(drop=True)
-        d["got"] = returned_rows(lg, d, study.dollars(lg, dict(zip(d.gid, d.pos)), LATEST))
+        d["got"] = returned_rows(lg, d, study.dollars(lg, dict(zip(d.gid, d.pos)), LATEST, CLASSES[0]))
         R, k = om.replay_points(lg), NFL[lg]
-        z = pd.DataFrame([(r.gid, r.cls, r.pos, r.par[h] * k, R.get((r.gid, r.cls + h), 0.)) for r in d.itertuples() for h in range(5) if r.cls + h >= 2015],
-                         columns="pid cls pos f v".split())
+        z = pairs(d, R, k)
         own = {c: learn(z[z.cls != c]) for c in CLASSES}
         res["rookie_correction"], res["nfl_correction"] = learn(z), rates[lg]["live"][1]
         held = lambda c: rates[lg].get(str(c), rates[lg]["live"])
         today = lifetime(d, frames, lambda c: held(c)[0], lambda c: held(c)[1], career[lg])
         one = lifetime(d, frames, lambda c: k, lambda c: own[c], career[lg])
-        t = d.assign(p=one).groupby("cls")[["got", "p"]].sum()
-        up = {c: t.got.drop(c).sum() / t.p.drop(c).sum() for c in t.index}
+        t, up = d.assign(p=one).groupby("cls")[["got", "p"]].sum(), {}
+        for c in CLASSES:       # the other classes' level, with this class out of their corrections as well
+            rest = d[d.cls != c]
+            less = {u: learn(z[~z.cls.isin([u, c])]) for u in CLASSES}
+            up[c] = rest.got.sum() / lifetime(rest, frames, lambda u: k, lambda u: less[u], career[lg]).sum()
         price = {"today": today, "one rate": one, "level": one * d.cls.map(up)}
         res["level"] = round(float(t.got.sum() / t.p.sum()), 3)
         res["returned_per_dollar"] = {n: ratio(d, p) for n, p in price.items()}

@@ -47,10 +47,10 @@ def lifetime(p):
     return 37 * (sum(p["t"]) + (p.get("extra") or 0))
 
 
-def dollars(lg, pos, latest):
-    """Prize dollars by player and season, and each rostered player's row in the price book."""
+def dollars(lg, pos, latest, first=2010):
+    """Prize dollars by player and season from first on, and each rostered player's row in the price book."""
     weeks = []
-    for y in range(2010, one_method.NOW + 1):
+    for y in range(first, one_method.NOW + 1):
         d = pd.read_parquet(RAW / f"stats_player_week_{y}.parquet", columns=[
             "player_id", "week", "season_type", "fantasy_points", "fantasy_points_ppr", "receptions"])
         weeks.append(d[(d.season_type == "REG") & (d.week <= (16 if y <= 2020 else 17)) & d.player_id.isin(pos)].assign(season=y))

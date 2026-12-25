@@ -43,6 +43,8 @@ def earlier_only(data, S, league, start=2013):
 def fresh_classes(data, S, league, rate):
     """2022-25 under the live fit, seasons through 2025: points, then prizes per $1 at today's rate and at the NFL rate."""
     R, nfl, (draft, b) = om.replay_points(league), F.NFL[league], rate['live']
+    settled, _ = F.forecasts(league, rate, S)
+    own = F.learn(F.pairs(settled[settled.gid.notna()], R, nfl))        # the one-rate version's small-season correction, 2008-21 only
     points, money = [], []
     for p, d in data.items():
         t = d[(d.cap_source == 'held out') & (d.draft_class <= 2021)]
@@ -57,10 +59,10 @@ def fresh_classes(data, S, league, rate):
             c = int(g.draft_class.iloc[0])
             if not 2022 <= c <= LAST:
                 continue
-            today = tp.price(par, draft, [b[p]] * len(g))
+            today, one = tp.price(par, draft, [b[p]] * len(g)), tp.price(par, nfl, [own[p]] * len(g))
             for h in range(LAST - c + 1):
                 won = R.reindex(pd.MultiIndex.from_arrays([g.gsis_id, [c + h] * len(g)])).fillna(0).values
-                money.append(pd.DataFrame(dict(pos=p, who=g.gsis_id.values, today=37 * today[:, h] * W[h], one=37 * nfl * par[:, h] * W[h], won=37 * won * W[h])))
+                money.append(pd.DataFrame(dict(pos=p, who=g.gsis_id.values, today=37 * today[:, h] * W[h], one=37 * one[:, h] * W[h], won=37 * won * W[h])))
     points, money = pd.concat(points), pd.concat(money)
     top = money.groupby('who').won.sum().nlargest(2).index
     return dict(points=split(points), today=split(money, 'won', 'today'), one=split(money, 'won', 'one'),
