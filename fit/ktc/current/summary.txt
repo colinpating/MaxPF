@@ -1,27 +1,9 @@
-Trade check rebuilt Dec 23: NFL through week 15, rosters as of Dec 22, KTC as of Dec 18.
+Trade check rebuilt Dec 24: NFL through week 15, rosters as of Dec 22, KTC as of Dec 24.
 Super Dynasty:
   2029 generic class · 60 rights, 3 held by another team. You hold 5 worth $645.00.
   your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: Blake Corum 4.9 -> 6.1; Bhayshul Tuten 6.3 -> 5.6; Woody Marks 2.3 -> 1.6; Ashton Jeanty 24.6 -> 24.0; Bucky Irving 11.9 -> 11.4
+  biggest moves in the league: no player moved half a point
 Die Nasty 🤮:
   2029 generic class · 60 rights, 2 held by another team. You hold 5 worth $568.40.
   your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: Blake Corum 4.5 -> 5.7; Bhayshul Tuten 6.0 -> 5.3; Woody Marks 2.1 -> 1.5; Ashton Jeanty 25.4 -> 24.8; Seth McGowan 0.6 -> 1.1
-
-Calendar guard · discounted dollars · news / clock / release
-sf: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Bucky Irving  +0.00 / +0.00 / -18.86  -> $423.27
-  Blake Corum  +0.00 / +0.00 / +43.94  -> $224.12
-  Ashton Jeanty  +0.00 / +0.00 / -22.67  -> $887.09
-  Woody Marks  +0.00 / +0.00 / -26.06  -> $59.23
-  Bhayshul Tuten  +0.00 / +0.00 / -24.12  -> $208.78
-1qb: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Bucky Irving  +0.00 / +0.00 / -18.98  -> $429.09
-  Blake Corum  +0.00 / +0.00 / +44.44  -> $211.90
-  Ashton Jeanty  +0.00 / +0.00 / -22.81  -> $917.27
-  Woody Marks  +0.00 / +0.00 / -25.47  -> $54.08
-  Bhayshul Tuten  +0.00 / +0.00 / -24.17  -> $197.33
-Separate model release 480d89b3555fead314c0ef2eae277680f1fbf8cacd906851728491cbeb1af110 to bd0892ff3631260db3ae3e015c96a690e9c8c48c79a674f064a899ef77a7e912
-Previous pricing in shadow. Review if annual dollar MSE exceeds the previous method by over 5% across eight settled weeks.
-sf · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).
-1qb · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).
+  biggest moves in the league: no player moved half a point

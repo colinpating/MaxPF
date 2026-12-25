@@ -39,7 +39,7 @@ def test_levels_and_rates_fit_replay_dollars():
         np.testing.assert_allclose(theta[0], 37 * method.rate(frame.set_index(['player_id', 'season']), lg), atol=1e-5)
 
 
-def test_superflex_market_uses_standard_prices(monkeypatch):
+def test_superflex_market_uses_ktc_te_plus(monkeypatch):
     # Use the refresh scripts' import layout.
     ktc = Path(method.K)
     monkeypatch.syspath_prepend(str(ktc))
@@ -49,4 +49,26 @@ def test_superflex_market_uses_standard_prices(monkeypatch):
     board = compare_ktc.load_ktc('sf')
     tight_ends = board.loc[board.pos == 'TE']
     assert len(tight_ends) > 12
-    np.testing.assert_array_equal(tight_ends.ktc, tight_ends.sf)
+    # KTC's TE+ on Dec 24, 2026: Bowers 7,903 to 8,746 and Kraft 3,925 to 4,419.
+    ratio = tight_ends.ktc / tight_ends.sf
+    assert ratio.between(1.09, 1.8).all() and ratio.nlargest(1).index[0] != tight_ends.sf.idxmax()
+    others = board.loc[board.pos != 'TE']
+    np.testing.assert_array_equal(others.ktc, others.sf)
+    one = compare_ktc.load_ktc('1qb')
+    np.testing.assert_array_equal(one.ktc, one.oneqb)
+
+
+def test_list_survives_one_unpriced_player(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(method.K)))
+    import ktc_lists
+    import pytest
+
+    def write(zeros):
+        rows = [f'P{i},WR{i},WR,DET,{0 if i < zeros else 9999 - i},24,No' for i in range(450)]
+        head = '"Last updated: December 22, 2026 10:51 PM UTC"\nUpdated,Position Rank,Position,Team,Value,Age,Rookie\n'
+        path = tmp_path / f'{zeros}.csv'
+        path.write_text(head + '\n'.join(rows))
+        return path
+    assert len(ktc_lists.read(write(1))) == 449
+    with pytest.raises(AssertionError):
+        ktc_lists.read(write(6))

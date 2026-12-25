@@ -33,14 +33,21 @@ def read(path):
     K = pd.read_csv(path, skiprows=1)                    # first line: the scrape's timestamp
     K.columns = ['name'] + list(K.columns[1:])
     K['v'] = K.Value.round().astype(int)
-    return K
+    # One zero among the fringe players used to throw out the whole list (Dec 23, 2026: a week-old list went live).
+    bad = K[K.v <= 0]
+    assert len(bad) <= 5, f'{len(bad)} unpriced rows: a broken scrape'
+    if len(bad):
+        print(f'{path}: dropped without a price:', ', '.join(bad.name))
+    return K[K.v > 0].drop_duplicates(['name', 'Position'])       # KTC can list a player twice for a day
 
 
 def main():
     sf_path, q_path, out = sys.argv[1:4]
     S, Q = read(sf_path), read(q_path)
-    assert set(S.name) == set(Q.name), 'the two files should list the same players and picks'
-    assert len(S) >= 400 and (S.v > 0).all() and (Q.v > 0).all(), f'a short or broken scrape: {len(S)} rows'
+    both = set(S.name) & set(Q.name)
+    assert len(both) >= max(len(S), len(Q)) - 5, 'the two files should list the same players and picks'
+    S, Q = S[S.name.isin(both)], Q[Q.name.isin(both)]
+    assert len(S) >= 400, f'a short or broken scrape: {len(S)} rows'
     K = S[['name', 'Position', 'Team', 'Age', 'Rookie', 'v']].rename(columns={'v': 'sf'}).merge(Q[['name', 'v']].rename(columns={'v': 'oneqb'}), on='name')
     K['pos'] = K.Position.replace({'PI': 'PICK'})
     for c in ('sf', 'oneqb'):                            # rank in each list, picks included, as KTC orders it

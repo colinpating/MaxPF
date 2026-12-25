@@ -91,7 +91,10 @@ def values(league, needs, blocked=()):
             for r in csv.DictReader(f):
                 identity = canon(r['name']), r['pos']
                 # Do not match two players who collapse to the same key.
-                history[identity] = None if identity in history else int(float(r[field] or 0)) or None
+                price = float(r[field] or 0)
+                if key == "sf" and r["pos"] == "TE" and price:  # KTC's TE+ setting, as in compare_ktc.tep_value
+                    price = min(9998, round(1.1 * price + float(r["sf_rank"]) / 500 * 250 + 50))
+                history[identity] = None if identity in history else int(price) or None
             prices[path.stem[4:]] = history
     rows = []
     for player in league["players"]:

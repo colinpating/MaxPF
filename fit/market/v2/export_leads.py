@@ -236,10 +236,10 @@ def build(lg):
             "TE",
             1,
             "Three standouts drove a $105 advantage for tight ends.",
-            "Here a tight end earns a full point per catch while other receivers earn half. The market board uses standard scoring.",
+            "Here a tight end earns a full point per catch while other receivers earn half. The prices in this study left that bonus out.",
             "Look for a tight end who already earns steady targets.",
             "Check the route to a starting job before paying for the scoring bonus.",
-            "McBride and Kittle helped the estimate. Both prices ran low.",
+            "McBride and Kittle helped the estimate. Both prices ran low. KTC’s tight end setting would add roughly $30 to the cost.",
             [position("TE"), trades("te", "the tight end side in premium leagues")],
         )
     else:

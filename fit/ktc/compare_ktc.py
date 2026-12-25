@@ -1,12 +1,12 @@
 """KTC (crowdsourced dynasty values, .5 PPR) against projected value points over the next seasons in Colin's two leagues:
-Super Dynasty on KTC's standard superflex values, Die Nasty on its 1QB values. Veteran value points come
+Super Dynasty on KTC's superflex values with TE+, Die Nasty on its 1QB values. Veteran value points come
 from one_method.py, including the adjustment for small seasons. recal.apply preserves
 those rows and recal.discount applies the 8% annual discount.
 
 KTC's lists: its full 1QB top 500 with each player's superflex value, and all its picks (ktc_lists.py,
 ktc_2026-11-30.csv; until Nov 30, 2026 only the top 47 superflex players a page fetch shows).
 
-Both comparisons use unmodified KTC prices. The optional --tep flag reproduces historical comparisons.
+SETTING holds each league's KTC tight end setting. --tep=0 gives Super Dynasty without it (Dec 18-25, 2026).
 
 What KTC pays: KTC's value against value points isn't a straight line. Through every veteran KTC lists, it rises fastest
 at the bottom (many inexpensive players have nonzero market prices) and keeps
@@ -16,7 +16,7 @@ weights), then made to only rise (isotonic). A player's gap is his KTC value min
 Rookies of the 2026 class (KTC marks them) and players with fewer than 4 games over 2025-26 stay out of the fit.
 
 usage: python3 compare_ktc.py [--league sf|1qb] [--tep 1|0]   (run where dynasty_title*.csv and dynasty_title_check*.csv are)
-Outputs: ktc_vs_dynasty_title_tep.csv (optional sensitivity), ktc_vs_dynasty_title.csv (Super Dynasty),
+Outputs: ktc_vs_dynasty_title_tep0.csv (optional sensitivity), ktc_vs_dynasty_title.csv (Super Dynasty),
 ktc_vs_dynasty_title_1qb.csv (Die Nasty): every veteran in the fit, with his value points, KTC value and gap.
 """
 import argparse
@@ -51,8 +51,14 @@ def tep_value(K, tier=1):
     return v
 
 
-def load_ktc(league, tep=0):
+# KTC's own tight end setting for each league. Super Dynasty pays a tight end double a receiver's catch (1.00 against
+# 0.50), which KTC's guide puts at TE+ (keeptradecut.com/about/tight-end-premium). Die Nasty pays everyone the same.
+SETTING = {'sf': 1, '1qb': 0}
+
+
+def load_ktc(league, tep=None):
     """KTC's players and picks in a league's format: name, pos, ktc, ktc_base, rank, rookie, key."""
+    tep = SETTING[league] if tep is None else tep
     K = pd.read_csv(KTC_FILE)
     col = 'sf' if league == 'sf' else 'oneqb'
     K['ktc'] = K[col]; K['ktc_base'] = K[col]; K['rank'] = K[col + '_rank']
@@ -92,7 +98,7 @@ def projections(league):
     return O0, recal.discount(O0)
 
 
-def veterans(league, tep=0):
+def veterans(league, tep=None):
     """KTC's veterans matched to the league's projections: the ones the curve is fit on."""
     K = load_ktc(league, tep)
     O0, O = projections(league)
@@ -106,9 +112,9 @@ def veterans(league, tep=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--league', default='sf', choices=['sf', '1qb'])
-    ap.add_argument('--tep', type=int, default=0)
+    ap.add_argument('--tep', type=int, default=None)
     a = ap.parse_args()
-    tep = a.tep if a.league == 'sf' else 0
+    tep = SETTING[a.league] if a.tep is None or a.league != 'sf' else a.tep
     K, M, V, O0 = veterans(a.league, tep)
     if tep:
         te = K[(K.pos == 'TE')].head(8)
@@ -130,7 +136,7 @@ def main():
     cols = ['name', 'pos', 'age', 'ktc', 'title5', 'fair', 'gap']
     print('KTC furthest above the curve (dearest for their value points):'); print(V.sort_values('gap', ascending=False).head(12)[cols].round(1).to_string(index=False))
     print('KTC furthest below the curve (cheapest):'); print(V.sort_values('gap').head(12)[cols].round(1).to_string(index=False))
-    out = 'ktc_vs_dynasty_title' + ('_1qb' if a.league == '1qb' else ('_tep' if tep else '')) + '.csv'
+    out = 'ktc_vs_dynasty_title' + ('_1qb' if a.league == '1qb' else ('' if a.tep in (None, SETTING['sf']) else f'_tep{a.tep}')) + '.csv'
     V.drop(columns=['ageb']).to_csv(out, index=False)
     print('wrote', out)
     # the discount rate KTC prices at: the rate whose five-season total its values follow best (veterans)

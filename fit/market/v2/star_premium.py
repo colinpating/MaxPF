@@ -5,7 +5,8 @@ For each month it measures how much the star premium moves each position's share
 move to the published share. Where the repo holds KTC's full list for that date it is used directly. Otherwise players
 the archive lacks take their price from the next full list within eight months, and missing pick tiers take the shape
 of the nearest quoted ladder. Months with fewer direct quotes stay marked as estimated. Model shares, lifetime
-settlement and the DynastyProcess audit are untouched.
+settlement and the DynastyProcess audit are untouched. Super Dynasty's tight ends use KTC's TE+ setting in every month,
+matching the 1.00 per catch the model side uses throughout.
 
 usage: python3 -I fit/market/v2/star_premium.py SF_ARCHIVE.csv 1QB_ARCHIVE.csv
 Archive: docs.google.com/spreadsheets/d/1n5aqip8iFCpltO8deiS7q9m3u_dFvKTZpwzfZXVTpgs (gid 991742784 SF, 699541356 1QB)
@@ -29,7 +30,7 @@ ROUNDS = ["1st", "2nd", "3rd", "4th"]
 
 
 def positions(players_file):
-    known = [pd.read_csv(p)[["name", "pos"]] for p in [KTC / "current/ktc.csv", *sorted((KTC / "history").glob("*.csv"))]]
+    known = [pd.read_csv(p)[["name", "pos"]] for p in [KTC / "current/ktc.csv", *sorted((KTC / "history").glob("**/*.csv"))]]
     known += [pd.read_csv(KTC / f"replay_title_odds_{lg}.csv")[["name", "pos"]] for lg in ("sf", "1qb")]
     if players_file:
         p = pd.read_csv(players_file, low_memory=False)
@@ -46,6 +47,13 @@ def ladder(quotes, draft):
     return v.to_numpy(float) if v.notna().all() else None
 
 
+def te_plus(p):
+    """KTC's TE+ price from its base list (compare_ktc.tep_value). KTC ranks three drafts' tiers. This board holds one."""
+    tiers = p.price[p.pos == "PICK"].unique()
+    rank = p.price.map(lambda v: 1 + (p.price[p.pos != "PICK"] > v).sum() + 3 * (tiers > v).sum())
+    return p.price.where(p.pos != "TE", (1.1 * p.price + rank / 500 * 250 + 50).clip(upper=9998))
+
+
 def shares(frame, power):
     x = (frame.price**power).groupby(frame.pos).sum().reindex(ROLES, fill_value=0)
     return x / x.sum()
@@ -54,7 +62,7 @@ def shares(frame, power):
 def full_lists(lg):
     """KTC's complete lists kept in this repo, by date."""
     out = {}
-    for path in [*sorted((KTC / "history").glob("*.csv")), KTC / "current/ktc.csv"]:
+    for path in [*sorted((KTC / "history").glob("**/*.csv")), KTC / "current/ktc.csv"]:
         d = pd.read_csv(path)
         d = d.assign(price=d["sf" if lg == "sf" else "oneqb"], key=d.name.map(canon))
         out[pd.Timestamp(d.scraped.iloc[0]).tz_convert(None).normalize()] = d[d.price > 0]
@@ -77,7 +85,7 @@ def board(row, date, full, size, pos, picks, pick_share):
     p = p.sort_values("price", ascending=False).head(size)[["price", "pos"]]
     # Shape only. The study's own pick share sets the level.
     picks = picks * (p.price.sum() * pick_share / (1 - pick_share) / picks.sum())
-    return pd.concat([p, pd.DataFrame({"price": picks, "pos": "PICK"})]), len(p)
+    return pd.concat([p, pd.DataFrame({"price": picks, "pos": "PICK"})], ignore_index=True), len(p)
 
 
 def convert(doc, archive, pos):
@@ -100,13 +108,18 @@ def convert(doc, archive, pos):
     for m in months:
         k, date = m["ktc"], pd.Timestamp(m["ktcDate"])
         raw = pd.Series(k["share"]) / 100
+        sf = doc["format"] == "sf"
         near = min(ladders, key=lambda t: abs(t - date))
         b, n = board(rows[m["month"]], date, full, doc["players"], pos, ladders[near], raw.PICK)
-        new = raw * shares(b, POWER) / shares(b, 1)
+        priced = b.assign(price=te_plus(b)) if sf else b
+        new = raw * shares(priced, POWER) / shares(b, 1)
         new = (100 * new / new.sum()).round(3)
         check.append((m["month"], n, str(near.date()), (100 * (shares(b, 1) - raw)).round(1).to_dict(), new.to_dict()))
         k["share"] = new.to_dict()
         k["players"] = (100 * new[ROLES[:4]] / new[ROLES[:4]].sum()).round(3).to_dict()
+        if sf and k["ratio"].get("TE6"):
+            te = b[b.pos == "TE"].price.nlargest(6).index[-1]
+            k["ratio"]["TE6"] *= priced.price.loc[te] / b.price.loc[te]
         k["ratio"] = {p: round(v**POWER, 3) for p, v in k["ratio"].items()}
     market = pd.Series(months[-1]["ktc"]["share"])
     for table in (doc["today"][f"ktc-{doc['players']}"], doc["published"]):
@@ -118,6 +131,7 @@ def convert(doc, archive, pos):
                 g.pop(old, None)
     doc["today"] = {f"ktc-{doc['players']}": doc["today"][f"ktc-{doc['players']}"]}
     doc["ktcPower"] = POWER
+    doc["ktcTE"] = "TE+" if doc["format"] == "sf" else "off"
     return check
 
 
