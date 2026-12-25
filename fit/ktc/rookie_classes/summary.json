@@ -5,55 +5,55 @@
     "count": 144,
     "hit": 0.6736,
     "paid": 0.4653,
-    "worth": 648,
-    "average": 438,
-    "median": 232,
+    "worth": 649,
+    "average": 439,
+    "median": 234,
     "ours": 426
    },
    "2": {
     "count": 144,
-    "hit": 0.4722,
+    "hit": 0.4653,
     "paid": 0.2222,
-    "worth": 372,
-    "average": 178,
-    "median": 29,
+    "worth": 374,
+    "average": 177,
+    "median": 32,
     "ours": 167
    }
   },
   "tiers": {
    "Early 1st": {
     "count": 48,
-    "hit": 0.7708,
-    "paid": 0.6042,
-    "worth": 826,
-    "average": 637,
-    "median": 498,
+    "hit": 0.75,
+    "paid": 0.5833,
+    "worth": 824,
+    "average": 618,
+    "median": 447,
     "ours": 618
    },
    "Mid 1st": {
     "count": 48,
     "hit": 0.7083,
     "paid": 0.4583,
-    "worth": 524,
-    "average": 374,
-    "median": 235,
+    "worth": 508,
+    "average": 364,
+    "median": 236,
     "ours": 378
    },
    "Late 1st": {
     "count": 48,
-    "hit": 0.5417,
-    "paid": 0.3333,
-    "worth": 557,
-    "average": 303,
-    "median": 63,
+    "hit": 0.5625,
+    "paid": 0.3542,
+    "worth": 594,
+    "average": 335,
+    "median": 89,
     "ours": 282
    },
    "Early 2nd": {
     "count": 48,
     "hit": 0.5833,
     "paid": 0.2292,
-    "worth": 334,
-    "average": 197,
+    "worth": 336,
+    "average": 200,
     "median": 65,
     "ours": 217
    },
@@ -61,158 +61,166 @@
     "count": 48,
     "hit": 0.4375,
     "paid": 0.2083,
-    "worth": 408,
-    "average": 179,
-    "median": 15,
+    "worth": 412,
+    "average": 181,
+    "median": 10,
     "ours": 160
    },
    "Late 2nd": {
     "count": 48,
-    "hit": 0.3958,
+    "hit": 0.375,
     "paid": 0.2292,
-    "worth": 388,
-    "average": 157,
-    "median": 18,
+    "worth": 390,
+    "average": 151,
+    "median": 19,
     "ours": 124
    }
   },
   "positions": {
    "1.01-1.04 QB": {
-    "count": 11,
-    "hit": 0.7273,
-    "paid": 0.5455,
-    "worth": 537,
-    "average": 393,
-    "median": 277
+    "count": 10,
+    "hit": 0.7,
+    "paid": 0.6,
+    "worth": 613,
+    "average": 431,
+    "median": 422
    },
    "1.01-1.04 RB": {
-    "count": 23,
-    "hit": 0.913,
-    "paid": 0.7391,
-    "worth": 920,
-    "average": 840,
-    "median": 614
+    "count": 24,
+    "hit": 0.875,
+    "paid": 0.6667,
+    "worth": 877,
+    "average": 767,
+    "median": 535
    },
    "1.01-1.04 WR": {
     "count": 14,
     "hit": 0.5714,
     "paid": 0.4286,
-    "worth": 866,
-    "average": 495,
-    "median": 142
+    "worth": 870,
+    "average": 497,
+    "median": 144
    },
    "1.05-1.12 QB": {
-    "count": 21,
-    "hit": 0.6667,
-    "paid": 0.5714,
-    "worth": 583,
-    "average": 390,
-    "median": 307
+    "count": 22,
+    "hit": 0.6818,
+    "paid": 0.5455,
+    "worth": 558,
+    "average": 381,
+    "median": 296
    },
    "1.05-1.12 RB": {
-    "count": 33,
-    "hit": 0.4848,
-    "paid": 0.2424,
-    "worth": 547,
-    "average": 271,
-    "median": 46
+    "count": 32,
+    "hit": 0.5,
+    "paid": 0.2812,
+    "worth": 588,
+    "average": 300,
+    "median": 58
    },
    "1.05-1.12 WR": {
     "count": 36,
     "hit": 0.6944,
     "paid": 0.4444,
-    "worth": 548,
-    "average": 380,
+    "worth": 555,
+    "average": 386,
     "median": 147
    },
    "1.05-1.12 TE": {
     "count": 6,
     "hit": 0.8333,
     "paid": 0.3333,
-    "worth": 338,
-    "average": 287,
+    "worth": 331,
+    "average": 282,
     "median": 244
    }
   },
   "versus": [
    {
     "wait": 0,
-    "rank": 39,
+    "rank": 41,
     "ktc": 329,
+    "players_ktc": 334,
     "picks": {
      "count": 84,
-     "hit": 0.7024,
+     "hit": 0.7143,
      "paid": 0.5,
-     "worth": 732,
-     "average": 514,
-     "median": 262
+     "worth": 724,
+     "average": 518,
+     "median": 261
     },
     "players": {
-     "count": 147,
-     "hit": 0.8095,
-     "paid": 0.5034,
-     "worth": 498,
-     "average": 404,
-     "median": 254
+     "count": 217,
+     "hit": 0.7834,
+     "paid": 0.5069,
+     "worth": 490,
+     "average": 384,
+     "median": 255
     },
+    "edge": 0.349,
+    "edge_won_only": 0.304,
+    "edge_without_best3": 0.186,
     "by_summer": {
-     "2014": -37,
-     "2015": -92,
-     "2016": 236,
-     "2017": 351,
-     "2018": 48,
-     "2019": -49,
-     "2020": 318
+     "2014": 106,
+     "2015": -105,
+     "2016": 228,
+     "2017": 341,
+     "2018": 49,
+     "2019": -4,
+     "2020": 321
     },
     "ours": {
      "picks": 344,
-     "players": 289
+     "players": 312
     }
    },
    {
     "wait": 1,
-    "rank": 56,
+    "rank": 59,
     "ktc": 267,
+    "players_ktc": 268,
     "picks": {
      "count": 84,
      "hit": 0.7024,
      "paid": 0.5476,
-     "worth": 697,
-     "average": 491,
-     "median": 349
+     "worth": 701,
+     "average": 494,
+     "median": 350
     },
     "players": {
-     "count": 147,
-     "hit": 0.7143,
-     "paid": 0.4014,
+     "count": 217,
+     "hit": 0.7189,
+     "paid": 0.3733,
      "worth": 405,
-     "average": 289,
-     "median": 167
+     "average": 291,
+     "median": 153
     },
+    "edge": 0.694,
+    "edge_won_only": 0.607,
+    "edge_without_best3": 0.497,
     "by_summer": {
-     "2014": 129,
-     "2015": 150,
-     "2016": 472,
-     "2017": 176,
-     "2018": 69,
-     "2019": 277,
-     "2020": 138
+     "2014": 114,
+     "2015": 162,
+     "2016": 479,
+     "2017": 161,
+     "2018": 122,
+     "2019": 216,
+     "2020": 163
     },
     "ours": {
      "picks": 394,
-     "players": 280
+     "players": 264
     }
    }
   ],
   "two rounds against the best 100 players": {
    "2027": {
     "actual": 0.24,
-    "median": 0.217,
+    "median": 0.22,
     "ours": 0.19
    },
    "2028": {
-    "actual": 0.225,
-    "median": 0.194,
+    "actual": 0.226,
+    "median": 0.192,
     "ours": 0.201
    }
   },
@@ -225,143 +233,143 @@
   "rounds": {
    "1": {
     "count": 144,
-    "hit": 0.6181,
+    "hit": 0.6111,
     "paid": 0.3889,
-    "worth": 620,
-    "average": 384,
-    "median": 134,
+    "worth": 644,
+    "average": 395,
+    "median": 135,
     "ours": 387
    },
    "2": {
     "count": 144,
-    "hit": 0.4236,
-    "paid": 0.1944,
-    "worth": 392,
-    "average": 168,
-    "median": 21,
+    "hit": 0.4028,
+    "paid": 0.1597,
+    "worth": 326,
+    "average": 133,
+    "median": 18,
     "ours": 143
    }
   },
   "tiers": {
    "Early 1st": {
     "count": 48,
-    "hit": 0.7708,
+    "hit": 0.75,
     "paid": 0.5833,
-    "worth": 793,
-    "average": 611,
-    "median": 385,
+    "worth": 823,
+    "average": 618,
+    "median": 379,
     "ours": 617
    },
    "Mid 1st": {
     "count": 48,
-    "hit": 0.6458,
-    "paid": 0.3542,
-    "worth": 517,
-    "average": 337,
-    "median": 75,
+    "hit": 0.6875,
+    "paid": 0.375,
+    "worth": 522,
+    "average": 363,
+    "median": 110,
     "ours": 332
    },
    "Late 1st": {
     "count": 48,
-    "hit": 0.4375,
-    "paid": 0.2292,
-    "worth": 466,
-    "average": 206,
-    "median": 24,
+    "hit": 0.3958,
+    "paid": 0.2083,
+    "worth": 515,
+    "average": 205,
+    "median": 27,
     "ours": 213
    },
    "Early 2nd": {
     "count": 48,
-    "hit": 0.4167,
-    "paid": 0.1875,
-    "worth": 351,
-    "average": 148,
-    "median": 21,
+    "hit": 0.4375,
+    "paid": 0.2083,
+    "worth": 289,
+    "average": 127,
+    "median": 16,
     "ours": 173
    },
    "Mid 2nd": {
     "count": 48,
-    "hit": 0.4375,
-    "paid": 0.2083,
-    "worth": 392,
-    "average": 173,
-    "median": 16,
+    "hit": 0.3542,
+    "paid": 0.1458,
+    "worth": 419,
+    "average": 152,
+    "median": 12,
     "ours": 145
    },
    "Late 2nd": {
     "count": 48,
     "hit": 0.4167,
-    "paid": 0.1875,
-    "worth": 433,
-    "average": 184,
-    "median": 23,
+    "paid": 0.125,
+    "worth": 286,
+    "average": 121,
+    "median": 21,
     "ours": 111
    }
   },
   "positions": {
    "1.01-1.04 QB": {
-    "count": 2,
+    "count": 1,
     "hit": 1.0,
-    "paid": 0.5,
-    "worth": 230,
-    "average": 230,
-    "median": 230
+    "paid": 1.0,
+    "worth": 340,
+    "average": 340,
+    "median": 340
    },
    "1.01-1.04 RB": {
-    "count": 29,
-    "hit": 0.8621,
-    "paid": 0.6207,
-    "worth": 788,
-    "average": 679,
-    "median": 462
+    "count": 30,
+    "hit": 0.8667,
+    "paid": 0.6333,
+    "worth": 835,
+    "average": 723,
+    "median": 531
    },
    "1.01-1.04 WR": {
     "count": 16,
-    "hit": 0.5625,
-    "paid": 0.5,
-    "worth": 981,
-    "average": 551,
-    "median": 325
+    "hit": 0.5,
+    "paid": 0.4375,
+    "worth": 905,
+    "average": 455,
+    "median": 91
    },
    "1.01-1.04 TE": {
     "count": 1,
     "hit": 1.0,
     "paid": 1.0,
-    "worth": 350,
-    "average": 350,
-    "median": 350
+    "worth": 345,
+    "average": 345,
+    "median": 345
    },
    "1.05-1.12 QB": {
-    "count": 7,
-    "hit": 0.7143,
-    "paid": 0.2857,
-    "worth": 346,
-    "average": 255,
-    "median": 193
+    "count": 5,
+    "hit": 0.8,
+    "paid": 0.2,
+    "worth": 229,
+    "average": 192,
+    "median": 142
    },
    "1.05-1.12 RB": {
-    "count": 34,
-    "hit": 0.4412,
-    "paid": 0.2353,
-    "worth": 691,
-    "average": 307,
-    "median": 24
+    "count": 36,
+    "hit": 0.4722,
+    "paid": 0.25,
+    "worth": 591,
+    "average": 281,
+    "median": 37
    },
    "1.05-1.12 WR": {
-    "count": 47,
-    "hit": 0.5106,
-    "paid": 0.3404,
-    "worth": 513,
-    "average": 264,
-    "median": 63
+    "count": 48,
+    "hit": 0.5208,
+    "paid": 0.3542,
+    "worth": 597,
+    "average": 312,
+    "median": 59
    },
    "1.05-1.12 TE": {
-    "count": 8,
-    "hit": 1.0,
-    "paid": 0.25,
-    "worth": 174,
-    "average": 174,
-    "median": 134
+    "count": 7,
+    "hit": 0.8571,
+    "paid": 0.1429,
+    "worth": 190,
+    "average": 168,
+    "median": 150
    }
   },
   "versus": [
@@ -369,78 +377,86 @@
     "wait": 0,
     "rank": 28,
     "ktc": 275,
+    "players_ktc": 287,
     "picks": {
      "count": 72,
-     "hit": 0.6528,
-     "paid": 0.4028,
-     "worth": 691,
-     "average": 450,
+     "hit": 0.6667,
+     "paid": 0.3889,
+     "worth": 681,
+     "average": 452,
      "median": 135
     },
     "players": {
-     "count": 126,
-     "hit": 0.7857,
-     "paid": 0.4683,
-     "worth": 527,
-     "average": 415,
-     "median": 240
+     "count": 186,
+     "hit": 0.7849,
+     "paid": 0.5,
+     "worth": 581,
+     "average": 457,
+     "median": 251
     },
+    "edge": -0.01,
+    "edge_won_only": -0.039,
+    "edge_without_best3": -0.196,
     "by_summer": {
-     "2015": -133,
-     "2016": 173,
-     "2017": 279,
-     "2018": -181,
-     "2019": -89,
-     "2020": 158
+     "2015": -128,
+     "2016": 85,
+     "2017": 292,
+     "2018": -245,
+     "2019": -83,
+     "2020": 51
     },
     "ours": {
      "picks": 309,
-     "players": 303
+     "players": 335
     }
    },
    {
     "wait": 1,
     "rank": 50,
     "ktc": 227,
+    "players_ktc": 230,
     "picks": {
      "count": 72,
-     "hit": 0.6806,
-     "paid": 0.4583,
-     "worth": 640,
-     "average": 436,
-     "median": 174
+     "hit": 0.6944,
+     "paid": 0.4444,
+     "worth": 632,
+     "average": 439,
+     "median": 165
     },
     "players": {
-     "count": 126,
-     "hit": 0.5794,
-     "paid": 0.2619,
-     "worth": 390,
-     "average": 226,
-     "median": 88
+     "count": 186,
+     "hit": 0.5968,
+     "paid": 0.2581,
+     "worth": 383,
+     "average": 228,
+     "median": 105
     },
+    "edge": 0.928,
+    "edge_won_only": 0.825,
+    "edge_without_best3": 0.61,
     "by_summer": {
-     "2015": 176,
-     "2016": 369,
-     "2017": 156,
-     "2018": 247,
-     "2019": 247,
-     "2020": 63
+     "2015": 93,
+     "2016": 424,
+     "2017": 160,
+     "2018": 223,
+     "2019": 278,
+     "2020": 88
     },
     "ours": {
      "picks": 359,
-     "players": 211
+     "players": 224
     }
    }
   ],
   "two rounds against the best 100 players": {
    "2027": {
-    "actual": 0.238,
-    "median": 0.222,
+    "actual": 0.235,
+    "median": 0.219,
     "ours": 0.192
    },
    "2028": {
-    "actual": 0.231,
-    "median": 0.204,
+    "actual": 0.228,
+    "median": 0.201,
     "ours": 0.216
    }
   },

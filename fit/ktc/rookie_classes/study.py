@@ -2,19 +2,21 @@
 same KTC price. Research only, no price changes.
 
 Every rookie goes at his place in a consensus taken after the NFL draft. His value is replayed prize dollars for 2015-25
-(points above replacement converted by position for other seasons) plus today's price for what is left, discounted 8% a
-year to his rookie season. Dollars use the site's five-season scale: full careers divided by 1 + excess (adjacent.json).
+(points above replacement converted by position for other seasons) plus what is left, discounted 8% a year to his rookie
+season. What is left is half our price and half KTC $, so neither side grades itself (fit/SCORING.md). Dollars use the
+site's five-season scale: full careers divided by 1 + excess (adjacent.json).
 A hit returned at least FLOOR, the "anything at all" line. It paid off at PAID, about what KTC charges for a first. Only
 classes through SETTLED count, because an estimate of what is left passes for a hit before a young player has had time to miss.
 
 Picks against players: rank each summer's dynasty start-ups without that summer's rookies, as our December list has none.
-Take the players within WIDE places of the rank that costs as much as a first on KTC today and follow both. The KTC archive
-can't supply the boards because it only keeps names KTC still lists.
+Take the players within WIDE places of the rank whose KTC $ matches a first's (KTC's tight end setting in Super Dynasty, like
+the site) and follow both. That wide a window keeps its average price within 5% of a first's, and moving the rank a place or
+two doesn't change the answer. The KTC archive can't supply the boards because it only keeps names KTC still lists.
 
 usage: python3 study.py INPUTS LATEST.json      (needs fit/ktc/current and the nflverse weekly files in RAW)
-INPUTS holds orders.pkl ({league: {class: [(name, gsis_id, pos, nfl_pick)]}}) and summer.csv (one-quarterback start-ups: year,
-rank, gsis_id, pos), compiled from the sources in README.md and kept outside Git. superflex.py supplies the 2010-20
-superflex orders and start-ups. Writes summary.json, classes.csv and the two files behind Dynasty Desk's Draft / Pick values.
+INPUTS holds orders.pkl ({league: {class: [(name, gsis_id, pos, nfl_pick)]}}, FantasyPros from 2021 and KTC for 2026) and
+summer.csv (one-quarterback start-ups: year, rank, gsis_id, pos), kept outside Git. mfl_orders.py supplies every order through
+2020 and the superflex start-ups. Writes summary.json, classes.csv and the two files behind Dynasty Desk's Draft / Pick values.
 """
 import json
 import os
@@ -35,10 +37,8 @@ TIERS = ("Early 1st", "Mid 1st", "Late 1st", "Early 2nd", "Mid 2nd", "Late 2nd")
 FLOOR, PAID = 50, 250
 SETTLED = 2021                  # classes with six seasons or more: 94% of their value is already won
 LAST = 2025                     # the newest class shown
-WIDE = 10
+WIDE = 15
 OFFENSE = ("QB", "RB", "WR", "TE", "FB")
-ORDER = {"sf": "Slots average superflex rookie drafts on MyFantasyLeague through 2020, then FantasyPros consensus after the NFL draft.",
-         "1qb": "Slots come from MyFantasyLeague rookie drafts through 2016, an average of 40-plus rankings for 2017–19, then FantasyPros consensus after the NFL draft."}
 
 
 def lifetime(p):
@@ -46,12 +46,12 @@ def lifetime(p):
 
 
 def dollars(lg, pos, latest):
-    """Prize dollars by player and season, and each rostered player's price for what is left."""
+    """Prize dollars by player and season, and each rostered player's row in the price book."""
     weeks = []
     for y in range(2010, one_method.NOW + 1):
         d = pd.read_parquet(RAW / f"stats_player_week_{y}.parquet", columns=[
             "player_id", "week", "season_type", "fantasy_points", "fantasy_points_ppr", "receptions"])
-        weeks.append(d[(d.season_type == "REG") & (d.week <= 17) & d.player_id.isin(pos)].assign(season=y))
+        weeks.append(d[(d.season_type == "REG") & (d.week <= (16 if y <= 2020 else 17)) & d.player_id.isin(pos)].assign(season=y))
     d = pd.concat(weeks).fillna(0)
     last = int(d[d.season == one_method.NOW].week.max())
     d["pos"] = d.player_id.map(pos)
@@ -70,8 +70,8 @@ def dollars(lg, pos, latest):
     s.loc[(s.season == one_method.NOW) & (s.end >= last - 2), "usd"] *= 17 / last
     book = next(x for x in json.loads((K / "current/roster_titles.json").read_text())["leagues"] if x["key"] == lg)
     ids = {(r["name"], r["pos"]): r.get("gsis") for x in latest["leagues"] for r in x["rosters"]}
-    left = {ids.get((p["n"], p["p"])): lifetime(p) for p in book["players"] if p["p"] != "PICK" and p.get("t")}
-    return s.set_index(["player_id", "season"]).usd.to_dict(), left, book
+    priced = {ids.get((p["n"], p["p"])): p for p in book["players"] if p["p"] != "PICK" and p.get("t")}
+    return s.set_index(["player_id", "season"]).usd.to_dict(), priced, book
 
 
 def split(v):
@@ -86,11 +86,9 @@ def main():
     inputs, latest = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
     orders = pd.read_pickle(inputs / "orders.pkl")
     summer = {"1qb": pd.read_csv(inputs / "summer.csv"), "sf": pd.read_csv(HERE / "superflex_boards.csv")}
-    real = pd.read_csv(HERE / "superflex_orders.csv")
-    drafted_as = {(r.cls, r.gsis_id): r.pos for r in real.itertuples()}
-    orders["sf"] |= {c: list(z[["player", "gsis_id", "pos", "slot"]].itertuples(index=False, name=None))
-                     for c, z in real.groupby("cls")}
-    orders["1qb"] = {c: [(n, g, drafted_as.get((c, g), p), k) for n, g, p, k in o] for c, o in orders["1qb"].items()}
+    real = pd.read_csv(HERE / "mfl_orders.csv")
+    for (lg, c), z in real.groupby(["league", "cls"]):
+        orders[lg][c] = list(z[["player", "gsis_id", "pos", "slot"]].itertuples(index=False, name=None))
     ktc = pd.read_csv(K / "current/ktc.csv")
     nfl = pd.read_parquet(RAW / "players.parquet", columns=["gsis_id", "position"]).drop_duplicates("gsis_id").set_index("gsis_id").position
     prices = json.loads((K / "current/pick_values.json").read_text())
@@ -98,12 +96,13 @@ def main():
     for lg in ("sf", "1qb"):
         board = summer[lg]
         pos = dict(zip(board.gsis_id, board.pos)) | {g: p for o in orders[lg].values() for _, g, p, _ in o}
-        usd, left, book = dollars(lg, pos, latest)
+        usd, priced, book = dollars(lg, pos, latest)
         career = 1 + json.loads((K / "adjacent.json").read_text())[lg]["excess"]
         score = "sf" if lg == "sf" else "oneqb"
         quoted = [p for p in book["players"] if p.get("t") and (p.get("k") or 0) > 0]
         rate = sum(map(lifetime, quoted)) / sum(p["k"] ** 1.9 for p in quoted)
         market = sorted((p for p in quoted if p["p"] != "PICK"), key=lambda p: -p["k"])
+        left = {g: (lifetime(p) + rate * (p.get("k") or 0) ** 1.9) / 2 for g, p in priced.items()}
 
         def worth(g, start):
             won = sum(usd.get((g, y), 0) / 1.08 ** (y - start) for y in range(start, one_method.NOW + 1)) / career
@@ -118,8 +117,8 @@ def main():
         new = {(y, x[1]) for l in orders for y, o in orders[l].items() for x in o}
         board = board[[k not in new for k in zip(board.year, board.gsis_id)]].copy()
         board["rank"] = board.groupby("year").cumcount() + 1
-        board["value"] = [sum(worth(g, y)) for g, y in zip(board.gsis_id, board.year)]
-        quote = np.sort(ktc[ktc.pos != "PICK"][score].to_numpy(float))[::-1] ** 1.9
+        board["won"], board["left"] = zip(*(worth(g, y) for g, y in zip(board.gsis_id, board.year)))
+        board["value"] = board.won + board.left
         slots = {s: np.array([37 * sum(v / 1.08 ** i for i, v in enumerate(x[:5])) for x in prices[lg][f"spots_{s}"]])
                  for s in (2027, 2028)}
         res = dict(rounds={r: split(past[past["round"] == r].value) | dict(ours=round(slots[2028][12 * r - 12:12 * r].mean())) for r in (1, 2)},
@@ -130,12 +129,17 @@ def main():
         for wait in (0, 1):
             q = ktc[(ktc.pos == "PICK") & (ktc.season == 2027 + wait) & (ktc["round"] == 1)]
             cost = (q[score] ** 1.9).mean()
-            rank, years = int((quote > cost).sum() + 1), [y for y in sorted(board.year.unique()) if y + wait <= SETTLED]
+            rank, years = sum(bool(p["k"] ** 1.9 > cost) for p in market) + 1, [y for y in sorted(board.year.unique()) if y + wait <= SETTLED]
             near = board[board["rank"].between(rank - WIDE, rank + WIDE) & board.year.isin(years)]
-            firsts = d[(d["round"] == 1) & d.cls.isin([y + wait for y in years])].assign(value=lambda x: x.value / 1.08 ** wait)
+            firsts = d[(d["round"] == 1) & d.cls.isin([y + wait for y in years])].assign(
+                value=lambda x: x.value / 1.08 ** wait, won=lambda x: x.won / 1.08 ** wait)
             by = {int(y): round(firsts[firsts.cls == y + wait].value.mean() - near[near.year == y].value.mean()) for y in years}
             ours = [lifetime(p) for p in market[rank - WIDE - 1:rank + WIDE]]
-            res["versus"].append(dict(wait=wait, rank=rank, ktc=round(rate * cost), picks=split(firsts.value), players=split(near.value),
+            paid = np.mean([p["k"] ** 1.9 for p in market[rank - WIDE - 1:rank + WIDE]])
+            best = firsts.value.nlargest(3).index
+            res["versus"].append(dict(wait=wait, rank=rank, ktc=round(rate * cost), players_ktc=round(rate * paid), picks=split(firsts.value), players=split(near.value),
+                                      edge=round(firsts.value.mean() / near.value.mean() - 1, 3), edge_won_only=round(firsts.won.mean() / near.won.mean() - 1, 3),
+                                      edge_without_best3=round(firsts.value.drop(best).mean() / near.value.mean() - 1, 3),
                                       by_summer=by, ours=dict(picks=round(slots[2027 + wait][:12].mean() / 1.08 ** wait), players=round(np.mean(ours)))))
         res["two rounds against the best 100 players"] = {}
         for wait in (0, 1):
@@ -152,10 +156,10 @@ def main():
                          for n, g, p, w, x in zip(z["name"], z.gsis_id, z.pos, z.won, z.left)]
                 for c, z in d[(d.cls <= LAST) & (d.slot <= 24)].groupby("cls")}
         built = json.loads((K / "current/roster_titles.json").read_text())["built"]
-        site = dict(schema=1, league=lg, prices=built, floor=FLOOR, paid=PAID, settled=SETTLED, order=ORDER[lg], classes=show,
+        site = dict(schema=1, league=lg, prices=built, floor=FLOOR, paid=PAID, settled=SETTLED, classes=show,
                     boards=[int(board.year.min()), int(board.year.max())],
-                    typical=[res["tiers"][t]["ours"] for t in TIERS[:3]], markdown=res["KTC marks a first down each year"][0],
-                    versus=[{k: v[k] for k in ("wait", "rank")} | dict(ahead=sum(x > 0 for x in v["by_summer"].values()), summers=len(v["by_summer"])) | {k: {a: v[k][a] for a in ("count", "hit", "paid", "worth", "average")}
+                    generic=[res["tiers"][t]["ours"] for t in TIERS[:3]], markdown=res["KTC marks a first down each year"][0],
+                    versus=[{k: v[k] for k in ("wait", "rank", "edge", "edge_without_best3")} | dict(ahead=sum(x > 0 for x in v["by_summer"].values()), summers=len(v["by_summer"])) | {k: {a: v[k][a] for a in ("count", "hit", "paid", "worth", "average")}
                                                                   for k in ("picks", "players")} for v in res["versus"]])
         (HERE / f"returns-{lg}.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")) + "\n")
     pd.DataFrame(out).to_csv(HERE / "classes.csv", index=False)
