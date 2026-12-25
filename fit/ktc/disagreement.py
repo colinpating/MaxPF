@@ -18,6 +18,18 @@ FLAW = "suspected_model_flaw"
 INFO = "missing_information"
 OK = "plausible_market_disagreement"
 AGE = {"QB": 32, "RB": 27, "WR": 29, "TE": 30}
+LIGHT, EARLY = 1.25, 105  # best college season, yards per team pass attempt; NFL picks in rounds 1-3
+
+
+def light_receivers(directory):
+    """Tight ends drafted early who never had a real receiving role in college, with their best season's yards.
+
+    We take early draft capital as a sign he'll be thrown to. Both our draft price and our forecasts through his fourth
+    season ran high on them. Later picks earn their prices with NFL targets and came out right (rookie_classes/README.md).
+    """
+    d = pd.read_csv(directory / "prospect_recent.csv")
+    d = d[d.college_share.le(LIGHT) & d.pick.le(EARLY)]
+    return d.set_index("player_id").college_yards.astype(int).to_dict()
 
 
 def evidence(raw, season, week, *, observed=None):
@@ -95,7 +107,7 @@ def evidence(raw, season, week, *, observed=None):
     return active, info, expiring, reserve, out
 
 
-def classify(p, r, inputs, job, year):
+def classify(p, r, inputs, job, year, light=None):
     active, info, expiring, reserve, out = inputs
     i = r.get("gsis")
     pos = p["p"]
@@ -194,6 +206,13 @@ def classify(p, r, inputs, job, year):
             f"{g} games this season. Managers may price job security differently from expected starts.",
             tags,
         )
+    if light is not None:
+        tags.append("light college receiving")
+        return (
+            FLAW,
+            f"Drafted early despite a small college receiving role (best season {light} yards). Our prices have run high on tight ends like this.",
+            tags,
+        )
     meaningful = a.get("meaningful", g)
     if meaningful < 4:
         tags.append("thin evidence")
@@ -242,7 +261,7 @@ def patterns(rows):
     return out
 
 
-def build(league, roster, meta, inputs, jobs, prior, reviews=()):
+def build(league, roster, meta, inputs, jobs, prior, reviews=(), light=None):
     members = {(r["owner"], r["pos"], r["name"]): r for r in roster["rosters"]}
     players = [(idx, p) for idx, p in enumerate(league["players"]) if p["p"] != "PICK"]
     # KTC $ minus our price, with KTC's star premium. The same number the Desk sorts by.
@@ -298,7 +317,9 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=()):
             r = members[p["o"], p["p"], p["n"]]
             uid = "n" + str(r["pid"])
             job = jobs.get(r.get("gsis"))
-            kind, reason, tags = classify(p, r, inputs, job, roster["season"])
+            # Only a price above KTC's needs holding back.
+            role = (light or {}).get(r.get("gsis")) if side == "below" else None
+            kind, reason, tags = classify(p, r, inputs, job, roster["season"], role)
             top = side != "unranked" and rank <= 25
             if (
                 kind == OK
@@ -409,6 +430,7 @@ def run(directory, latest, previous):
     if not all(r["season"] == NOW for r in snap["leagues"]):
         raise ValueError("Wrong roster season")
     inputs = evidence(Path(RAW), NOW, week)
+    light = light_receivers(directory)
     jobs = (
         job_inputs(pd.read_csv(directory / "qb_jobs.csv"), NOW, week)
         if enabled(week)
@@ -426,7 +448,7 @@ def run(directory, latest, previous):
         ]
         prior = previous / f"flags-{lg}.json"
         old = read(prior) if prior.exists() else {}
-        report = build(l, roster, meta, inputs, jobs, old, reviews)
+        report = build(l, roster, meta, inputs, jobs, old, reviews, light)
         report["jobs"] = {
             "n" + str(r["pid"]): jobs[r["gsis"]]
             for r in roster["rosters"]

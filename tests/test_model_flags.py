@@ -212,6 +212,42 @@ def test_soft_notes_cannot_block_healthy_disagreements():
         assert "reserve" in decision()[1]
 
 
+def test_early_blocking_tight_end_is_held_back_only_when_we_price_him_higher(tmp_path):
+    from fit.ktc.disagreement import classify, light_receivers
+
+    pd.DataFrame(
+        dict(
+            player_id=["early", "productive", "late", "convert"],
+            pick=[56, 56, 146, 95],
+            college_share=[0.59, 2.3, 0.88, None],
+            college_yards=[198, 900, 290, None],
+        )
+    ).to_csv(tmp_path / "prospect_recent.csv", index=False)
+    light = light_receivers(tmp_path)
+    assert light == {"early": 198}
+    active = {"early": dict(games=14, meaningful=2, targets=12)}
+    inputs = (active, pd.DataFrame(index=["early"]), set(), set(), {})
+    player = dict(p="TE", age=25, s="", cls=2026)
+    decide = lambda role: classify(player, {"gsis": "early"}, inputs, None, 2026, role)
+    kind, reason, tags = decide(light["early"])
+    assert kind == FLAW and "198 yards" in reason and "light college receiving" in tags
+    assert decide(None)[0] == INFO  # without it he only lacks targets
+    player["s"] = "Out"
+    assert "Reported out" in decide(light["early"])[1]  # an injury comes first
+
+    league = dict(key="sf", me=0, players=[])
+    roster = dict(season=2026, rosters=[])
+    for i, (k, t) in enumerate([(1500, 3.0), (9000, 0.2), *[(6000 - 200 * j, 5.0 - j / 8) for j in range(20)]]):
+        league["players"].append(dict(n=str(i), p="TE" if i < 2 else "WR", o=1, k=k, t=[t] * 5, t5=5 * t, s="", cls=2026, age=24))
+        roster["rosters"].append(dict(owner=1, pos=league["players"][-1]["p"], name=str(i), pid=i, gsis=f"g{i}"))
+    ids = [f"g{i}" for i in range(22)]
+    inputs = ({i: dict(games=14, meaningful=9, targets=60) for i in ids}, pd.DataFrame(index=ids), set(), set(), {})
+    out = build(league, roster, dict(run="a", market="b", week=1), inputs, {}, {}, light={"g0": 198, "g1": 198})
+    kinds = {x["name"]: (x["side"], x["type"]) for x in out["flags"]}
+    assert kinds["0"] == ("below", FLAW)
+    assert kinds.get("1", ("above", OK)) == ("above", OK)  # KTC is higher, so there is no buy to hold back
+
+
 def test_survival_curve_preserves_busts_and_recent_transitions():
     from fit.young_qb.starter import retention
 

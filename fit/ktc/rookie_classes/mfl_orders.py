@@ -1,7 +1,7 @@
 """Where dynasty drafts took each player, 2010-2020. FantasyPros has no superflex dynasty list before October 2020.
 
 Reads public drafts on MyFantasyLeague and sorts leagues by lineup: one quarterback, or room for two. Rookie drafts held after
-the NFL draft give the order of each class (mfl_orders.csv). Superflex dynasty start-ups held from May on give a board of all
+the NFL draft give the order of each class (mfl_orders.csv, and mfl_ranks.csv down to 80). Superflex dynasty start-ups held from May on give a board of all
 players each summer (superflex_boards.csv). Leagues named as mocks are skipped. Offense only. Responses are cached outside Git.
 Asks for a page or two a second.
 
@@ -155,6 +155,12 @@ def average(orders):
     return sorted(out.items(), key=lambda x: x[1])
 
 
+def deep(orders):
+    """Every rookie by average place. Missing a draft counts as after it ended, or 60th if later, so long drafts set the tail."""
+    players = dict.fromkeys(g for o in orders for g in o)
+    return sorted(players, key=lambda g: np.mean([o.index(g) + 1 if g in o else max(len(o) + 6, 60) for o in orders]))
+
+
 def clean(name):
     return re.sub(r"\s+", " ", re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", re.sub(r"[^a-z ]", "", name.lower().replace("-", " ")))).strip()
 
@@ -166,7 +172,7 @@ def main():
     people = people.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id")
     rookies = {(clean(p.display_name), p.rookie_season): p.gsis_id for p in people.itertuples()}
     known, entered = people.set_index("gsis_id").display_name.to_dict(), people.set_index("gsis_id").rookie_season.to_dict()
-    classes, boards = [], []
+    classes, ranks, boards = [], [], []
     for year in DRAFT:
         players = {p["id"]: p for p in rows(get(year, TYPE="players", DETAILS=1), "players", "player")}
 
@@ -194,6 +200,7 @@ def main():
         whole = lambda some: [o for o in some if sum(g in o[:40] for g in top) >= 9]
         consensus = average(whole(spring("1qb")))
         for form in ("1qb", "sf"):
+            ranks += [dict(league=form, cls=year, rank=i, gsis_id=g) for i, g in enumerate(deep(whole(spring(form)))[:80], 1)]
             use, basis = whole(spring(form)), "order"
             if len(use) >= 7:
                 order = average(use)
@@ -215,6 +222,7 @@ def main():
             boards += [dict(year=year, rank=i, player=names.get(g), pos=pos.get(g), gsis_id=g, place=round(place, 1), drafts=len(startups))
                        for i, (g, place) in enumerate(average(startups)[:200], 1)]
     pd.DataFrame(classes).to_csv(HERE / "mfl_orders.csv", index=False)
+    pd.DataFrame(ranks).to_csv(HERE / "mfl_ranks.csv", index=False)
     pd.DataFrame(boards).to_csv(HERE / "superflex_boards.csv", index=False)
 
 
