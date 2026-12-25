@@ -67,3 +67,34 @@ A smooth cut for backs (starts at pick 98, full from 112 to 132, gone by 160):
 | 60% | $205.6 / $203.5 | $154.3 / $148.8 | $1.11 / $1.03 | −$1.12 / +$0.23 | −$1.4 / +$14.6 |
 
 At 70%, 13 of 16 classes get closer in both leagues. The trade loss is the 2021 class. The cut and its range were chosen after seeing 2008–25, so 1999–2007 is the only clean check of the pattern and there is none of the size. Before the NFL draft, average the cut over where a back might be picked.
+
+## The 10% raise
+
+Colin asked why every rookie was raised 16% when forecasts run only 10% short. The other 6% refilled what the receiver discount took out, so backs, quarterbacks and tight ends were raised for a receiver correction. [clean.py](clean.py) drops both. Prices before the late-rookie pull, 2008–21 classes, today → 10% raise with no receiver discount and the fourth-round cut:
+
+| | SF | 1QB |
+|---|---:|---:|
+| All rookies, returned per $1 | $1.02 → $1.01 | $1.00 → $1.01 |
+| Backs | $0.88 → $0.96 | $0.85 → $0.96 |
+| Receivers | $1.13 → $0.94 | $1.20 → $0.95 |
+| Quarterbacks | $1.17 → $1.23 | $1.10 → $1.19 |
+| Tight ends | $1.05 → $1.10 | $1.13 → $1.23 |
+| RMSE | $275.6 → $274.8 | $257.2 → $256.0 |
+| Close trades (without the 2014 class) | +$0.23 (−$1.85) | +$1.71 (−$1.22) |
+| 2022–25, five seasons so far: backs | $1.35 → $1.48 | $1.30 → $1.47 |
+| 2022–25: receivers | $0.91 → $0.81 | $0.93 → $0.80 |
+
+Close to a tie on results. The reason to switch is that each number now measures one thing. The weak spot is the top three rookies in each draft. They already returned more than their price and now look cheaper still: $1.21 → $1.25 / $1.10 → $1.18 in 2010–21 and $1.08 → $1.13 / $1.11 → $1.19 in 2022–25. The late-rookie pull still helps with the new prices (past the 24th rookie, RMSE $185.2 → $183.5 / $167.6 → $166.7 and $115 → $121 / $158 → $172 a pick).
+
+### Players already in the NFL
+
+[young.py](young.py) rebuilds the prices of 1,110 player-seasons in years 1–3 after the 2014–20 seasons, mixing draft and NFL forecasts as we do now.
+
+| | Today | Full new formula | Only the fourth-round cut |
+|---|---:|---:|---:|
+| All young players, RMSE | $288.0 / $268.2 | $288.3 / $268.9 | $287.9 / $268.1 |
+| Backs, returned per $1 | $1.10 / $1.09 | $1.14 / $1.14 | $1.12 / $1.10 |
+| Fourth-round backs, returned per $1 | $0.53 / $0.50 | $0.61 / $0.58 | $0.60 / $0.56 |
+| Close trades with veterans | | −$0.44 / −$1.57 | −$0.22 / +$0.17 |
+
+Young backs were already priced below what they returned, so the smaller raise moves them the wrong way. The mixing weights were fitted on the old draft prices. Current players therefore keep those, with the cut. Refit the weights with the new prices in January.
