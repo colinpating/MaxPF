@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 25 · [Rookie correction moved into points](fit/conversion/RESULTS.md). Colin's point: the correction translates prospect inputs into production, so it belongs in projected points. One dollar rate now covers played and projected seasons, and rookie points rise 15.9% / 19.3% first. A full rebuild changed no price. Next: a small-season receiver discount fitted to rookies, so the raise can shrink toward the roughly 10% the forecasts miss by.
+
 December 25 · [One dollar rate for rookies and veterans](fit/conversion/RESULTS.md). Rejected, no price change. In the two tests that can show it, rookie forecasts came in at 90–91% of points scored. One rate would cut rookies 8–10%. 2008–21 rookies returned $1.00 / $0.99 per $1 at today's prices. At one rate they would have returned $1.10, against $0.96 / $0.99 for veterans, and 2022–25 rookies $1.26 / $1.28 against $1.07 / $1.09. Close trades −$4.18 / −$6.15. Position-level prices were worse, and dropping the veteran receiver discount for rookies didn't help. Retest once the 2022 class finishes its fifth season.
 
 December 25 · [One rate for played seasons](tools/SEASON_DOLLARS.md#from-points-to-dollars). Season $ on player pages paid first NFL seasons at the draft rate, 16% SF / 19% 1QB too high. Now every played season uses the NFL rate. Display only, no price moves. Colin is fine with Week 18 counting. Open: back seasons 25–45 points above the bar earned $85 a year in 1QB replays against $112 on the straight line, and seasons under 15 points earned more than it says.

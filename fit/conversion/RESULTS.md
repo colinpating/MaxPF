@@ -1,6 +1,8 @@
 # What a point above replacement buys · December 21, 2026
 
-> **December 25 · All 14 settled classes, and the four since. Keep the two rates.** One rate would leave rookies too cheap. [fourteen.py](fourteen.py) prices each 2008–21 class with fits that never saw it ([totals](fourteen.json)). [fresh.py](fresh.py) adds the tests that can show a forecast shortfall ([totals](fresh.json)).
+> **December 25, later · The correction now raises rookie points.** Every point uses the NFL rate ($2.83 / $3.20) and rookie projections go up 15.9% / 19.3% before pricing. Prices are identical to the two-rate version below, so its results still apply. "Today" below means that correction and "one rate" means dropping it.
+>
+> **December 25 · All 14 settled classes, and the four since. Keep the correction.** Dropping it would leave rookies too cheap. [fourteen.py](fourteen.py) prices each 2008–21 class with fits that never saw it ([totals](fourteen.json)). [fresh.py](fresh.py) adds the tests that can show a forecast shortfall ([totals](fresh.json)).
 >
 > | | SF | 1QB |
 > |---|---:|---:|
