@@ -1,5 +1,27 @@
 # What a point above replacement buys · December 21, 2026
 
+> **December 25 · All 14 settled classes, and the four since. Keep the two rates.** One rate would leave rookies too cheap. [fourteen.py](fourteen.py) prices each 2008–21 class with fits that never saw it ([totals](fourteen.json)). [fresh.py](fresh.py) adds the tests that can show a forecast shortfall ([totals](fresh.json)).
+>
+> | | SF | 1QB |
+> |---|---:|---:|
+> | Forecast points against scored, 2015–21 classes fitted on earlier classes only | 91% | 90% |
+> | Forecast points against scored, 2022–25 classes, which no fit has used | 91% | 91% |
+> | 2008–21 rookies returned per $1, today → one rate | $1.00 → $1.10 | $0.99 → $1.10 |
+> | Veterans returned per $1, 2014–21 starts | $0.96 | $0.99 |
+> | 2022–25 rookies returned per $1 so far, today → one rate | $1.14 → $1.26 | $1.14 → $1.28 |
+> | Veterans over those same seasons | $1.07 | $1.09 |
+> | Average rookie price, today → one rate | $127 → $117 | $111 → $100 |
+> | Rookie-draft return per pick, today → one rate | $207 → $212 | $192 → $190 |
+> | Close rookie-for-veteran trades, one rate against today | −$4.18 | −$6.15 |
+>
+> - Holding out one class at a time, forecast points match scored points (100%). That is close to guaranteed by the method: halving every 2008–14 outcome still gives 99–100%. It doesn't show that forecasts are unbiased.
+> - The shortfall isn't even. For 2022–25, forecast points were 71% / 70% of scored at back and 67% / 71% at tight end, but 128% / 133% at receiver and 135% / 179% at quarterback. The splits differ in the earlier-classes test (tight ends ran high there), so there is no stable position fix yet. Pricing each position to its own past return worsened RMSE ($276 → $281, $258 → $261) and lost $10 / $8 on close trades.
+> - Matching trades on the one-rate price instead gives −$2.65 / −$3.33. Counting whole careers with the age adjustment on both sides gives −$5.84 / −$9.31.
+> - One rate has a slightly lower RMSE ($275.4 against $276.2, $257.1 against $257.9). Any small cut to noisy prices does that: today's prices times 0.92 / 0.90 score $275.7 / $257.1.
+> - The receiver small-season discount comes from veterans. Rookies' own estimate is smaller (−0.09 / −0.18 with a standard error near 0.28, against −0.47 / −0.56). Removing it and rescaling lost $0.89 / $4.79 on close trades, and 2022–25 receivers returned $0.89 even with it. Leave it.
+> - Limits: the whole-class 95% range for one rate is $0.94–1.25 / $0.93–1.27. Dollars before 2015 come from a fitted curve. 2022–25 is four partial careers' worth of classes, and without its two top earners rookies returned $1.10 / $1.11.
+> - Watch: veterans in season five or later returned $0.75 when priced after 2013–17, with little training data, and $0.98 / $1.03 when priced from 2018 on. That isn't evidence of a current overprice.
+
 **Keep the two forecast conversions.** The underlying unit is already consistent. On the seven held-out rookie classes a point of actual season PAR corresponds to $2.82 SF and $3.20 1QB, essentially the same as $2.83 and $3.20 across all NFL seasons. The rookie forecast leaves out some production. Lowering the draft rate to the shared fit makes that miss larger and loses money on close decisions in both formats.
 
 [Plan committed before scoring](PLAN.md) · [Current pricing](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) · [Replays](../par_floor/RESULTS.md)
