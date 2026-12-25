@@ -165,22 +165,28 @@ def main():
     people = pd.read_parquet(RAW / "players.parquet", columns=["gsis_id", "display_name", "rookie_season"])
     people = people.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id")
     rookies = {(clean(p.display_name), p.rookie_season): p.gsis_id for p in people.itertuples()}
-    names, entered = people.set_index("gsis_id").display_name.to_dict(), people.set_index("gsis_id").rookie_season.to_dict()
+    known, entered = people.set_index("gsis_id").display_name.to_dict(), people.set_index("gsis_id").rookie_season.to_dict()
     classes, boards = [], []
     for year in DRAFT:
         players = {p["id"]: p for p in rows(get(year, TYPE="players", DETAILS=1), "players", "player")}
 
+        def full(i):
+            return " ".join(players[i]["name"].split(", ")[::-1])
+
         def person(i):
-            return ids.get(i) or rookies.get((clean(" ".join(players[i]["name"].split(", ")[::-1])), year))
+            """nflverse id, or a made-up one for those who never played. Dropping them would hide busts."""
+            return ids.get(i) or rookies.get((clean(full(i)), year)) or "mfl-" + i
 
         pos = {person(i): "RB" if p["position"] == "FB" else p["position"] for i, p in players.items() if p.get("position") in OFFENSE}
+        names = {person(i): known.get(person(i)) or full(i) for i in players}
+        class_of = {person(i): entered.get(person(i)) or int(p.get("draft_year") or 0) for i, p in players.items()}
         orders, startups = {"1qb": {}, "sf": {}}, []
         for kind, form, league, first, picks in search(year, players):
-            order = list(dict.fromkeys(g for g in map(person, picks) if g))
+            order = list(dict.fromkeys(map(person, picks)))
             if kind == "start-up":
                 startups.append(order)
             else:
-                order = [g for g in order if entered.get(g) == year]    # leagues also take veterans (Marshawn Lynch in 2017)
+                order = [g for g in order if class_of[g] == year]       # leagues also take veterans (Marshawn Lynch in 2017)
                 orders[form][league, tuple(order[:12])] = (first, order)
         spring = lambda form: [o for first, o in orders[form].values() if (first.month, first.day) <= CUTOFF]
         # A short draft, or one where a third of the best rookies were already rostered, can't rank the class.

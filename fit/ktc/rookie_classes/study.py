@@ -15,9 +15,9 @@ the site) and follow both, each held to the first's KTC price. That wide a windo
 two doesn't change the answer. The KTC archive can't supply the boards because it only keeps names KTC still lists.
 
 usage: python3 study.py INPUTS LATEST.json      (needs fit/ktc/current and the nflverse weekly files in RAW)
-INPUTS holds orders.pkl ({league: {class: [(name, gsis_id, pos, nfl_pick)]}}, FantasyPros from 2021 and KTC for 2026) and
-summer.csv (one-quarterback start-ups: year, rank, gsis_id, pos), kept outside Git. mfl_orders.py supplies every order through
-2020 and the superflex start-ups. Writes summary.json, classes.csv and the two files behind Dynasty Desk's Draft / Pick values.
+INPUTS holds orders.csv (FantasyPros rookie orders from 2021) and summer.csv (one-quarterback start-up mocks), kept outside Git.
+inputs.py rebuilds both. mfl_orders.py supplies every order through 2020 and the superflex start-ups. Writes summary.json,
+classes.csv and the two files behind Dynasty Desk's Draft / Pick values.
 """
 import json
 import os
@@ -91,18 +91,18 @@ def steady(v):
 
 def main():
     inputs, latest = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
-    orders = pd.read_pickle(inputs / "orders.pkl")
     summer = {"1qb": pd.read_csv(inputs / "summer.csv"), "sf": pd.read_csv(HERE / "superflex_boards.csv")}
-    real = pd.read_csv(HERE / "mfl_orders.csv")
-    for (lg, c), z in real.groupby(["league", "cls"]):
-        orders[lg][c] = list(z[["player", "gsis_id", "pos", "slot"]].itertuples(index=False, name=None))
+    orders = {"sf": {}, "1qb": {}}
+    for source in (HERE / "mfl_orders.csv", inputs / "orders.csv"):
+        for (lg, c), z in pd.read_csv(source).groupby(["league", "cls"]):
+            orders[lg][c] = list(z[["player", "gsis_id", "pos"]].itertuples(index=False, name=None))
     ktc = pd.read_csv(K / "current/ktc.csv")
     nfl = pd.read_parquet(RAW / "players.parquet", columns=["gsis_id", "position"]).drop_duplicates("gsis_id").set_index("gsis_id").position
     prices = json.loads((K / "current/pick_values.json").read_text())
     out, summary = [], {}
     for lg in ("sf", "1qb"):
         board = summer[lg]
-        pos = dict(zip(board.gsis_id, board.pos)) | {g: p for o in orders[lg].values() for _, g, p, _ in o}
+        pos = dict(zip(board.gsis_id, board.pos)) | {g: p for o in orders[lg].values() for _, g, p in o}
         usd, priced, book = dollars(lg, pos, latest)
         career = 1 + json.loads((K / "adjacent.json").read_text())[lg]["excess"]
         score = "sf" if lg == "sf" else "oneqb"
@@ -117,7 +117,7 @@ def main():
         def worth(g, start):
             return earned(g, start), left.get(g, 0) / 1.08 ** (one_method.NOW + 1 - start)
 
-        rows = [(c, i, n, g, p, *worth(g, c)) for c, o in orders[lg].items() for i, (n, g, p, _) in enumerate(o[:36], 1)]
+        rows = [(c, i, n, g, p, *worth(g, c)) for c, o in orders[lg].items() for i, (n, g, p) in enumerate(o[:36], 1)]
         d = pd.DataFrame(rows, columns=["cls", "slot", "name", "gsis_id", "pos", "won", "left"]).assign(value=lambda x: x.won + x.left)
         d["round"], d["tier"] = (d.slot + 11) // 12, (d.slot - 1) // 4
         tags = ktc[(ktc.pos == "PICK") & (ktc.season == 2027)].set_index("name")[score]
