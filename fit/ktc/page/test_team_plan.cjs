@@ -4,11 +4,11 @@ const { plan, split } = require('./team_plan.cjs');
 const { upgradeRoles } = require('./lineup.cjs');
 const years = [2027, 2028, 2029, 2030, 2031];
 const lineup = { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 3, SFLEX: 1 };
-const create = (o, p, n, t, k, gap) => ({o, p, n, t: years.map(() => t), k, gap});
-const wr = create(0, 'WR', 'Trade', 1, 3000, 500);
-const qb = create(1, 'QB', 'Starter', 2, 2000, -250);
-const wrs = Array.from({length:12}, (_, i) => create(1 + i%11, 'WR', 'Top'+i, 2, 4000, 0));
-const qbs = Array.from({length:10}, (_, i) => create(2+i, 'QB', 'QB'+i, 2, 2000, 0));
+const create = (o, p, n, t, k) => ({o, p, n, t: years.map(() => t), k});
+const wr = create(0, 'WR', 'Trade', 1, 3000);
+const qb = create(1, 'QB', 'Starter', 2, 2000);
+const wrs = Array.from({length:12}, (_, i) => create(1 + i%11, 'WR', 'Top'+i, 2, 4000));
+const qbs = Array.from({length:10}, (_, i) => create(2+i, 'QB', 'QB'+i, 2, 2000));
 const players = [wr, qb, ...wrs, ...qbs];
 const L = {me:0, lineup, years, players};
 const rosters = Array.from({length:12}, (_, i) => players.filter(p => p.o === i));
@@ -37,13 +37,14 @@ assert.deepEqual(build().offers, []); // no path to a better year, large loss
 d.other = [0,0,0,0,0];
 d.mine = [-1,0,0,1,1];
 assert.deepEqual(build().offers, []); // not in the best stretch
-wr.gap = 5;
+// Same price on both sides leaves nothing to sell.
+wr.k = 2000;
 assert.deepEqual(build().sell, []);
 assert.deepEqual(build().monitor, [0]);
-wr.gap = 500;
+wr.k = 3000;
 wr.r = true;
 assert.deepEqual(build().sell, []);
-const pick = {...create(0,'PICK','First',5,5000,0),season:2027};
+const pick = {...create(0,'PICK','First',5,5000),season:2027};
 const whole = [pick, ...wrs, ...qbs];
 const parts = split(whole, lineup, 2027);
 assert.equal(parts.picks, 925);

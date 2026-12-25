@@ -77,8 +77,7 @@ def test_review_follows_player_identity_across_reorders():
                 n=str(i),
                 p="WR" if i < 26 else "RB",
                 o=int(i >= 26),
-                gap=100 - i if i < 26 else -i,
-                k=2000,
+                k=5000 - 20 * i if i < 26 else 1500 - 10 * i,
                 t=[2.0],
                 age=25,
             )
@@ -108,7 +107,7 @@ def test_review_follows_player_identity_across_reorders():
     approved = dict(
         id="n0",
         league="sf",
-        gap=100,
+        premium=first["flags"][0]["premium"],
         side="above",
         evidence="Full routes and a steady role.",
         **meta,
@@ -116,7 +115,7 @@ def test_review_follows_player_identity_across_reorders():
     reviewed = build(league, roster, meta, inputs, {}, first, [approved])
     assert reviewed["flags"][0]["type"] == OK
     with pytest.raises(ValueError):
-        build(league, roster, meta, inputs, {}, first, [dict(approved, gap=101)])
+        build(league, roster, meta, inputs, {}, first, [dict(approved, premium=101)])
     # Simulate a later injury and recovery. A warning follows a missing player,
     # but evidence of recovery clears it even within a concentrated position.
     inputs[3].update([1, 2, 3, 4])
@@ -324,12 +323,14 @@ def test_without_out_report_reserves_keep_incumbent_games(tmp_path, monkeypatch)
 
 def test_screen_beyond_watchlist_including_neutral_and_unquoted():
     players = [
-        dict(n=str(i), p="WR", o=1, gap=100 - i, k=2000, t=[2.0]) for i in range(30)
+        dict(n=str(i), p="WR", o=1, k=3000 - 10 * i, t=[2.0]) for i in range(30)
     ]
+    # A pick we price far above KTC keeps every player on the expensive side.
+    pick = dict(n="Pick", p="PICK", o=1, k=1, t=[2000.0])
     players[26]["s"] = "Out"
-    players[27].update(gap=0, s="IR")
-    players[28].update(gap=None, k=None, s="PUP")
-    league = dict(key="sf", me=0, players=players)
+    players[27].update(k=0, s="IR")
+    players[28].update(k=None, s="PUP")
+    league = dict(key="sf", me=0, players=[*players, pick])
     roster = dict(
         season=2026,
         rosters=[
@@ -357,7 +358,8 @@ def test_young_qb_start_floor_is_independent_of_job_forecast(
 ):
     # A healthy QB can play in relief without earning a start. Some undrafted
     # players have roster experience but no draft class on the price board.
-    player = dict(n="Backup", p="QB", o=1, gap=-20, k=2000, t=[2.0])
+    player = dict(n="Backup", p="QB", o=1, k=2000, t=[2.0])
+    pick = dict(n="Pick", p="PICK", o=1, k=2000, t=[1.0])
     member = dict(name="Backup", pos="QB", owner=1, pid=1, gsis="q")
     if experience == 0:
         player["cls"] = 2026
@@ -370,7 +372,7 @@ def test_young_qb_start_floor_is_independent_of_job_forecast(
         # Starts in prior seasons count toward the floor too.
         jobs["q"] = dict(starts=0, recent=0, opener=0.2, g1=3, g5=2)
     result = build(
-        dict(key="sf", me=0, players=[player]),
+        dict(key="sf", me=0, players=[player, pick]),
         dict(season=2026, rosters=[member]),
         dict(market="2026-12-18", week=week),
         inputs,
@@ -380,3 +382,17 @@ def test_young_qb_start_floor_is_independent_of_job_forecast(
     (row,) = result["flags"]
     assert row["type"] == expected
     assert ("thin evidence" in row["tags"]) == (expected == INFO)
+
+
+def test_every_page_and_report_uses_one_ktc_price():
+    import re
+
+    from fit.ktc.market_price import POWER, premiums
+
+    page = (Path(__file__).parents[1] / "fit/ktc/page/lineup.cjs").read_text()
+    assert float(re.search(r"KTC_PRICE_POWER = ([\d.]+);", page)[1]) == POWER
+    rows = [dict(t=[4.0], k=8000), dict(t=[1.0], k=4000), dict(t=None, k=100)]
+    gaps = premiums(rows)
+    assert set(gaps) == {0, 1}
+    assert sum(gaps.values()) == pytest.approx(0, abs=0.02)
+    assert (gaps[0] + 148) / (gaps[1] + 37) == pytest.approx(2**POWER, abs=0.01)

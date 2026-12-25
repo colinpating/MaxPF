@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 25 · awaiting Colin's review · [one KTC price](fit/ktc/market_price.py).** KTC $ with its calculator's star premium now drives the weekly review, the finder's order, the team plan, KTC Redux and the position history. No player price changed. Merge with hub `claude/ktc-price-everywhere`, MaxPF first. [Jeanty check](fit/rb_efficiency/role_loss.py) found no model error to fix.
+
 **December 24 · local candidate · [RB opportunity](fit/ev/RESULTS.md).** Only the efficiency component survives the combined review. Half-credit gain $0.46 SF / $0.52 1QB per matched decision. [Colin’s rosters and top 25](fit/ev/MOVERS.md). The research replay now pins the pre-update Week 15 quotes and reproduces [all 56 comparisons](fit/ev/backs.csv) byte for byte. Review with the paired hub copy before publication. Historical calendar exceptions remain.
 
 **December 24 · local · [Typical-team Season $](tools/SEASON_DOLLARS.md).** History and the current split use positive season PAR and the first-year or veteran dollar rate. Evidence isolates the effect of the manager's actual starts. Merge MaxPF before hub `codex/typical-team-seasons`. No price, odds or grading changes.
