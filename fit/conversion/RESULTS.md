@@ -1,5 +1,23 @@
 # What a point above replacement buys · December 21, 2026
 
+> **December 25 · All 14 settled classes. Still keep the two rates, for a different reason.** Rookie point forecasts don't run low. That was the 2015–21 classes (93% / 92% of points scored). The 2008–14 classes ran high (109% / 110%), and together they match at every position (100%). [fourteen.py](fourteen.py) prices each class with fits that never saw it. Totals are in [fourteen.json](fourteen.json).
+>
+> | | SF | 1QB |
+> |---|---:|---:|
+> | Rookies returned per $1, today's prices | $0.98 | $0.96 |
+> | Rookies returned per $1, one rate | $1.07 | $1.07 |
+> | Veterans returned per $1 (before the age adjustment) | $0.93 | $0.95 |
+> | Average rookie price, today → one rate | $127 → $117 | $111 → $100 |
+> | Changed rookie-draft choices, better / all (median gain) | 4 / 8 (−$4) | 6 / 17 (−$4) |
+> | Close rookie-for-veteran trades, one rate against today | −$4.18 | −$6.15 |
+> | Same, with each position's 2015–21 luck removed | +$0.02 | −$0.36 |
+>
+> - One rate would leave rookies about 14% cheap next to veterans. It has a slightly lower RMSE ($272.9 against $274.3, $254.2 against $255.9), which any cut to noisy prices tends to give.
+> - Part of the higher draft rate offsets a correction that doesn't belong to rookies. The small-season discount for receivers was learned from veteran forecasts, which ran high. Rookie receiver forecasts didn't, and the same estimator gives them no discount.
+> - Removing that discount and scaling rookies to return $1 per $1 (7% above the NFL rate) moves value from backs, passers and tight ends to receivers. It didn't help either: close trades −$1.50 / −$0.93 with luck removed, the same draft choices, no better RMSE. Rejected.
+> - The ranges are wide. Whole-class 95% for one rate is $0.91–1.24 / $0.90–1.26. Seasons before 2015 have no replay, so their dollars come from a curve fitted to later seasons.
+> - Next lead: veterans in their fifth season or later earned $0.89 / $0.92 of our price over the following five seasons.
+
 **Keep the two forecast conversions.** The underlying unit is already consistent. On the seven held-out rookie classes a point of actual season PAR corresponds to $2.82 SF and $3.20 1QB, essentially the same as $2.83 and $3.20 across all NFL seasons. The rookie forecast leaves out some production. Lowering the draft rate to the shared fit makes that miss larger and loses money on close decisions in both formats.
 
 [Plan committed before scoring](PLAN.md) · [Current pricing](../ktc/README.md#one-price-for-trades-and-the-rookie-draft) · [Replays](../par_floor/RESULTS.md)
