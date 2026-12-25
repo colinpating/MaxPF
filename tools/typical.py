@@ -8,24 +8,23 @@ from fit.ktc.one_method import LV, RULE
 from maxpf.desk_names import LEAGUES
 from maxpf.scoring import league_points, stat_line
 
-# Value points / PAR. NFL = one_method.rate, 2015–25. Draft = "live" in
-# boards/trade_par.json. Pin both so the weekly job never fits on display data.
-RATES = {"sf": (0.07638186891264563, 0.08852304510707718),
-         "1qb": (0.08651532757130254, 0.1032239464107782)}
+# Value points / PAR from one_method.rate, 2015–25. Pinned so the weekly job never fits on display data.
+# Rookie seasons use it too. The higher draft rate corrects a forecast, and these games were played.
+RATES = {"sf": 0.07638186891264563, "1qb": 0.08651532757130254}
 DOLLARS = 37
 
 
-def dollars(key, pos, rookie, points, games):
+def dollars(key, pos, points, games):
     """One annual floor. No discount, career multiplier or forecast-error correction."""
     bar = LV[RULE[key][0]][pos]
     par = np.maximum(0., points - bar * games)
-    return par * RATES[key][int(rookie)] * DOLLARS
+    return par * RATES[key] * DOLLARS
 
 
-def split(key, pos, rookie, points, games, scores, played):
+def split(key, pos, points, games, scores, played):
     """A bad start can reduce an existing surplus. No second floor at the cut."""
-    so_far = round(float(dollars(key, pos, rookie, points, games)), 2)
-    final = dollars(key, pos, rookie, points + np.maximum(scores, 0).sum(1),
+    so_far = round(float(dollars(key, pos, points, games)), 2)
+    final = dollars(key, pos, points + np.maximum(scores, 0).sum(1),
                     games + played.sum(1))
     return [so_far, round(round(float(final.mean()), 2) - so_far, 2)]
 
@@ -68,7 +67,7 @@ def build(L, client, capture, participation):
         remaining = [j for j, w in enumerate(L.sim.weeks) if w > L.last_scored and w not in fixed]
         uid = "n" + pid
         totals[uid], played[uid] = round(points[pid], 2), games[pid]
-        rows[uid] = split(key, r["pos"], r["yexp"] == 0, totals[uid], games[pid],
+        rows[uid] = split(key, r["pos"], totals[uid], games[pid],
                           scores[:, remaining, i], active[:, remaining, i])
     return dict(through=L.last_scored, live=L.live_week or None, rows=rows, points=totals, games=played,
                 asOf=datetime.now(timezone.utc).replace(microsecond=0).isoformat())

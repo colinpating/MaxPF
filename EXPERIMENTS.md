@@ -1,5 +1,7 @@
 # MaxPF experiment log
 
+December 25 · [One rate for played seasons](tools/SEASON_DOLLARS.md#from-points-to-dollars). Season $ on player pages paid first NFL seasons at the draft rate, 16% SF / 19% 1QB too high. Now every played season uses the NFL rate. Display only, no price moves. Colin is fine with Week 18 counting. Open: back seasons 25–45 points above the bar earned $85 a year in 1QB replays against $112 on the straight line, and seasons under 15 points earned more than it says.
+
 December 25 · [Late rookies and the rankings](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings). Past the 24th-ranked rookie, prices move up to halfway toward what that ranking returned. Late prices got closer in 14 of 16 classes SF and 13 of 16 1QB. Return per pick in rounds 2–4 $111 → $125 / $125 → $152, resting on a few choices. 2027 picks move by at most $3. Rejected: a flat markdown by rank, since late players as a group returned about what we charge, and treating unlisted players as 75th, since they returned $11 / $3. Rerun after the 2027 NFL draft.
 
 December 25 · [Light college receiving](fit/ktc/rookie_classes/README.md#light-college-receiving). Tight ends drafted in rounds 1–3 without a real college receiving role returned $34 on $128 (SF, 1 of 25 beat it) and kept missing our forecasts in the NFL. New hold in the weekly review, no price change. It takes Mason Taylor off the buys. Rejected: covering rounds 4–7 (Kittle, Schultz, Higbee) and a smooth multiplier on the draft price. A tight end model with college receiving is the next test.
