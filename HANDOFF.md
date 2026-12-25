@@ -1,8 +1,8 @@
 # MaxPF handoff
 
-## December 25 · KTC values, awaiting review
+## December 25 · KTC values, published
 
-Merge MaxPF and hub `claude/ktc-right-values` together, MaxPF first. This was a KTC-only rebuild on the December 23 fit with December 22 rosters, so there is no new archive entry. The next Wednesday refresh writes one. The matched-purchase studies still use DynastyProcess prices with no tight end bonus. Their Super Dynasty TE result needs a rerun at TE+ before anyone acts on it.
+Branch `claude/clearer-price-charts` (awaiting review with its hub pair) only gives the Redux trade bar round dollar lines. This was a KTC-only rebuild on the December 23 fit with December 22 rosters, so there is no new archive entry. The next Wednesday refresh writes one. The matched-purchase studies still use DynastyProcess prices with no tight end bonus. Their Super Dynasty TE result needs a rerun at TE+ before anyone acts on it.
 
 ## December 25 · KTC $ everywhere, published
 
