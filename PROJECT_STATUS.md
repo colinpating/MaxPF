@@ -26,7 +26,7 @@
 
 **December 21 · local display review.** On `codex/philosophy-sweep`, [Redux](fit/ktc/page/README.md) and the Desk share lifetime dollars, market equivalents and discounted lineup labels. Use the current template with the existing weekly process. Price, waiver, model, approval and simulation inputs are unchanged. Land both source updates before the matching hub copy. No publication yet.
 
-**December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** Retain separate rates, confirmed December 25 on 14 classes plus 2022–25. Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
+**December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** December 25: one rate for every point, with the rookie correction raising projected points instead (prices unchanged, awaiting Colin's yes). Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
 
 **December 21 · [Started busts and career safeguards](fit/par_floor/RESULTS.md).** Keep the seasonal floor and 75% weight with the 5% age guard. Forecasting the cost of started misses lost $1.14 / $2.70 per close decision after aligning the forecast and replay training windows. Clarified the training target and added tests. No price or release changes.
 

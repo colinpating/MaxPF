@@ -49,14 +49,14 @@ The trade box reports discounted lifetime prices in dollars. Its separate lineup
 
 Both sides of the blend use the same money-weighted replacement levels in fantasy points per game played. The [cleaned 2015–25 replays](../money/README.md) count $3,700, $1,250 and $500 plus $40 per regular-season high. The display uses dollars throughout. Internally, convert the annual roster fields to dollars by multiplying by 37.
 
-| League | QB | RB | WR | TE | NFL dollars per PAR | Draft dollars per PAR |
+| League | QB | RB | WR | TE | Dollars per PAR | Rookie projections raised by |
 |---|---:|---:|---:|---:|---:|---:|
-| Super Dynasty | 15.31 | 8.44 | 9.08 | 8.22 | $2.83 | $3.28 |
-| Die Nasty | 17.64 | 9.11 | 9.87 | 7.54 | $3.20 | $3.82 |
+| Super Dynasty | 15.31 | 8.44 | 9.08 | 8.22 | $2.83 | 15.9% |
+| Die Nasty | 17.64 | 9.11 | 9.87 | 7.54 | $3.20 | 19.3% |
 
 Use full precision from [one_method.LV and RULE](one_method.py) and the prospect model’s `tools/trade_par.py`. SF uses `100` and 1QB uses `50` throughout. The `125` row is historical. On the Desk, the signed points gap subtracts that bar for each game played. Trade PAR floors the season total at zero. The original prospect production grade uses its own research target.
 
-Rates shown are before the shared small-season correction and career adjustment. The NFL rate fits replay dollars to observed PAR. The draft rate balances total replay dollars against annual forecasts for the held-out 2015–21 classes. Those forecasts came in about 9% below points scored on classes the fit hadn't seen, unevenly by position. [Testing one rate](../conversion/RESULTS.md) left rookies too cheap next to veterans. The annual blend combines contributions in the same dollar units. The manager’s rookie picks use these prices, while other simulated managers follow consensus. MaxPF simulates title probabilities separately.
+The rate is before the shared small-season correction and career adjustment. It fits replay dollars to observed PAR and applies to every point, played or projected, rookie or veteran. Rookie projections are raised first, by whatever makes the held-out 2015–21 classes return $1 per $1. About 10% of that is forecasts running low on classes the fit hadn't seen, unevenly by position. Most of the rest offsets a small-season receiver discount learned from veterans. [Dropping the raise](../conversion/RESULTS.md) left rookies too cheap next to veterans. The annual blend combines contributions in the same dollar units. The manager’s rookie picks use these prices, while other simulated managers follow consensus. MaxPF simulates title probabilities separately.
 
 - Use `title_tep_sf` for SF with 1.00 per TE catch, and `title_1qb` for 1QB with 0.50. The CSV keeps the column names for compatibility. When `price_unit=payout37`, the two columns are discounted career-adjusted prices in $3,700 units. Multiply by 3,700 for dollars. For internal use only, the `prospect_recent.csv` totals and the ten undiscounted annual fields in both exports use the $37 conversion.
 - `pick_values.py` draws the same NFL capital and consensus shifts and averages the annual forecasts of those available. Historical position shares still cover unmodeled players and old exports. Generic 2028 and 2029 picks use historical estimates. Only the forecast seasons still ahead contribute to an updated draft price. Years six and seven use the existing tail estimates. Discount to the start of the page's horizon once.
