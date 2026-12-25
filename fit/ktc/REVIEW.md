@@ -29,6 +29,8 @@ The [second review](../young_qb/SECOND.md) distinguishes material uncertainty fr
 - Keep a young QB under model review after at least three starts in four team games if year-five expected games fall more than 40% from year one, or opener probability above 80% comes with fewer than ten expected games. The job forecast only runs from Week 14. A weak four-game swing in touches is no longer a trigger.
 - Other reviewed players keep their recommendations and get evidence on the player sheet. Counts of eligible gaps do not equal actual trade offers. Check prices, lineup eligibility, owners and the market limit before showing a swap.
 
+A tight end drafted by pick 105 within the last four classes is held as a buy when his best college season was at most 1.25 receiving yards per team pass attempt. Our prices ran high on that group before and after the draft ([evidence](rookie_classes/README.md#light-college-receiving)). Injuries are reported first.
+
 ## Clearing a case
 
 The default is to keep missing information and suspected flaws out of automated suggestions, including both sides of peer comparisons. These players remain available for manual analysis. A prior warning follows the player ID for reassessment when prices reorder or vanish temporarily. It clears automatically if the current evidence no longer triggers a hold. A prior warning by itself cannot renew a hold.

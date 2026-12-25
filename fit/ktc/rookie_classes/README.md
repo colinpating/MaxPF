@@ -78,6 +78,40 @@ Checked December 25 against the prospect model's price for each past pick, fitte
 
 The prospect model's settings were chosen on these same classes, so its lead over the rookie-draft order is flattering.
 
+## Late rookies lean on the rankings
+
+[rank_pull.py](rank_pull.py) sets and tests the rule. Nothing changes through the 24th-ranked rookie. After that the price moves toward what the ranking has returned, reaching halfway by the 60th on a log scale. Players on no list move halfway toward what unlisted players returned ($11 SF, $3 1QB). The prospect model applies it from the 2027 class on (`tools/late_rookies.py`) and keeps the earlier price in `_base` fields. Points forecasts don't move.
+
+Each class was judged on averages fitted without it. Classes from 2022–25 never entered the averages.
+
+| 2010–25, past the 24th | SF | 1QB |
+|---|---|---|
+| Classes where late prices got closer (squared error) | 14 of 16 | 13 of 16 |
+| Typical miss (RMSE) | $182.5 → $180.7 | $162.3 → $161.2 |
+| Return per pick in rounds 2–4, everyone available | $111 → $125 | $125 → $152 |
+| Same, 2022–25 only | $125 → $126 | $160 → $133 |
+
+- The accuracy gain is small and steady. The return per pick is large and fragile: it hangs on a few choices, and Kyren Williams alone turns 2022–25 negative in 1QB.
+- The evidence uses rankings made after the NFL draft. Before it the projected NFL pick and the rankings are both guesses. Rerun in May.
+- Past classes on the Desk keep their old prices, because young-player prices were fitted on them. That makes 2027's top 36 look about three points weaker against a typical class than a matched comparison would.
+- Every pull from 25% to 100% beat none in both leagues, and most of the gain arrives by half. Heavier ones cut the typical miss by at most another $1. Half is the cautious choice while the evidence rests on post-draft rankings.
+
+## Light college receiving
+
+[tight_ends.py](tight_ends.py) groups tight ends by their best college season in receiving yards per team pass attempt. Players with one college season are apart, since one year says little about converts such as Jimmy Graham.
+
+| Drafted in rounds 1–3, 2010–25 | Players | Our draft price SF | Returned | Beat our price |
+|---|---:|---:|---:|---:|
+| Under 1.25 | 25 | $128 | $34 | 1 |
+| 1.25–1.6 | 16 | $170 | $52 | 2 |
+| Over 1.6 | 38 | $244 | $381 | 13 |
+| One college season | 3 | $93 | $443 | 2 |
+
+- **It lasts into the NFL.** After one NFL season we forecast 18.8 points above replacement for the first group and 4.2 followed (20 players, 1 beat it). The productive group was right at 88.9 against 91.0.
+- **Rounds 4–7 are different.** The low group returned $34 on $27, led by George Kittle, and later forecasts were right on average. Those players earn a price with NFL targets. The flag stops at pick 105.
+- **What changed:** the weekly review holds back a tight end as a buy when we price him above KTC, he was drafted by pick 105 within the last four classes and his best college season was at most 1.25. No price moves.
+- **Next:** both the draft price and the NFL forecast ignore college receiving. A single smooth multiplier on the draft price had worse held-out error because it raised the productive group on a few stars, so this needs a proper tight end model test. Groups were set after a first look at the data.
+
 ## Withdrawn
 
 - **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 23.3% (1QB) of what the best 100 players did, medians 19.2% and 20.1%. We price them at 20.1% and 21.6%. No trim.

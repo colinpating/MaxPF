@@ -14,6 +14,11 @@ from prospect_years import annual_prices
 
 src, out = sys.argv[1:3]
 rows = []
+# Tight ends only: each college season's yards per team pass attempt, adjusted for defenses, and receiving yards.
+college = {}
+for s in json.load(open(os.path.join(src, "outputs", "te_seasons.json")))["rows"]:
+    if s["games"]:
+        college.setdefault((s["player"], s["draft_class"]), []).append((s["yptpa_all_adj"], s["rec_yds"]))
 classes = {str(NOW - j) for j in range(4)}
 for pos in ("qb", "rb", "wr", "te"):
     doc = json.load(open(os.path.join(src, "outputs", f"{pos}_players.json")))
@@ -48,6 +53,9 @@ for pos in ("qb", "rb", "wr", "te"):
             rows[-1].update(
                 {k: v for k, v in r.items() if k.startswith("title_points_")}
             )
+            seasons = college.get((r["player"], r["draft_class"]), []) if pos == "te" else []
+            if len(seasons) > 1:  # one season says little about a convert such as Jimmy Graham
+                rows[-1].update(college_share=max(s[0] for s in seasons), college_yards=max(s[1] for s in seasons))
 
 data = pd.DataFrame(rows)
 for key in ("sf", "1qb"):
