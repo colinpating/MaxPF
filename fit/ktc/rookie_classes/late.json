@@ -1,0 +1,646 @@
+{
+ "sf": {
+  "rounds": {
+   "2010-21": {
+    "1.01-1.04 QB": {
+     "picks": 9,
+     "price": 427,
+     "returned": 480
+    },
+    "1.01-1.04 RB": {
+     "picks": 24,
+     "price": 754,
+     "returned": 767
+    },
+    "1.01-1.04 WR": {
+     "picks": 14,
+     "price": 442,
+     "returned": 502
+    },
+    "1.01-1.04 TE": null,
+    "1.05-1.12 QB": {
+     "picks": 22,
+     "price": 328,
+     "returned": 383
+    },
+    "1.05-1.12 RB": {
+     "picks": 32,
+     "price": 336,
+     "returned": 300
+    },
+    "1.05-1.12 WR": {
+     "picks": 36,
+     "price": 270,
+     "returned": 388
+    },
+    "1.05-1.12 TE": {
+     "picks": 6,
+     "price": 432,
+     "returned": 282
+    },
+    "2nd-3rd QB": {
+     "picks": 35,
+     "price": 141,
+     "returned": 199
+    },
+    "2nd-3rd RB": {
+     "picks": 88,
+     "price": 165,
+     "returned": 115
+    },
+    "2nd-3rd WR": {
+     "picks": 117,
+     "price": 119,
+     "returned": 115
+    },
+    "2nd-3rd TE": {
+     "picks": 33,
+     "price": 180,
+     "returned": 306
+    }
+   },
+   "2022-25": {
+    "1.01-1.04 QB": {
+     "picks": 4,
+     "price": 478,
+     "returned": 482
+    },
+    "1.01-1.04 RB": {
+     "picks": 6,
+     "price": 931,
+     "returned": 1223
+    },
+    "1.01-1.04 WR": {
+     "picks": 6,
+     "price": 486,
+     "returned": 367
+    },
+    "1.01-1.04 TE": null,
+    "1.05-1.12 QB": {
+     "picks": 6,
+     "price": 308,
+     "returned": 313
+    },
+    "1.05-1.12 RB": {
+     "picks": 7,
+     "price": 346,
+     "returned": 423
+    },
+    "1.05-1.12 WR": {
+     "picks": 14,
+     "price": 317,
+     "returned": 359
+    },
+    "1.05-1.12 TE": {
+     "picks": 4,
+     "price": 389,
+     "returned": 570
+    },
+    "2nd-3rd QB": {
+     "picks": 11,
+     "price": 129,
+     "returned": 79
+    },
+    "2nd-3rd RB": {
+     "picks": 34,
+     "price": 143,
+     "returned": 149
+    },
+    "2nd-3rd WR": {
+     "picks": 37,
+     "price": 111,
+     "returned": 84
+    },
+    "2nd-3rd TE": {
+     "picks": 13,
+     "price": 181,
+     "returned": 238
+    }
+   }
+  },
+  "tight_ends": {
+   "2010-21": {
+    "all": {
+     "picks": 33,
+     "price": 180,
+     "returned": 306
+    },
+    "best": [
+     "Travis Kelce",
+     "Rob Gronkowski",
+     "Jimmy Graham"
+    ],
+    "rest": {
+     "picks": 30,
+     "price": 185,
+     "returned": 183
+    }
+   },
+   "2022-25": {
+    "all": {
+     "picks": 13,
+     "price": 181,
+     "returned": 238
+    },
+    "best": [
+     "Trey McBride"
+    ],
+    "rest": {
+     "picks": 12,
+     "price": 181,
+     "returned": 141
+    }
+   }
+  },
+  "day_two": {
+   "2010-21": {
+    "QB": {
+     "on": {
+      "picks": 27,
+      "price": 93,
+      "returned": 147
+     },
+     "off": {
+      "picks": 20,
+      "price": 37,
+      "returned": 58
+     }
+    },
+    "RB": {
+     "on": {
+      "picks": 95,
+      "price": 274,
+      "returned": 234
+     },
+     "off": {
+      "picks": 15,
+      "price": 96,
+      "returned": 40
+     }
+    },
+    "WR": {
+     "on": {
+      "picks": 112,
+      "price": 125,
+      "returned": 140
+     },
+     "off": {
+      "picks": 48,
+      "price": 44,
+      "returned": 20
+     }
+    },
+    "TE": {
+     "on": {
+      "picks": 28,
+      "price": 168,
+      "returned": 321
+     },
+     "off": {
+      "picks": 51,
+      "price": 85,
+      "returned": 45
+     }
+    }
+   },
+   "2022-25": {
+    "QB": {
+     "on": {
+      "picks": 7,
+      "price": 141,
+      "returned": 54
+     },
+     "off": {
+      "picks": 7,
+      "price": 20,
+      "returned": 8
+     }
+    },
+    "RB": {
+     "on": {
+      "picks": 31,
+      "price": 241,
+      "returned": 252
+     },
+     "off": {
+      "picks": 5,
+      "price": 135,
+      "returned": 62
+     }
+    },
+    "WR": {
+     "on": {
+      "picks": 35,
+      "price": 116,
+      "returned": 84
+     },
+     "off": {
+      "picks": 21,
+      "price": 30,
+      "returned": 12
+     }
+    },
+    "TE": {
+     "on": {
+      "picks": 13,
+      "price": 181,
+      "returned": 238
+     },
+     "off": {
+      "picks": 17,
+      "price": 75,
+      "returned": 80
+     }
+    }
+   }
+  },
+  "change": {
+   "late tight ends, next 4": {
+    "ours": 232,
+    "crowd": 149,
+    "share": 0.26,
+    "x1.25": 5,
+    "x1.5": 5,
+    "x2": -3
+   },
+   "late tight ends, next 6": {
+    "ours": 232,
+    "crowd": 149,
+    "share": 0.29,
+    "x1.25": 11,
+    "x1.5": -2,
+    "x2": -13
+   },
+   "late tight ends, next 10": {
+    "ours": 231,
+    "crowd": 149,
+    "share": 0.32,
+    "x1.25": 12,
+    "x1.5": -15,
+    "x2": -32
+   },
+   "backs at 1.05-1.12, next 4": {
+    "ours": 391,
+    "crowd": 351,
+    "share": 0.27,
+    "x0.9": 8,
+    "x0.8": 1,
+    "x0.7": 39
+   },
+   "backs at 1.05-1.12, next 6": {
+    "ours": 352,
+    "crowd": 351,
+    "share": 0.23,
+    "x0.9": 3,
+    "x0.8": -21,
+    "x0.7": 17
+   },
+   "backs at 1.05-1.12, next 10": {
+    "ours": 301,
+    "crowd": 351,
+    "share": 0.18,
+    "x0.9": 3,
+    "x0.8": 3,
+    "x0.7": 14
+   }
+  },
+  "off_list": {
+   "2010-21": {
+    "share": 0.43,
+    "players": 11,
+    "hits": 0,
+    "returned": 7
+   },
+   "2022-25": {
+    "share": 0.54,
+    "players": 4,
+    "hits": 2,
+    "returned": 81
+   }
+  }
+ },
+ "1qb": {
+  "rounds": {
+   "2010-21": {
+    "1.01-1.04 QB": {
+     "picks": 1,
+     "price": 192,
+     "returned": 347
+    },
+    "1.01-1.04 RB": {
+     "picks": 30,
+     "price": 711,
+     "returned": 723
+    },
+    "1.01-1.04 WR": {
+     "picks": 16,
+     "price": 389,
+     "returned": 457
+    },
+    "1.01-1.04 TE": {
+     "picks": 1,
+     "price": 406,
+     "returned": 345
+    },
+    "1.05-1.12 QB": {
+     "picks": 5,
+     "price": 276,
+     "returned": 193
+    },
+    "1.05-1.12 RB": {
+     "picks": 36,
+     "price": 314,
+     "returned": 281
+    },
+    "1.05-1.12 WR": {
+     "picks": 48,
+     "price": 231,
+     "returned": 313
+    },
+    "1.05-1.12 TE": {
+     "picks": 7,
+     "price": 252,
+     "returned": 168
+    },
+    "2nd-3rd QB": {
+     "picks": 39,
+     "price": 180,
+     "returned": 226
+    },
+    "2nd-3rd RB": {
+     "picks": 85,
+     "price": 146,
+     "returned": 83
+    },
+    "2nd-3rd WR": {
+     "picks": 114,
+     "price": 78,
+     "returned": 67
+    },
+    "2nd-3rd TE": {
+     "picks": 32,
+     "price": 119,
+     "returned": 235
+    }
+   },
+   "2022-25": {
+    "1.01-1.04 QB": {
+     "picks": 1,
+     "price": 257,
+     "returned": 369
+    },
+    "1.01-1.04 RB": {
+     "picks": 5,
+     "price": 1107,
+     "returned": 1224
+    },
+    "1.01-1.04 WR": {
+     "picks": 10,
+     "price": 410,
+     "returned": 381
+    },
+    "1.01-1.04 TE": null,
+    "1.05-1.12 QB": {
+     "picks": 4,
+     "price": 270,
+     "returned": 229
+    },
+    "1.05-1.12 RB": {
+     "picks": 10,
+     "price": 330,
+     "returned": 441
+    },
+    "1.05-1.12 WR": {
+     "picks": 13,
+     "price": 241,
+     "returned": 279
+    },
+    "1.05-1.12 TE": {
+     "picks": 4,
+     "price": 269,
+     "returned": 352
+    },
+    "2nd-3rd QB": {
+     "picks": 14,
+     "price": 138,
+     "returned": 92
+    },
+    "2nd-3rd RB": {
+     "picks": 32,
+     "price": 131,
+     "returned": 109
+    },
+    "2nd-3rd WR": {
+     "picks": 39,
+     "price": 76,
+     "returned": 48
+    },
+    "2nd-3rd TE": {
+     "picks": 11,
+     "price": 134,
+     "returned": 197
+    }
+   }
+  },
+  "tight_ends": {
+   "2010-21": {
+    "all": {
+     "picks": 32,
+     "price": 119,
+     "returned": 235
+    },
+    "best": [
+     "Travis Kelce",
+     "Rob Gronkowski",
+     "Jimmy Graham"
+    ],
+    "rest": {
+     "picks": 29,
+     "price": 122,
+     "returned": 123
+    }
+   },
+   "2022-25": {
+    "all": {
+     "picks": 11,
+     "price": 134,
+     "returned": 197
+    },
+    "best": [
+     "Trey McBride"
+    ],
+    "rest": {
+     "picks": 10,
+     "price": 135,
+     "returned": 126
+    }
+   }
+  },
+  "day_two": {
+   "2010-21": {
+    "QB": {
+     "on": {
+      "picks": 8,
+      "price": 81,
+      "returned": 46
+     },
+     "off": {
+      "picks": 39,
+      "price": 40,
+      "returned": 72
+     }
+    },
+    "RB": {
+     "on": {
+      "picks": 99,
+      "price": 271,
+      "returned": 218
+     },
+     "off": {
+      "picks": 11,
+      "price": 102,
+      "returned": 60
+     }
+    },
+    "WR": {
+     "on": {
+      "picks": 120,
+      "price": 100,
+      "returned": 115
+     },
+     "off": {
+      "picks": 40,
+      "price": 29,
+      "returned": 5
+     }
+    },
+    "TE": {
+     "on": {
+      "picks": 29,
+      "price": 116,
+      "returned": 245
+     },
+     "off": {
+      "picks": 50,
+      "price": 60,
+      "returned": 37
+     }
+    }
+   },
+   "2022-25": {
+    "QB": {
+     "on": {
+      "picks": 7,
+      "price": 108,
+      "returned": 32
+     },
+     "off": {
+      "picks": 7,
+      "price": 13,
+      "returned": 7
+     }
+    },
+    "RB": {
+     "on": {
+      "picks": 32,
+      "price": 238,
+      "returned": 242
+     },
+     "off": {
+      "picks": 4,
+      "price": 144,
+      "returned": 73
+     }
+    },
+    "WR": {
+     "on": {
+      "picks": 39,
+      "price": 89,
+      "returned": 66
+     },
+     "off": {
+      "picks": 17,
+      "price": 17,
+      "returned": 11
+     }
+    },
+    "TE": {
+     "on": {
+      "picks": 11,
+      "price": 134,
+      "returned": 197
+     },
+     "off": {
+      "picks": 19,
+      "price": 57,
+      "returned": 53
+     }
+    }
+   }
+  },
+  "change": {
+   "late tight ends, next 4": {
+    "ours": 203,
+    "crowd": 115,
+    "share": 0.22,
+    "x1.25": -9,
+    "x1.5": -8,
+    "x2": -7
+   },
+   "late tight ends, next 6": {
+    "ours": 236,
+    "crowd": 115,
+    "share": 0.22,
+    "x1.25": -24,
+    "x1.5": -24,
+    "x2": -22
+   },
+   "late tight ends, next 10": {
+    "ours": 221,
+    "crowd": 115,
+    "share": 0.18,
+    "x1.25": -27,
+    "x1.5": -15,
+    "x2": -16
+   },
+   "backs at 1.05-1.12, next 4": {
+    "ours": 334,
+    "crowd": 284,
+    "share": 0.48,
+    "x0.9": 9,
+    "x0.8": 33,
+    "x0.7": -43
+   },
+   "backs at 1.05-1.12, next 6": {
+    "ours": 372,
+    "crowd": 284,
+    "share": 0.47,
+    "x0.9": -30,
+    "x0.8": -44,
+    "x0.7": -84
+   },
+   "backs at 1.05-1.12, next 10": {
+    "ours": 381,
+    "crowd": 284,
+    "share": 0.43,
+    "x0.9": -113,
+    "x0.8": -97,
+    "x0.7": -96
+   }
+  },
+  "off_list": {
+   "2010-21": {
+    "share": 0.46,
+    "players": 11,
+    "hits": 1,
+    "returned": 73
+   },
+   "2022-25": {
+    "share": 0.81,
+    "players": 4,
+    "hits": 2,
+    "returned": 317
+   }
+  }
+ }
+}

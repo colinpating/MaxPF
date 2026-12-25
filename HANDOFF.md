@@ -2,7 +2,7 @@
 
 ## December 25 · What rookie picks returned, published
 
-[Notes](fit/ktc/rookie_classes/README.md). The hub's Draft / Pick values reads `returns-{sf,1qb}.json`. The weekly job leaves both alone, so rerun the study after the season. `inputs.py` needs two files from the DynastyProcess data repo and rebuilds the inputs kept outside Git. `mfl_orders.py` asks MyFantasyLeague for a page or two a second and took about an hour without its cache. Three questions are open: whether the 2027 class deserves its discount, whether late first-round backs are priced too high on the rookie board, and whether late tight ends are priced too low.
+[Notes](fit/ktc/rookie_classes/README.md). The hub's Draft / Pick values reads `returns-{sf,1qb}.json`. The weekly job leaves both alone, so rerun the study after the season. `inputs.py` needs two files from the DynastyProcess data repo and rebuilds the inputs kept outside Git. `mfl_orders.py` asks MyFantasyLeague for a page or two a second and took about an hour without its cache. `late.py` also needs a checkout of the private prospect model and writes totals only. Two questions are open: whether the 2027 class deserves its discount, and whether to mark down late players that rookie drafters skip.
 
 ## December 25 · KTC values, published
 

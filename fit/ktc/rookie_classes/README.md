@@ -60,6 +60,24 @@ Dollars are replayed winnings discounted 8% a year to the rookie season and divi
 
 [Every class](classes.csv) · [summary](summary.json) · [study](study.py) · [draft orders](mfl_orders.csv) and [superflex start-ups](superflex_boards.csv) from [this script](mfl_orders.py). Dynasty Desk shows the result under Draft / Pick values from `returns-sf.json` and `returns-1qb.json`. There the price and the share that paid off follow the current KTC quote.
 
+## Late tight ends and backs
+
+Checked December 25 against the prospect model's price for each past pick, fitted without his draft class ([script](late.py), [figures](late.json)). **Neither price changes.**
+
+| Tight ends taken in rounds 2–3, 2010–21 | Picks | Our price | Returned |
+|---|---:|---:|---:|
+| Super Dynasty | 33 | $180 | $306 |
+| Without Kelce, Gronkowski and Graham | 30 | $185 | $183 |
+| Die Nasty | 32 | $119 | $235 |
+| Without the same three | 29 | $122 | $123 |
+
+- **Raising late tight ends doesn't lead to better picks.** Choosing among the next 4, 6 or 10 players in the rookie-draft order, a 25% raise gained $5–12 a pick in Super Dynasty and lost $9–27 in Die Nasty. A 50% or 100% raise did no better in Super Dynasty and still lost in Die Nasty. We already take a tight end with 26–32% (SF) and 18–22% (1QB) of those picks, against 11% in real drafts.
+- **Backs at 1.05–1.12 are close.** $336 against $300 returned (SF) and $314 against $281 (1QB). In 2022–25 they've beaten their price so far. Cuts of 10–30% helped a little in Super Dynasty and mostly lost in Die Nasty.
+- **The price misses which late players rookie drafters skip.** Among NFL picks 33–140, those left out of the first three rounds of rookie drafts returned about half our price or less: tight ends $45 against $85, backs $40 against $96, receivers $20 against $44 (SF, 2010–21). Our price sees a tight end's draft slot and nothing about whether he'll catch passes.
+- **Our own reaches show it.** With the whole class still available, our 3rd-round choice was a skipped player 43% (SF) and 46% (1QB) of the time. None of those 11 players hit in Super Dynasty and one of 11 did in Die Nasty (Jalen Hurts). Classes from 2022–25 are split so far. Two of four have hit in each league, led by Kyren Williams in Die Nasty.
+
+The prospect model's settings were chosen on these same classes, so its lead over the rookie-draft order is flattering.
+
 ## Withdrawn
 
 - **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 23.3% (1QB) of what the best 100 players did, medians 19.2% and 20.1%. We price them at 20.1% and 21.6%. No trim.
