@@ -1,8 +1,8 @@
 # MaxPF handoff
 
-## December 25 · Late rookies and light college receiving, awaiting Colin
+## December 25 · Late rookies and light college receiving, published
 
-Branch `claude/late-rookie-prices`, stacked on #66, with hub `claude/late-rookie-prices` and prospect model `claude/late-rookies`. Order: prospect model, MaxPF, hub. [Rule and evidence](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings). `current/` was rebuilt on the December 23 inputs with `reprice_picks.py`, after a control run matched every published file, so there is no new archive entry. When the 2027 class is drafted, keep it in the prospect model's mock export on post-draft rankings so its late prices don't jump back. Next: test college receiving inside the tight end draft and NFL forecasts.
+MaxPF #67 (with the notes from #66), hub #54 and prospect model #30. [Rule and evidence](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings). `current/` was rebuilt on the December 23 inputs with `reprice_picks.py`, after a control run matched every published file, so there is no new archive entry. When the 2027 class is drafted, keep it in the prospect model's mock export on post-draft rankings so its late prices don't jump back. Next: test college receiving inside the tight end draft and NFL forecasts.
 
 ## December 25 · What rookie picks returned, published
 

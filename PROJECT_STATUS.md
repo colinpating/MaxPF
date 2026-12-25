@@ -1,6 +1,6 @@
 # MaxPF project status
 
-**December 25 · preview, awaiting Colin · [Late rookies](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings) and [light college receiving](fit/ktc/rookie_classes/README.md#light-college-receiving).** 2027 prices past the 24th-ranked rookie lean partway on the rankings. The weekly review holds back early-drafted tight ends with a small college receiving role. Land with hub and prospect model branches of the same change.
+**December 25 · published · [Late rookies](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings) and [light college receiving](fit/ktc/rookie_classes/README.md#light-college-receiving).** 2027 prices past the 24th-ranked rookie lean partway on the rankings. The weekly review holds back early-drafted tight ends with a small college receiving role.
 
 **December 25 · published · [What rookie picks returned](fit/ktc/rookie_classes/README.md).** How often picks through round three hit, how often they beat KTC's price, and 1sts against players drafted near their KTC rank, for the 2010–25 classes in real draft order. No price changed. The far-off pick trim is off the list: it came from the newest classes and our own estimates. `study.py` writes the two files behind Draft / Pick values. Late tight ends and late first-round backs keep their prices. Next: the 2027 class discount, then late players that rookie drafters skip once real picks are set.
 
