@@ -36,11 +36,15 @@ def main():
     ids = ids.set_index("fantasypros_id").gsis_id
     ecr = pd.read_csv(sys.argv[2], usecols=["player", "id", "pos", "ecr", "ecr_type", "scrape_date"], dtype={"id": str})
     rows = []
-    for league, kind in LISTS.items():
-        for year in range(2021, 2026):
+    for year in range(2021, 2026):
+        unknown = set()             # on the rookie list with no nflverse ID, so he never played. He keeps his place at $0.
+        for league, kind in LISTS.items():
             z = ecr[(ecr.ecr_type == kind) & ecr.scrape_date.between(f"{year}-05-14", f"{year}-06-03") & ecr.pos.isin(OFFENSE)]
             z = z[z.scrape_date == z.scrape_date.max()].sort_values("ecr", kind="stable").assign(gsis_id=lambda x: x.id.map(ids))
-            z = z[z.gsis_id.map(people.rookie_season) == year].drop_duplicates("gsis_id")
+            if kind == "drk":
+                unknown = set(z.id[z.gsis_id.isna()])
+            z["gsis_id"] = z.gsis_id.where(~z.id.isin(unknown), "fp-" + z.id)
+            z = z[(z.gsis_id.map(people.rookie_season) == year) | z.id.isin(unknown)].drop_duplicates("gsis_id")
             rows += [dict(league=league, cls=year, slot=i, player=p.player, gsis_id=p.gsis_id, pos=p.pos) for i, p in enumerate(z.itertuples(), 1)]
     pd.DataFrame(rows).to_csv(out / "orders.csv", index=False)
 
@@ -55,6 +59,7 @@ def main():
             if p["position"] not in OFFENSE:
                 continue
             z = people[(key == clean(p["name"])) & (people.rookie_season <= year) & (people.last_season >= year - 1)]
+            z = z[z.position.isin(OFFENSE)]             # the Vikings' Charles Johnson, not the Panthers' defensive end
             z = z[z.position == p["position"]] if len(z) > 1 else z
             rank += 1
             # No match means he never played again. He stays on the board at $0.
