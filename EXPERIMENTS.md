@@ -1,6 +1,6 @@
 # MaxPF experiment log
 
-December 25 · [10% rookie raise, no receiver discount, fourth-round back cut](fit/rookie_bias/RESULTS.md#the-10-raise). Proposed. 2008–21 rookies return $1.01 / $1.01 per $1, backs $0.88 → $0.96 / $0.85 → $0.96, receivers $1.10 → $0.94 / $1.14 → $0.95. For players already in the NFL the smaller raise made prices worse, so they get only the cut. Refit the mixing weights before the 2027 class plays.
+December 25 · [10% rookie raise, no receiver discount, fourth-round back cut](fit/rookie_bias/RESULTS.md#the-10-raise). Published. 2008–21 rookies return $1.01 / $1.01 per $1, backs $0.88 → $0.96 / $0.85 → $0.96, receivers $1.10 → $0.94 / $1.14 → $0.95. For players already in the NFL the smaller raise made prices worse, so they get only the cut. Refit the mixing weights before the 2027 class plays.
 
 December 25 · [Redraw the draft-pick curve](fit/rookie_bias/RESULTS.md#redrawing-the-draft-pick-curve). Rejected for all four positions, together or alone. All four lost $9.41 / $8.46 per close trade. One part survives: fourth-round backs. They also ran 46% / 49% below in 1999–2007, which the model never used. A smooth 30% cut there gets 13 of 16 classes closer, trades −$0.35 / +$0.80. Proposed, not adopted.
 
