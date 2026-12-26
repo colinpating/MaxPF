@@ -110,7 +110,8 @@ Each class was judged on averages fitted without it. Classes from 2022–25 neve
 - **It lasts into the NFL.** After one NFL season we forecast 18.8 points above replacement for the first group and 4.2 followed (20 players, 1 beat it). The productive group was right at 88.9 against 91.0.
 - **Rounds 4–7 are different.** The low group returned $34 on $27, led by George Kittle, and later forecasts were right on average. Those players earn a price with NFL targets. The flag stops at pick 105.
 - **What changed:** the weekly review holds back a tight end as a buy when we price him above KTC, he was drafted by pick 105 within the last four classes and his best college season was at most 1.25. No price moves.
-- **Next:** both the draft price and the NFL forecast ignore college receiving. A single smooth multiplier on the draft price had worse held-out error because it raised the productive group on a few stars, so this needs a proper tight end model test. Groups were set after a first look at the data.
+- **Since December 26** the draft price of a new class counts college receiving: the pick plus the average of his best and last college seasons. The table above uses the prices before that. Players already in the NFL keep the pick-only draft price until the mixing weights are refitted, so the hold stays. Groups were set after a first look at the data.
+- **Next:** test college receiving in the NFL forecast.
 
 ## Withdrawn
 
