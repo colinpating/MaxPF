@@ -78,7 +78,7 @@ python3 "$K/one_method.py" sf "$W/dynasty_title.csv"
 python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv"
 # what builds each price, for the Desk's player pages. Display only: without it the pages leave the chart out
 log "what builds each price"
-rm -f "$W/price_steps.json" "$K/current/price_steps.json"
+rm -f "$W/price_steps.json"
 python3 "$K/price_steps.py" "$W" || { echo "  price steps: skipped, see the error above"; rm -f "$W/price_steps.json"; }
 
 log "draft picks"
@@ -112,7 +112,7 @@ for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pic
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt calendar.json display.json FLAGS.md; do
   cp "$W/$f" "$K/current/$f"
 done
-if [ -f "$W/price_steps.json" ]; then cp "$W/price_steps.json" "$K/current/price_steps.json"; fi
+if [ -f "$W/price_steps.json" ]; then cp "$W/price_steps.json" "$K/current/"; else rm -f "$K/current/price_steps.json"; fi
 mkdir -p "$K/current/desk"
 cp "$W"/desk/{insights,trades,needs,flags}-{sf,1qb}.json "$K/current/desk/"
 log "done"
