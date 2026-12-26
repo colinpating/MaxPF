@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 26 · published · a receiver's last college season.** The prospect model now moves early receivers by up to 30% for whether their last college season beat their best earlier one, and cuts sudden jumps at an older age. Jeremiah Smith moves $777 → $900 SF and $711 → $822 1QB, and the 2027 1.01 rises with him. Players already in the NFL are unchanged. `current/` was rebuilt on the December 25 inputs.
+
 **December 26 · published · starter check for college receivers.** The prospect model now counts college games a receiver started without a target. Ryan Coleman-Williams moves $450 → $445 SF and $411 → $406 1QB. No other player moves $1. `current/` was rebuilt on the December 25 inputs.
 
 **December 25 · published · [rookie prices](fit/rookie_bias/RESULTS.md#the-10-raise).** Every rookie gets a 10% raise, receivers lose the small-season discount and backs taken around the fourth round are cut up to 30%.
