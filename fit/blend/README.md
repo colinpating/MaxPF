@@ -1,5 +1,20 @@
 # Updating the draft forecast as NFL evidence arrives
 
+**December 26, 2026 · receivers and tight ends, waiting for Colin.** Both now mix in the draft price the rookie board shows, instead of the older one these weights were fitted on, and a receiver's NFL evidence counts a third as fast. After a full rookie season his draft price counts 12% where it was 5%. The receiver rates in [frozen.json](frozen.json) are the fitted ones minus ln 3.
+
+Scored on lifetime discounted dollars from every season end 2012–24, in two set-ups: forecasts as they would have been then, and today's equations with the player left out. SF / 1QB.
+
+The ranges are 95% over whole draft classes.
+
+| | Close trades, then | Close trades, today | Typical miss, 2012–18 | Typical miss, 2019–24 |
+|---|---:|---:|---:|---:|
+| Receivers, 1,503 and 1,690 player-seasons | +$0.70 [−2.0, 3.3] / +$3.00 [0.1, 5.9] | +$1.60 [−2.7, 5.2] / +$3.30 [−0.5, 7.1] | −$0.40 to −$0.90 | −$0.80 to −$1.10 |
+| Tight ends, 741 and 864 | +$2.10 [0.1, 3.7] / +$1.20 [−0.3, 3.1] | +$2.10 [0.1, 3.9] / +$0.90 [−1.4, 2.8] | −$0.20 to −$0.50 | −$0.90 to −$1.20 |
+
+Leaving out the draft class being scored picks the same receiver setting in 65 of 66 folds. The tight ends' speed stays as fitted, because a tuned one didn't hold up that way. Backs keep the older draft price, which misses by less in 6 of 8 cells. For quarterbacks the current one is slightly worse. The test covers season ends only, so check the weekly path before September.
+
+Largest moves on the rosters: Kenyon Sadiq $325 → $299 SF and $208 → $186 1QB. Everyone else moves $14 or less.
+
 [December 19 · early rookie checkpoints](../blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
 **Recommendation for review.** Use the selected blend in both formats. It passes the [decision rule](PLAN.md). The surplus on low-game receivers falls by about four fifths. Some overpricing remains. Overall forecast differences are small relative to uncertainty. The SF dollar gain is sensitive to the earliest comparison year.
@@ -16,7 +31,8 @@ At Week 14, write G for career games, E for previous NFL seasons plus 14/17, and
 |---|---:|---:|---:|---:|
 |QB|8.15%|8.12%|3.84%|2.51%|
 |RB|53.90%|52.62%|33.45%|24.25%|
-|WR|5.43%|5.41%|2.52%|1.64%|
+|WR, as fitted|5.43%|5.41%|2.52%|1.64%|
+|WR, since December 26|14.69%|14.65%|7.19%|4.76%|
 |TE|35.42%|34.75%|19.41%|13.37%|
 
 Most of the decline is from **time since the draft**. At the draft the prior has 100% weight. We connected that anchor linearly to the first observed Week 14 weight at each game count. This implementation choice limits the first-week change. The December 19 checkpoint study above supersedes that interpolation for year one. After that, elapsed time advances by 1/17 per week. The active week and completed-season count meet at the season boundary.
