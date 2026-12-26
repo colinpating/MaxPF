@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 26 · waiting for Colin · [records for price changes between refreshes](fit/ktc/release.py).** The December 25 and 26 price changes rebuilt `current/` without an archive record, so the December 30 refresh would have stopped at "Published prices disagree with the archive". This adds the missing record, the tool that writes one and a test that catches the next gap. No price changes. Merge before Wednesday.
+
 **December 26 · published · tight ends priced on college production.** The prospect model now prices tight ends like the other positions, from the pick and college production. They use the average of the best and last seasons, because a career average adds almost nothing for them. Trey'Dez Green moves $293 → $321 SF and $199 → $219 1QB, Jamari Johnson $230 → $148 and $156 → $90. 2027 picks move by at most $6. Players already in the NFL are unchanged. `current/` was rebuilt on the December 25 inputs.
 
 **December 26 · published · a receiver's last college season.** The prospect model now moves early receivers by up to 30% for whether their last college season beat their best earlier one, and cuts sudden jumps at an older age. Jeremiah Smith moves $777 → $900 SF and $711 → $822 1QB, and the 2027 1.01 rises with him. Players already in the NFL are unchanged. `current/` was rebuilt on the December 25 inputs.
