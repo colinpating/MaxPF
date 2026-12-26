@@ -1,5 +1,9 @@
 # MaxPF project status
 
+**December 26 · published · starter check for college receivers.** The prospect model now counts college games a receiver started without a target. Ryan Coleman-Williams moves $450 → $445 SF and $411 → $406 1QB. No other player moves $1. `current/` was rebuilt on the December 25 inputs.
+
+**December 25 · published · [rookie prices](fit/rookie_bias/RESULTS.md#the-10-raise).** Every rookie gets a 10% raise, receivers lose the small-season discount and backs taken around the fourth round are cut up to 30%.
+
 **December 25 · published · [Late rookies](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings) and [light college receiving](fit/ktc/rookie_classes/README.md#light-college-receiving).** 2027 prices past the 24th-ranked rookie lean partway on the rankings. The weekly review holds back early-drafted tight ends with a small college receiving role.
 
 **December 25 · published · [What rookie picks returned](fit/ktc/rookie_classes/README.md).** How often picks through round three hit, how often they beat KTC's price, and 1sts against players drafted near their KTC rank, for the 2010–25 classes in real draft order. No price changed. The far-off pick trim is off the list: it came from the newest classes and our own estimates. `study.py` writes the two files behind Draft / Pick values. Late tight ends and late first-round backs keep their prices. Next: the 2027 class discount, then late players that rookie drafters skip once real picks are set.
@@ -26,7 +30,7 @@
 
 **December 21 · local display review.** On `codex/philosophy-sweep`, [Redux](fit/ktc/page/README.md) and the Desk share lifetime dollars, market equivalents and discounted lineup labels. Use the current template with the existing weekly process. Price, waiver, model, approval and simulation inputs are unchanged. Land both source updates before the matching hub copy. No publication yet.
 
-**December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** December 25: one rate for every point, with the rookie correction raising projected points instead (prices unchanged, awaiting Colin's yes). Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
+**December 21 · published · [NFL and rookie conversions](fit/conversion/RESULTS.md).** December 25: one rate for every point, with the rookie correction raising projected points instead (prices unchanged). Both paths and the Desk already use the [same bars](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). Updated guidance and the historical sanity comparison. The SF rookie WR vs QB2 subset warrants follow-up with new classes. Local review only.
 
 **December 21 · [Started busts and career safeguards](fit/par_floor/RESULTS.md).** Keep the seasonal floor and 75% weight with the 5% age guard. Forecasting the cost of started misses lost $1.14 / $2.70 per close decision after aligning the forecast and replay training windows. Clarified the training target and added tests. No price or release changes.
 
