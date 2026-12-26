@@ -662,6 +662,7 @@ annual vectors together. Wednesday runs need to stage both paths with
 `git add -- fit/ktc/current/ fit/ktc/archive/`. The previous task stages
 only current/ and loses the archive when the workspace is discarded.
 Leave the archive out of the public page copy.
+Prices changed between refreshes need [their own record](archive/README.md) in the same commit.
 
 The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,

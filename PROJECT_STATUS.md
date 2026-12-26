@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 26 · waiting for Colin · [records for price changes between refreshes](fit/ktc/release.py).** The December 25 and 26 price changes rebuilt `current/` without an archive record, so the December 30 refresh would have stopped at "Published prices disagree with the archive". This adds the missing record, the tool that writes one and a test that catches the next gap. No price changes. Merge before Wednesday.
+
 **December 26 · waiting for Colin · what builds each price.** Dynasty Desk gets a step chart on every player's page, a card on My picks for the rookies we price furthest from the rankings, and each rookie's rank on the board. [price_steps.py](fit/ktc/price_steps.py) writes the NFL players' steps and the weekly refresh runs it. It can't change a price or stop a refresh. The rookies' steps come from the prospect model. [The record behind the card](fit/ktc/rookie_classes/README.md#when-we-and-the-rankings-disagreed) is here too. No price changes. Merge the prospect model first, then this, then the hub.
 
 **December 26 · published · tight ends priced on college production.** The prospect model now prices tight ends like the other positions, from the pick and college production. They use the average of the best and last seasons, because a career average adds almost nothing for them. Trey'Dez Green moves $293 → $321 SF and $199 → $219 1QB, Jamari Johnson $230 → $148 and $156 → $90. 2027 picks move by at most $6. Players already in the NFL are unchanged. `current/` was rebuilt on the December 25 inputs.
