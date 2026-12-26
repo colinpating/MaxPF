@@ -443,6 +443,11 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 
 - `curve.py`: the curve above.
 - `one_method.py`: current veteran values and low-value adjustment.
+- `price_steps.py`: what builds each price, for the Desk's player pages (December 26). It asks the live forecast about a typical
+  player at the position who scores what he does, then puts back his own age, draft pick, catches, games and this season
+  against last, then the starting job, usage and draft estimate added after the forecast. The last step has to be the published
+  price. The refresh runs it after `one_method.py`, and a failure only leaves the chart out. `tools/copy_redux.py` puts the
+  steps in the basis files.
 - `boosted.py`: the boosted part of the earlier projection (above): features, settings, player groups, its share by week
   (`share_at`); shared by `dynasty_title.py` and `fair_test.py`.
 - `calib_test.py [weeks]`: young players' calibration eased at the top and smaller trees, held out (above, "Young
@@ -657,6 +662,7 @@ annual vectors together. Wednesday runs need to stage both paths with
 `git add -- fit/ktc/current/ fit/ktc/archive/`. The previous task stages
 only current/ and loses the archive when the workspace is discarded.
 Leave the archive out of the public page copy.
+Prices changed between refreshes need [their own record](archive/README.md) in the same commit.
 
 The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,
