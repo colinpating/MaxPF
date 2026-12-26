@@ -500,11 +500,11 @@
     },
     "calls": {
      "buy QB": {
-      "n": 50,
-      "ktc": 135,
-      "ours": 218,
-      "returned": 112,
-      "change": -0.171,
+      "n": 37,
+      "ktc": 142,
+      "ours": 229,
+      "returned": 116,
+      "change": -0.18,
       "right": [
        false,
        true,
@@ -512,36 +512,36 @@
        false,
        false
       ],
-      "each": 0.26,
-      "without_best3": -0.459,
+      "each": 0.22,
+      "without_best3": -0.57,
       "best3": [
        "Jared Goff",
        "Baker Mayfield",
        "Kirk Cousins"
       ],
       "players": [
-       -0.53,
-       0.28
+       -0.58,
+       0.42
       ],
       "seasons": [
-       -0.48,
-       0.09
+       -0.47,
+       0.06
       ],
       "one_season": {
-       "value": 131,
-       "change": -0.029,
+       "value": 138,
+       "change": -0.025,
        "right": [
         false,
         true,
-        false,
+        true,
         false,
         false
        ],
-       "without_best3": -0.167
+       "without_best3": -0.184
       },
       "one_season_plain_points": {
-       "value": 134,
-       "change": -0.01,
+       "value": 140,
+       "change": -0.007,
        "right": [
         true,
         true,
@@ -549,52 +549,40 @@
         false,
         false
        ],
-       "without_best3": -0.174
+       "without_best3": -0.169
       }
      },
      "sell QB": {
-      "n": 81,
-      "ktc": 415,
-      "ours": 247,
-      "returned": 310,
-      "change": -0.252,
+      "n": 38,
+      "ktc": 424,
+      "ours": 266,
+      "returned": 263,
+      "change": -0.381,
       "right": [
-       false,
+       true,
        true,
        true,
        true,
        true
       ],
-      "each": 0.77,
-      "without_best3": -0.13,
+      "each": 0.84,
+      "without_best3": -0.311,
       "best3": [
-       "Justin Herbert",
        "Patrick Mahomes",
-       "Kyler Murray"
+       "Kyler Murray",
+       "Justin Herbert"
       ],
       "players": [
-       -0.49,
-       0.02
+       -0.58,
+       -0.21
       ],
       "seasons": [
-       -0.34,
-       -0.09
+       -0.63,
+       -0.25
       ],
       "one_season": {
-       "value": 368,
-       "change": -0.112,
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": -0.048
-      },
-      "one_season_plain_points": {
-       "value": 380,
-       "change": -0.083,
+       "value": 377,
+       "change": -0.113,
        "right": [
         true,
         false,
@@ -602,7 +590,19 @@
         true,
         true
        ],
-       "without_best3": -0.015
+       "without_best3": -0.057
+      },
+      "one_season_plain_points": {
+       "value": 391,
+       "change": -0.079,
+       "right": [
+        true,
+        false,
+        true,
+        true,
+        true
+       ],
+       "without_best3": -0.019
       }
      },
      "buy RB": {
@@ -626,12 +626,12 @@
        "Christian McCaffrey"
       ],
       "players": [
-       0.17,
-       1.07
+       0.18,
+       1.08
       ],
       "seasons": [
        0.33,
-       0.8
+       0.81
       ],
       "one_season": {
        "value": 188,
@@ -679,8 +679,8 @@
        "J.K. Dobbins"
       ],
       "players": [
-       -0.26,
-       0.54
+       -0.27,
+       0.55
       ],
       "seasons": [
        -0.02,
@@ -838,7 +838,7 @@
        "Dalton Schultz"
       ],
       "players": [
-       -0.24,
+       -0.23,
        0.23
       ],
       "seasons": [
@@ -891,11 +891,11 @@
        "Logan Thomas"
       ],
       "players": [
-       -0.16,
-       0.86
+       -0.18,
+       0.88
       ],
       "seasons": [
-       -0.12,
+       -0.15,
        0.61
       ],
       "one_season": {
@@ -1075,12 +1075,12 @@
     "ranges": {
      "players": {
       "trades": [
-       21.2,
-       30.8
+       21.4,
+       30.6
       ],
       "miss": [
-       -20.0,
-       -8.0
+       -20.1,
+       -8.2
       ]
      },
      "seasons": {
@@ -1206,61 +1206,61 @@
     },
     "calls": {
      "buy QB": {
-      "n": 67,
-      "ktc": 91,
-      "ours": 195,
-      "returned": 80,
-      "change": -0.118,
+      "n": 47,
+      "ktc": 114,
+      "ours": 223,
+      "returned": 102,
+      "change": -0.113,
       "right": [
-       false,
+       true,
        true,
        false,
        false,
        false
       ],
-      "each": 0.24,
-      "without_best3": -0.578,
+      "each": 0.23,
+      "without_best3": -0.655,
       "best3": [
        "Jared Goff",
        "Kirk Cousins",
        "Sam Darnold"
       ],
       "players": [
-       -0.6,
-       0.51
+       -0.65,
+       0.58
       ],
       "seasons": [
-       -0.4,
-       0.13
+       -0.36,
+       0.08
       ]
      },
      "sell QB": {
-      "n": 86,
-      "ktc": 553,
-      "ours": 328,
-      "returned": 435,
-      "change": -0.213,
+      "n": 41,
+      "ktc": 556,
+      "ours": 362,
+      "returned": 437,
+      "change": -0.214,
       "right": [
-       false,
+       true,
        true,
        true,
        true,
        true
       ],
-      "each": 0.66,
-      "without_best3": -0.113,
+      "each": 0.71,
+      "without_best3": -0.024,
       "best3": [
-       "Justin Herbert",
        "Patrick Mahomes",
-       "Lamar Jackson"
+       "Lamar Jackson",
+       "Kyler Murray"
       ],
       "players": [
        -0.39,
-       -0.03
+       0.02
       ],
       "seasons": [
-       -0.34,
-       -0.04
+       -0.28,
+       -0.12
       ]
      },
      "buy RB": {
@@ -1285,7 +1285,7 @@
       ],
       "players": [
        0.08,
-       0.98
+       0.97
       ],
       "seasons": [
        0.33,
@@ -1314,10 +1314,10 @@
       ],
       "players": [
        -0.27,
-       0.47
+       0.48
       ],
       "seasons": [
-       -0.01,
+       -0.02,
        0.36
       ]
      },
@@ -1343,7 +1343,7 @@
       ],
       "players": [
        -0.57,
-       -0.14
+       -0.13
       ],
       "seasons": [
        -0.51,
@@ -1401,11 +1401,11 @@
       ],
       "players": [
        -0.21,
-       0.39
+       0.4
       ],
       "seasons": [
        -0.1,
-       0.37
+       0.36
       ]
      },
      "sell TE": {
@@ -1429,12 +1429,12 @@
        "Irv Smith"
       ],
       "players": [
-       -0.29,
+       -0.3,
        0.59
       ],
       "seasons": [
        -0.19,
-       0.39
+       0.38
       ]
      }
     },
@@ -1594,12 +1594,12 @@
      "backs": 107,
      "won": 0.57,
      "players": [
-      85,
-      248
+      86,
+      247
      ],
      "seasons": [
       104,
-      201
+      202
      ],
      "best3": [
       "Chuba Hubbard",
@@ -1620,11 +1620,11 @@
      "backs": 107,
      "won": 0.52,
      "players": [
-      34,
-      112
+      33,
+      113
      ],
      "seasons": [
-      26,
+      27,
       123
      ],
      "best3": [
@@ -1651,7 +1651,7 @@
      ],
      "seasons": [
       4,
-      115
+      113
      ],
      "best3": [
       "Josh Jacobs",
@@ -1672,8 +1672,8 @@
      "backs": 107,
      "won": 0.5,
      "players": [
-      57,
-      209
+      54,
+      211
      ],
      "seasons": [
       103,
@@ -1698,12 +1698,12 @@
      "backs": 255,
      "won": 0.49,
      "players": [
-      55,
-      215
+      56,
+      214
      ],
      "seasons": [
       76,
-      188
+      191
      ],
      "best3": [
       "Christian McCaffrey",
@@ -1725,7 +1725,7 @@
      "won": 0.43,
      "players": [
       4,
-      56
+      57
      ],
      "seasons": [
       -12,
@@ -1754,107 +1754,107 @@
    },
    "QB": {
     "career": {
-     "price": 222,
-     "gain": 160.3,
+     "price": 182,
+     "gain": 214.7,
      "years": [
-      -48.5,
-      147.9,
-      175.5,
-      309.0,
-      217.5
+      186.9,
+      292.5,
+      128.3,
+      303.4,
+      162.3
      ],
-     "backs": 92,
-     "won": 0.55,
+     "backs": 66,
+     "won": 0.71,
      "players": [
-      65,
-      321
+      89,
+      371
      ],
      "seasons": [
-      55,
-      267
+      156,
+      285
      ],
      "best3": [
       "Jahmyr Gibbs",
-      "Christian McCaffrey",
-      "Bijan Robinson"
+      "Bijan Robinson",
+      "Chuba Hubbard"
      ]
     },
     "season": {
-     "price": 222,
-     "gain": 73.3,
+     "price": 182,
+     "gain": 98.3,
      "years": [
-      40.2,
-      15.6,
-      60.3,
-      179.9,
-      70.5
+      138.9,
+      38.1,
+      123.0,
+      150.7,
+      40.9
      ],
-     "backs": 92,
-     "won": 0.64,
+     "backs": 66,
+     "won": 0.7,
      "players": [
-      24,
-      154
+      33,
+      179
      ],
      "seasons": [
-      39,
-      142
+      52,
+      144
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Bijan Robinson",
-      "Christian McCaffrey"
+      "David Montgomery"
      ]
     },
     "plain_points": {
-     "price": 222,
-     "gain": 48.5,
+     "price": 182,
+     "gain": 71.7,
      "years": [
-      32.9,
-      -41.9,
-      41.5,
-      166.6,
-      43.2
+      127.1,
+      -11.4,
+      93.7,
+      138.2,
+      10.8
      ],
-     "backs": 92,
-     "won": 0.62,
+     "backs": 66,
+     "won": 0.7,
      "players": [
-      2,
-      132
+      7,
+      152
      ],
      "seasons": [
-      8,
-      125
+      19,
+      130
      ],
      "best3": [
       "Jahmyr Gibbs",
-      "Bijan Robinson",
-      "Christian McCaffrey"
+      "David Montgomery",
+      "Bijan Robinson"
      ]
     },
     "august": {
-     "price": 212,
-     "gain": 81.6,
+     "price": 217,
+     "gain": 139.6,
      "years": [
-      -142.6,
-      197.3,
-      166.0,
-      154.5,
-      33.0
+      122.7,
+      206.9,
+      168.6,
+      171.9,
+      28.0
      ],
-     "backs": 77,
-     "won": 0.49,
+     "backs": 56,
+     "won": 0.46,
      "players": [
-      20,
-      197
+      8,
+      234
      ],
      "seasons": [
-      23,
-      172
+      47,
+      183
      ],
      "best3": [
       "Josh Jacobs",
       "Jahmyr Gibbs",
-      "D'Andre Swift"
+      "Chuba Hubbard"
      ]
     },
     "any_two": {
@@ -1870,7 +1870,7 @@
      "backs": 243,
      "won": 0.52,
      "players": [
-      53,
+      54,
       227
      ],
      "seasons": [
@@ -1896,11 +1896,11 @@
      "backs": 243,
      "won": 0.49,
      "players": [
-      15,
+      14,
       76
      ],
      "seasons": [
-      -15,
+      -16,
       105
      ],
      "best3": [
@@ -1910,18 +1910,18 @@
      ]
     },
     "without_best3": [
-     -48.5,
-     147.9,
-     109.2,
-     188.7,
-     70.0
+     186.9,
+     143.9,
+     128.3,
+     96.7,
+     65.5
     ],
     "season_without_best3": [
-     40.2,
-     15.6,
-     38.8,
-     125.2,
-     -36.1
+     106.9,
+     38.1,
+     90.2,
+     81.9,
+     -32.4
     ]
    }
   },
@@ -1986,14 +1986,14 @@
   "stress": {
    "power 1.6": {
     "buy QB": [
-     -0.088,
+     -0.09,
      1,
-     -0.406
+     -0.443
     ],
     "sell QB": [
-     -0.221,
-     4,
-     -0.136
+     -0.454,
+     5,
+     -0.378
     ],
     "buy RB": [
      0.65,
@@ -2032,14 +2032,14 @@
    },
    "power 2.2": {
     "buy QB": [
-     -0.067,
-     1,
-     -0.471
+     -0.015,
+     2,
+     -0.485
     ],
     "sell QB": [
-     -0.32,
+     -0.399,
      5,
-     -0.219
+     -0.299
     ],
     "buy RB": [
      0.739,
@@ -2078,14 +2078,14 @@
    },
    "rankings": {
     "buy QB": [
-     -0.139,
-     2,
-     -0.41
+     -0.248,
+     1,
+     -0.65
     ],
     "sell QB": [
-     -0.252,
-     4,
-     -0.15
+     -0.331,
+     5,
+     -0.239
     ],
     "buy RB": [
      0.553,
@@ -2513,12 +2513,12 @@
       ],
       "miss": [
        -9.1,
-       2.0
+       1.8
       ]
      },
      "seasons": {
       "trades": [
-       7.7,
+       7.9,
        12.8
       ],
       "miss": [
@@ -2639,36 +2639,36 @@
     },
     "calls": {
      "buy QB": {
-      "n": 101,
-      "ktc": 114,
-      "ours": 205,
-      "returned": 166,
-      "change": 0.461,
+      "n": 79,
+      "ktc": 106,
+      "ours": 199,
+      "returned": 151,
+      "change": 0.421,
       "right": [
        true,
        true,
        true,
        true,
-       true
+       false
       ],
-      "each": 0.5,
-      "without_best3": 0.185,
+      "each": 0.51,
+      "without_best3": -0.021,
       "best3": [
        "Jared Goff",
        "Dak Prescott",
        "Josh Allen"
       ],
       "players": [
-       0.08,
-       0.89
+       -0.08,
+       0.95
       ],
       "seasons": [
-       0.24,
-       0.66
+       0.07,
+       0.75
       ],
       "one_season": {
-       "value": 132,
-       "change": 0.167,
+       "value": 124,
+       "change": 0.169,
        "right": [
         true,
         true,
@@ -2676,11 +2676,11 @@
         true,
         true
        ],
-       "without_best3": 0.082
+       "without_best3": 0.041
       },
       "one_season_plain_points": {
-       "value": 129,
-       "change": 0.135,
+       "value": 119,
+       "change": 0.121,
        "right": [
         true,
         true,
@@ -2688,60 +2688,60 @@
         true,
         true
        ],
-       "without_best3": -0.018
+       "without_best3": -0.08
       }
      },
      "sell QB": {
-      "n": 31,
-      "ktc": 230,
-      "ours": 146,
-      "returned": 141,
-      "change": -0.385,
+      "n": 13,
+      "ktc": 274,
+      "ours": 194,
+      "returned": 204,
+      "change": -0.256,
       "right": [
-       true,
-       true,
-       true,
+       false,
+       false,
+       false,
        true,
        true
       ],
-      "each": 0.77,
-      "without_best3": -0.238,
+      "each": 0.62,
+      "without_best3": 0.042,
       "best3": [
+       "Kyler Murray",
        "Tua Tagovailoa",
-       "Anthony Richardson",
-       "Kyler Murray"
+       "Patrick Mahomes"
       ],
       "players": [
-       -0.57,
-       -0.17
+       -0.53,
+       0.08
       ],
       "seasons": [
-       -0.56,
-       -0.27
+       -0.31,
+       -0.12
       ],
       "one_season": {
-       "value": 198,
-       "change": -0.137,
+       "value": 263,
+       "change": -0.04,
        "right": [
-        true,
         false,
-        true,
+        false,
+        false,
         true,
         true
        ],
-       "without_best3": -0.041
+       "without_best3": 0.18
       },
       "one_season_plain_points": {
-       "value": 189,
-       "change": -0.176,
+       "value": 248,
+       "change": -0.093,
        "right": [
-        true,
         false,
-        true,
+        false,
+        false,
         true,
         true
        ],
-       "without_best3": -0.076
+       "without_best3": 0.156
       }
      },
      "buy RB": {
@@ -2765,8 +2765,8 @@
        "Bijan Robinson"
       ],
       "players": [
-       0.08,
-       0.98
+       0.09,
+       1.0
       ],
       "seasons": [
        0.32,
@@ -2818,8 +2818,8 @@
        "Dalvin Cook"
       ],
       "players": [
-       -0.4,
-       0.24
+       -0.39,
+       0.23
       ],
       "seasons": [
        -0.24,
@@ -2871,8 +2871,8 @@
        "Davante Adams"
       ],
       "players": [
-       -0.39,
-       0.53
+       -0.38,
+       0.52
       ],
       "seasons": [
        -0.12,
@@ -2924,7 +2924,7 @@
        "Brandon Aiyuk"
       ],
       "players": [
-       -0.59,
+       -0.58,
        -0.3
       ],
       "seasons": [
@@ -2977,8 +2977,8 @@
        "T.J. Hockenson"
       ],
       "players": [
-       -0.24,
-       0.42
+       -0.23,
+       0.4
       ],
       "seasons": [
        -0.09,
@@ -3030,12 +3030,12 @@
        "Dalton Kincaid"
       ],
       "players": [
-       -0.4,
-       1.04
+       -0.41,
+       1.02
       ],
       "seasons": [
        0.12,
-       0.54
+       0.51
       ],
       "one_season": {
        "value": 176,
@@ -3214,11 +3214,11 @@
     "ranges": {
      "players": {
       "trades": [
-       16.7,
+       16.5,
        26.0
       ],
       "miss": [
-       -16.2,
+       -16.4,
        -4.8
       ]
      },
@@ -3345,61 +3345,61 @@
     },
     "calls": {
      "buy QB": {
-      "n": 86,
-      "ktc": 92,
-      "ours": 184,
-      "returned": 120,
-      "change": 0.306,
+      "n": 69,
+      "ktc": 102,
+      "ours": 195,
+      "returned": 135,
+      "change": 0.326,
       "right": [
        true,
        true,
        true,
-       false,
+       true,
        false
       ],
-      "each": 0.48,
-      "without_best3": 0.004,
+      "each": 0.45,
+      "without_best3": -0.009,
       "best3": [
        "Jared Goff",
        "Dak Prescott",
-       "Baker Mayfield"
+       "Josh Allen"
       ],
       "players": [
-       -0.09,
-       0.79
+       -0.1,
+       0.83
       ],
       "seasons": [
-       0.03,
-       0.56
+       0.02,
+       0.62
       ]
      },
      "sell QB": {
-      "n": 43,
-      "ktc": 277,
-      "ours": 166,
-      "returned": 279,
-      "change": 0.01,
+      "n": 16,
+      "ktc": 313,
+      "ours": 212,
+      "returned": 296,
+      "change": -0.053,
       "right": [
        false,
        false,
-       true,
+       false,
        true,
        true
       ],
-      "each": 0.58,
-      "without_best3": 0.133,
+      "each": 0.44,
+      "without_best3": 0.197,
       "best3": [
        "Kyler Murray",
-       "Justin Fields",
-       "Anthony Richardson"
+       "Patrick Mahomes",
+       "Jordan Love"
       ],
       "players": [
-       -0.28,
-       0.29
+       -0.34,
+       0.2
       ],
       "seasons": [
-       -0.21,
-       0.42
+       -0.18,
+       0.25
       ]
      },
      "buy RB": {
@@ -3423,8 +3423,8 @@
        "James Conner"
       ],
       "players": [
-       0.03,
-       1.03
+       0.06,
+       1.05
       ],
       "seasons": [
        0.41,
@@ -3510,8 +3510,8 @@
        "Brandon Aiyuk"
       ],
       "players": [
-       -0.42,
-       -0.12
+       -0.43,
+       -0.11
       ],
       "seasons": [
        -0.31,
@@ -3539,8 +3539,8 @@
        "Evan Engram"
       ],
       "players": [
-       -0.31,
-       0.47
+       -0.3,
+       0.46
       ],
       "seasons": [
        -0.2,
@@ -3568,12 +3568,12 @@
        "Mark Andrews"
       ],
       "players": [
-       -0.45,
-       0.44
+       -0.46,
+       0.46
       ],
       "seasons": [
-       -0.29,
-       0.2
+       -0.32,
+       0.19
       ]
      }
     },
@@ -3709,8 +3709,8 @@
    }
   },
   "status": {
-   "buy QB": "december",
-   "sell QB": "december",
+   "buy QB": "mixed",
+   "sell QB": "few",
    "buy RB": "trust",
    "sell RB": "even",
    "buy WR": "even",
@@ -3733,12 +3733,12 @@
      "backs": 93,
      "won": 0.6,
      "players": [
-      94,
-      303
+      97,
+      310
      ],
      "seasons": [
       114,
-      270
+      273
      ],
      "best3": [
       "Jahmyr Gibbs",
@@ -3759,11 +3759,11 @@
      "backs": 93,
      "won": 0.55,
      "players": [
-      36,
-      114
+      37,
+      113
      ],
      "seasons": [
-      32,
+      30,
       123
      ],
      "best3": [
@@ -3785,12 +3785,12 @@
      "backs": 93,
      "won": 0.55,
      "players": [
-      27,
+      28,
       111
      ],
      "seasons": [
-      24,
-      117
+      25,
+      114
      ],
      "best3": [
       "Jahmyr Gibbs",
@@ -3811,11 +3811,11 @@
      "backs": 85,
      "won": 0.61,
      "players": [
-      61,
-      252
+      64,
+      261
      ],
      "seasons": [
-      92,
+      90,
       192
      ],
      "best3": [
@@ -3837,11 +3837,11 @@
      "backs": 262,
      "won": 0.52,
      "players": [
-      55,
+      54,
       216
      ],
      "seasons": [
-      77,
+      82,
       179
      ],
      "best3": [
@@ -3867,7 +3867,7 @@
       43
      ],
      "seasons": [
-      -18,
+      -13,
       50
      ],
      "best3": [
@@ -3953,14 +3953,14 @@
   "stress": {
    "power 1.6": {
     "buy QB": [
-     0.409,
-     5,
-     0.039
+     0.372,
+     4,
+     -0.101
     ],
     "sell QB": [
-     -0.263,
-     4,
-     -0.062
+     -0.184,
+     2,
+     0.289
     ],
     "buy RB": [
      0.517,
@@ -3999,14 +3999,14 @@
    },
    "power 2.2": {
     "buy QB": [
-     0.594,
+     0.593,
      5,
-     0.314
+     0.142
     ],
     "sell QB": [
-     -0.392,
-     4,
-     -0.28
+     -0.25,
+     2,
+     -0.038
     ],
     "buy RB": [
      0.717,
@@ -4045,14 +4045,14 @@
    },
    "rankings": {
     "buy QB": [
-     0.628,
-     5,
-     0.305
+     0.484,
+     4,
+     0.037
     ],
     "sell QB": [
-     -0.083,
-     3,
-     0.198
+     0.358,
+     0,
+     0.807
     ],
     "buy RB": [
      0.459,

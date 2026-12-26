@@ -18,7 +18,7 @@ def vk():
 
 def board(**k):
     """One season, five players: score is KTC's and won is everything they returned."""
-    d = pd.DataFrame(dict(t=2020, gid=list("abcde"), pos=["WR", "RB", "RB", "RB", "QB"], name=list("ABCDE"), ours=[50.0, 200, 210, 100, 100],
+    d = pd.DataFrame(dict(t=2020, gid=list("abcde"), pos=["WR", "RB", "RB", "RB", "QB"], name=list("ABCDE"), ours=[50.0, 200, 210, 100, 100], exp=4,
                           score=[100.0, 104, 130, 60, 100], won=[60.0, 150, 90, 100, 100], left_ours=0.0, left_theirs=0.0))
     return d.assign(**k)
 
@@ -31,14 +31,15 @@ def test_every_price_is_on_the_same_scale(vk):
 
 
 def test_a_call_needs_20_percent_and_50_dollars(vk):
-    d = pd.DataFrame(dict(pos="RB", O=[121.0, 119, 100, 59, 100], K=[100.0, 100, 121, 40, 0], gid=list("abcde")))
+    d = pd.DataFrame(dict(pos="RB", O=[121.0, 119, 100, 59, 100], K=[100.0, 100, 121, 40, 0], gid=list("abcde"), exp=[0, 1, 2, 3, 4]))
     assert list(vk.side(d, "RB", "buy").gid) == ["a", "d", "e"]
     assert list(vk.side(d, "RB", "sell").gid) == ["c"]
     assert vk.side(d.assign(O=d.O / 3, K=d.K / 3), "RB", "buy").empty
+    assert list(vk.side(d.assign(pos="QB"), "QB", "buy").gid) == ["d", "e"]                # quarterbacks count from year four
 
 
 def test_the_trade_pairs_players_at_the_same_ktc_price(vk):
-    d = pd.DataFrame(dict(t=2020, gid=list("wxyz"), pos=["WR", "RB", "RB", "RB"], O=[50.0, 200, 200, 110], K=[100.0, 110, 125, 100], Y=[60.0, 150, 900, 900]))
+    d = pd.DataFrame(dict(t=2020, exp=4, gid=list("wxyz"), pos=["WR", "RB", "RB", "RB"], O=[50.0, 200, 200, 110], K=[100.0, 110, 125, 100], Y=[60.0, 150, 900, 900]))
     got = vk.trade(d, "WR")
     assert (got["years"], got["backs"], got["price"]) == ([90.0], 1, 110)                 # y costs too much, z is no call
     assert vk.trade(d, "WR", mine=False)["backs"] == 2

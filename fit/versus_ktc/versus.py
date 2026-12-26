@@ -5,9 +5,10 @@ next season on, discounted 8% a year, plus what is left: half our price, half KT
 season's level first, so only who and which position can differ.
 
 A call is a player we price 20% or more away from KTC, the Desk's own line, with $50 or more at stake. We trust it if, on December
-boards and again on August boards, players moved our way by 10% or more on average, in at least three of five seasons, and by 5% or
-more without the three who helped us most. KTC gets the credit if they moved its way by 10% in at least three seasons. That rule was
-set after seeing the results.
+boards and again on August boards, players moved our way by 10% or more on average, in at least three of five seasons, and still
+moved our way without the three who helped us most. KTC gets the credit if they moved its way by 10% in at least three seasons. That
+rule was set after seeing the results. Quarterbacks count from their fourth season on. Before that the live price adds a job forecast
+these old boards can't rebuild, and without it we sold too many of the rookies who made it (Burrow, Hurts, Purdy, Maye).
 
 Those five boards share the seasons that followed, and part of the newer ones is an estimate. So each call is also held for one
 season alone: bought at KTC $, credited with that season's prizes, sold at KTC $ the next December. No season is counted twice and
@@ -206,6 +207,8 @@ def one_season(boards, lg, d, latest):
 
 def side(d, pos, way):
     on = d.O >= CALL * d.K if way == "buy" else d.K >= CALL * d.O
+    if pos == "QB":
+        on &= d.exp >= 3
     return d[on & (d[["O", "K"]].max(axis=1) >= FLOOR) & (d.pos == pos)]
 
 
@@ -290,15 +293,16 @@ def spread(z, unit):
     return [round(float(v), 2) for v in np.percentile(draw[:, 0] / draw[:, 1] - 1, [2.5, 97.5])]
 
 
-def passed(name, look):
-    sign, c = 1 if name.startswith("buy") else -1, look[name]
-    return sign * c["change"] >= .1 and sum(c["right"]) >= 3 and sign * c["without_best3"] >= .05
-
-
 def status(name, december, august):
-    if passed(name, december):
-        return "trust" if passed(name, august) else "december"
+    """trust, mixed (good in December but not on every check), few (too few players), ktc (it did better) or even."""
     sign, c = 1 if name.startswith("buy") else -1, december[name]
+    if c["n"] < 20:
+        return "few"
+    good = [sign * x["change"] >= .1 and sum(x["right"]) >= 3 for x in (c, august[name])]
+    if all(good) and all(sign * x["without_best3"] > 0 for x in (c, august[name])):
+        return "trust"
+    if good[0]:
+        return "mixed"
     return "ktc" if sign * c["change"] <= -.1 and sum(c["right"]) <= 2 else "even"
 
 
