@@ -2,8 +2,8 @@
 
 The live steps in order: the NFL forecast (one_method.py), the small-season discount, the career step, then the draft
 estimate for players in their first four seasons (credibility.py), with quarterbacks and backs on the research draft price
-and tight ends and receivers on the rookie board's. Two small live parts are left out because they need files of the time: a young quarterback's
-job forecast and a young back's rushing profile.
+and tight ends and receivers on the rookie board's. From Week 14 a quarterback in his first three seasons gets the starter forecast
+(fit/young_qb), refitted on earlier seasons too. One small live part is left out: a young back's rushing profile.
 
 usage: RAW=... python3 prices.py PROSPECTS LATEST.json INPUTS OUT_DIR [week ...]      (arguments as in fit/conversion/fourteen.py)
 Writes OUT_DIR/prices-w<week>.pkl, one row per player and season. Kept outside Git because the draft side is private.
@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT, WEEKS = Path(sys.argv[4]), [int(w) for w in sys.argv[5:]] or [15]
-sys.path[:0] = [str(ROOT / "fit/conversion"), str(ROOT / "fit/ktc")]
+sys.path[:0] = [str(ROOT / "fit/conversion"), str(ROOT / "fit/ktc"), str(ROOT)]
 import fourteen as F
 import numpy as np
 import pandas as pd
@@ -55,11 +55,20 @@ def draft_prices(lg, rates, career):
     return out
 
 
-def season_prices(B, vet, lg, t, week, draft, spec, shares, small):
+def starters(t, week):
+    """The live job forecast for quarterbacks in years one to three, as it would have stood that week."""
+    from reprice import jobs_at, roles, starter
+    if not starter.enabled(week):
+        return None
+    return jobs_at(t, week, week, roles.features(t, week, om.RAW, live=True)[0], roles.features(t - 1, week, om.RAW, live=False))
+
+
+def season_prices(B, vet, lg, t, week, draft, spec, shares, small, jobs=None):
     k = F.NFL[lg]
     one = B[(B.t == t) & (B.h == 1)].drop_duplicates("player_id")
     one = one[(one.g + one.prev >= 4) | one.player_id.isin(draft)]
-    P, fifth = om.project(pd.concat([vet[vet.t < t], *[one.assign(h=h) for h in range(1, 6)]], ignore_index=True), lg, t, with_fifth=True)
+    rows = pd.concat([vet[vet.t < t], *[one.assign(h=h) for h in range(1, 6)]], ignore_index=True)
+    P, fifth = om.project(rows, lg, t, with_fifth=True, jobs=jobs)
     d = one.set_index("player_id").loc[P.index].reset_index()
     beta = d.pos.map(small).to_numpy()
     f = P.to_numpy() * k
@@ -93,11 +102,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for week in WEEKS:
         B, _ = om.panel(week, current, expanded=True, prospects=board)
-        vet, out = B[B.g + B.prev >= 4], {}
+        vet, out, jobs = B[B.g + B.prev >= 4], {}, {t: starters(t, week) for t in SEASONS}
         for lg in om.RULE:
             shares = json.loads((ROOT / f"fit/ktc/rookie_shares_{lg}.json").read_text())["shares"]
             small = om.discounts(vet, lg, F.NFL[lg])
-            out[lg] = pd.concat([season_prices(B, vet, lg, t, week, draft[lg], spec, shares, small) for t in SEASONS], ignore_index=True)
+            out[lg] = pd.concat([season_prices(B, vet, lg, t, week, draft[lg], spec, shares, small, jobs[t]) for t in SEASONS], ignore_index=True)
         (OUT / f"prices-w{week}.pkl").write_bytes(pickle.dumps(out))
         print("week", week, {lg: len(d) for lg, d in out.items()}, flush=True)
 

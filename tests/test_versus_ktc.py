@@ -35,7 +35,8 @@ def test_a_call_needs_20_percent_and_50_dollars(vk):
     assert list(vk.side(d, "RB", "buy").gid) == ["a", "d", "e"]
     assert list(vk.side(d, "RB", "sell").gid) == ["c"]
     assert vk.side(d.assign(O=d.O / 3, K=d.K / 3), "RB", "buy").empty
-    assert list(vk.side(d.assign(pos="QB"), "QB", "buy").gid) == ["d", "e"]                # quarterbacks count from year four
+    young, old = (list(vk.side(d.assign(pos="QB"), g, "buy").gid) for g in ("young QB", "QB"))
+    assert (young, old) == (["a"], ["d", "e"])                                           # three seasons, then a veteran
 
 
 def test_the_trade_pairs_players_at_the_same_ktc_price(vk):

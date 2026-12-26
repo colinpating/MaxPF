@@ -7,8 +7,8 @@ season's level first, so only who and which position can differ.
 A call is a player we price 20% or more away from KTC, the Desk's own line, with $50 or more at stake. We trust it if, on December
 boards and again on August boards, players moved our way by 10% or more on average, in at least three of five seasons, and still
 moved our way without the three who helped us most. KTC gets the credit if they moved its way by 10% in at least three seasons. That
-rule was set after seeing the results. Quarterbacks count from their fourth season on. Before that the live price adds a job forecast
-these old boards can't rebuild, and without it we sold too many of the rookies who made it (Burrow, Hurts, Purdy, Maye).
+rule was set after seeing the results. So was the split between quarterbacks in their first three seasons, where the live price uses
+a job forecast and still runs low on first-rounders (fit/young_qb), and the rest.
 
 Those five boards share the seasons that followed, and part of the newer ones is an estimate. So each call is also held for one
 season alone: bought at KTC $, credited with that season's prizes, sold at KTC $ the next December. No season is counted twice and
@@ -41,6 +41,7 @@ from boards import Boards
 from market_price import POWER
 
 LEAGUES, POS, SEASONS = ("sf", "1qb"), om.POS, range(2020, 2025)
+GROUPS = ("QB", "young QB", "RB", "WR", "TE")          # QB means year four or later
 KICKOFF = {2020: "2020-09-10", 2021: "2021-09-09", 2022: "2022-09-08", 2023: "2023-09-07", 2024: "2024-09-05", 2025: "2025-09-04"}
 WEEKS = (2, 4, 6, 8, 10, 12, 15)
 AFTER = {"January 12": "01-12", "February 15": "02-15", "March 20": "03-20", "April 20": "04-20", "May 10": "05-10", "July 1": "07-01",
@@ -140,7 +141,7 @@ def ranges(d, price):
 def calls(d):
     """Players we have 20% or more away from KTC, by position: KTC's price, what they returned, and the seasons we were right."""
     out = {}
-    for p in POS:
+    for p in GROUPS:
         for way, sign in (("buy", 1), ("sell", -1)):
             z = side(d, p, way)
             by = z.groupby("t")[["K", "Y"]].sum()
@@ -209,10 +210,11 @@ def one_season(boards, lg, d, latest):
     return out
 
 
-def side(d, pos, way):
+def side(d, group, way):
     on = d.O >= CALL * d.K if way == "buy" else d.K >= CALL * d.O
+    pos = group.split()[-1]
     if pos == "QB":
-        on &= d.exp >= 3
+        on &= (d.exp >= 3) == (group == "QB")
     return d[on & (d[["O", "K"]].max(axis=1) >= FLOOR) & (d.pos == pos)]
 
 
@@ -351,7 +353,7 @@ def page(lg, res):
     """What Dynasty Desk shows. Each call: side, position, players, KTC $, returned, seasons right, % of players right, one season (change
     and seasons right, then the same on plain points), status."""
     december, august = res["main"]["December"], res["main"]["August"]
-    calls = [[*c.split(), v["n"], v["ktc"], v["returned"], [int(r) for r in v["right"]], round(100 * v["each"]),
+    calls = [[*c.split(" ", 1), v["n"], v["ktc"], v["returned"], [int(r) for r in v["right"]], round(100 * v["each"]),
               [x for k in ("one_season", "one_season_plain_points") for x in (round(100 * v[k]["change"]), sum(v[k]["right"]))], res["status"][c]]
              for c, v in december["calls"].items()]
     pick = lambda t: [round(t["gain"]), sum(v > 0 for v in t["years"])]
