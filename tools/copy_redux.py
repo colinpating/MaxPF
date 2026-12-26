@@ -12,6 +12,12 @@ from tools.desk_values import values, profile_basis
 from tools.refresh_tank_values import refresh
 
 
+def slots(source, key):
+    """What each exact slot in next year's rookie draft is worth, 1.01 on. An owned pick shows only where it's projected."""
+    spots = json.loads((source / "pick_values.json").read_text())[key]["spots_2027"]
+    return [round(37 * sum(v / 1.08 ** i for i, v in enumerate(spot)), 2) for spot in spots]
+
+
 def copy(hub):
     source = ROOT / "fit/ktc/current"
     season = hub / "maxpf/data/latest.json"
@@ -106,7 +112,7 @@ def copy(hub):
                         basis["rows"][flag["id"]]["context"] = flag["reason"]
                 extra[f"basis-{key}.json"] = json.dumps(basis,
                     separators=(",", ":"), allow_nan=False) + "\n"
-                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=future[key]), allow_nan=False,
+                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=future[key], slots=slots(source, key)), allow_nan=False,
                                                           separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
