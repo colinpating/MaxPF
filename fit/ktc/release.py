@@ -1,7 +1,7 @@
 """Archive prices that changed between two weekly refreshes.
 
 refresh.sh compares the published prices with their archive record before it replaces them. When current/ is rebuilt in between
-(new rookie prices, a different draft mix) it needs its own record, or the next refresh stops with "Published prices disagree
+(new rookie prices, say) it needs its own record, or the next refresh stops with "Published prices disagree
 with the archive". This writes that record from the rebuilt files. Rosters and NFL weeks have to match the last record, because
 its NFL inputs are carried over. Otherwise run refresh.sh.
 
@@ -37,7 +37,12 @@ def players(current, lg, old, season):
 
 
 def shadow(previous, old, new):
-    """The earlier back method shares each player's draft estimate, so it moves by the same amount."""
+    """The earlier back method shares each player's draft estimate and its weight, so a new estimate moves both prices the same.
+
+    With another weight or career scale the two would drift apart, and only a refit can say by how much."""
+    for i in previous:
+        if any(abs((old[i][c] or 0) - (new[i][c] or 0)) > 1e-9 for c in ("prior", "career_factor")):
+            raise ValueError("The mixing weight of a back in the shadow comparison changed. Run refresh.sh")
     out = {i: {y: v + new[i]["annual"][y] - old[i]["annual"][y] for y, v in row.items()} for i, row in previous.items()}
     if any(v < -1e-9 for row in out.values() for v in row.values()):
         raise ValueError("Negative earlier-method price")
