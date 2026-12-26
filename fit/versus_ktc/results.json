@@ -505,6 +505,13 @@
       "ours": 223,
       "returned": 110,
       "change": -0.2,
+      "by_year": [
+       -0.32,
+       0.17,
+       -0.2,
+       -0.32,
+       -0.57
+      ],
       "right": [
        false,
        true,
@@ -530,6 +537,13 @@
       "one_season": {
        "value": 131,
        "change": -0.052,
+       "by_year": [
+        -0.19,
+        0.16,
+        -0.05,
+        -0.22,
+        -0.19
+       ],
        "right": [
         false,
         true,
@@ -542,6 +556,13 @@
       "one_season_plain_points": {
        "value": 133,
        "change": -0.034,
+       "by_year": [
+        0.02,
+        0.11,
+        -0.11,
+        -0.33,
+        -0.05
+       ],
        "right": [
         true,
         true,
@@ -558,6 +579,13 @@
       "ours": 308,
       "returned": 300,
       "change": -0.376,
+      "by_year": [
+       -0.89,
+       -0.09,
+       -0.59,
+       -0.37,
+       -0.27
+      ],
       "right": [
        true,
        true,
@@ -583,6 +611,13 @@
       "one_season": {
        "value": 421,
        "change": -0.125,
+       "by_year": [
+        -0.62,
+        0.09,
+        -0.18,
+        -0.06,
+        -0.18
+       ],
        "right": [
         true,
         false,
@@ -595,6 +630,13 @@
       "one_season_plain_points": {
        "value": 434,
        "change": -0.097,
+       "by_year": [
+        -0.64,
+        0.06,
+        -0.15,
+        -0.03,
+        -0.11
+       ],
        "right": [
         true,
         false,
@@ -611,6 +653,13 @@
       "ours": 241,
       "returned": 240,
       "change": 0.62,
+      "by_year": [
+       0.08,
+       0.34,
+       0.58,
+       0.92,
+       0.74
+      ],
       "right": [
        true,
        true,
@@ -636,6 +685,13 @@
       "one_season": {
        "value": 188,
        "change": 0.263,
+       "by_year": [
+        0.17,
+        0.08,
+        0.1,
+        0.53,
+        0.24
+       ],
        "right": [
         true,
         true,
@@ -648,6 +704,13 @@
       "one_season_plain_points": {
        "value": 178,
        "change": 0.199,
+       "by_year": [
+        0.02,
+        -0.0,
+        0.03,
+        0.49,
+        0.21
+       ],
        "right": [
         true,
         false,
@@ -664,6 +727,13 @@
       "ours": 156,
       "returned": 266,
       "change": 0.147,
+      "by_year": [
+       0.26,
+       0.02,
+       -0.23,
+       0.62,
+       0.3
+      ],
       "right": [
        false,
        false,
@@ -689,6 +759,13 @@
       "one_season": {
        "value": 206,
        "change": -0.113,
+       "by_year": [
+        -0.21,
+        -0.2,
+        -0.19,
+        0.23,
+        0.29
+       ],
        "right": [
         true,
         true,
@@ -701,6 +778,13 @@
       "one_season_plain_points": {
        "value": 207,
        "change": -0.11,
+       "by_year": [
+        -0.15,
+        -0.18,
+        -0.27,
+        0.17,
+        0.31
+       ],
        "right": [
         true,
         true,
@@ -717,6 +801,13 @@
       "ours": 410,
       "returned": 282,
       "change": -0.002,
+      "by_year": [
+       -0.41,
+       0.5,
+       0.1,
+       -0.02,
+       -0.35
+      ],
       "right": [
        false,
        true,
@@ -742,6 +833,13 @@
       "one_season": {
        "value": 327,
        "change": 0.158,
+       "by_year": [
+        0.26,
+        0.54,
+        0.22,
+        0.04,
+        -0.09
+       ],
        "right": [
         true,
         true,
@@ -754,6 +852,13 @@
       "one_season_plain_points": {
        "value": 334,
        "change": 0.185,
+       "by_year": [
+        0.41,
+        0.53,
+        0.24,
+        0.11,
+        -0.09
+       ],
        "right": [
         true,
         true,
@@ -770,6 +875,13 @@
       "ours": 112,
       "returned": 124,
       "change": -0.363,
+      "by_year": [
+       -0.4,
+       -0.29,
+       -0.38,
+       -0.39,
+       -0.32
+      ],
       "right": [
        true,
        true,
@@ -795,6 +907,13 @@
       "one_season": {
        "value": 165,
        "change": -0.15,
+       "by_year": [
+        -0.22,
+        -0.02,
+        -0.25,
+        -0.07,
+        -0.12
+       ],
        "right": [
         true,
         true,
@@ -807,6 +926,13 @@
       "one_season_plain_points": {
        "value": 169,
        "change": -0.13,
+       "by_year": [
+        -0.19,
+        -0.02,
+        -0.19,
+        -0.06,
+        -0.13
+       ],
        "right": [
         true,
         true,
@@ -823,6 +949,13 @@
       "ours": 170,
       "returned": 105,
       "change": -0.022,
+      "by_year": [
+       0.18,
+       0.11,
+       -0.16,
+       -0.23,
+       0.08
+      ],
       "right": [
        true,
        true,
@@ -848,6 +981,13 @@
       "one_season": {
        "value": 119,
        "change": 0.085,
+       "by_year": [
+        0.17,
+        0.22,
+        0.06,
+        -0.04,
+        0.09
+       ],
        "right": [
         true,
         true,
@@ -860,6 +1000,13 @@
       "one_season_plain_points": {
        "value": 113,
        "change": 0.03,
+       "by_year": [
+        0.09,
+        0.16,
+        0.06,
+        -0.11,
+        0.03
+       ],
        "right": [
         true,
         true,
@@ -876,6 +1023,13 @@
       "ours": 136,
       "returned": 278,
       "change": 0.363,
+      "by_year": [
+       0.52,
+       -0.66,
+       0.69,
+       0.51,
+       -0.37
+      ],
       "right": [
        false,
        true,
@@ -901,6 +1055,13 @@
       "one_season": {
        "value": 187,
        "change": -0.083,
+       "by_year": [
+        -0.08,
+        -0.42,
+        0.16,
+        -0.02,
+        -0.63
+       ],
        "right": [
         true,
         true,
@@ -913,6 +1074,13 @@
       "one_season_plain_points": {
        "value": 177,
        "change": -0.133,
+       "by_year": [
+        -0.09,
+        -0.49,
+        -0.01,
+        -0.02,
+        -0.65
+       ],
        "right": [
         true,
         true,
@@ -1211,6 +1379,13 @@
       "ours": 223,
       "returned": 102,
       "change": -0.111,
+      "by_year": [
+       0.02,
+       0.2,
+       -0.41,
+       -0.28,
+       -0.31
+      ],
       "right": [
        true,
        true,
@@ -1240,6 +1415,13 @@
       "ours": 364,
       "returned": 432,
       "change": -0.226,
+      "by_year": [
+       -0.07,
+       -0.13,
+       -0.31,
+       -0.33,
+       -0.16
+      ],
       "right": [
        true,
        true,
@@ -1269,6 +1451,13 @@
       "ours": 219,
       "returned": 175,
       "change": 0.523,
+      "by_year": [
+       0.45,
+       0.36,
+       0.79,
+       0.67,
+       0.26
+      ],
       "right": [
        true,
        true,
@@ -1298,6 +1487,13 @@
       "ours": 177,
       "returned": 311,
       "change": 0.132,
+      "by_year": [
+       0.11,
+       -0.1,
+       0.01,
+       0.16,
+       0.62
+      ],
       "right": [
        false,
        true,
@@ -1327,6 +1523,13 @@
       "ours": 253,
       "returned": 101,
       "change": -0.383,
+      "by_year": [
+       -0.61,
+       -0.27,
+       -0.33,
+       -0.39,
+       -0.43
+      ],
       "right": [
        false,
        false,
@@ -1356,6 +1559,13 @@
       "ours": 173,
       "returned": 220,
       "change": -0.211,
+      "by_year": [
+       -0.19,
+       -0.18,
+       -0.23,
+       -0.19,
+       -0.29
+      ],
       "right": [
        true,
        true,
@@ -1385,6 +1595,13 @@
       "ours": 154,
       "returned": 87,
       "change": 0.066,
+      "by_year": [
+       0.58,
+       0.22,
+       0.02,
+       -0.18,
+       0.01
+      ],
       "right": [
        true,
        true,
@@ -1414,6 +1631,13 @@
       "ours": 206,
       "returned": 325,
       "change": 0.08,
+      "by_year": [
+       0.31,
+       -0.46,
+       -0.1,
+       0.41,
+       0.54
+      ],
       "right": [
        false,
        true,
@@ -2644,6 +2868,13 @@
       "ours": 199,
       "returned": 151,
       "change": 0.403,
+      "by_year": [
+       0.3,
+       0.91,
+       0.52,
+       0.23,
+       -0.06
+      ],
       "right": [
        true,
        true,
@@ -2669,6 +2900,13 @@
       "one_season": {
        "value": 124,
        "change": 0.151,
+       "by_year": [
+        0.05,
+        0.29,
+        0.25,
+        0.08,
+        0.05
+       ],
        "right": [
         true,
         true,
@@ -2681,6 +2919,13 @@
       "one_season_plain_points": {
        "value": 119,
        "change": 0.103,
+       "by_year": [
+        -0.09,
+        0.19,
+        0.04,
+        0.24,
+        0.02
+       ],
        "right": [
         false,
         true,
@@ -2697,6 +2942,13 @@
       "ours": 194,
       "returned": 204,
       "change": -0.256,
+      "by_year": [
+       null,
+       null,
+       null,
+       -0.31,
+       -0.12
+      ],
       "right": [
        false,
        false,
@@ -2722,6 +2974,13 @@
       "one_season": {
        "value": 263,
        "change": -0.039,
+       "by_year": [
+        null,
+        null,
+        null,
+        -0.04,
+        -0.04
+       ],
        "right": [
         false,
         false,
@@ -2734,6 +2993,13 @@
       "one_season_plain_points": {
        "value": 248,
        "change": -0.092,
+       "by_year": [
+        null,
+        null,
+        null,
+        -0.08,
+        -0.13
+       ],
        "right": [
         false,
         false,
@@ -2750,6 +3016,13 @@
       "ours": 250,
       "returned": 231,
       "change": 0.491,
+      "by_year": [
+       0.23,
+       0.59,
+       0.34,
+       0.95,
+       0.36
+      ],
       "right": [
        true,
        true,
@@ -2775,6 +3048,13 @@
       "one_season": {
        "value": 191,
        "change": 0.23,
+       "by_year": [
+        0.52,
+        0.19,
+        0.06,
+        0.44,
+        0.05
+       ],
        "right": [
         true,
         true,
@@ -2787,6 +3067,13 @@
       "one_season_plain_points": {
        "value": 193,
        "change": 0.244,
+       "by_year": [
+        0.45,
+        0.18,
+        0.06,
+        0.48,
+        0.11
+       ],
        "right": [
         true,
         true,
@@ -2803,6 +3090,13 @@
       "ours": 168,
       "returned": 229,
       "change": -0.09,
+      "by_year": [
+       -0.03,
+       -0.28,
+       0.0,
+       0.01,
+       -0.12
+      ],
       "right": [
        true,
        true,
@@ -2828,6 +3122,13 @@
       "one_season": {
        "value": 205,
        "change": -0.186,
+       "by_year": [
+        -0.27,
+        -0.23,
+        -0.09,
+        -0.1,
+        -0.01
+       ],
        "right": [
         true,
         true,
@@ -2840,6 +3141,13 @@
       "one_season_plain_points": {
        "value": 215,
        "change": -0.145,
+       "by_year": [
+        -0.2,
+        -0.17,
+        -0.09,
+        -0.15,
+        0.06
+       ],
        "right": [
         true,
         true,
@@ -2856,6 +3164,13 @@
       "ours": 563,
       "returned": 462,
       "change": 0.151,
+      "by_year": [
+       0.47,
+       0.55,
+       -0.07,
+       0.1,
+       0.05
+      ],
       "right": [
        true,
        true,
@@ -2881,6 +3196,13 @@
       "one_season": {
        "value": 486,
        "change": 0.211,
+       "by_year": [
+        0.48,
+        0.7,
+        0.08,
+        0.25,
+        0.05
+       ],
        "right": [
         true,
         true,
@@ -2893,6 +3215,13 @@
       "one_season_plain_points": {
        "value": 504,
        "change": 0.255,
+       "by_year": [
+        0.56,
+        0.78,
+        0.13,
+        0.29,
+        0.08
+       ],
        "right": [
         true,
         true,
@@ -2909,6 +3238,13 @@
       "ours": 103,
       "returned": 108,
       "change": -0.453,
+      "by_year": [
+       -0.5,
+       -0.55,
+       -0.47,
+       -0.31,
+       -0.45
+      ],
       "right": [
        true,
        true,
@@ -2934,6 +3270,13 @@
       "one_season": {
        "value": 161,
        "change": -0.184,
+       "by_year": [
+        -0.23,
+        -0.21,
+        -0.23,
+        -0.07,
+        -0.18
+       ],
        "right": [
         true,
         true,
@@ -2946,6 +3289,13 @@
       "one_season_plain_points": {
        "value": 169,
        "change": -0.143,
+       "by_year": [
+        -0.18,
+        -0.15,
+        -0.16,
+        -0.05,
+        -0.17
+       ],
        "right": [
         true,
         true,
@@ -2962,6 +3312,13 @@
       "ours": 141,
       "returned": 93,
       "change": 0.045,
+      "by_year": [
+       0.15,
+       0.02,
+       0.17,
+       -0.2,
+       0.09
+      ],
       "right": [
        true,
        true,
@@ -2987,6 +3344,13 @@
       "one_season": {
        "value": 100,
        "change": 0.124,
+       "by_year": [
+        0.09,
+        0.1,
+        0.11,
+        0.24,
+        0.09
+       ],
        "right": [
         true,
         true,
@@ -2999,6 +3363,13 @@
       "one_season_plain_points": {
        "value": 84,
        "change": -0.062,
+       "by_year": [
+        -0.16,
+        -0.09,
+        -0.06,
+        0.05,
+        -0.02
+       ],
        "right": [
         false,
         false,
@@ -3015,6 +3386,13 @@
       "ours": 123,
       "returned": 260,
       "change": 0.336,
+      "by_year": [
+       0.5,
+       0.17,
+       0.64,
+       0.11,
+       0.13
+      ],
       "right": [
        false,
        false,
@@ -3040,6 +3418,13 @@
       "one_season": {
        "value": 176,
        "change": -0.097,
+       "by_year": [
+        -0.19,
+        -0.33,
+        0.1,
+        -0.16,
+        -0.07
+       ],
        "right": [
         true,
         true,
@@ -3052,6 +3437,13 @@
       "one_season_plain_points": {
        "value": 147,
        "change": -0.245,
+       "by_year": [
+        -0.21,
+        -0.55,
+        -0.14,
+        -0.25,
+        -0.2
+       ],
        "right": [
         true,
         true,
@@ -3350,6 +3742,13 @@
       "ours": 195,
       "returned": 135,
       "change": 0.326,
+      "by_year": [
+       0.3,
+       0.67,
+       0.7,
+       0.03,
+       -0.1
+      ],
       "right": [
        true,
        true,
@@ -3379,6 +3778,13 @@
       "ours": 212,
       "returned": 296,
       "change": -0.052,
+      "by_year": [
+       0.13,
+       null,
+       0.41,
+       -0.21,
+       -0.05
+      ],
       "right": [
        false,
        false,
@@ -3408,6 +3814,13 @@
       "ours": 225,
       "returned": 179,
       "change": 0.512,
+      "by_year": [
+       0.33,
+       0.41,
+       0.68,
+       0.56,
+       0.48
+      ],
       "right": [
        true,
        true,
@@ -3437,6 +3850,13 @@
       "ours": 194,
       "returned": 328,
       "change": 0.111,
+      "by_year": [
+       0.23,
+       -0.25,
+       -0.14,
+       0.25,
+       0.59
+      ],
       "right": [
        false,
        true,
@@ -3466,6 +3886,13 @@
       "ours": 341,
       "returned": 225,
       "change": -0.049,
+      "by_year": [
+       -0.83,
+       -0.5,
+       0.29,
+       -0.16,
+       0.33
+      ],
       "right": [
        false,
        false,
@@ -3495,6 +3922,13 @@
       "ours": 149,
       "returned": 195,
       "change": -0.269,
+      "by_year": [
+       -0.28,
+       -0.22,
+       -0.31,
+       -0.23,
+       -0.33
+      ],
       "right": [
        true,
        true,
@@ -3524,6 +3958,13 @@
       "ours": 130,
       "returned": 71,
       "change": 0.017,
+      "by_year": [
+       0.58,
+       -0.15,
+       0.23,
+       -0.24,
+       -0.1
+      ],
       "right": [
        true,
        false,
@@ -3553,6 +3994,13 @@
       "ours": 154,
       "returned": 235,
       "change": -0.053,
+      "by_year": [
+       0.06,
+       -0.51,
+       -0.14,
+       -0.0,
+       0.42
+      ],
       "right": [
        false,
        true,

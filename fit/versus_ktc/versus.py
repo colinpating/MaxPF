@@ -148,7 +148,7 @@ def calls(d):
             rest = z[~z.gid.isin(best)]
             out[f"{way} {p}"] = r = dict(
                 n=len(z), ktc=round(z.K.mean()), ours=round(z.O.mean()), returned=round(z.Y.mean()), change=change(z),
-                right=[bool(sign * (by.Y - by.K).get(t, 0) > 0) for t in SEASONS], each=round(float((sign * (z.Y - z.K) > 0).mean()), 2),
+                by_year=yearly(by, "Y"), right=[bool(sign * (by.Y - by.K).get(t, 0) > 0) for t in SEASONS], each=round(float((sign * (z.Y - z.K) > 0).mean()), 2),
                 without_best3=change(rest), best3=names(z, best), players=spread(z, "gid"), seasons=spread(z, "t"))
             for name, v in (("one_season", "one"), ("one_season_plain_points", "plain")):
                 if v not in z:
@@ -156,9 +156,13 @@ def calls(d):
                 q = z[z.K > 0]
                 by = q.groupby("t")[["K", v]].sum()
                 best = (sign * (q[v] - q.K)).groupby(q.gid).sum().nlargest(3).index
-                r[name] = dict(value=round(q[v].mean()), change=change(q, v), right=[bool(sign * (by[v] - by.K).get(t, 0) > 0) for t in SEASONS],
-                               without_best3=change(q[~q.gid.isin(best)], v))
+                r[name] = dict(value=round(q[v].mean()), change=change(q, v), by_year=yearly(by, v),
+                               right=[bool(sign * (by[v] - by.K).get(t, 0) > 0) for t in SEASONS], without_best3=change(q[~q.gid.isin(best)], v))
     return out
+
+
+def yearly(by, value):
+    return [round(float(by[value].get(t, 0) / by.K.get(t, np.inf) - 1), 2) if t in by.index else None for t in SEASONS]
 
 
 def change(z, value="Y"):
