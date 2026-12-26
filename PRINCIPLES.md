@@ -16,7 +16,7 @@ Give the challenger its strongest honest test. Ask what football mechanism it ca
 
 See [the football sanity report](tests/sanity/SANITY.md) for examples. Run `python tests/sanity/report.py` for a fresh read. The weekly context rows use the dated NFL coverage table when available. These prompts never gate a release.
 
-For trade decisions, ask how many discounted dollars the changed calls gained or lost. Check team valuation errors and who gets systematically overpriced. Show the uncertainty and how much rests on one class or player. On a genuine tie, prefer the truer, consistent approach if it causes no harm. Describe why a surprising result deserves belief or what information is missing.
+For trade decisions, ask how many discounted dollars the changed calls gained or lost. Check team valuation errors and who gets systematically overpriced. Show the uncertainty and how much rests on one class or player. On a genuine tie, prefer the truer, consistent approach if it causes no harm. Keep the method similar across positions unless the shared version is significantly worse or doesn’t help, and check a fix for one position on the others. Describe why a surprising result deserves belief or what information is missing.
 
 Take market prices at market. Grade insights with zero trading costs. A rise on a ranking board, an offer someone accepted and an increase in winnings are different claims. Explain which one the evidence supports.
 
