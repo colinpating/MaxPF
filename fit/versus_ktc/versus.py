@@ -124,16 +124,22 @@ def swap(d, price, tol=.15):
 
 
 def ranges(d, price):
-    """95% ranges at the chosen rule: players resampled, then whole seasons resampled."""
+    """95% ranges at the chosen rule: players resampled, then whole seasons resampled. Seasons count equally in trades, as in score()."""
     e, a, b = flips(d, price), (price - d.Y.to_numpy()) ** 2, (d.O.to_numpy() - d.Y.to_numpy()) ** 2
     who = list(d.groupby("gid").indices.values())
     when = list(d.groupby("t").indices.values())
+    year = np.unique(d.t, return_inverse=True)[1]
     out = {}
     for name, groups in (("players", who), ("seasons", when)):
-        s = np.array([[e[i].sum(), a[i].sum(), b[i].sum(), len(i)] for i in groups])
-        draw = s[RNG.integers(0, len(s), (4000, len(s)))].sum(1)
-        t = draw[:, 0] / draw[:, 3]
-        m = np.sqrt(draw[:, 1] / draw[:, 3]) - np.sqrt(draw[:, 2] / draw[:, 3])
+        pick = RNG.integers(0, len(groups), (4000, len(groups)))
+        if name == "seasons":
+            t = np.array([e[i].mean() for i in groups])[pick].mean(1)
+        else:
+            total, size = (np.array([np.bincount(year[i], v[i], len(when)) for i in groups]) for v in (e, np.ones(len(e))))
+            with np.errstate(invalid="ignore"):
+                t = np.nanmean(total[pick].sum(1) / size[pick].sum(1), axis=1)
+        draw = np.array([[a[i].sum(), b[i].sum(), len(i)] for i in groups])[pick].sum(1)
+        m = np.sqrt(draw[:, 0] / draw[:, 2]) - np.sqrt(draw[:, 1] / draw[:, 2])
         out[name] = dict(trades=[round(float(v), 1) for v in np.percentile(t, [2.5, 97.5])], miss=[round(float(v), 1) for v in np.percentile(m, [2.5, 97.5])])
     return out
 

@@ -1,9 +1,10 @@
 """What we'd have priced every NFL player at after a given week of 2020-24, with fits that only saw earlier seasons.
 
 The live steps in order: the NFL forecast (one_method.py), the small-season discount, the career step, then the draft
-estimate for players in their first four seasons (credibility.py), with quarterbacks and backs on the research draft price
-and tight ends and receivers on the rookie board's. From Week 14 a quarterback in his first three seasons gets the starter forecast
-(fit/young_qb), refitted on earlier seasons too. One small live part is left out: a young back's rushing profile.
+estimate for players in their first four seasons (credibility.py). That estimate is rebuilt with the raise and rate the mixing
+weights were fitted on, nfl_blend in the prospect model's trade_par.json, which exports them as blend_* for current players only. If
+nfl_blend names positions, the others use the rookie board's price. From Week 14 a quarterback in his first three seasons gets the
+starter forecast (fit/young_qb), refitted on earlier seasons too. One small live part is left out: a young back's rushing profile.
 
 usage: RAW=... python3 prices.py PROSPECTS LATEST.json INPUTS OUT_DIR [week ...]      (arguments as in fit/conversion/fourteen.py)
 Writes OUT_DIR/prices-w<week>.pkl, one row per player and season. Kept outside Git because the draft side is private.

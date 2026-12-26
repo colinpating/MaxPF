@@ -53,6 +53,12 @@ def test_ranges_weigh_seasons_like_the_gain(vk):
                           O=[50.0, 200, 50, *[200] * 100], K=100.0, Y=[0.0, 100, 0, *[0] * 100]))
     got = vk.trade(d, "WR")
     assert got["years"] == [100.0, 0.0] and got["gain"] == 50 and got["seasons"] == [0, 100] and got["players"][1] == 50
+    # The mixes too: swapping 2020's two players earns $100, and 2021's hundred don't move.
+    d = pd.DataFrame(dict(gid=["a", "b", *many], t=[2020] * 2 + [2021] * 100, O=[100.0, 101, *[100] * 100], Y=[100.0, 0, *[0] * 100]))
+    price = np.array([101.0, 100, *[100] * 100])
+    assert vk.score(d, price)["trades"] == 50
+    got = vk.ranges(d, price)
+    assert got["seasons"]["trades"] == [0, 100] and got["players"]["trades"][1] == 50
 
 
 def test_boards_only_use_what_was_out(vk):
