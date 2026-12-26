@@ -77,3 +77,14 @@ def test_a_new_method_is_a_release_and_new_games_need_a_refresh(rebuilt, monkeyp
     latest.write_text(json.dumps(dict(generated="2027-01-01T00:00:00Z")))
     with pytest.raises(ValueError, match="Run refresh.sh"):
         release.main(latest, **where)
+
+
+def test_a_new_mixing_weight_needs_a_refit(rebuilt):
+    """The earlier method's own NFL estimate counts for less under a heavier draft weight, so its price can't be carried over."""
+    old, back, latest, where = rebuilt
+    path = where["current"] / "dynasty_title.csv"
+    x = pd.read_csv(path, float_precision="round_trip")
+    x.loc[x.player_id == back, "prior_weight"] += .1
+    x.to_csv(path, index=False)
+    with pytest.raises(ValueError, match="mixing weight"):
+        release.main(latest, **where)
