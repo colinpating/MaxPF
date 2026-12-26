@@ -45,9 +45,33 @@ def test_the_trade_pairs_players_at_the_same_ktc_price(vk):
     assert vk.trade(d, "WR", mine=False)["backs"] == 2
 
 
-def test_ktc_tight_end_setting_lifts_only_tight_ends(vk):
-    s, pos = pd.Series([5000.0, 3000, 0]), pd.Series(["WR", "TE", "TE"])
-    assert list(vk.sys.modules["boards"].tight_end_plus(s, pos)) == [5000, 3351, 0]
+def test_ranges_weigh_seasons_like_the_gain(vk):
+    """One back in 2020 and a hundred in 2021 still count half each."""
+    many = [f"b{i}" for i in range(100)]
+    d = pd.DataFrame(dict(gid=["w", "a", "w", *many], t=[2020] * 2 + [2021] * 101, exp=4, pos=["WR", "RB", "WR", *["RB"] * 100],
+                          O=[50.0, 200, 50, *[200] * 100], K=100.0, Y=[0.0, 100, 0, *[0] * 100]))
+    got = vk.trade(d, "WR")
+    assert got["years"] == [100.0, 0.0] and got["gain"] == 50 and got["seasons"] == [0, 100] and got["players"][1] == 50
+
+
+def test_boards_only_use_what_was_out(vk):
+    days = pd.DatetimeIndex(["2020-12-10", "2020-12-17", "2020-12-24"])
+    latest = vk.sys.modules["boards"].latest
+    assert [latest(days, d) for d in ("2020-12-17", "2020-12-23", "2020-12-24")] == [1, 1, 2]
+    assert latest(days, "2020-12-09") is None and latest(days, "2021-01-05") is None
+
+
+def test_ktc_tight_end_setting_follows_the_live_rule(vk):
+    """Same answer as compare_ktc.tep_value on the published list, whoever else is being looked at."""
+    ktc = pytest.importorskip("compare_ktc")
+    path = Path(ktc.__file__).parent / "current/ktc.csv"
+    x = pd.read_csv(path)
+    full = pd.DataFrame(dict(pos=x.pos, ktc=x.sf.astype(float)))
+    full["rank"] = full.ktc.rank(ascending=False, method="first")
+    want = ktc.tep_value(full)
+    some = full.index[full.ktc > 0][::7]
+    got = vk.sys.modules["boards"].tight_end_plus(full.ktc[some], full.pos[some], full.ktc[full.ktc > 0])
+    assert (full.pos[some] == "TE").sum() > 5 and np.abs(got - want[some]).max() <= 1      # ties can swap a place
 
 
 @pytest.mark.parametrize("key", ["sf", "1qb"])

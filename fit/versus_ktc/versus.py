@@ -225,11 +225,14 @@ def trade(d, give, value="Y", mine=True, tol=.15, skip=()):
         won += [(g, t, x) for g, x in zip(b.gid[use], gain)]
         cost.append(b.K[use].mean())
     by = pd.DataFrame(won, columns=["gid", "t", "gain"])
-    reach = {}
-    for name, unit in (("players", "gid"), ("seasons", "t")):
-        n = by.groupby(unit).gain.agg(["sum", "size"]).to_numpy(float)
-        draw = n[RNG.integers(0, len(n), (4000, len(n)))].sum(1)
-        reach[name] = [round(float(v)) for v in np.percentile(draw[:, 0] / draw[:, 1], [2.5, 97.5])]
+    # Every draw averages its seasons equally, like the gain itself.
+    total, size = (by.pivot_table(index="gid", columns="t", values="gain", aggfunc=f, fill_value=0).to_numpy(float) for f in ("sum", "count"))
+    who = RNG.integers(0, len(total), (4000, len(total)))
+    with np.errstate(invalid="ignore"):
+        players = np.nanmean(total[who].sum(1) / size[who].sum(1), axis=1)
+    each = by.groupby("t").gain.mean().to_numpy()
+    seasons = each[RNG.integers(0, len(each), (4000, len(each)))].mean(1)
+    reach = {k: [round(float(x)) for x in np.percentile(v, [2.5, 97.5])] for k, v in (("players", players), ("seasons", seasons))}
     return dict(price=round(float(np.mean(cost))), gain=round(float(np.mean(out)), 1), years=out, backs=len(by), won=round(float((by.gain > 0).mean()), 2),
                 **reach, best3=list(by.groupby("gid").gain.sum().nlargest(3).index))
 

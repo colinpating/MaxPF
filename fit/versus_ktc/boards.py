@@ -22,12 +22,20 @@ from market_names import canon
 PAGE = {"sf": "dynasty-op", "1qb": "dynasty-overall"}
 
 
-def tight_end_plus(score, pos):
-    """KTC's TE+ setting, which the Desk uses for Super Dynasty (compare_ktc.tep_value), on an old board."""
-    listed = score > 0
-    rank = score.where(listed).rank(ascending=False, method="first")
+def tight_end_plus(score, pos, board):
+    """KTC's TE+ setting, which the Desk uses for Super Dynasty (compare_ktc.tep_value), on an old board.
+
+    board holds every score that day, picks included, because the bonus grows with a tight end's place on the whole list."""
+    order = np.sort(np.asarray(board, float))
+    rank = len(order) - np.searchsorted(order, score, side="right") + 1
     lifted = np.minimum(9998, np.round(1.1 * score + .5 * rank + 50))
-    return score.where(~(listed & pos.eq("TE")), lifted)
+    return score.where(~((score > 0) & pos.eq("TE")), lifted)
+
+
+def latest(days, date):
+    """The last board on or before the date, or None when it is more than ten days old."""
+    i = days.searchsorted(pd.Timestamp(date), side="right") - 1
+    return i if i >= 0 and (pd.Timestamp(date) - days[i]).days <= 10 else None
 
 
 class Boards:
@@ -46,29 +54,34 @@ class Boards:
         self.names = info.set_index("gsis_id").display_name
 
     def scores(self, lg, date):
-        """KTC's scores on the nearest day, by name."""
+        """KTC's players by name, and every score on its list. The archive has no picks before 2023."""
         d = self.ktc[lg]
-        i = d.index.get_indexer([pd.Timestamp(date)], method="nearest")[0]
+        i = latest(d.index, date)
+        if i is None:
+            return None
         row = pd.to_numeric(d.iloc[i], errors="coerce").dropna()
-        row = row[(row > 0) & ~row.index.str.match(r"^\d{4} ")]
-        return d.index[i], pd.Series(row.to_numpy(float), index=[canon(n) for n in row.index]).groupby(level=0).first()
+        row = row[row > 0]
+        players = row[~row.index.str.match(r"^\d{4} ")]
+        return pd.Series(players.to_numpy(float), index=[canon(n) for n in players.index]).groupby(level=0).first(), row.to_numpy(float)
 
     def rankings(self, lg, date):
         e = self.ranks[self.ranks.page_type == PAGE[lg]]
         days = pd.DatetimeIndex(sorted(e.date.unique()))
-        day = days[days.get_indexer([pd.Timestamp(date)], method="nearest")[0]]
-        e = e[e.date == day].sort_values("ecr").drop_duplicates("id")
-        return day, e.assign(gid=e.id.astype(str).map(self.ids), key=e.player.map(canon), rank=range(1, len(e) + 1))
+        i = latest(days, date)
+        if i is None:
+            return None
+        e = e[e.date == days[i]].sort_values("ecr").drop_duplicates("id")
+        return e.assign(gid=e.id.astype(str).map(self.ids), key=e.player.map(canon), rank=range(1, len(e) + 1))
 
     def add(self, players, lg, date):
         """players: gid, pos, ours. Adds score (KTC's, or filled in) and ranked (the same curve read at the FantasyPros rank).
 
-        None when either source has no board within ten days. The superflex rankings start on October 16, 2020."""
-        day, scores = self.scores(lg, date)
-        seen, e = self.rankings(lg, date)
-        for d in (day, seen):
-            if abs((d - pd.Timestamp(date)).days) > 10:
-                return None
+        Only boards out by that date count. None when either source has none from the ten days before it. The superflex rankings
+        start on October 16, 2020."""
+        found, e = self.scores(lg, date), self.rankings(lg, date)
+        if found is None or e is None:
+            return None
+        scores, listed = found
         p = players.copy()
         p["name"] = p.gid.map(self.names)
         key = p.name.map(canon)
@@ -86,6 +99,7 @@ class Boards:
         p["score"] = p.real.fillna(read)
         p["ranked"] = read.where(p["rank"].notna(), p.real.fillna(0))
         if lg == "sf":
+            board = np.concatenate([listed, p.score[p.filled]])
             for c in ("score", "ranked"):
-                p[c] = tight_end_plus(p[c], p.pos)
+                p[c] = tight_end_plus(p[c], p.pos, board)
         return p
