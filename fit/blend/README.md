@@ -1,6 +1,6 @@
 # Updating the draft forecast as NFL evidence arrives
 
-**December 26, 2026 · receivers and tight ends, waiting for Colin.** Both now mix in the draft price the rookie board shows, instead of the older one these weights were fitted on, and a receiver's NFL evidence counts a third as fast. After a full rookie season his draft price counts 12% where it was 5%. The receiver rates in [frozen.json](frozen.json) are the fitted ones minus ln 3.
+**December 26, 2026 · receivers and tight ends, published.** Both now mix in the draft price the rookie board shows, instead of the older one these weights were fitted on, and a receiver's NFL evidence counts a third as fast. After a full rookie season his draft price counts 12% where it was 5%. The receiver rates in [frozen.json](frozen.json) are the fitted ones minus ln 3.
 
 Scored on lifetime discounted dollars from every season end 2012–24, in two set-ups: forecasts as they would have been then, and today's equations with the player left out. SF / 1QB.
 
