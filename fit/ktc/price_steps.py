@@ -66,7 +66,7 @@ def build(league, folder, raw, week, jobs, moves):
     asked = pd.concat([s.assign(player_id=s.player_id + f"|{j}", h=h) for j, s in enumerate(steps) for h in range(1, 6)],
                       ignore_index=True).rename(columns={v: k for k, v in names.items()})
     P, fifth = om.project(pd.concat([B, asked], ignore_index=True), league, with_fifth=True, jobs=jobs)
-    k, small = om.rate(whole, league), om.discounts(B, league, k=om.rate(whole, league))
+    k, small = om.rate(whole, league), om.SMALL[league]
     # The typical player's age sets his career step as well. |j is a swapped row, no suffix the player himself.
     own = B[(B.t == om.NOW) & (B.h == 1)][["player_id", "pos", "age"]]
     ages = pd.concat([own, *[s.assign(player_id=s.player_id + f"|{j}")[["player_id", "pos", "age"]] for j, s in enumerate(steps)]])
@@ -78,7 +78,7 @@ def build(league, folder, raw, week, jobs, moves):
                                                    k=k, beta=beta, live=V @ W)
     rows["player_id"] = rows.player_id.str.split("|").str[0]
     scale, _ = om.extend_prices(league, rows)
-    V = pd.DataFrame(V * np.asarray(scale)[:, None], index=P.index, columns=om.YEARS)
+    V = pd.DataFrame(om.nfl_price(league, V, scale), index=P.index, columns=om.YEARS)
     ids = players.player_id
     path = np.column_stack([37 * (V.loc[ids + f"|{j}"].to_numpy() @ W) for j in range(len(steps))])
     himself = V.loc[ids].reset_index().assign(pos=players.pos, method="one")

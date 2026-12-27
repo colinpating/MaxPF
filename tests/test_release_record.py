@@ -88,3 +88,30 @@ def test_a_new_mixing_weight_needs_a_refit(rebuilt):
     x.to_csv(path, index=False)
     with pytest.raises(ValueError, match="mixing weight"):
         release.main(latest, **where)
+
+
+def test_refit_uses_fresh_rb_prices_and_rejects_stale_comparisons(tmp_path):
+    """New career factors require new no-overlay terms on the same players."""
+    old = last()
+    for lg in ("sf", "1qb"):
+        d = old["shadow_overrides"][lg]
+        assert d
+        path = tmp_path / f"shadow-{lg}.json"
+        path.write_text(json.dumps(d))
+        assert release.refitted_backs(tmp_path, lg, old, old["players"][lg]) == d
+        bad = json.loads(path.read_text())
+        first = next(iter(bad))
+        bad[first][str(old["season"] + 5)] += 1
+        path.write_text(json.dumps(bad))
+        with pytest.raises(ValueError, match="Inconsistent RB refit"):
+            release.refitted_backs(tmp_path, lg, old, old["players"][lg])
+        del bad[first]
+        path.write_text(json.dumps(bad))
+        with pytest.raises(ValueError, match="RB population"):
+            release.refitted_backs(tmp_path, lg, old, old["players"][lg])
+
+
+def test_refit_requires_the_frozen_board(rebuilt):
+    old, _, latest, where = rebuilt
+    with pytest.raises(ValueError, match="unchanged board"):
+        release.main(latest, refit=True, **where)

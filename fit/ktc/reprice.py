@@ -68,7 +68,7 @@ def prices(directory, evidence, clock, *, previous=False):
     for lg in om.RULE:
         p, state = om.project(b, lg, with_fifth=True, jobs=jobs)
         k = om.rate(whole, lg)
-        beta = om.discounts(b, lg, k)
+        beta = om.SMALL[lg]
         x = now.loc[p.index].copy()
         z = p.values * k
         z *= 1 + x.pos.map(beta).values[:, None] * np.maximum(0, 1 - z / 2)
@@ -81,7 +81,7 @@ def prices(directory, evidence, clock, *, previous=False):
             live=z @ (1.08 ** -np.arange(5)),
         )
         scale, _ = om.extend_prices(lg, rows.reset_index())
-        x[om.YEARS] = z * scale[:, None]
+        x[om.YEARS] = om.nfl_price(lg, z, scale)
         x = x.reset_index().assign(method="one", career_games=x.career.to_numpy())
         apply(x, om.YEARS, lg, k, scale, delta)
         update(x, board, om.YEARS, lg, om.NOW, clock, raw=om.RAW, through=evidence)

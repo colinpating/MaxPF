@@ -8,7 +8,6 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.desk import LEAGUES
-from fit.ktc.schedule_log import for_desk
 from tools.rookie_sync import check_curve, draft_sync
 from tools.desk_values import values, profile_basis
 from tools.refresh_tank_values import refresh
@@ -38,7 +37,6 @@ def copy(hub):
     refresh(snapshot)
     holds = json.loads(page.read_text().split("const HOLDS = ")[1].split(";")[0])
     future = json.loads(page.read_text().split("const FUTURE = ")[1].split(";")[0])
-    schedule = for_desk(source, embedded["week"], int(snapshot["leagues"][0]["season"]))
     files = [page]
     extra = {}
     display = json.loads((source / "display.json").read_text())
@@ -122,7 +120,7 @@ def copy(hub):
                             flag["name"], flag["pos"], flag["gap"], flag["id"]):
                         raise ValueError("Stale market review")
                 files.append(audit_file)
-                basis = profile_basis(league, report, roster, schedule.get(key))
+                basis = profile_basis(league, report, roster)
                 basis["review"] = review
                 for flag in audit["flags"]:
                     if flag["asset"] not in blocked:
