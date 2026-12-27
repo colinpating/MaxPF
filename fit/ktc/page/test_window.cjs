@@ -1,7 +1,7 @@
 // node fit/ktc/page/test_window.cjs [path to a built Redux page]
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const { windowValue, teamValue, lineupRoster } = require('./lineup.cjs');
+const { windowValue, teamValue, lineupRoster, starterReport } = require('./lineup.cjs');
 const html = fs.readFileSync(process.argv[2] || __dirname + '/../current/index.html', 'utf8');
 const data = html.split('id="data">')[1].split('</script>')[0];
 const script = html.split('<script>')[1].split('</script>')[0];
@@ -27,7 +27,7 @@ for (let i = 0; i < 12; i++) {
 assert(q[0][0] > q[11][0]);
 assert(probabilities(strengths,0,true).flat().every(p=>p===1/12));
 const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,renderNeeds,teamRows,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
+  'return {LG,esc,renderNeeds,teamRows,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -166,16 +166,34 @@ for (const L of Object.values(api.LG)) {
   for (const owner of L.teams.keys()) {
     state.as[key] = owner;
     api.renderNeeds(L);
+    const roster = L.players.filter(p => p.o === owner);
+    for (const row of element('surT').innerHTML.split('<tr data-id="').slice(1)) {
+      const player = roster.find(p => api.esc(p.id) === row.split('"')[0]);
+      assert(player);
+      const rest = roster.filter(p => p !== player);
+      const loss = L.years.reduce((sum, _, h) =>
+        sum + teamValue(L, roster, h, null, owner) - teamValue(L, rest, h, null, owner), 0);
+      assert.equal(row.split('</td>')[3].split('<td>')[1], '$' + (Math.round(3700 * loss) / 100).toFixed(2));
+    }
     for (const p of held) {
-      assert(!element('surT').innerHTML.includes('data-id="' + p.id + '"'), 'Suggested surplus ' + p.n);
+      assert(!element('surT').innerHTML.includes('data-id="' + api.esc(p.id) + '"'), 'Suggested surplus ' + p.n);
     }
   }
   state.as[key] = me;
+  const slots = starterReport(L, L.teams.map((_,o) => L.players.filter(p => p.o === o)), me, L.years.length);
+  let previous = null;
   for (const offer of api.TF[id]) {
+    const impact = slots.fit(offer.give, offer.get);
+    assert.equal(offer.relief,impact.relief);
+    assert.equal(offer.focus,impact.focus);
+    const tier = Number(offer.priceOK && offer.them > .05);
+    if (previous) assert(previous.tier > tier || (previous.tier === tier && previous.relief >= offer.relief));
+    previous = {tier, relief:offer.relief};
     for (const p of [...offer.give, ...offer.get])
       assert(!held.has(p), 'Automatic trade includes ' + p.n);
     const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
     assert(quote.t1 >= Math.round(quote.t2 * (1 - api.HAIRCUT)));
+    assert.equal(offer.priceOK, quote.t2 >= Math.round(quote.t1 * (1 - api.HAIRCUT)));
   }
   console.log(key, api.TF[id].length, 'offers passed');
 }
