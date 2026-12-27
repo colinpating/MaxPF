@@ -18,7 +18,7 @@ def vk():
 
 def board(**k):
     """One season, five players: score is KTC's and won is everything they returned."""
-    d = pd.DataFrame(dict(t=2020, gid=list("abcde"), pos=["WR", "RB", "RB", "RB", "QB"], name=list("ABCDE"), ours=[50.0, 200, 210, 100, 100], exp=4,
+    d = pd.DataFrame(dict(t=2020, gid=list("abcde"), pos=["WR", "RB", "RB", "RB", "QB"], name=list("ABCDE"), ours=[50.0, 200, 210, 100, 100], exp=4, pick=1,
                           score=[100.0, 104, 130, 60, 100], won=[60.0, 150, 90, 100, 100], left_ours=0.0, left_theirs=0.0))
     return d.assign(**k)
 
@@ -31,27 +31,32 @@ def test_every_price_is_on_the_same_scale(vk):
 
 
 def test_a_call_needs_20_percent_and_50_dollars(vk):
-    d = pd.DataFrame(dict(pos="RB", O=[121.0, 119, 100, 59, 100], K=[100.0, 100, 121, 40, 0], gid=list("abcde"), exp=[0, 1, 2, 3, 4]))
+    d = pd.DataFrame(dict(pos="RB", O=[121.0, 119, 100, 59, 100], K=[100.0, 100, 121, 40, 0], gid=list("abcde"), exp=[0, 1, 2, 3, 4], pick=1))
     assert list(vk.side(d, "RB", "buy").gid) == ["a", "d", "e"]
     assert list(vk.side(d, "RB", "sell").gid) == ["c"]
     assert vk.side(d.assign(O=d.O / 3, K=d.K / 3), "RB", "buy").empty
     young, old = (list(vk.side(d.assign(pos="QB"), g, "buy").gid) for g in ("young QB", "QB"))
     assert (young, old) == (["a"], ["d", "e"])                                           # three seasons, then a veteran
+    early, late = (list(vk.side(d.assign(pick=[64, 1, 1, 65, 300]), g, "buy").gid) for g in ("RB", "late RB"))
+    assert (early, late) == (["a"], ["d", "e"])                                          # round two ends at pick 64
 
 
 def test_the_trade_pairs_players_at_the_same_ktc_price(vk):
-    d = pd.DataFrame(dict(t=2020, exp=4, gid=list("wxyz"), pos=["WR", "RB", "RB", "RB"], O=[50.0, 200, 200, 110], K=[100.0, 110, 125, 100], Y=[60.0, 150, 900, 900]))
-    got = vk.trade(d, "WR")
-    assert (got["years"], got["backs"], got["price"]) == ([90.0], 1, 110)                 # y costs too much, z is no call
-    assert vk.trade(d, "WR", mine=False)["backs"] == 2
+    d = pd.DataFrame(dict(t=2020, exp=4, gid=list("vwxyz"), pos=["RB", "WR", "RB", "RB", "RB"], O=[200.0, 50, 200, 200, 110], K=[100.0, 100, 110, 125, 100],
+                          Y=[30.0, 60, 150, 900, 900], pick=[65, 1, 64, 1, 1]))
+    got = vk.trade(d, vk.SELL["WR"], vk.BUY)
+    assert (got["years"], got["backs"], got["price"]) == ([90.0], 1, 110)                 # v went in round three, y costs too much, z is no call
+    late, early = (lambda g: vk.drafted(g, "RB", False)), (lambda g: vk.drafted(g, "RB", True))
+    got = vk.trade(d, late, early)
+    assert (got["years"], got["backs"]) == ([495.0], 2)                                   # x and z against v, whatever we thought
 
 
 def test_ranges_weigh_seasons_like_the_gain(vk):
     """One back in 2020 and a hundred in 2021 still count half each."""
     many = [f"b{i}" for i in range(100)]
-    d = pd.DataFrame(dict(gid=["w", "a", "w", *many], t=[2020] * 2 + [2021] * 101, exp=4, pos=["WR", "RB", "WR", *["RB"] * 100],
+    d = pd.DataFrame(dict(gid=["w", "a", "w", *many], t=[2020] * 2 + [2021] * 101, exp=4, pick=1, pos=["WR", "RB", "WR", *["RB"] * 100],
                           O=[50.0, 200, 50, *[200] * 100], K=100.0, Y=[0.0, 100, 0, *[0] * 100]))
-    got = vk.trade(d, "WR")
+    got = vk.trade(d, vk.SELL["WR"], vk.BUY)
     assert got["years"] == [100.0, 0.0] and got["gain"] == 50 and got["seasons"] == [0, 100] and got["players"][1] == 50
     # The mixes too: swapping 2020's two players earns $100, and 2021's hundred don't move.
     d = pd.DataFrame(dict(gid=["a", "b", *many], t=[2020] * 2 + [2021] * 100, O=[100.0, 101, *[100] * 100], Y=[100.0, 0, *[0] * 100]))
@@ -89,3 +94,7 @@ def test_the_desk_file_comes_from_the_results(vk, key):
     assert json.loads((HERE / f"site-{key}.json").read_text()) == json.loads(json.dumps(vk.page(key, res)))
     trust = {c for c, s in res["status"].items() if s == "trust"}
     assert trust == {"buy RB", "sell WR"} | ({"sell QB"} if key == "sf" else set())       # RESULTS.md and the card's headline
+    # The card's advice on two backs, and the warning not to sell an early-round one on our price.
+    look = res["rounds"]["RB"]
+    assert all(min(look[k]["years"]) > 0 for k in ("career", "august")) and np.mean(look["without_best3"]) > 0
+    assert res["status"]["sell RB"] == "ktc" and res["status"]["buy late RB"] == "mixed"

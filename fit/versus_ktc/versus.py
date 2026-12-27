@@ -7,15 +7,16 @@ season's level first, so only who and which position can differ.
 A call is a player we price 20% or more away from KTC, the Desk's own line, with $50 or more at stake. We trust it if, on December
 boards and again on August boards, players moved our way by 10% or more on average, in at least three of five seasons, and still
 moved our way without the three who helped us most. KTC gets the credit if they moved its way by 10% in at least three seasons. That
-rule was set after seeing the results. So was the split between quarterbacks in their first three seasons, where the live price uses
-a job forecast and still runs low on first-rounders (fit/young_qb), and the rest.
+rule was set after seeing the results. So were two splits: quarterbacks in their first three seasons, where the live price uses a job
+forecast and still runs low on first-rounders (fit/young_qb), and backs drafted in rounds 1-2 against every other back.
 
 Those five boards share the seasons that followed, and part of the newer ones is an estimate. So each call is also held for one
 season alone: bought at KTC $, credited with that season's prizes, sold at KTC $ the next December. No season is counted twice and
 our price has no say in what a player is still worth. "plain" repeats that with fantasy points above one bar shared by backs,
 receivers and tight ends in place of the replayed prizes, so nothing in the result comes from us.
 
-The trade puts two calls together: a receiver (or quarterback) we'd sell for a back we'd buy at the same KTC price.
+The trade puts two calls together: a receiver (or quarterback) we'd sell for a back we'd buy at the same KTC price. The draft-round
+check leaves our price out: two backs at the same KTC price, one drafted in rounds 1-2 and one later.
 
 The last part asks what KTC knows that we don't, by mixing the two prices:
   position   our total for each position, split between its players the way KTC splits it
@@ -41,14 +42,14 @@ from boards import Boards
 from market_price import POWER
 
 LEAGUES, POS, SEASONS = ("sf", "1qb"), om.POS, range(2020, 2025)
-GROUPS = ("QB", "young QB", "RB", "WR", "TE")          # QB means year four or later
+GROUPS = ("QB", "young QB", "RB", "late RB", "WR", "TE")          # QB means year four or later, RB drafted in rounds 1-2
 KICKOFF = {2020: "2020-09-10", 2021: "2021-09-09", 2022: "2022-09-08", 2023: "2023-09-07", 2024: "2024-09-05", 2025: "2025-09-04"}
 WEEKS = (2, 4, 6, 8, 10, 12, 15)
 AFTER = {"January 12": "01-12", "February 15": "02-15", "March 20": "03-20", "April 20": "04-20", "May 10": "05-10", "July 1": "07-01",
          "August 1": "08-01", "August 28": "08-28"}
 MAIN = {"December": 15, "August": "August 28"}
 WEIGHTS = (0, .25, .5, .75)
-FLOOR, CALL = 50, 1.2
+FLOOR, CALL, EARLY = 50, 1.2, 64
 RNG = np.random.default_rng(1226)
 
 
@@ -151,12 +152,13 @@ def calls(d):
         for way, sign in (("buy", 1), ("sell", -1)):
             z = side(d, p, way)
             by = z.groupby("t")[["K", "Y"]].sum()
-            best = (sign * (z.Y - z.K)).groupby(z.gid).sum().nlargest(3).index
-            rest = z[~z.gid.isin(best)]
+            helped = (sign * (z.Y - z.K)).groupby(z.gid).sum()
+            best, worst = helped.nlargest(3).index, helped.nsmallest(3).index
             out[f"{way} {p}"] = r = dict(
                 n=len(z), ktc=round(z.K.mean()), ours=round(z.O.mean()), returned=round(z.Y.mean()), change=change(z),
                 by_year=yearly(by, "Y"), right=[bool(sign * (by.Y - by.K).get(t, 0) > 0) for t in SEASONS], each=round(float((sign * (z.Y - z.K) > 0).mean()), 2),
-                without_best3=change(rest), best3=names(z, best), players=spread(z, "gid"), seasons=spread(z, "t"))
+                without_best3=change(z[~z.gid.isin(best)]), best3=names(z, best), without_worst3=change(z[~z.gid.isin(worst)]), worst3=names(z, worst),
+                players=spread(z, "gid"), seasons=spread(z, "t"))
             for name, v in (("one_season", "one"), ("one_season_plain_points", "plain")):
                 if v not in z:
                     continue
@@ -219,16 +221,20 @@ def one_season(boards, lg, d, latest):
 def side(d, group, way):
     on = d.O >= CALL * d.K if way == "buy" else d.K >= CALL * d.O
     pos = group.split()[-1]
-    if pos == "QB":
-        on &= (d.exp >= 3) == (group == "QB")
+    if pos in ("QB", "RB"):
+        on &= (d.exp >= 3 if pos == "QB" else d.pick <= EARLY) == (group == pos)
     return d[on & (d[["O", "K"]].max(axis=1) >= FLOOR) & (d.pos == pos)]
 
 
-def trade(d, give, value="Y", mine=True, tol=.15, skip=()):
-    """Get a back, give a player KTC prices within 15% of him, both $50 or more there. Our calls only, or any two players."""
+def drafted(d, pos, early):
+    return d[(d.pos == pos) & ((d.pick <= EARLY) == early)]
+
+
+def trade(d, give, get, value="Y", tol=.15, skip=()):
+    """Get one player, give another KTC prices within 15% of him, both $50 or more there. give and get pick them from a season's board."""
     out, won, cost = [], [], []
     for t, g in d[d.K >= FLOOR].groupby("t"):
-        a, b = (side(g, give, "sell"), side(g, "RB", "buy")) if mine else (g[g.pos == give], g[g.pos == "RB"])
+        a, b = give(g), get(g)
         b = b[~b.gid.isin(skip)]
         near = np.abs(a.K.to_numpy()[:, None] - b.K.to_numpy()) <= tol * np.maximum(a.K.to_numpy()[:, None], b.K.to_numpy())
         use = near.any(0)
@@ -249,16 +255,47 @@ def trade(d, give, value="Y", mine=True, tol=.15, skip=()):
                 **reach, best3=list(by.groupby("gid").gain.sum().nlargest(3).index))
 
 
-def trades(d, august, give):
-    full = trade(d, give)
-    one = trade(d, give, "one")
-    out = dict(career=full, season=one, plain_points=trade(d, give, "plain"), august=trade(august, give),
-               any_two=trade(d, give, mine=False), any_two_season=trade(d, give, "one", mine=False),
-               without_best3=trade(d, give, skip=full["best3"])["years"], season_without_best3=trade(d, give, "one", skip=one["best3"])["years"])
+BUY = lambda g: side(g, "RB", "buy")
+SELL = {p: lambda g, p=p: side(g, p, "sell") for p in ("WR", "QB")}
+
+
+def looks(d, august, give, get):
+    """A trade over careers and one season, on plain points, from August, and without its three best."""
+    full, one = trade(d, give, get), trade(d, give, get, "one")
+    return dict(career=full, season=one, plain_points=trade(d, give, get, "plain"), august=trade(august, give, get),
+                without_best3=trade(d, give, get, skip=full["best3"])["years"], season_without_best3=trade(d, give, get, "one", skip=one["best3"])["years"])
+
+
+def named(out, d, august):
     for k, v in out.items():
         if isinstance(v, dict):
-            v["best3"] = names(d if k != "august" else august, v["best3"])
+            v["best3"] = names(august if k == "august" else d, v["best3"])
     return out
+
+
+def trades(d, august, pos):
+    anyone = lambda g: g[g.pos == pos]
+    out = looks(d, august, SELL[pos], BUY)
+    for name, early in (("any_early", True), ("any_late", False)):
+        out[name] = trade(d, anyone, lambda g: drafted(g, "RB", early))
+        out[name + "_season"] = trade(d, anyone, lambda g: drafted(g, "RB", early), "one")
+    return named(out, d, august)
+
+
+def rounds(d, august, pos):
+    """Two players at the same KTC price, one drafted in rounds 1-2 and one later, whatever we thought of either."""
+    return named(looks(d, august, lambda g: drafted(g, pos, False), lambda g: drafted(g, pos, True)), d, august)
+
+
+def longer(lg, p, latest):
+    """The same check at our own price, every December since 2012."""
+    d = p.assign(name=p.gid)
+    won, ours, theirs = returned(lg, d, latest)
+    d["Y"] = won + (ours + theirs) / 2
+    d["K"] = d.ours * d.groupby("t").Y.transform("sum") / d.groupby("t").ours.transform("sum")
+    out = trade(d, lambda g: drafted(g, "RB", False), lambda g: drafted(g, "RB", True))
+    rest = trade(d, lambda g: drafted(g, "RB", False), lambda g: drafted(g, "RB", True), skip=out.pop("best3"))
+    return out | dict(first=int(d.t.min()), without_best3=rest["years"])
 
 
 def waiting(at):
@@ -282,8 +319,9 @@ def stress(d):
     out = {}
     for name, how in (("power 1.6", dict(power=1.6)), ("power 2.2", dict(power=2.2)), ("rankings", dict(market="ranked"))):
         z = level(d.drop(columns=["hold", "hold_plain"], errors="ignore"), **how)
-        t = trade(z, "WR")
-        out[name] = {c: [v["change"], sum(v["right"]), v["without_best3"]] for c, v in calls(z).items()} | dict(trade=[t["gain"], sum(x > 0 for x in t["years"])])
+        both = dict(trade=trade(z, SELL["WR"], BUY), rounds=trade(z, lambda g: drafted(g, "RB", False), lambda g: drafted(g, "RB", True)))
+        out[name] = {c: [v["change"], sum(v["right"]), v["without_best3"]] for c, v in calls(z).items()} | {
+            k: [t["gain"], sum(x > 0 for x in t["years"])] for k, t in both.items()}
     return out
 
 
@@ -365,7 +403,9 @@ def page(lg, res):
     pick = lambda t: [round(t["gain"]), sum(v > 0 for v in t["years"])]
     return dict(schema=1, league=lg, seasons=[SEASONS[0], SEASONS[-1]], line=CALL, calls=calls,
                 trade={p: dict(price=t["career"]["price"], career=pick(t["career"]), season=pick(t["season"]), august=pick(t["august"]),
-                               any=pick(t["any_two"]), won=round(100 * t["career"]["won"])) for p, t in res["trade"].items()},
+                               any=pick(t["any_early"]), late=pick(t["any_late"]), won=round(100 * t["career"]["won"])) for p, t in res["trade"].items()},
+                rounds=dict(career=pick(res["rounds"]["RB"]["career"]), season=pick(res["rounds"]["RB"]["season"]), august=pick(res["rounds"]["RB"]["august"]),
+                            rest=round(float(np.mean(res["rounds"]["RB"]["without_best3"]))), missed=december["calls"]["sell RB"]["worst3"]),
                 waiting={d: [round(100 * float(np.mean(v)) - 100), sum(x > 1 for x in v)] for d, v in res["waiting"].items() if d in ("January 12", "August 28")},
                 swap=[[round(float(np.mean(m["swaps"]["ours"]))), sum(v > 0 for v in m["swaps"]["ours"])] for m in (december, august)],
                 stars=dict(tiers=[round(float(np.mean(v)), 2) for v in december["stars"]["tiers"].values()],
@@ -421,7 +461,9 @@ def main():
                             for c, k in (("ktc", "K"), ("ours", "O"), ("returned", "Y"))} for p in POS})
         december, august = res["main"]["December"], res["main"]["August"]
         res["status"] = {c: status(c, december["calls"], august["calls"]) for c in december["calls"]}
-        res["trade"] = {p: trades(level(at[15]), level(at["August 28"]), p) for p in (("WR", "QB") if lg == "sf" else ("WR",))}
+        full = level(at[15]), level(at["August 28"])
+        res["trade"] = {p: trades(*full, p) for p in (("WR", "QB") if lg == "sf" else ("WR",))}
+        res["rounds"] = {p: rounds(*full, p) for p in ("RB", "WR", "TE")} | dict(our_price=longer(lg, saved[15][lg], latest))
         res["waiting"], res["stress"], res["prize_shares"] = waiting(at), stress(at[15]), eras(lg)
         site[lg] = page(lg, res)
     (HERE / "results.json").write_text(json.dumps(result, indent=1) + "\n")

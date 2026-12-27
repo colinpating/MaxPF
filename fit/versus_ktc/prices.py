@@ -1,4 +1,4 @@
-"""What we'd have priced every NFL player at after a given week of 2020-24, with fits that only saw earlier seasons.
+"""What we'd have priced every NFL player at after a given week of 2012-24, with fits that only saw earlier seasons.
 
 The live steps in order: the NFL forecast (one_method.py), the small-season discount, the career step, then the draft
 estimate for players in their first four seasons (credibility.py). That estimate is rebuilt with the raise and rate the mixing
@@ -26,7 +26,7 @@ import credibility
 import te_evidence
 
 om, tp, W = F.om, F.tp, F.W
-SEASONS = range(2020, 2025)
+SEASONS = {15: range(2012, 2025)}          # KTC's scores start in 2020. December goes back further to check our own price.
 
 
 def draft_prices(lg, rates, career):
@@ -91,7 +91,7 @@ def season_prices(B, vet, lg, t, week, draft, spec, shares, small, jobs=None):
         prior[i] = [p["annual"][e + 1 + h] if e + 1 + h < 5 else p["annual"] @ W * s[e + 1 + h] if e + 1 + h < len(s) else np.nan for h in range(5)]
     has = np.isfinite(prior)
     path = 37 * np.where(has, weight[:, None] * np.nan_to_num(prior) + (1 - weight[:, None]) * f, f)
-    return pd.DataFrame(dict(gid=d.player_id, t=t, cls=t + 1, pos=d.pos, exp=exp, age=d.age, ppg=d["100" if lg == "sf" else "50"], g=d.g,
+    return pd.DataFrame(dict(gid=d.player_id, t=t, cls=t + 1, pos=d.pos, exp=exp, age=d.age, pick=d.pick, ppg=d["100" if lg == "sf" else "50"], g=d.g,
                              ours=path @ W, **{f"y{j + 1}": path[:, j] for j in range(5)}))
 
 
@@ -103,11 +103,12 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for week in WEEKS:
         B, _ = om.panel(week, current, expanded=True, prospects=board)
-        vet, out, jobs = B[B.g + B.prev >= 4], {}, {t: starters(t, week) for t in SEASONS}
+        years = SEASONS.get(week, range(2020, 2025))
+        vet, out, jobs = B[B.g + B.prev >= 4], {}, {t: starters(t, week) for t in years}
         for lg in om.RULE:
             shares = json.loads((ROOT / f"fit/ktc/rookie_shares_{lg}.json").read_text())["shares"]
             small = om.discounts(vet, lg, F.NFL[lg])
-            out[lg] = pd.concat([season_prices(B, vet, lg, t, week, draft[lg], spec, shares, small, jobs[t]) for t in SEASONS], ignore_index=True)
+            out[lg] = pd.concat([season_prices(B, vet, lg, t, week, draft[lg], spec, shares, small, jobs[t]) for t in years], ignore_index=True)
         (OUT / f"prices-w{week}.pkl").write_bytes(pickle.dumps(out))
         print("week", week, {lg: len(d) for lg, d in out.items()}, flush=True)
 
