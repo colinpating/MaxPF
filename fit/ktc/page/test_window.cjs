@@ -27,7 +27,7 @@ for (let i = 0; i < 12; i++) {
 assert(q[0][0] > q[11][0]);
 assert(probabilities(strengths,0,true).flat().every(p=>p===1/12));
 const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,renderNeeds,teamRows,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
+  'return {LG,esc,renderNeeds,teamRows,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -166,8 +166,17 @@ for (const L of Object.values(api.LG)) {
   for (const owner of L.teams.keys()) {
     state.as[key] = owner;
     api.renderNeeds(L);
+    const roster = L.players.filter(p => p.o === owner);
+    for (const row of element('surT').innerHTML.split('<tr data-id="').slice(1)) {
+      const player = roster.find(p => api.esc(p.id) === row.split('"')[0]);
+      assert(player);
+      const rest = roster.filter(p => p !== player);
+      const loss = L.years.reduce((sum, _, h) =>
+        sum + teamValue(L, roster, h, null, owner) - teamValue(L, rest, h, null, owner), 0);
+      assert.equal(row.split('</td>')[3].split('<td>')[1], '$' + (Math.round(3700 * loss) / 100).toFixed(2));
+    }
     for (const p of held) {
-      assert(!element('surT').innerHTML.includes('data-id="' + p.id + '"'), 'Suggested surplus ' + p.n);
+      assert(!element('surT').innerHTML.includes('data-id="' + api.esc(p.id) + '"'), 'Suggested surplus ' + p.n);
     }
   }
   state.as[key] = me;
