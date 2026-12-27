@@ -411,25 +411,6 @@ def by_rank(d):
     return dict(tiers=tiers, star=round(by.star.mean()), pair=round(by.pair.mean()), ahead=int((by.star > by.pair).sum()))
 
 
-def chosen(d):
-    """The weight on our order picked on the other seasons, and on earlier seasons only."""
-    O, E, Y = (d[c].to_numpy() for c in "OEY")
-    grid = {w: w * O + (1 - w) * E for w in (*WEIGHTS, 1)}
-    out = {}
-    for how in ("others", "earlier"):
-        price, picks = O.copy(), []
-        for t in SEASONS:
-            train = (d.t != t if how == "others" else d.t < t).to_numpy()
-            if not train.any():
-                continue
-            w = min(grid, key=lambda w: ((grid[w] - Y)[train] ** 2).sum())
-            price[d.t == t] = grid[w][d.t == t]
-            picks.append(w)
-        used = d.t.to_numpy() >= (SEASONS[0] if how == "others" else SEASONS[1])
-        out[how] = dict(picks=picks, **score(d, price, used))
-    return out
-
-
 def page(lg, res):
     """What Dynasty Desk shows. Each call: side, position, players, KTC $, returned, seasons right, % of players right, one season (change
     and seasons right, then the same on plain points), status."""
@@ -490,7 +471,7 @@ def main():
             share = share / share.groupby("t").transform("sum")
             res["main"][label] = dict(
                 players=len(d), filled=int(at[name].assign(r=full.groupby("t").K.rank(ascending=False)).query("r <= 150 and filled").shape[0]),
-                position=score(d, d.E.to_numpy()), half=score(d, half), theirs=score(d, d["T"].to_numpy()), ranges=ranges(d, half), chosen=chosen(d),
+                position=score(d, d.E.to_numpy()), half=score(d, half), theirs=score(d, d["T"].to_numpy()), ranges=ranges(d, half),
                 groups={k: score(d, half, v) for k, v in cut.items()}, without_five=score(keep, mid(keep)), prizes_only=score(won, mid(won)),
                 ktc_closes=score(closing, mid(closing)), rankings=score(other, mid(other)),
                 swaps={"ours": swap(d, d.O.to_numpy()), "position": swap(d, d.E.to_numpy()), "half": swap(d, half)},
