@@ -8,6 +8,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.desk import LEAGUES
+from tools.rookie_sync import check_curve, draft_sync
 from tools.desk_values import values, profile_basis
 from tools.refresh_tank_values import refresh
 
@@ -39,7 +40,12 @@ def copy(hub):
     files = [page]
     extra = {}
     display = json.loads((source / "display.json").read_text())
+    book = json.loads((source / 'pick_values.json').read_text())
     for key in LEAGUES.values():
+        check_curve(ROOT / 'data', key, book[key])
+        board = json.loads((hub / 'nfl-prospect-model' / f'board-{key}.json').read_text())
+        prices = slots(source, key)
+        sync = draft_sync(ROOT / 'data', key, board, prices)
         flags = {p["name"]: display[key]["flags"][p["gsis"]]
                  for league in snapshot["leagues"] if LEAGUES[league["id"]] == key
                  for p in league["rosters"] if p["pos"] == "RB" and p.get("gsis") in display[key]["flags"]}
@@ -112,7 +118,7 @@ def copy(hub):
                         basis["rows"][flag["id"]]["context"] = flag["reason"]
                 extra[f"basis-{key}.json"] = json.dumps(basis,
                     separators=(",", ":"), allow_nan=False) + "\n"
-                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=future[key], slots=slots(source, key)), allow_nan=False,
+                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=future[key], slots=prices, draftSync=sync), allow_nan=False,
                                                           separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:

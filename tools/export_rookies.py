@@ -2,7 +2,7 @@
 uses its projected NFL draft slots, and its values when a manager's own picks go down his board (the hub page does this
 for Colin's team); tools/consensus_board.py builds everyone else's draft order (data/rookies_<year>.csv).
 
-Takes the newest forecasts/<year>/<pos>_<date>.csv for each position from a clone of colinpating/NFL-prospect-model:
+Takes the newest forecasts/<year>/<pos>_<date>.csv for each position from the specified forecast directory, including
 the player and his projected NFL pick (consensus rank); his dynasty value by format comes from the model's outputs at
 the replacement levels measured for Colin's leagues (since Nov 29, 2026: the _m fields for backs, receivers and TEs,
 and each league's value for QBs), falling back to the snapshot's value; and the value each adds to an average
@@ -26,9 +26,11 @@ SRC, YEAR, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 rows = []
 for pos in ('qb', 'rb', 'wr', 'te'):
     files = sorted(glob.glob(os.path.join(SRC, 'forecasts', YEAR, f'{pos}_*.csv')),
-                   key=lambda f: (os.path.basename(f).split('_')[1][:10], int((os.path.splitext(f)[0].split('_') + ['1'])[2])
+                   key=lambda f: (os.path.basename(f).split('_')[1][:10], int(os.path.splitext(os.path.basename(f))[0].split('_')[2])
                                   if len(os.path.splitext(os.path.basename(f))[0].split('_')) > 2 else 1))
     if not files:
+        if '--strict' in sys.argv:
+            raise ValueError(f'{pos}: missing {YEAR} prospect forecast')
         continue
     f = files[-1]
     d = pd.read_csv(f)
@@ -39,7 +41,17 @@ for pos in ('qb', 'rb', 'wr', 'te'):
         raise ValueError(f'{pos}: refresh the prospect exports with career pricing first')
     if 'title_points_sf_1' in o and not any(x.get('label') == 'Payout value' for x in doc.get('meta', [])):
         raise ValueError(f'{pos}: update the prospect repo before importing its payout prices')
-    o = o[o.draft_class == int(YEAR)].drop_duplicates('player').set_index('player')
+    o = o[o.draft_class == int(YEAR)]
+    if '--strict' in sys.argv:
+        # The projection and the payout path come from different files.
+        # Never attach a new forecast to yesterday's annual estimates.
+        rank = 'mdd_rank' if pos == 'wr' else 'consensus_rank'
+        if (d.empty or d.player.duplicated().any() or o.player.duplicated().any()
+                or set(d.player) != set(o.player) or rank not in o
+                or not d.consensus_rank.eq(d.player.map(o.set_index('player')[rank])).all()
+                or not all(f'title_points_{key}_{i}' in o for key in ('sf','1qb') for i in range(1,6))):
+            raise ValueError(f'{pos}: incomplete or mismatched {YEAR} forecast and model outputs')
+    o = o.drop_duplicates('player').set_index('player')
     g = lambda name, col, default: float(o.at[name, col]) if name in o.index and col in o and pd.notna(o.at[name, col]) else default
     for r in d.itertuples():
         v0 = float(r.model_value3)

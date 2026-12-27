@@ -261,12 +261,14 @@ def patterns(rows):
     return out
 
 
-def build(league, roster, meta, inputs, jobs, prior, reviews=(), light=None):
+def build(league, roster, meta, inputs, jobs, prior, reviews=(), light=None, *, frozen=False):
     members = {(r["owner"], r["pos"], r["name"]): r for r in roster["rosters"]}
     players = [(idx, p) for idx, p in enumerate(league["players"]) if p["p"] != "PICK"]
     # KTC $ minus our price, with KTC's star premium. The same number the Desk sorts by.
     premium = premiums(league["players"])
     watch = {x["id"] for x in prior.get("flags", []) if x["type"] != OK}
+    held = {row["id"]: row for row in prior.get("flags", [])} if frozen else {}
+    cleared = {uid for _, uid in prior.get("passed", [])} if frozen else set()
     flags = []
     passed = []
     same_run = (
@@ -319,7 +321,20 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=(), light=None):
             job = jobs.get(r.get("gsis"))
             # Only a price above KTC's needs holding back.
             role = (light or {}).get(r.get("gsis")) if side == "below" else None
-            kind, reason, tags = classify(p, r, inputs, job, roster["season"], role)
+            if not frozen:
+                kind, reason, tags = classify(p, r, inputs, job, roster["season"], role)
+            elif uid in held:
+                # Only picks changed. Preserve the personnel screen, recompute the market
+                # scale and ordering. The light-TE hold is directional, so never infer it.
+                row = held[uid]
+                if row["side"] != side or "reviewed" in row["tags"]:
+                    raise ValueError("Changed signal requires a full weekly review")
+                kind, reason = row["type"], row["reason"]
+                tags = [t for t in row["tags"] if t != "watchlist candidate"]
+            elif uid in cleared and role is None:
+                kind, reason, tags = OK, None, []
+            else:
+                raise ValueError("Missing personnel screen. Run refresh.sh")
             top = side != "unranked" and rank <= 25
             if (
                 kind == OK
@@ -333,6 +348,8 @@ def build(league, roster, meta, inputs, jobs, prior, reviews=(), light=None):
                 # Compact positive decisions outside the weekly write-up.
                 passed.append([idx, uid])
                 continue
+            if frozen and not reason:
+                raise ValueError("New watchlist candidate requires a full weekly review")
             if idx in for_watch and rank > 25:
                 tags.append("watchlist candidate")
             flags.append(
@@ -416,7 +433,7 @@ def job_inputs(qb, season, week, *, shadow=False):
     return jobs
 
 
-def run(directory, latest, previous):
+def run(directory, latest, previous, *, frozen=False):
     def read(path):
         return json.loads(path.read_text())
 
@@ -429,11 +446,11 @@ def run(directory, latest, previous):
     )
     if not all(r["season"] == NOW for r in snap["leagues"]):
         raise ValueError("Wrong roster season")
-    inputs = evidence(Path(RAW), NOW, week)
+    inputs = None if frozen else evidence(Path(RAW), NOW, week)
     light = light_receivers(directory)
     jobs = (
         job_inputs(pd.read_csv(directory / "qb_jobs.csv"), NOW, week)
-        if enabled(week)
+        if enabled(week) and not frozen
         else {}
     )
     notes = [
@@ -448,8 +465,10 @@ def run(directory, latest, previous):
         ]
         prior = previous / f"flags-{lg}.json"
         old = read(prior) if prior.exists() else {}
-        report = build(l, roster, meta, inputs, jobs, old, reviews, light)
-        report["jobs"] = {
+        if frozen and (reviews or any(old.get(k) != meta[k] for k in ("market", "week", "run"))):
+            raise ValueError("Need the same reviewed market, NFL week and roster run")
+        report = build(l, roster, meta, inputs, jobs, old, reviews, light, frozen=frozen)
+        report["jobs"] = old["jobs"] if frozen else {
             "n" + str(r["pid"]): jobs[r["gsis"]]
             for r in roster["rosters"]
             if r.get("gsis") in jobs and r["pos"] == "QB"
