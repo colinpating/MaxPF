@@ -123,7 +123,7 @@ Three changes to that cut, each tested against it:
 - **Go easier on quarterbacks in years one to three.** $0.30 / $0 more, and worse without the best two.
 - **Go easier only on first-rounders among them.** $1.50 / $0.90 worse.
 
-Starters who missed the opener hurt or suspended are left alone, because the list says yes for them. The first version of this test cut them too (Andrew Luck, Kyler Murray and twelve others), which put the gain at $11 / $7 and kept half of the later seasons.
+Starters who missed the opener hurt or suspended are left alone, because the list says yes for them. The first version of this test cut them too (Andrew Luck, Kyler Murray and twelve others), which put the gain at $11 / $7 and kept half of the later seasons. The labels are by hand, in `HURT`. Cutting the four who were out for the whole season, or Deshaun Watson during his 11-game suspension, moves the gain by $0.60 or less.
 
 [next_starters.py](../ktc/next_starters.py) applies the cut once the list is filled in.
 
