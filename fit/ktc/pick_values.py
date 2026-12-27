@@ -52,6 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'fit/ktc'), str(ROOT / 'fit'), str(ROOT)]
 from maxpf.league import FUTURE_DRAFTS
+from tools import rookie_sync
 from history import weekly
 import curve
 import one_method
@@ -68,7 +69,7 @@ UDFA = 300.0                     # undrafted: valued like the latest picks, as M
 CURVE = '--curve' in sys.argv
 YS = [f'y{h}' for h in range(1, H + 1)]
 DISC = (1 + recal.DISCOUNT) ** -np.arange(H)
-PROSPECT_ROOT = Path(os.environ.get('PROSPECT_ROOT', '/home/claude/nfl-prospect-model'))
+PROSPECT_ROOT = rookie_sync.source_dir()
 PROSPECTS = PROSPECT_ROOT / 'outputs'
 # a prospect's NFL pick around his big-board rank: log pick - log rank, NFL Mock Draft Database's boards of 2016-26 against
 # the real picks of the QBs, RBs, WRs and TEs on them (pick_draft_test.py)
@@ -283,15 +284,38 @@ def pick_rows(L, V27, V28):
     return out
 
 
+def history_inputs(frozen):
+    """A between-week update uses the same completed seasons from the offline prospect checkout."""
+    if frozen:
+        weeks = pd.concat([pd.read_csv(PROSPECT_ROOT / f'data/nflw/stats_player_week_{y}.csv')
+                           for y in range(2012, max(CLASSES) + H)], ignore_index=True)
+        d = weeks[weeks.season_type == 'REG'].copy()
+        d['pts'] = d.fantasy_points_ppr.fillna(0) - .5 * d.receptions.fillna(0)
+        players = pd.read_csv(PROSPECT_ROOT / 'data/nfl/players.csv', low_memory=False)
+    else:
+        d = weekly(one_method.RAW, 2012, max(CLASSES) + H - 1)
+        players = pd.read_parquet(Path(one_method.RAW) / 'players.parquet')
+    return d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])], players.drop_duplicates('gsis_id')
+
+
+def weekly_output(out, recent):
+    # refresh.sh sets PROSPECTS_FILE only after exporting the veteran blend inputs.
+    # Keep ad hoc --curve runs and frozen replays read-only.
+    target = Path(out).resolve()
+    return bool(recent and target.name == 'pick_values.json'
+                and Path(recent).resolve() == target.with_name('prospect_recent.csv')
+                and Path(recent).is_file())
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     latest, ranks, out = args[:3]
+    regular = not CURVE and '--frozen' not in sys.argv and weekly_output(out, os.environ.get('PROSPECTS_FILE'))
+    rookie_sync.sync(PROSPECT_ROOT, data=Path(DATA), write=regular)
     ex = open(args[3], 'w') if len(args) > 3 else None
     FR = pd.read_csv(ranks)
     D = json.load(open(latest))
-    d = weekly('/tmp/nfl/raw', 2012, max(CLASSES) + H - 1)
-    d = d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])]
-    P = pd.read_parquet('/tmp/nfl/raw/players.parquet').drop_duplicates('gsis_id')
+    d, P = history_inputs('--frozen' in sys.argv)
     # the position each player was drafted at (players lists today's: Cordarrelle Patterson is an RB there)
     DP = pd.read_csv(PROSPECT_ROOT / 'data/nfl/draft_picks.csv', low_memory=False)
     DP = DP.dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id').position
@@ -335,7 +359,8 @@ def main():
             **{f'spots_{first + lag}': Vh.tolist() for lag in range(1, FUTURE_DRAFTS)},
             'picks': pick_rows(L, Vm, Vh),
         }
-    json.dump(res, open(out, 'w'), separators=(',', ':'))
+        res[key]['rookie_curve'] = rookie_sync.curve_id(DATA, key, res[key])
+    json.dump(res, open(out, 'w'), separators=(',', ':'), allow_nan=False)
     print('wrote', out)
 
 

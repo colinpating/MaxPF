@@ -14,10 +14,12 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ['KTC_FILE'] = str(Path('ktc.csv').resolve())
 import roster_titles as rt
-from pick_values import pick_rows
+from pick_values import DATA, PROSPECT_ROOT, pick_rows
+from tools import rookie_sync
 
 
 def main(snapshot):
+    rookie_sync.sync(PROSPECT_ROOT, data=Path(DATA))
     d = json.loads(Path(snapshot).read_text())
     picks = json.loads(Path('pick_values.json').read_text())
     report = json.loads(Path('roster_titles.json').read_text())
@@ -33,9 +35,10 @@ def main(snapshot):
                 sorted((r['name'], r['pos'], r['owner']) for r in source['rosters'] if r['pos'] in lg['lineup'])):
             raise ValueError('Rosters changed')
         data = picks[key]
+        rookie_sync.check_curve(DATA, key, data)
         updated = pick_rows(source, np.array(data['spots_2027']), np.array(data['spots_2028']))
         # The first draft order hasn't changed. Keep the full-fit rounding.
-        if not all(a['exp'] == b['exp'] and a['owner'] == b['owner'] for a, b in
+        if not all(all(a[k] == b[k] for k in ('season', 'round', 'frm', 'owner', 'exp', 'lo', 'hi')) for a, b in
                    zip(updated, data['picks'], strict=True) if a['season'] == 2027):
             raise ValueError('Rebuild both draft curves')
         if data['spots_2029'] != data['spots_2028']:

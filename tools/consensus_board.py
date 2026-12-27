@@ -62,9 +62,9 @@ def consensus(lists, universe):
     return pd.Series(c, keys), pd.Series(m, keys), pd.Series(spread, keys)
 
 
-def main(year):
-    src = pd.read_csv(os.path.join(ROOT, 'data', f'rookies_{year}_consensus_sources.csv'), dtype={'classes': str})
-    pm = pd.read_csv(os.path.join(ROOT, 'data', f'prospect_model_{year}.csv'))
+def main(year, root=ROOT):
+    src = pd.read_csv(os.path.join(root, 'data', f'rookies_{year}_consensus_sources.csv'), dtype={'classes': str})
+    pm = pd.read_csv(os.path.join(root, 'data', f'prospect_model_{year}.csv'))
     src['key'] = src.player.map(key)
     pm['key'] = pm.player.map(key)
     assert not pm.key.duplicated().any(), pm[pm.key.duplicated()]
@@ -134,7 +134,7 @@ def main(year):
     cols = ['player', 'pos', 'college', 'proj_pick', 'nfl_slot', 'rank_sf', 'rank_1qb', 'avg_sf', 'avg_1qb',
             'lists_sf', 'lists_1qb', 'spread_sf', 'spread_1qb', 'source']
     out = out[cols].sort_values('rank_sf').reset_index(drop=True)
-    path = os.path.join(ROOT, 'data', f'rookies_{year}.csv')
+    path = os.path.join(root, 'data', f'rookies_{year}.csv')
     out.to_csv(path, index=False)
 
     print(label)
