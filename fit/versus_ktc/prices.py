@@ -95,6 +95,23 @@ def season_prices(B, vet, lg, t, week, draft, spec, shares, small, jobs=None):
                              ours=path @ W, **{f"y{j + 1}": path[:, j] for j in range(5)}))
 
 
+def panel(week, current, board):
+    """one_method.panel stops unless this season has reached the week. Every price here is from an earlier season, so one blank line
+    for a made-up player stands in until it does. He has too few games to be priced."""
+    real = om.weekly
+
+    def reach(**k):
+        d = real(**k)
+        now = d[d.season == om.NOW]
+        return d if now.week.max() >= week else pd.concat([d, now.head(1).assign(player_id="nobody", week=week)], ignore_index=True)
+
+    om.weekly = reach
+    try:
+        return om.panel(week, current, expanded=True, prospects=board)
+    finally:
+        om.weekly = real
+
+
 def main():
     rates, career = [json.loads((F.PROS / "boards" / n).read_text()) for n in ("trade_par.json", "adjacent.json")]
     current, board = [pd.read_csv(ROOT / "fit/ktc/current" / n) for n in ("dynasty_title.csv", "prospect_recent.csv")]
@@ -102,7 +119,7 @@ def main():
     draft = {lg: draft_prices(lg, rates, career) for lg in om.RULE}
     OUT.mkdir(parents=True, exist_ok=True)
     for week in WEEKS:
-        B, _ = om.panel(week, current, expanded=True, prospects=board)
+        B, _ = panel(week, current, board)
         years = SEASONS.get(week, range(2020, 2025))
         vet, out, jobs = B[B.g + B.prev >= 4], {}, {t: starters(t, week) for t in years}
         for lg in om.RULE:

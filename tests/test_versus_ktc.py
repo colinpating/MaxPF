@@ -115,12 +115,14 @@ def test_a_job_is_read_from_who_threw_the_most(fixes):
 
 def test_job_factors_only_use_what_had_happened_by_then(fixes):
     n = fixes.PULL                                                                       # as many earlier cases as the pull toward 1
-    d = pd.DataFrame(dict(t=[2015] * 2 * n + [2016, 2016], O=100.0, y1=100.0, y2=100.0, y3=0.0, y4=0.0, y5=0.0, r1=[40.0] * n + [160.0] * n + [0, 0],
+    d = pd.DataFrame(dict(t=[2015] * 2 * n + [2016, 2016], O=100.0, ours=193.0, y1=100.0, y2=100.0, y3=0.0, y4=0.0, y5=0.0, r1=[40.0] * n + [160.0] * n + [0, 0],
                           r2=9e9, r3=9e9, r4=9e9, r5=9e9))                                # 2016 has seen one season from the 2015 price, not the next
     job = np.array(["lost"] * n + ["kept"] * n + ["lost", "kept"])
     price, _ = fixes.move(d, job, [("lost",)])
     soon = 1 / (1 + 1 / 1.08)
     assert price[-2:].tolist() == pytest.approx([100 * (.7 * soon + 1 - soon), 100])      # halfway from 1 to 0.4 next season, and nobody else moves
+    cheap = fixes.move(d.assign(ours=[19.0] * n + [193.0] * (n + 2)), job, [("lost",)])[0]
+    assert cheap[-2] == pytest.approx(100)                                               # cases we had under $20 then don't count, however they turned out
 
 
 def test_what_is_left_covers_players_nobody_rosters(vk):

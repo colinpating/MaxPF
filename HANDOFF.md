@@ -2,7 +2,7 @@
 
 ## Before free agency · reconnect next season's starters list
 
-Dropping `fit/ktc/qb_starters.csv` in place does nothing today, because `one_method.py` replaces the values `--starters` scales. Apply the [tested rule](fit/versus_ktc/RESULTS.md#two-fixes-without-ktc) to the finished price in `one_method.py`: one factor for next season and one for the four after it, for a late-season starter off the list and for a quarterback on it who wasn't starting late, nobody else. `fixes.json` has the factors through last season. Store the season with the list and ignore it once that season's Week 1 is played. The archive, the calendar gate and the price-steps chart have to know about the factor too. Show Colin the names it moves before the list goes in.
+Dropping `fit/ktc/qb_starters.csv` in place does nothing today, because `one_method.py` replaces the values `--starters` scales. Apply the [tested rule](fit/versus_ktc/RESULTS.md#two-fixes-without-ktc) to the finished price in `one_method.py`: every quarterback off the list keeps about 30% of next season and half of the four after it, and nobody else moves. `fixes.json` has the exact factors through last season (`cut_the_rest`). The list names expected starters, so a starter who is only hurt belongs on it, and both sides of an open competition do too. Store the season with the list and ignore it once that season's Week 1 is played. The archive, the calendar gate and the price-steps chart have to know about the factor too. Show Colin the names it moves before the list goes in.
 
 ## December 25 · Late rookies and light college receiving, published
 

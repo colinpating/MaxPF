@@ -103,20 +103,21 @@ Colin decided on December 17 that our price stays independent of the market, so 
 
 The players KTC read better were often quarterbacks whose job was changing (Watson, Love, Fields) and early-round backs after a hurt or down year (McCaffrey, Taylor, Barkley, Henry). [fixes.py](fixes.py) tests whether our own price can learn either one, on December boards since 2012.
 
-**Quarterback jobs. Worth adding before next season.** The table shows what each group returned per $1 of our December price, once the next season's Week 1 starter was known.
+**Quarterback jobs. Worth adding before next season.** The table shows what each group returned per $1 of our December price, once the next season's Week 1 starters were known.
 
 | | Super Dynasty | Die Nasty |
 |---|---|---|
 | Kept the job | $1.09 | $1.07 |
-| Got it back after losing it or getting hurt | $1.54 | $1.55 |
-| Won a job | $1.91 | $2.16 |
-| Lost the job | $0.39 | $0.44 |
+| Got it back after losing it or getting hurt | $1.53 | $1.43 |
+| Won a job | $1.26 | $1.46 |
+| Lost the job | $0.38 | $0.43 |
+| Wasn't starting and still isn't | $0.54 | $0.40 |
 
-Move only the ones whose job changed. A quarterback who lost it keeps about 40% of his price for next season and half of it after that. One who won it or got it back gains about 60% for next season and 20% after that. With each year's factors learned only from what earlier prices had returned by then, close quarterback trades came out $11 / $5 better, ahead in 9 / 7 of nine seasons and still $8 / $3 without the two quarterbacks who helped most. Cutting only the losers made $8 / $5. Moving everyone by his group's record made $8 / $6 but changes prices without any news.
+So cut the ones who won't start and leave everyone else alone. They keep about 30% of their price for next season and half of it after that. With each year's cut learned only from what earlier prices had returned by then, close quarterback trades came out $11 / $7 better, ahead in all nine seasons in both leagues and still $7 / $5 without the two quarterbacks who helped most. Only 14% / 12% of them beat our price. It holds for quarterbacks in their first three years too, first-rounders included ($0.65 / $0.63 per $1). Also raising the ones who won a job made $11 / $4, no better.
 
-The starters list built for this on December 4 no longer works. It scales season values that the December 17 method replaces, and cutting every quarterback there by 60% moved only 15 fringe players. [HANDOFF.md](../../HANDOFF.md) has the steps to reconnect it.
+That is the rule behind the starters list built on December 4, which no longer works. It scales season values that the December 17 method replaces, and cutting every quarterback there by 60% moved only 15 fringe players. [HANDOFF.md](../../HANDOFF.md) has the steps to reconnect it.
 
-**Hurt or down backs. No change.** Only 21% / 18% of early-round backs coming off one beat our price. They returned 52¢ / 57¢ per $1 before 2020 and $1.74 / $1.72 since, or 90¢ / 86¢ without McCaffrey, Taylor and Barkley. Counting the draft pick for more, or leaning on a back's best recent season or the games he missed, cost up to $6 a close trade. None of them helped at another position either.
+**Hurt or down backs. No change.** Only 21% / 18% of early-round backs coming off one beat our price. They returned 52¢ / 57¢ per $1 before 2020 and $1.74 / $1.72 since, or 90¢ / 86¢ without McCaffrey, Taylor and Barkley. Counting the draft pick for more, or leaning on a back's best recent season or the games he missed, moved close trades by −$3 to $0. None of them helped at another position either.
 
 ## Limits
 

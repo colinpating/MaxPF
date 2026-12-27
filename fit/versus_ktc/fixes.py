@@ -3,10 +3,11 @@
 Two kinds of player stood out: quarterbacks whose job changed and early-round backs coming off a hurt or down year. Both are tested
 on every December board 2012-24.
 
-Quarterbacks: once next season's Week 1 starters are known, move only the ones whose job changed, by one factor for that season
-and another for the four after it. The starter is whoever threw the most passes for his team that week, because the schedule file
-lists the wrong one in some games. Backs: count the draft pick for more, or lean on a hurt or down back's past best. Every strength
-comes from earlier prices and only what they had returned by then, so gains start in 2016.
+Quarterbacks: once next season's Week 1 starters are known, cut the ones who aren't among them, by one factor for that season and
+another for the four after it. Raising the ones who won a job is tried too. The starter is whoever threw the most passes for his
+team that week, because the schedule file lists the wrong one in some games. Backs: count the draft pick for more, or lean on a
+hurt or down back's past best. Every strength comes from earlier prices and only what they had returned by then, so gains start in
+2016, and players are picked by their price at the time.
 
 Then the size of KTC's edge by late August, once our price has seen the whole season too, and whether it sits with players whose
 situation changed. That needs prices.py run for week 17 as well.
@@ -32,7 +33,7 @@ RAW = Path(V.om.RAW)
 
 
 def december(lg, saved, latest):
-    """Every player's price and what he returned, both on the same total each season."""
+    """Every player's price and what he returned, both on the same total each season. Nobody is left out for how he turned out."""
     d = saved[lg].copy()
     won, ours, theirs = V.returned(lg, d, latest)
     d["Y"] = won + (ours + theirs) / 2
@@ -40,7 +41,7 @@ def december(lg, saved, latest):
     usd = V.rookies.dollars(lg, d.drop_duplicates("gid").set_index("gid").pos.to_dict(), latest)[0]
     for h in range(1, 6):                   # what he won in each season after the price
         d[f"r{h}"] = [usd.get((g, t + h), 0) for g, t in zip(d.gid, d.t)]
-    return d[(d.O >= LEAST) | (d.Y >= LEAST)].reset_index(drop=True)
+    return d
 
 
 def known(d, t, first=1, last=5):
@@ -69,8 +70,11 @@ def jobs(d, g):
 
 
 def grade(d, price, who):
-    """Dollars gained a close trade among these players, by season, then without the two who helped most, and the typical miss."""
-    price = np.asarray(price)
+    """Dollars gained a close trade among these players, by season, then without the two who helped most, and the typical miss.
+
+    A player counts from $20, at the old price or the new one."""
+    held = np.maximum(d.O, price) >= LEAST
+    d, price, who = d[held].reset_index(drop=True), np.asarray(price)[held], np.asarray(who)[held]
     def gain(d, price, who):
         e = pd.Series(V.flips(d, price))[who]
         return e, e.groupby(d.t[who]).mean()
@@ -83,11 +87,12 @@ def grade(d, price, who):
 
 
 def factor(d, job, group, t):
-    """What a group had returned per $1 of our price by the end of season t, pulled toward 1: next season, then the four after it."""
-    out = []
+    """What a group had returned per $1 of our price by the end of season t, pulled toward 1: next season, then the four after it.
+
+    Only quarterbacks we had at $20 or more at the time."""
+    out, k = [], np.isin(job, group) & (d.ours >= LEAST).to_numpy()
     for first, last in ((1, 1), (2, 5)):
         got, said, n = known(d, t, first, last)
-        k = np.isin(job, group)
         out.append((n[k].sum() * got[k].sum() / max(said[k].sum(), 1e-9) + PULL) / (n[k].sum() + PULL))
     return out
 
@@ -112,13 +117,13 @@ def tilt(d, price, pos, x, c):
 
 def learned(d, pos, x):
     """The strength that missed least on what earlier prices had returned by then."""
-    who, p = ((d.pos == pos) & (d.O >= LEAST)).to_numpy(), d.O.to_numpy(float).copy()
+    who, p = ((d.pos == pos) & (d.ours >= LEAST)).to_numpy(), d.O.to_numpy(float).copy()
     for t in range(FROM, d.t.max() + 1):
         got, said, _ = known(d, t)
         before, k = who & (d.t < t).to_numpy(), (d.t == t).to_numpy()
         best = min(STRENGTHS, key=lambda c: ((tilt(d, said, pos, x, c) - got)[before] ** 2).sum())
         p[k] = tilt(d, d.O.to_numpy(float), pos, x, best)[k]
-    return grade(d, p, who & (d.t >= FROM).to_numpy())
+    return grade(d, p, ((d.pos == pos) & (d.t >= FROM)).to_numpy())
 
 
 def signs(d, g):
@@ -172,12 +177,16 @@ def main():
         job = jobs(d, g)
         per = lambda k: round(float(d.Y[k].sum() / d.O[k].sum()), 2)
         graded = (d.t >= FROM).to_numpy()
-        res = out[lg] = dict(quarterbacks=dict(groups={k: dict(n=int((job == k).sum()), returned=per(job == k)) for k in ("kept", "back", "won", "lost", "neither")}))
-        for name, moved in (("cut_the_losers", [("lost", "neither")]), ("move_the_changed", [("lost",), ("won", "back")]),
+        some = (d.O >= LEAST).to_numpy()
+        res = out[lg] = dict(quarterbacks=dict(groups={k: dict(n=int((some & (job == k)).sum()), returned=per(some & (job == k)))
+                                                       for k in ("kept", "back", "won", "lost", "neither")}))
+        off, young = some & np.isin(job, ("lost", "neither")), (d.exp <= 2).to_numpy()
+        res["quarterbacks"]["off_the_list"] = dict(n=int(off.sum()), beat_our_price=round(float((d.Y > d.O)[off].mean()), 2), veteran=per(off & ~young),
+                                                   young=per(off & young), young_first_round=per(off & young & (d.pick <= 32).to_numpy()))
+        for name, moved in (("cut_the_rest", [("lost", "neither")]), ("move_the_changed", [("lost",), ("won", "back")]),
                             ("move_everyone", [("kept",), ("back",), ("won",), ("lost",), ("neither",)])):
             p, used = move(d, job, moved)
-            who = (d.pos == "QB").to_numpy() & graded & (np.maximum(p, d.O) >= LEAST).to_numpy()
-            res["quarterbacks"][name] = dict(grade(d, p, who), factors=used)
+            res["quarterbacks"][name] = dict(grade(d, p, (d.pos == "QB").to_numpy() & graded), factors=used)
         down, missed = signs(d, g)
         pick = np.log(301 / d.pick.clip(1, 300)).to_numpy() / 4
         res["tilts"] = {k: {p: learned(d, p, x) for p in V.POS} for k, x in (("draft_pick", pick), ("down_year", down), ("missed_games", missed))}
