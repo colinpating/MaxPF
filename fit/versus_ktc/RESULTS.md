@@ -115,7 +115,7 @@ The players KTC read better were often quarterbacks whose job was changing (Wats
 | Lost the job | $0.24 | $0.29 |
 | Wasn't starting and still isn't | $0.59 | $0.42 |
 
-So cut the ones who won't start and leave everyone else alone. The list goes in after the season, so the cut is fitted on end-of-season prices. They keep about 30% of their price for next season and 37% of it after that. With each year's cut learned only from what earlier prices had returned by then, close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues and still $5 / $3 without the two quarterbacks who helped most. On December prices it made $8 / $5. Only 13% / 11% of the ones cut beat our price.
+So cut the ones who won't start and leave everyone else alone. The list goes in after the season, so the cut is fitted on end-of-season prices. They keep about 30% of their price for next season and 37% of it after that. With each year's cut learned only from what earlier prices had returned by then, close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues and still $5 / $3 without the two quarterbacks who helped most. That's a best case, because the test knows who started each team's first game. On December prices it made $8 / $5. Only 13% / 11% of the ones cut beat our price.
 
 Three changes to that cut, each tested against it:
 

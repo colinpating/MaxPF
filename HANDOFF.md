@@ -2,7 +2,7 @@
 
 ## After free agency and the draft · fill in next season's starters
 
-`python3 fit/ktc/next_starters.py fit/ktc/current --sheet` prints the quarterbacks to judge. [README](fit/ktc/README.md#a-quarterbacks-own-job) has the steps. Show Colin who moves before the list goes in. The weekly refresh stops after January 20, so this also needs someone to run it in the offseason. The Dynasty Desk page needs its new price step first (hub branch `claude/next-starters`).
+`python3 fit/ktc/next_starters.py fit/ktc/current --sheet` prints the quarterbacks to judge. [README](fit/ktc/README.md#a-quarterbacks-own-job) has the steps. Show Colin who moves before the list goes in. The weekly refresh stops after January 20, so this also needs someone to run it in the offseason. Dynasty Desk already has the extra line for these players (hub #69).
 
 ## December 25 · Late rookies and light college receiving, published
 

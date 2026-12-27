@@ -951,8 +951,8 @@ The list stops counting by itself when prices roll past its season. A wrong name
 
 Tested on every end-of-season price since 2012 with each year's cut learned only from what had happened by then ([fixes.py](../versus_ktc/fixes.py)):
 close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues, and $5 / $3 without the two
-quarterbacks who helped most. One in eight of the players it cuts went on to beat our old price. The test uses each team's first
-game, so go over the list again in late August. A gentler cut for quarterbacks in years one to three came out even, and one for
+quarterbacks who helped most. One in eight of the players it cuts went on to beat our old price. The test knows who started each team's
+first game, so the gain is a best case and the list needs another look in late August. A gentler cut for quarterbacks in years one to three came out even, and one for
 first-rounders among them worse, so everyone gets the same cut. Raising the ones who won a job or got it back added $2 / $1, all of
 it from Joe Burrow and Dak Prescott returning from injuries, so a `yes` doesn't move a price.
 
@@ -999,7 +999,9 @@ already have them low; the value of knowing the starters is in the surprises (a 
 wins one), which the season doesn't predict. On KTC's December 2025 lists it changed nothing (the same buys: Carson Wentz,
 Russell Wilson, Jacoby Brissett, Davis Mills). Not in the page. Its use: the starters list for the offseason. 
 `qb_start_chance_2027.csv` has every QB's chance today (19 at 0.8 and up, 23 between 0.2 and 0.8, 50 under 0.2); rerun
-after free agency and the draft, put the sure ones on the list and decide the middle ones by hand.
+after free agency and the draft to see who to watch. Everyone's answer comes from the news (December 27). The model scores
+each quarterback alone, so at Week 15 it gave J.J. McCarthy 82% and Jaxson Dart 68% for the same Giants job, and of the
+quarterbacks it put at 30-50%, 28% started.
 
 ## His team's quarterback (Dec 4; `qb_test.py`, `qb_test.txt`; Colin: "Yes" to testing a QB link for receivers): no change
 
