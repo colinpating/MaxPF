@@ -113,6 +113,24 @@ Each class was judged on averages fitted without it. Classes from 2022–25 neve
 - **Since December 26** the draft price of a new class counts college receiving: the pick plus the average of his best and last college seasons. The table above uses the prices before that. Players already in the NFL keep the pick-only draft price until the mixing weights are refitted, so the hold stays. Groups were set after a first look at the data.
 - **Next:** test college receiving in the NFL forecast.
 
+## When we and the rankings disagreed
+
+December 26, 2026 · Research only. The Desk's My picks page lists the 2027 rookies our price likes most and least against their ranking, so this asks who was right before. For each class it takes the four players furthest above and below what their ranking has returned in other classes. Our price is fitted without the class.
+
+| Four a year, 2010–25 | Ours | Pick at his rank | Returned | Beat the pick | Classes ahead |
+|---|---:|---:|---:|---:|---:|
+| Super Dynasty, we were higher | $611 | $330 | $605 | 59% | 14 of 16 |
+| Super Dynasty, we were lower | $259 | $501 | $283 | 16% | 0 of 16 |
+| Die Nasty, we were higher | $515 | $282 | $484 | 50% | 11 of 16 |
+| Die Nasty, we were lower | $239 | $454 | $252 | 16% | 2 of 16 |
+
+- **Most of each gap came back.** Over everyone ranked in the top 60, a dollar of disagreement returned $0.94 / $0.98, and $0.85 / $0.88 on 2010–19, where nearly everything is realized.
+- **It isn't a few stars.** Without the five biggest returns the players we liked more returned $475 on $310 / $337 on $247. Ranked fourth or later, $450 on $248 / $295 on $182.
+- **Being lower was the safer call.** Those players trailed their picks in every Super Dynasty class. The big exceptions were Le'Veon Bell, Julio Jones and Joe Burrow there, and Bell, Jonathan Taylor and Mike Evans in Die Nasty.
+- **Expect less for 2027.** These classes had real NFL picks and the 2027 board has projected ones. Our inputs were also chosen on these same classes, and 2022–25 count half of what's left at our own price.
+
+[differs.py](differs.py) writes `differs.json`, totals only. After a rerun, copy it to the hub's `dynasty/`. The weekly job doesn't do it.
+
 ## Withdrawn
 
 - **"2028–29 picks look 15–20% too high against players."** That used the four or five newest classes, where about half the value is our own estimate. On settled classes two rounds of a class two drafts away returned 22.6% (SF) and 23.3% (1QB) of what the best 100 players did, medians 19.2% and 20.1%. We price them at 20.1% and 21.6%. No trim.

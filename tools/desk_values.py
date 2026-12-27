@@ -1,6 +1,7 @@
 """Project active Redux rows only. Preserve price inputs and annual precision."""
 
 import csv
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -139,6 +140,13 @@ def values(league, needs, blocked=()):
     )
 
 
+def price_steps(key, week):
+    """What builds each price (fit/ktc/price_steps.py). Display only, so a missing or older file leaves the chart out."""
+    path = HISTORY.parent / "current/price_steps.json"
+    steps = json.loads(path.read_text()) if path.exists() else {}
+    return steps.get(key, {}) if steps.get("week") == week else {}
+
+
 def profile_basis(league, report, snapshot):
     """A lazy evidence file. Never reprice the rounded, displayed annual rows."""
 
@@ -149,6 +157,7 @@ def profile_basis(league, report, snapshot):
     players = {(r["owner"], r["pos"], r["name"]): r for r in snapshot["rosters"]}
     if len(players) != len(snapshot["rosters"]):
         raise ValueError("Ambiguous roster identity")
+    built = price_steps(key, report["week"])
     rows = {}
     for p in league["players"]:
         if p["p"] == "PICK":
@@ -167,6 +176,9 @@ def profile_basis(league, report, snapshot):
                     row.setdefault("pick", int(float(evidence["pick"])))
             if source["yexp"] is not None:
                 row["entry"] = snapshot["season"] - int(source["yexp"])
+            step = built.get(source.get("gsis"))
+            if step and p.get("t") and abs(step.get("draft", step.get("role", step.get("job", step["s"][-1]))) - 37 * sum(p["t"])) < 2:
+                row["steps"] = step
         if uid in rows:
             raise ValueError("Duplicate asset identity")
         rows[uid] = dict(n=p["n"], p=p["p"], o=p["o"], **row)

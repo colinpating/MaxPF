@@ -275,6 +275,16 @@ def extend_prices(league, frame):
     return extend(frame.assign(excess=excess), config)
 
 
+def starters(week):
+    """The provisional starter forecast for young quarterbacks. Needs the repository root on sys.path."""
+    if week == 18:
+        from reprice import jobs_at, roles
+        return jobs_at(NOW, 18, 17, roles.features(NOW, 18, RAW, live=True)[0],
+                       roles.features(NOW-1, 17, RAW, live=False))
+    from fit.young_qb.starter import forecast
+    return forecast(RAW, NOW, week)
+
+
 def main():
     league, path = sys.argv[1:3]
     sys.path.insert(0, K)
@@ -301,13 +311,7 @@ def main():
 
     # Provisional after the post-hoc B review. Never use today's jobs for the historical fits.
     sys.path.insert(0, os.path.abspath(os.path.join(K, "../..")))
-    from fit.young_qb.starter import forecast
-    if week == 18:
-        from reprice import jobs_at, roles
-        jobs = jobs_at(NOW, 18, 17, roles.features(NOW, 18, RAW, live=True)[0],
-                       roles.features(NOW-1, 17, RAW, live=False))
-    else:
-        jobs = forecast(RAW, NOW, week)
+    jobs = starters(week)
     diagnostics = []
     P, fifth = project(B, league, with_fifth=True, jobs=jobs, diagnostics=diagnostics)
     if diagnostics:
