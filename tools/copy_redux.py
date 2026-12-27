@@ -67,6 +67,13 @@ def copy(hub):
                 plan = report.get("plan", {})
                 if plan.get("owner") != league["me"] or plan.get("method") != "starters-v1":
                     raise ValueError("Rebuild the weekly team plan with the finder")
+                if plan.get("prizes") != dict(method="paired-v1", paths=32768, rate=.08, primary="lineup", years=5):
+                    raise ValueError("Missing paired payout run")
+                for row in report["comparisons"] + plan["packages"]:
+                    result = row["prize"]
+                    delta = result["us"] - result["finish"] - result["weekly"] - result["tail"]
+                    if not abs(delta) <= .020001 or min(result["se"], result["otherSe"]) < 0:
+                        raise ValueError("Check the paired payout components")
                 actions = set(plan["sell"] + plan["monitor"] + [t["id"] for t in plan["targets"]])
                 for package in plan["packages"]:
                     actions.update(package["out"] + package["into"])

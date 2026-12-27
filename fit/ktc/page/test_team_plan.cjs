@@ -36,7 +36,21 @@ d.other = [0,0,0,-6,0];
 assert.deepEqual(build().offers, []); // no path to a better year, large loss
 d.other = [0,0,0,0,0];
 d.mine = [-1,0,0,1,1];
-assert.deepEqual(build().offers, []); // not in the best stretch
+assert.deepEqual(build().offers, []); // no upside for the counterparty
+// A smaller asset price, a negative change in gap coverage and a weak first
+// season do not demote a feasible swap with a larger discounted gain.
+const second = {...d, b:qbs[0], mine:[0,0,0,0,1], other:[2,0,0,0,0]};
+const losing = {...d, b:qbs[1], mine:[10,0,0,0,0], other:[1,0,0,-2,0]};
+const original = qb.t;
+qb.t = years.map(() => .6);
+const more = {...d, mine:[-1,0,0,0,4], other:[1,0,0,0,0]};
+const scored = plan(L, rosters, [second, losing, more], new Set(), {}, [], {
+  needs: [], fit: (_, [p]) => ({relief: p === qb ? -10 : 100, focus:p.p}),
+}, () => d.mine);
+assert.equal(scored.offers[0].index, 2);
+assert(scored.offers[0].net < 0 && scored.offers[0].relief < 0);
+assert(!scored.offers.some(row => !row.both || !row.priceOK));
+qb.t = original;
 // Same price on both sides leaves nothing to sell.
 wr.k = 2000;
 assert.deepEqual(build().sell, []);

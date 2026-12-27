@@ -6,7 +6,6 @@ const { HAIRCUT, ktcPricer, teamValue, ktcCalc, ktcNear, starterReport } = requi
 
 const { futureDrafts } = require('../futures/slots.cjs');
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
-const ids = { sf: '1312929287795400704', '1qb': '1312235232723730432' };
 const sum = (a, h) => a.slice(0, h).reduce((s, n) => s + n, 0);
 const round = (n) => Math.round((n + 1e-9) * 100) / 100;
 function build(L, season, meta) {
@@ -119,7 +118,6 @@ function build(L, season, meta) {
   const needs = {};
   for (const h of new Set([1, Math.min(3, HORIZON), HORIZON])) {
     const report = h === HORIZON ? starters : starterReport(L, rosters, me, h);
-    const fit = new Map(deals.map(d => [d, report.fit([d.a], [d.b]).relief]));
     const spare = (p) => sum(p.t, h) >= 1 && sum(lost.get(p), h) <= 0.6 * sum(p.t, h);
     function options(incoming) {
       const seen = new Set();
@@ -135,7 +133,7 @@ function build(L, season, meta) {
           relief: incoming ? report.fit([], [p]).relief : report.fit([p], []).relief,
         }))
         .filter((a) => a.gain - a.loss >= 0.05)
-        .sort((a, b) => b.relief - a.relief || b.gain - b.loss - (a.gain - a.loss))
+        .sort((a, b) => incoming ? b.gain - a.gain : a.loss - b.loss || b.gain - a.gain)
         .filter((a) => {
           const k = incoming ? a.pos : a.name;
           if (seen.has(k)) return false;
@@ -152,9 +150,9 @@ function build(L, season, meta) {
           d.get >= Math.round(d.give * (1 - HAIRCUT)) &&
           d.give >= Math.round(d.get * (1 - HAIRCUT)),
       )
-      .sort((a, b) => fit.get(b) - fit.get(a) || sum(b.mine, h) - sum(a.mine, h));
+      .sort((a, b) => sum(b.mine, h) - sum(a.mine, h));
     const targets = matches.filter((d) => spare(d.b));
-    const reverse = matches.filter((d) => spare(d.a)).sort((a, b) => fit.get(b) - fit.get(a) || sum(b.other, h) - sum(a.other, h));
+    const reverse = matches.filter((d) => spare(d.a)).sort((a, b) => sum(b.mine, h) - sum(a.mine, h));
     needs[h] = {
       incoming: options(true),
       outgoing: options(false),
@@ -170,14 +168,15 @@ function build(L, season, meta) {
         .map((p) => [p.n, round(sum(lost.get(p), h))]),
     };
   }
-  // Show the largest market/model disagreement first, then the closest
-  // positional alternative. No requirement that the other side would say yes.
+  // Market feasibility and partner benefit first, then our discounted gain.
+  const mutual = d => 37 * Math.min(sum(d.mine),sum(d.other)) >= 1 && d.give >= Math.round(d.get * (1 - HAIRCUT));
   // Keep the headline and needs limited to players. The finder includes
   // all quoted assets and sorts its results by the selected gain.
   const comparisons = deals
     .sort(
       (x, y) =>
         Number(playerDeal(y)) - Number(playerDeal(x)) ||
+        Number(mutual(y)) - Number(mutual(x)) || sum(y.mine) - sum(x.mine) ||
         premium(y.a) - premium(x.a) ||
         Number(y.a.p === y.b.p) - Number(x.a.p === x.b.p) ||
         Math.abs(x.give - x.get) - Math.abs(y.give - y.get),
@@ -196,12 +195,24 @@ function build(L, season, meta) {
   for (const r of season.rosters) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
   }
+  const plan = require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change);
+  // Score the same identities in the same order on every rebuild. Write no
+  // report if the simulation, pricing audit or row reconciliation fails.
+  const swaps = deals.map(({a,b}) => [[L.players.indexOf(a)], [L.players.indexOf(b)]])
+    .concat(plan.packages.map(t => [t.out, t.into]));
+  const code = path.join(__dirname, '../../prize_trades/export.py');
+  const result = require('node:child_process').execFileSync('python3',
+    ['-I', code, path.dirname(file), latest], {input: JSON.stringify([L, swaps]), encoding: 'utf8'});
+  const [metadata, estimates] = JSON.parse(result);
+  const rows = comparisons.concat(plan.packages);
+  assert.equal(estimates.length, rows.length);
+  plan.prizes = metadata;
+  rows.forEach((r,i) => {r.prize = estimates[i];});
   const header = { ...meta, review, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
     insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB, future: L.future },
-    trades: { ...header, comparisons,
-      plan: require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change) },
+    trades: { ...header, comparisons, plan },
   };
 }
 
@@ -209,6 +220,16 @@ const [file, latest, out] = process.argv.slice(2);
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const D = read(file),
   S = read(latest);
+// Bind only the two approved leagues and their team order. Verify the
+// mapping independently of both inputs without embedding league IDs.
+const ids = {};
+for (const key of ['sf', '1qb']) {
+  const {teams} = D.leagues.find(l => l.key === key);
+  const [source] = S.leagues.filter(l => JSON.stringify(l.teams) === JSON.stringify(teams));
+  ids[key] = source.id;
+}
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(ids)).digest('hex'),
+  'c62b39c7bc58dc75ad4520f5646798a61d133101387a7ed3c152d3a8ef66a893');
 const curves = read(path.join(path.dirname(file), 'pick_values.json'));
 const display = read(path.join(path.dirname(file), 'display.json'));
 assert.equal(display.week, D.week);

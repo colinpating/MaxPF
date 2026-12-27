@@ -79,20 +79,16 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   const choices = [];
   for (const [index, d] of deals.entries()) {
     const { a, b, mine, other, get, give } = d;
-    if (held(a) || held(b) || get < Math.round(give * (1 - HAIRCUT)) || cents(b) < cents(a)) continue;
+    if (held(a) || held(b) || get < Math.round(give * (1 - HAIRCUT))) continue;
     const gain = money(sum(mine)),
       partner = money(sum(other));
-    const both = gain >= 1 && partner >= 1;
+    if (37 * sum(mine) < 1) continue;
+    const both = 37 * sum(other) >= 1;
     const { focus, relief } = fit([a], [b]);
     const priceOK = give >= Math.round(get * (1 - HAIRCUT));
-    const sale = sell.includes(ids.get(a)) && eligible(b) && premium(b) <= 0;
-    if (!both && (gain < 1 || windowGain(mine) < 1 || !(sale || (relief > 0 && discount(b))))) continue;
-    // A negotiation needs a reason beyond "we like their player".
-    const theirBest = Math.max(...other.map(money));
-    // Do not strip a thin position to patch another. If their lineup loss
-    // exceeds the entire lifetime price they receive, require a winning year.
-    if (!both && (relief < 0 || (a.p === 'PICK' && b.p === 'PICK'))) continue;
-    if (!both && partner < -cents(a) / 100 && theirBest < 1) continue;
+    // Near misses are explanations only. A one-sided offer with no
+    // upside for them in any season is not a negotiation lead.
+    if (!both && Math.max(...other) * 37 < 1) continue;
     // A reordered row must never resolve an ambiguous offer.
     if (
       own.filter((p) => p.n === a.n).length !== 1 ||
@@ -113,16 +109,9 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   }
   // Preserve the other side's constraints. A missed floor or a losing
   // counterparty is a negotiation example, never a mutual recommendation.
-  const priority = (t) => [
-    +(t.priceOK && t.both), +(t.priceOK || t.both), t.relief, +t.both,
-    t.both ? Math.min(t.gain, t.partner) : t.gain, t.net,
-  ];
-  choices.sort((a, b) => {
-    const x = priority(a),
-      y = priority(b);
-    for (let j = 0; j < x.length; j++) if (x[j] !== y[j]) return y[j] - x[j];
-    return a.index - b.index;
-  });
+  choices.sort((a, b) =>
+    Number(b.priceOK && b.both) - Number(a.priceOK && a.both) ||
+    sum(deals[b.index].mine) - sum(deals[a.index].mine) || a.index - b.index);
   // If there is no clean match, illustrate each obstacle once. The full
   // finder still contains every comparable offer, including repeated names.
   const offers = [];
@@ -153,9 +142,8 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
         return { id: ids.get(p), pos, relief, closed: changes[pos], gain: money(sum(delta)),
           first: money(delta[0]), window: windowGain(delta) };
       })
-      .filter(x => x.closed > 0 && x.relief > 0 && x.gain > 1 && x.window > 0);
-    const linked = t => offers.some(o => o.into === t.id);
-    pool.sort((a, b) => Number(linked(b)) - Number(linked(a)) || b.closed - a.closed || b.window - a.window);
+      .filter(x => x.closed > 0 && x.relief > 0 && x.gain > 1);
+    pool.sort((a, b) => b.gain - a.gain);
     if (pool.length) targets.push(pool[0]);
   }
   // Search two-for-twos offline so the phone only has to check resale
@@ -168,23 +156,23 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   });
   const delta = (o, out, incoming) => {
     const after = rosters[o].filter(p => !out.includes(p)).concat(incoming);
-    return money(sum(years.map((_, h) =>
-      teamValue(L, after, h, null, o) - teamValue(L, rosters[o], h, null, o))));
+    return 37 * sum(years.map((_, h) =>
+      teamValue(L, after, h, null, o) - teamValue(L, rosters[o], h, null, o)));
   };
   const packages = [];
   for (const [o, theirs] of pairs.entries()) {
     if (o === me) continue;
     for (const give of pairs[me]) for (const get of theirs) {
-      if (total(get) < total(give)) continue;
       const {t1, t2} = ktcCalc(get.map(p => p.k), give.map(p => p.k), top);
       if (Math.min(t1,t2) < Math.round(Math.max(t1,t2) * (1 - HAIRCUT))) continue;
-      if (delta(me, give, get) < 1 || delta(o, get, give) < 1) continue;
+      const gain = delta(me, give, get);
+      if (gain < 1 || delta(o, get, give) < 1) continue;
       const {relief, focus} = fit(give, get);
-      if (relief <= 0) continue;
-      packages.push({out: give.map(p => ids.get(p)), into: get.map(p => ids.get(p)), relief, focus});
+      packages.push({gain, out: give.map(p => ids.get(p)), into: get.map(p => ids.get(p)), relief, focus});
     }
   }
-  packages.sort((a,b) => b.relief - a.relief);
+  packages.sort((a,b) => b.gain - a.gain);
+  for (const t of packages) t.gain = Math.round(t.gain * 100) / 100;
   return { method: 'starters-v1', owner: me, portfolio, ranks, peak, needs, sell, monitor, caution, targets, offers, packages };
 }
 module.exports = { plan, split };
