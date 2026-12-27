@@ -1,28 +1,15 @@
 #!/usr/bin/env bash
-# The trade check's weekly refresh (Colin, Nov 30, 2026: "add a regular refresh with the rest"): the latest NFL games,
-# rosters and draft-slot odds, prospect values and KTC values; the projections refitted on them, the page rebuilt.
-#
-# Requires Node 18+ for the shared lineup calculator and eight public current/desk JSON files.
-# Needs this repo at /home/claude/maxpf and a clone of colinpating/nfl-prospect-model at /home/claude/nfl-prospect-model
-# (the scripts read both there). Works from an empty /tmp: it downloads everything else.
-#
-# Writes the record to fit/ktc/current/ (ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
-# dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, display.json, index.html, summary.txt, FLAGS.md, desk/) and the fitted
-# season-by-age correction to fit/ktc/season_age_<league>.json. The page to publish is fit/ktc/current/index.html; the
-# note for Colin is fit/ktc/current/summary.txt. Exits non-zero, with current/ left as the last good build's, if any
-# step through the calendar audit fails.
-#
-# usage: bash fit/ktc/refresh.sh
+# Weekly trade prices and paired schedule forecasts. See SCHEDULE.md.
+# Use Node 18+ and the existing sibling prospect checkout.
 set -euo pipefail
-REPO=/home/claude/maxpf
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 K=$REPO/fit/ktc
 W=/tmp/nfl/ktc                  # work folder: the scripts read and write their files here
 SRC=/tmp/nfl/src                # other repos' files: the hub's rosters, the KTC scrape (data only, never run)
-PROS=/home/claude/nfl-prospect-model
+PROS=$(dirname "$REPO")/nfl-prospect-model
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
-[ -d "$PROS/outputs" ] || { echo "missing $PROS: clone colinpating/nfl-prospect-model there"; exit 2; }
-[ -d "$K" ] || { echo "missing $K: clone colinpating/maxpf to $REPO"; exit 2; }
+[ -d "$PROS/outputs" ] || { echo "Missing sibling prospect outputs"; exit 2; }
 mkdir -p "$W" "$SRC" "$K/current"
 cd "$W"
 rm -f "$W/previous_roster_titles.json"
@@ -72,6 +59,10 @@ python3 "$K/dynasty_title.py" 1qb
 log "one aging method, every position"
 python3 "$K/one_method.py" sf "$W/dynasty_title.csv"
 python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv"
+# Parallel research only. Both fits use the same board and pre-list prices.
+log "schedule comparison, both leagues"
+python3 "$K/schedule_shadow.py" sf "$W/dynasty_title.csv" auto "$W/schedule-sf.json"
+python3 "$K/schedule_shadow.py" 1qb "$W/dynasty_title_1qb.csv" auto "$W/schedule-1qb.json"
 # quarterbacks who won't start next season, once qb_starters.csv is here (README, "A quarterback's own job"). No list, no change
 python3 "$K/next_starters.py" "$W"
 # what builds each price, for the Desk's player pages. Display only: without it the pages leave the chart out
@@ -107,6 +98,9 @@ if [ -n "${REDUX_PRIOR_ROOT:-}" ]; then
   python3 -I "$REDUX_PRIOR_ROOT/fit/ktc/reprice.py" "$W" "$LATEST" "${REDUX_ARCHIVE:-$K/archive}" "$REDUX_BRIDGE"
 fi
 python3 -I "$K/asof.py" "$W" "$LATEST" /tmp/nfl/raw "${REDUX_ARCHIVE:-$K/archive}" "$AS_OF" "$NFL_CAPTURE"
+# The paired history travels with the existing current/ staging path. Only
+# the snapshot named by the accepted calendar pointer is shown on the Desk.
+python3 -I "$K/schedule_log.py" "$W" "$W" "$K/current/schedule" | tee -a "$W/summary.txt"
 for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json index.html summary.txt calendar.json display.json FLAGS.md; do
   cp "$W/$f" "$K/current/$f"
