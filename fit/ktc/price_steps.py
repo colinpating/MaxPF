@@ -4,7 +4,8 @@ pick, catches, games and this season against last, one at a time. The Desk draws
 Every step is the live forecast (one_method.py) asked about a player with some inputs swapped, so each one shows what the
 model gives him for being unlike the typical player. Typical is the middle value among the 60 player-seasons at his position
 since 2015 that scored closest to him. Then come the parts one_method.py adds after the forecast: a young quarterback's
-starting job, a young back's rushing profile and the draft estimate. The last step has to be the published price.
+starting job, a young back's rushing profile, the draft estimate and the cut for a quarterback who won't start next season
+(next_starters.py). The last step has to be the published price.
 
 Changes no price. Runs after one_method.py has written both files.
 
@@ -86,15 +87,17 @@ def build(league, folder, raw, week, jobs, moves):
     role = 37 * (himself[om.YEARS].to_numpy() @ W)
     final = csv.set_index("player_id").loc[ids]
     price = 37 * (final[om.YEARS].to_numpy() @ W)
+    listed = "before_" + om.YEARS[0] in final                  # what he was worth before the starters list
+    draft = 37 * (final[["before_" + y for y in om.YEARS]].to_numpy() @ W) if listed else price
     settled = final.prior_weight.isna().to_numpy()
-    if not np.allclose(role[settled], price[settled], atol=0.5):
+    if not np.allclose(role[settled], draft[settled], atol=0.5):
         raise ValueError(f"{league}: the last step isn't the published price")
     usual, out = steps[0], {}
     for i, p in players.iterrows():
         row = dict(s=[round(float(v)) for v in path[i]], i=[round(float(p[c]), 1) for c in ("ppg", "age", "pick", "rec", "g", "prev", "now", "last")],
                    u=[round(float(usual[c][i]), 1) for c in ("age", "pick", "rec")])
         at = path[i, -1]
-        for name, value in (("job", job[i]), ("role", role[i]), ("draft", price[i])):
+        for name, value in (("job", job[i]), ("role", role[i]), ("draft", draft[i]), ("out", price[i])):
             if abs(value - at) >= 0.5 or (name == "draft" and not settled[i]):
                 row[name] = round(float(value))
             at = value

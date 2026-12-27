@@ -4,10 +4,11 @@ Two kinds of player stood out: quarterbacks whose job changed and early-round ba
 on every December board 2012-24.
 
 Quarterbacks: once next season's Week 1 starters are known, cut the ones who aren't among them, by one factor for that season and
-another for the four after it. Raising the ones who won a job is tried too. The starter is whoever threw the most passes for his
-team that week, because the schedule file lists the wrong one in some games. Backs: count the draft pick for more, or lean on a
-hurt or down back's past best. Every strength comes from earlier prices and only what they had returned by then, so gains start in
-2016, and players are picked by their price at the time.
+another for the four after it. Raising the ones who won a job is tried too. Starters come from our copy of the schedule, which
+fit/download.py corrects, and Week 1 means his team's first game. A starter who missed it hurt or suspended isn't cut, the same as on
+the list. Backs: count the draft pick for more, or lean on a hurt or down back's past best. Every strength comes from earlier prices
+and only what they had returned by then, so gains start in 2016, and players are picked by their price at the time.
+next_starters.py uses the cut fitted on end-of-season prices, because the list goes in after the season.
 
 Then the size of KTC's edge by late August, once our price has seen the whole season too, and whether it sits with players whose
 situation changed. That needs prices.py run for week 17 as well.
@@ -30,6 +31,10 @@ FROM, PULL, LEAST = 2016, 20, 20          # First season graded, quarterback sea
 W, YEARS = 1.08 ** -np.arange(5), [f"y{h}" for h in range(1, 6)]
 STRENGTHS = np.array([0, .1, .2, .3, .4, .5, .7, .9])
 RAW = Path(V.om.RAW)
+# Starters who missed their team's first game hurt or suspended. A list filled in that week would have said yes.
+HURT = {2014: ["Cam Newton", "Sam Bradford"], 2015: ["Geno Smith"], 2016: ["Tom Brady", "Tony Romo", "Teddy Bridgewater"],
+        2017: ["Andrew Luck", "Ryan Tannehill"], 2018: ["Carson Wentz", "Jameis Winston"], 2022: ["Zach Wilson", "Deshaun Watson"],
+        2023: ["Kyler Murray"], 2024: ["Russell Wilson"]}
 
 
 def december(lg, saved, latest):
@@ -54,19 +59,34 @@ def known(d, t, first=1, last=5):
 
 
 def games():
-    d = pd.concat([pd.read_parquet(RAW / f"stats_player_week_{t}.parquet", columns=["player_id", "season", "week", "team", "season_type",
-                                                                                 "attempts", "fantasy_points_ppr"]) for t in range(2010, V.om.NOW + 1)])
+    d = pd.concat([pd.read_parquet(RAW / f"stats_player_week_{t}.parquet", columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr"])
+                   for t in range(2010, V.om.NOW + 1)])
     return d[d.season_type == "REG"]
 
 
-def jobs(d, g):
-    """kept: started late this season and in Week 1 of the next. back: a starter before he was hurt or benched. won, lost, neither."""
-    top = g[g.attempts > 0].sort_values("attempts").groupby(["season", "week", "team"]).player_id.last().reset_index()
+def starters():
+    s = pd.read_parquet(RAW / "sched.parquet").query("game_type == 'REG' and season >= 2010")
+    return pd.concat([s[["season", "week", f"{x}_team", f"{x}_qb_id"]].set_axis(["season", "week", "team", "player_id"], axis=1)
+                      for x in ("home", "away")]).dropna().sort_values("week")
+
+
+def sidelined():
+    """HURT as the season before and his id."""
+    q = pd.read_parquet(RAW / "players.parquet").query("position == 'QB'").dropna(subset=["gsis_id"])
+    out = {(t - 1, g) for t, names in HURT.items() for g in q.gsis_id[q.display_name.isin(names)]}
+    if len(out) != sum(map(len, HURT.values())):
+        raise ValueError("HURT needs one quarterback for each name")
+    return out
+
+
+def jobs(d, top, hurt=()):
+    """kept: started late this season and opened the next. back: a starter before he was hurt or benched. won, lost, neither. hurt: HURT."""
     count = lambda x: x.groupby(["season", "player_id"]).size()
-    late, early, first = count(top[top.week.between(11, 15)]), count(top[top.week <= 10]), count(top[top.week == 1])
+    late, early, first = count(top[top.week.between(11, 15)]), count(top[top.week <= 10]), count(top.drop_duplicates(["season", "team"]))
     has = lambda s, t, n: s.reindex(pd.MultiIndex.from_arrays([t, d.gid])).fillna(0).to_numpy() >= n
     now, was, opens = has(late, d.t, 2), has(early, d.t, 5), has(first, d.t + 1, 1)
-    return np.select([d.pos != "QB", opens & now, opens & was, opens, now], ["", "kept", "back", "won", "lost"], "neither")
+    out = ~opens & [k in hurt for k in zip(d.t, d.gid)]
+    return np.select([d.pos != "QB", out, opens & now, opens & was, opens, now], ["", "hurt", "kept", "back", "won", "lost"], "neither")
 
 
 def grade(d, price, who):
@@ -151,10 +171,10 @@ def changed(d, job):
         a, b = (k.gid.map(x.team).replace(short) for x in (was, now))
         rival = np.array([(t + 1, team, pos) in drafted for team, pos in zip(b, k.pos)])
         out[k.index] = (a != b) | k.gid.map(now.status).isin(["RES", "PUP", "NON", "SUS"]) | rival
-    return out.to_numpy() | np.isin(job, ("back", "won", "lost"))
+    return out.to_numpy() | np.isin(job, ("back", "won", "lost", "hurt"))
 
 
-def august(lg, saved, boards, latest, g):
+def august(lg, saved, boards, latest, who):
     """What half of KTC's order would have added in late August, with our price through Week 15 and through Week 17."""
     out = {}
     for week, prices in saved.items():
@@ -163,7 +183,7 @@ def august(lg, saved, boards, latest, g):
         d = V.pool(V.level(d))
         e = pd.Series(V.flips(d, ((d.O + d.E) / 2).to_numpy()))
         mean = lambda k: round(float(e[k].groupby(d.t[k]).mean().mean()))
-        new = changed(d, jobs(d, g))
+        new = changed(d, jobs(d, *who))
         out[f"week {week}"] = dict(all=mean(d.O > -1), **{p: mean(d.pos == p) for p in V.POS}, changed=mean(new), unchanged=mean(~new))
     return out
 
@@ -171,22 +191,31 @@ def august(lg, saved, boards, latest, g):
 def main():
     saved = {w: pickle.loads((Path(sys.argv[1]) / f"prices-w{w}.pkl").read_bytes()) for w in (15, 17)}
     latest, g, out, boards = json.loads(Path(sys.argv[3]).read_text()), games(), {}, V.Boards(sys.argv[2], V.om.RAW)
+    openers = starters(), sidelined()
     names = pd.read_parquet(RAW / "players.parquet").dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id").display_name
     for lg in V.LEAGUES:
         d = december(lg, saved[15], latest)
-        job = jobs(d, g)
+        job = jobs(d, *openers)
         per = lambda k: round(float(d.Y[k].sum() / d.O[k].sum()), 2)
-        graded = (d.t >= FROM).to_numpy()
         some = (d.O >= LEAST).to_numpy()
         res = out[lg] = dict(quarterbacks=dict(groups={k: dict(n=int((some & (job == k)).sum()), returned=per(some & (job == k)))
-                                                       for k in ("kept", "back", "won", "lost", "neither")}))
+                                                       for k in ("kept", "back", "won", "lost", "neither", "hurt")}))
         off, young = some & np.isin(job, ("lost", "neither")), (d.exp <= 2).to_numpy()
         res["quarterbacks"]["off_the_list"] = dict(n=int(off.sum()), beat_our_price=round(float((d.Y > d.O)[off].mean()), 2), veteran=per(off & ~young),
                                                    young=per(off & young), young_first_round=per(off & young & (d.pick <= 32).to_numpy()))
-        for name, moved in (("cut_the_rest", [("lost", "neither")]), ("move_the_changed", [("lost",), ("won", "back")]),
-                            ("move_everyone", [("kept",), ("back",), ("won",), ("lost",), ("neither",)])):
-            p, used = move(d, job, moved)
-            res["quarterbacks"][name] = dict(grade(d, p, (d.pos == "QB").to_numpy() & graded), factors=used)
+        # The one cut against our price, then each change to it against the cut: raise whoever won a job or got it back, or go easier on
+        # quarterbacks in years one to three, or only on first-rounders among them.
+        sits, starts = ("lost", "neither"), ("won", "back")
+        for when, week in (("december", 15), ("end_of_season", 17)):
+            e = december(lg, saved[week], latest)
+            role, who = jobs(e, *openers), ((e.pos == "QB") & (e.t >= FROM)).to_numpy()
+            p, used = move(e, role, [sits])
+            tests = res["quarterbacks"][when] = dict(cut=dict(grade(e, p, who), factors=used["lost"]))
+            early = (e.exp <= 2).to_numpy()
+            for name, gentle in (("raise_the_winners", None), ("gentler_years_1_3", early), ("gentler_first_rounders", early & (e.pick <= 32).to_numpy())):
+                two = role if gentle is None else np.where(np.isin(role, sits), np.where(gentle, "gentle", "rest"), role)
+                q, used = move(e, two, [sits, starts] if gentle is None else [("gentle",), ("rest",)])
+                tests[name] = dict(grade(e.assign(O=p), q, who), factors=used)
         down, missed = signs(d, g)
         pick = np.log(301 / d.pick.clip(1, 300)).to_numpy() / 4
         res["tilts"] = {k: {p: learned(d, p, x) for p in V.POS} for k, x in (("draft_pick", pick), ("down_year", down), ("missed_games", missed))}
@@ -195,7 +224,7 @@ def main():
         best = (d.Y - d.O)[recent].groupby(d.gid[recent]).sum().nlargest(3).index
         res["hurt_or_down_early_backs"] = dict(n=int(hurt.sum()), beat_our_price=round(float((d.Y > d.O)[hurt].mean()), 2), before_2020=per(hurt & ~recent),
                                                since_2020=per(recent), without_best3=per(recent & ~d.gid.isin(best).to_numpy()), best3=[names[g] for g in best])
-        res["august"] = august(lg, saved, boards, latest, g)
+        res["august"] = august(lg, saved, boards, latest, openers)
         print(lg, json.dumps(res["quarterbacks"]), "\n  ", json.dumps(res["hurt_or_down_early_backs"]), "\n  ", json.dumps(res["august"]))
         for k, v in res["tilts"].items():
             print("  ", k, {p: (x["gain"], x["ahead"], x["without_best2"]) for p, x in v.items()})

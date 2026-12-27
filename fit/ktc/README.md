@@ -458,7 +458,7 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
   "His team's quarterback"); results in `qb_test.txt`.
 - `qbjob_test.py`: a quarterback's own job (his role now; next season's week-1 starter) as boosted inputs and as a
   multiplier, held out (above, "A quarterback's own job"); results in `qbjob_test.txt`. `dynasty_title.py
-  --starters=<csv>` and `fit/ktc/qb_starters.csv` (when it exists) put the multiplier in the page.
+  --starters=<csv>` put the multiplier in the old page. `next_starters.py` replaced it on December 27.
 - `qbstart.py <sf|1qb> <week>`: each QB's chance of starting week 1 next season (above); `qbstart_test.py` puts it in the
   trade check, held out (no gain); `qb_start_chance_2027.csv`, today's chances, to start the offseason starters list.
 - `ktc_history.py <sf|1qb> --base=Y --week=N --ktc0=<ktc.csv> --ktc1=<ktc.csv> --check=<check.csv> [--starters|--startprob]`: the page rebuilt as
@@ -932,11 +932,31 @@ Allen, Jahmyr Gibbs in December). Read the "vs KTC" gaps with that in mind: trus
 least for quarterbacks who may not start and for tight ends. A 50/50 blend with KTC never did much worse than the better
 of the two, but two dates are too few to adopt one. Tested next: a quarterback's own job (below).
 
-## A quarterback's own job (Dec 4; `qbjob_test.py`, `qbjob_test.txt`; Colin: "Ok yes" to testing it): ready for the offseason, off until then
+## A quarterback's own job
 
-**December 27: the list no longer reaches the price.** `--starters` scales the season values that `one_method.py` has replaced since
-December 17. Reconnect it with the rule in [Us or KTC?](../versus_ktc/RESULTS.md#two-fixes-without-ktc) before filling the list. The rest of this
-section describes the old method.
+**How the list works since December 27.** Our price can't see a job change until he plays again, so a list tells it.
+[next_starters.py](next_starters.py) runs right after `one_method.py`. A quarterback who won't start next season keeps a bit over a third of his
+price: 30% / 29% of that season and 38% / 36% of the four after it. Nobody else moves, and without a list nothing changes.
+
+1. After free agency and the draft, print the quarterbacks at $20 or more: `python3 fit/ktc/next_starters.py fit/ktc/current --sheet`.
+2. Fill in `week1` from the news and put the reason in `note`. `no` is for a clear backup, a released player or a retirement. Everyone
+   in an open competition is `open`. A starter who is only hurt or suspended is `yes`. Leave it blank if you don't know. Only a `no`
+   moves a price.
+3. `python3 fit/ktc/next_starters.py fit/ktc/current --try <file>` prints who would move and changes nothing. Show Colin. Then save the
+   file as `fit/ktc/qb_starters.csv`.
+4. The list is part of the pricing hash, so the next refresh needs `REDUX_PRIOR_ROOT` pointing at a checkout without the new list. It files the moves
+   under release, and the summary names them. Change a row the same way when a job is won or lost.
+
+The list stops counting by itself when prices roll past its season. A wrong name, id or answer stops the refresh.
+
+Tested on every end-of-season price since 2012 with each year's cut learned only from what had happened by then ([fixes.py](../versus_ktc/fixes.py)):
+close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues, and $5 / $3 without the two
+quarterbacks who helped most. One in eight of the players it cuts went on to beat our old price. The test knows who started each team's
+first game, so the gain is a best case and the list needs another look in late August. A gentler cut for quarterbacks in years one to three came out even, and one for
+first-rounders among them worse, so everyone gets the same cut. Raising the ones who won a job or got it back added $2 / $1, all of
+it from Joe Burrow and Dak Prescott returning from injuries, so a `yes` doesn't move a price.
+
+The rest of this section is the December 4 research on the old method (`qbjob_test.py`, `qbjob_test.txt`).
 
 The page's worst buys against KTC were quarterbacks without a job the next season (above). Two kinds of information,
 each built as boosted inputs (`boosted.QB_ROLE_FEATS`, `QB_START_FEATS`; `dynasty_title.py --qbjob=role|role,start`) and
@@ -958,12 +978,7 @@ as a targeted multiplier, held out as every test (trade accuracy against the pag
   -0.20 -> -0.08 (Super Dynasty) and -0.26 -> -0.14 (Die Nasty); next season +0.003 and +0.001 in rank correlation.
   Joshua Dobbs drops off the buys; Russell Wilson stays (he did start week 1 of 2025, then lost the job).
 
-In the page from the offseason: `dynasty_title.py --starters=<csv>` (a column player_id or name: next season's expected
-week-1 QBs) scales every other QB's seasons ahead by those factors, fitted on the page's own held-out check, and the
-check's flagged rows the same way before the season-by-age correction is fitted; `refresh.sh` passes it when
-`fit/ktc/qb_starters.csv` exists. No file, no change: the page today is as before. The list has to be next season's
-starters, not this week's (a stand-in from this season's recent passers would cut Hurts and Jackson, hurt now). Fill it
-once jobs are clear, after free agency and the draft.
+`dynasty_title.py --starters=<csv>` still scales the old method's seasons for research. The refresh no longer passes it.
 
 ### Predicting next season's starter instead (Dec 4; `qbstart.py`, `qbstart_test.py`, `qbstart_test.txt`; Colin: "Would be better to have something that sorta predicts next year starter like combo of age contract performance of season"): no change
 
@@ -984,7 +999,9 @@ already have them low; the value of knowing the starters is in the surprises (a 
 wins one), which the season doesn't predict. On KTC's December 2025 lists it changed nothing (the same buys: Carson Wentz,
 Russell Wilson, Jacoby Brissett, Davis Mills). Not in the page. Its use: the starters list for the offseason. 
 `qb_start_chance_2027.csv` has every QB's chance today (19 at 0.8 and up, 23 between 0.2 and 0.8, 50 under 0.2); rerun
-after free agency and the draft, put the sure ones on the list and decide the middle ones by hand.
+after free agency and the draft to see who to watch. Everyone's answer comes from the news (December 27). The model scores
+each quarterback alone, so at Week 15 it gave J.J. McCarthy 82% and Jaxson Dart 68% for the same Giants job, and of the
+quarterbacks it put at 30-50%, 28% started.
 
 ## His team's quarterback (Dec 4; `qb_test.py`, `qb_test.txt`; Colin: "Yes" to testing a QB link for receivers): no change
 

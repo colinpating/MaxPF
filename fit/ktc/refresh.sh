@@ -63,19 +63,17 @@ export PROSPECTS_FILE=$W/prospect_recent.csv
 AS_OF=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
 
 log "projections: Super Dynasty"
-# next season's expected week-1 quarterbacks, once jobs are clear in the offseason (qbjob_test.py; README, "A
-# quarterback's own job"): every other QB is scaled down. No file, no change.
-STARTERS_ARG=""
-if [ -f "$K/qb_starters.csv" ]; then STARTERS_ARG="--starters=$K/qb_starters.csv"; log "  QB starters list: $K/qb_starters.csv"; fi
-python3 "$K/dynasty_title.py" sf $STARTERS_ARG
+python3 "$K/dynasty_title.py" sf
 log "projections: Die Nasty"
-python3 "$K/dynasty_title.py" 1qb $STARTERS_ARG
+python3 "$K/dynasty_title.py" 1qb
 
 # since Dec 17, 2026 (Colin): one aging method for every position replaces the season-by-season values; the old
 # projections stay in old_t2027-old_t2031. To go back, drop these three lines.
 log "one aging method, every position"
 python3 "$K/one_method.py" sf "$W/dynasty_title.csv"
 python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv"
+# quarterbacks who won't start next season, once qb_starters.csv is here (README, "A quarterback's own job"). No list, no change
+python3 "$K/next_starters.py" "$W"
 # what builds each price, for the Desk's player pages. Display only: without it the pages leave the chart out
 log "what builds each price"
 rm -f "$W/price_steps.json"
@@ -92,6 +90,7 @@ log "page"
 python3 "$K/roster_titles.py" "$LATEST" "$W/roster_titles.json"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
+cat "$W/next_starters.txt" >> "$W/summary.txt"
 
 python3 -I "$K/display.py" "$W"
 log "review market disagreements before generating recommendations"

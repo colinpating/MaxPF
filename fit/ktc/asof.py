@@ -141,7 +141,7 @@ def model_hash():
         *K.glob("rookie_shares_*.json"),
         *K.glob("replay_*.csv"),
         *K.glob("rookie_ranks_*.csv"),
-        *K.glob("qb_starters.csv"),
+        *([K / "qb_starters.csv", K / "next_starters.py"] if (K / "qb_starters.csv").exists() else []),
         *[K.parent / "young_qb" / f for f in ("starter.py", "roles.py", "medical.py")],
         K.parent / "history.py",
         *[K.parent / "ev" / p for p in ("runtime.py","frozen.json","situation.py","optimize.py")],

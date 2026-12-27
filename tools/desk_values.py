@@ -147,6 +147,11 @@ def price_steps(key, week):
     return steps.get(key, {}) if steps.get("week") == week else {}
 
 
+def last_step(step):
+    """Where the steps end, which is the price. The ones after the first six are there only when they moved it."""
+    return next((step[k] for k in ("out", "draft", "role", "job") if k in step), step["s"][-1])
+
+
 def profile_basis(league, report, snapshot):
     """A lazy evidence file. Never reprice the rounded, displayed annual rows."""
 
@@ -177,7 +182,7 @@ def profile_basis(league, report, snapshot):
             if source["yexp"] is not None:
                 row["entry"] = snapshot["season"] - int(source["yexp"])
             step = built.get(source.get("gsis"))
-            if step and p.get("t") and abs(step.get("draft", step.get("role", step.get("job", step["s"][-1]))) - 37 * sum(p["t"])) < 2:
+            if step and p.get("t") and abs(last_step(step) - 37 * sum(p["t"])) < 2:
                 row["steps"] = step
         if uid in rows:
             raise ValueError("Duplicate asset identity")

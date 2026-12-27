@@ -9,6 +9,7 @@ import pandas as pd
 K = Path(__file__).resolve().parent
 sys.path.insert(0, str(K))
 sys.path.insert(0, str(K.parents[1]))
+import next_starters
 from credibility import update
 
 from fit.ktc import one_method as om
@@ -84,6 +85,7 @@ def prices(directory, evidence, clock, *, previous=False):
         x = x.reset_index().assign(method="one", career_games=x.career.to_numpy())
         apply(x, om.YEARS, lg, k, scale, delta)
         update(x, board, om.YEARS, lg, om.NOW, clock, raw=om.RAW, through=evidence)
+        x[om.YEARS] = next_starters.cut(x, lg, next_starters.read())
         out[lg] = dict(zip(x.player_id, x[om.YEARS].values.tolist()))
     return out
 

@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import pytest
+from tools import desk_values
 from tools.desk_values import profile_basis
 
 REPORT = dict(run="time", market="date", built="date", week=14, levels={}, years=[2027])
@@ -42,3 +43,16 @@ def test_collision():
     league["players"].append(league["players"][1])
     with pytest.raises(ValueError, match="Duplicate"):
         profile_basis(league, REPORT, ROSTER)
+
+
+def test_a_quarterback_marked_down_keeps_his_price_chart(monkeypatch):
+    # The starters list is the last step, after the draft estimate. Each chart must end at the price beside it.
+    built = dict(s=[60, 58, 55, 52, 50, 48], draft=50, out=23)
+    monkeypatch.setattr(desk_values, "price_steps", lambda key, week: {"00-1": built})
+    league, roster = deepcopy(LEAGUE), deepcopy(ROSTER)
+    roster["rosters"][0]["gsis"] = "00-1"
+    for total, shown in ((23, True), (50, False)):
+        league["players"][0]["t"] = [total / 37]
+        assert ("steps" in profile_basis(league, REPORT, roster)["rows"]["n12"]) == shown
+    assert desk_values.last_step({k: v for k, v in built.items() if k != "out"}) == 50
+    assert desk_values.last_step(dict(s=built["s"])) == 48
