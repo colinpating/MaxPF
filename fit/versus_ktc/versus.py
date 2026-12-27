@@ -233,8 +233,8 @@ def one_season(boards, lg, d, latest):
     return out
 
 
-def side(d, group, way):
-    on = d.O >= CALL * d.K if way == "buy" else d.K >= CALL * d.O
+def side(d, group, way, line=CALL):
+    on = d.O >= line * d.K if way == "buy" else d.K >= line * d.O
     pos = group.split()[-1]
     if pos in ("QB", "RB"):
         on &= (d.exp >= 3 if pos == "QB" else d.pick <= EARLY) == (group == pos)
@@ -270,8 +270,8 @@ def trade(d, give, get, value="Y", tol=.15, skip=()):
                 **reach, best3=list(by.groupby("gid").gain.sum().nlargest(3).index))
 
 
-BUY = lambda g: side(g, "RB", "buy")
-SELL = {p: lambda g, p=p: side(g, p, "sell") for p in ("WR", "QB")}
+BUY = lambda g, line=CALL: side(g, "RB", "buy", line)
+SELL = {p: lambda g, line=CALL, p=p: side(g, p, "sell", line) for p in ("WR", "QB")}
 
 
 def looks(d, august, give, get):
@@ -330,8 +330,12 @@ def waiting(at):
 
 
 def stress(d):
-    """The calls and the trade with another dollar curve for KTC's scores, and with FantasyPros rankings as the market."""
-    out = {}
+    """The calls and the trade with another dollar curve for KTC's scores, and with FantasyPros rankings as the market. Then the trade
+    with the 20% line and the 15% price match moved, because one player on the line can carry a back in or out."""
+    out, draws, z = {}, RNG.bit_generator.state, level(d)
+    out["cutoffs"] = {f"{line} {tol}": [t["gain"], sum(x > 0 for x in t["years"])] for line in (1.15, 1.2, 1.25) for tol in (.1, .15, .2, .25)
+                      for t in [trade(z, lambda g: SELL["WR"](g, line), lambda g: BUY(g, line), tol=tol)]}
+    RNG.bit_generator.state = draws
     for name, how in (("power 1.6", dict(power=1.6)), ("power 2.2", dict(power=2.2)), ("rankings", dict(market="ranked"))):
         z = level(d.drop(columns=["hold", "hold_plain"], errors="ignore"), **how)
         both = dict(trade=trade(z, SELL["WR"], BUY), rounds=trade(z, lambda g: drafted(g, "RB", False), lambda g: drafted(g, "RB", True)))
