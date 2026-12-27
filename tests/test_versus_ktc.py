@@ -105,12 +105,18 @@ def fixes():
     return pytest.importorskip("fixes")
 
 
-def test_a_job_is_read_from_who_threw_the_most(fixes):
-    line = lambda who, season, weeks, team, attempts=30: [dict(player_id=who, season=season, week=w, team=team, attempts=attempts) for w in weeks]
-    g = pd.DataFrame(line("kept", 2020, range(1, 16), "A") + line("kept", 2021, [1], "A") + line("neither", 2021, [1], "A", 2)
-                     + line("back", 2020, range(1, 10), "B") + line("lost", 2020, range(10, 16), "B") + line("back", 2021, [1], "C") + line("won", 2021, [1], "B"))
-    d = pd.DataFrame(dict(gid=["kept", "back", "won", "lost", "neither", "kept"], t=2020, pos=["QB"] * 5 + ["RB"]))
-    assert list(fixes.jobs(d, g)) == ["kept", "back", "won", "lost", "neither", ""]
+def test_a_job_is_read_from_who_started(fixes):
+    line = lambda who, season, weeks, team: [dict(player_id=who, season=season, week=w, team=team) for w in weeks]
+    late = range(10, 16)
+    top = pd.DataFrame(line("kept", 2020, late, "A") + line("kept", 2021, [2], "A")             # his team's first game came in Week 2
+                       + line("neither", 2021, [3], "A") + line("back", 2020, range(1, 10), "B") + line("lost", 2020, late, "B")
+                       + line("won", 2021, [1], "B") + line("back", 2021, [1], "C") + line("hurt", 2020, late, "D") + line("sub", 2021, [1], "D")
+                       + line("hurt", 2021, [2], "D") + line("early", 2020, late, "E") + line("early", 2021, [1], "E")).sort_values("week")
+    names = ["kept", "back", "won", "lost", "neither", "hurt", "early", "kept"]
+    d = pd.DataFrame(dict(gid=names, t=2020, pos=["QB"] * 7 + ["RB"]))
+    hurt = {(2020, "hurt"), (2020, "early")}                                                       # early opened anyway, so he kept the job
+    assert list(fixes.jobs(d, top, hurt)) == ["kept", "back", "won", "lost", "neither", "hurt", "kept", ""]
+    assert fixes.jobs(d, top)[5] == "lost"
 
 
 def test_job_factors_only_use_what_had_happened_by_then(fixes):

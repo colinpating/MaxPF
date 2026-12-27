@@ -70,16 +70,23 @@ def starters():
                       for x in ("home", "away")]).dropna().sort_values("week")
 
 
-def jobs(d, top):
+def sidelined():
+    """HURT as the season before and his id."""
+    q = pd.read_parquet(RAW / "players.parquet").query("position == 'QB'").dropna(subset=["gsis_id"])
+    out = {(t - 1, g) for t, names in HURT.items() for g in q.gsis_id[q.display_name.isin(names)]}
+    if len(out) != sum(map(len, HURT.values())):
+        raise ValueError("HURT needs one quarterback for each name")
+    return out
+
+
+def jobs(d, top, hurt=()):
     """kept: started late this season and opened the next. back: a starter before he was hurt or benched. won, lost, neither. hurt: HURT."""
     count = lambda x: x.groupby(["season", "player_id"]).size()
     late, early, first = count(top[top.week.between(11, 15)]), count(top[top.week <= 10]), count(top.drop_duplicates(["season", "team"]))
     has = lambda s, t, n: s.reindex(pd.MultiIndex.from_arrays([t, d.gid])).fillna(0).to_numpy() >= n
     now, was, opens = has(late, d.t, 2), has(early, d.t, 5), has(first, d.t + 1, 1)
-    who = pd.read_parquet(RAW / "players.parquet").query("position == 'QB'").dropna(subset=["gsis_id"])
-    who = {(t - 1, g) for t, names in HURT.items() for g in who.gsis_id[who.display_name.isin(names)]}
-    hurt = (d.pos == "QB").to_numpy() & ~opens & [k in who for k in zip(d.t, d.gid)]
-    return np.select([d.pos != "QB", hurt, opens & now, opens & was, opens, now], ["", "hurt", "kept", "back", "won", "lost"], "neither")
+    out = ~opens & [k in hurt for k in zip(d.t, d.gid)]
+    return np.select([d.pos != "QB", out, opens & now, opens & was, opens, now], ["", "hurt", "kept", "back", "won", "lost"], "neither")
 
 
 def grade(d, price, who):
@@ -167,7 +174,7 @@ def changed(d, job):
     return out.to_numpy() | np.isin(job, ("back", "won", "lost", "hurt"))
 
 
-def august(lg, saved, boards, latest, top):
+def august(lg, saved, boards, latest, who):
     """What half of KTC's order would have added in late August, with our price through Week 15 and through Week 17."""
     out = {}
     for week, prices in saved.items():
@@ -176,18 +183,19 @@ def august(lg, saved, boards, latest, top):
         d = V.pool(V.level(d))
         e = pd.Series(V.flips(d, ((d.O + d.E) / 2).to_numpy()))
         mean = lambda k: round(float(e[k].groupby(d.t[k]).mean().mean()))
-        new = changed(d, jobs(d, top))
+        new = changed(d, jobs(d, *who))
         out[f"week {week}"] = dict(all=mean(d.O > -1), **{p: mean(d.pos == p) for p in V.POS}, changed=mean(new), unchanged=mean(~new))
     return out
 
 
 def main():
     saved = {w: pickle.loads((Path(sys.argv[1]) / f"prices-w{w}.pkl").read_bytes()) for w in (15, 17)}
-    latest, g, top, out, boards = json.loads(Path(sys.argv[3]).read_text()), games(), starters(), {}, V.Boards(sys.argv[2], V.om.RAW)
+    latest, g, out, boards = json.loads(Path(sys.argv[3]).read_text()), games(), {}, V.Boards(sys.argv[2], V.om.RAW)
+    openers = starters(), sidelined()
     names = pd.read_parquet(RAW / "players.parquet").dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id").display_name
     for lg in V.LEAGUES:
         d = december(lg, saved[15], latest)
-        job = jobs(d, top)
+        job = jobs(d, *openers)
         per = lambda k: round(float(d.Y[k].sum() / d.O[k].sum()), 2)
         some = (d.O >= LEAST).to_numpy()
         res = out[lg] = dict(quarterbacks=dict(groups={k: dict(n=int((some & (job == k)).sum()), returned=per(some & (job == k)))
@@ -200,7 +208,7 @@ def main():
         sits, starts = ("lost", "neither"), ("won", "back")
         for when, week in (("december", 15), ("end_of_season", 17)):
             e = december(lg, saved[week], latest)
-            role, who = jobs(e, top), ((e.pos == "QB") & (e.t >= FROM)).to_numpy()
+            role, who = jobs(e, *openers), ((e.pos == "QB") & (e.t >= FROM)).to_numpy()
             p, used = move(e, role, [sits])
             tests = res["quarterbacks"][when] = dict(cut=dict(grade(e, p, who), factors=used["lost"]))
             early = (e.exp <= 2).to_numpy()
@@ -216,7 +224,7 @@ def main():
         best = (d.Y - d.O)[recent].groupby(d.gid[recent]).sum().nlargest(3).index
         res["hurt_or_down_early_backs"] = dict(n=int(hurt.sum()), beat_our_price=round(float((d.Y > d.O)[hurt].mean()), 2), before_2020=per(hurt & ~recent),
                                                since_2020=per(recent), without_best3=per(recent & ~d.gid.isin(best).to_numpy()), best3=[names[g] for g in best])
-        res["august"] = august(lg, saved, boards, latest, top)
+        res["august"] = august(lg, saved, boards, latest, openers)
         print(lg, json.dumps(res["quarterbacks"]), "\n  ", json.dumps(res["hurt_or_down_early_backs"]), "\n  ", json.dumps(res["august"]))
         for k, v in res["tilts"].items():
             print("  ", k, {p: (x["gain"], x["ahead"], x["without_best2"]) for p, x in v.items()})
