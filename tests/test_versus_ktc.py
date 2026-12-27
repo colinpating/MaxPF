@@ -113,19 +113,33 @@ def test_a_job_is_read_from_who_threw_the_most(fixes):
     assert list(fixes.jobs(d, g)) == ["kept", "back", "won", "lost", "neither", ""]
 
 
-def test_job_factors_come_from_earlier_seasons(fixes):
+def test_job_factors_only_use_what_had_happened_by_then(fixes):
     n = fixes.PULL                                                                       # as many earlier cases as the pull toward 1
-    d = pd.DataFrame(dict(t=[2014] * n + [2016, 2016], O=100.0, Y=[40.0] * n + [900, 900]))
-    price, used = fixes.move(d, np.array(["lost"] * (n + 1) + ["kept"]), [("lost",)])
-    assert price[-2:].tolist() == pytest.approx([70, 100]) and used == {"lost": .7}       # halfway from 1 to 0.4, and nobody else moves
+    d = pd.DataFrame(dict(t=[2015] * 2 * n + [2016, 2016], O=100.0, y1=100.0, y2=100.0, y3=0.0, y4=0.0, y5=0.0, r1=[40.0] * n + [160.0] * n + [0, 0],
+                          r2=9e9, r3=9e9, r4=9e9, r5=9e9))                                # 2016 has seen one season from the 2015 price, not the next
+    job = np.array(["lost"] * n + ["kept"] * n + ["lost", "kept"])
+    price, _ = fixes.move(d, job, [("lost",)])
+    soon = 1 / (1 + 1 / 1.08)
+    assert price[-2:].tolist() == pytest.approx([100 * (.7 * soon + 1 - soon), 100])      # halfway from 1 to 0.4 next season, and nobody else moves
+
+
+def test_what_is_left_covers_players_nobody_rosters(vk):
+    d = pd.read_csv(vk.ROOT / "fit/ktc/current/dynasty_title.csv")
+    book = next(x for x in json.loads((vk.ROOT / "fit/ktc/current/roster_titles.json").read_text())["leagues"] if x["key"] == "sf")
+    ours, theirs = vk.left("sf", book)
+    held = {(p["n"], p["p"]): (37 * sum(p["t"]), p.get("k")) for p in book["players"] if p["p"] != "PICK" and p.get("t")}
+    seen = d[[x in held for x in zip(d.name, d.pos)]]
+    assert len(seen) > 200 and max(abs(ours[g] - held[n, p][0]) for g, n, p in zip(seen.player_id, seen.name, seen.pos)) < 1       # rounding only
+    assert sum(ours[g] >= 20 for g, x in zip(d.player_id, zip(d.name, d.pos)) if g in ours and x not in held) > 5
+    assert set(ours) == set(theirs) and min(theirs.values()) == 0
 
 
 def test_a_position_total_can_be_held_at_an_older_split(vk):
     """Scaling a position's money moves his winnings and what he has left by the same share."""
     d = pd.DataFrame(dict(gid=["a"], pos=["RB"], cls=[vk.om.NOW]))
-    dollars = lambda lg, pos, latest: ({("a", vk.om.NOW): 100.0}, {"a": dict(t=[1.0], k=5000)}, dict(players=[dict(t=[1.0], k=5000)]))
     size = pd.DataFrame(dict(RB=[.5, .25]), index=[vk.om.NOW, "left"])
     with pytest.MonkeyPatch.context() as m:
-        m.setattr(vk.rookies, "dollars", dollars)
+        m.setattr(vk.rookies, "dollars", lambda lg, pos, latest: ({("a", vk.om.NOW): 100.0}, None, None))
+        m.setattr(vk, "left", lambda lg, book: ({"a": 40.0}, {"a": 50.0}))
         plain, held = vk.returned("sf", d, None), vk.returned("sf", d, None, size)
     assert [float(h[0] / p[0]) for h, p in zip(held, plain)] == pytest.approx([.5, .25, .25])

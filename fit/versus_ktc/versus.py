@@ -39,7 +39,8 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "fit/ktc/rookie_classes"), str(ROOT / "fit/ktc"), str(ROOT)]
 import one_method as om
 import study as rookies  # fit/ktc/rookie_classes/study.py, for the replayed prizes
-from boards import Boards
+from boards import Boards, canon
+from compare_ktc import load_ktc
 from market_price import POWER
 
 LEAGUES, POS, SEASONS = ("sf", "1qb"), om.POS, range(2020, 2025)
@@ -54,17 +55,27 @@ FLOOR, CALL, EARLY = 50, 1.2, 64
 RNG = np.random.default_rng(1226)
 
 
+def left(lg, book):
+    """Today's dollars for every NFL player, ours and KTC's. The price book holds only players on a roster in the league, and an old
+    call shouldn't lose what is left because nobody there holds him today."""
+    d = pd.read_csv(ROOT / f"fit/ktc/current/dynasty_title{'' if lg == 'sf' else '_1qb'}.csv").set_index("player_id")
+    d = d[(d.g + d.g_prev >= 4) | d.prior_weight.notna()]                 # the site prices nobody else
+    ours = 37 * d.filter(regex=r"^t20\d\d$").to_numpy() @ 1.08 ** -np.arange(5)
+    quoted = [p for p in book["players"] if p.get("t") and (p.get("k") or 0) > 0]
+    rate = sum(map(rookies.lifetime, quoted)) / sum(p["k"] ** POWER for p in quoted)
+    k = load_ktc(lg).drop_duplicates(["key", "pos"], keep=False).set_index(["key", "pos"]).ktc
+    k = k.reindex(pd.MultiIndex.from_arrays([d.name.map(canon), d.pos])).fillna(0).to_numpy(float)
+    return dict(zip(d.index, ours)), dict(zip(d.index, rate * k ** POWER))
+
+
 def returned(lg, players, latest, size=None):
     """Prizes won so far, then what is left at our price and at KTC $, each discounted to the season after the price.
 
     size rescales a position's money by season, with the row "left" for what is left. See held()."""
     pos = players.drop_duplicates("gid").set_index("gid").pos.to_dict()
-    usd, priced, book = rookies.dollars(lg, pos, latest)
+    usd, _, book = rookies.dollars(lg, pos, latest)
     career = 1 + json.loads((ROOT / "fit/ktc/adjacent.json").read_text())[lg]["excess"]
-    quoted = [p for p in book["players"] if p.get("t") and (p.get("k") or 0) > 0]
-    rate = sum(map(rookies.lifetime, quoted)) / sum(p["k"] ** POWER for p in quoted)
-    ours = {g: rookies.lifetime(p) for g, p in priced.items()}
-    theirs = {g: rate * (p.get("k") or 0) ** POWER for g, p in priced.items()}
+    ours, theirs = left(lg, book)
     end = om.NOW + 1
     much = (lambda y, g: 1.) if size is None else (lambda y, g: size.at[y, pos[g]])
     won = [sum(usd.get((g, y), 0) * much(y, g) / 1.08 ** (y - s) for y in range(s, end)) / career for g, s in zip(players.gid, players.cls)]

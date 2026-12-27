@@ -3,9 +3,10 @@
 Two kinds of player stood out: quarterbacks whose job changed and early-round backs coming off a hurt or down year. Both are tested
 on every December board 2012-24.
 
-Quarterbacks: once next season's Week 1 starters are known, move only the ones whose job changed. The starter is whoever threw the
-most passes for his team that week, because the schedule file lists the wrong one in some games. Backs: count the draft pick for
-more, or lean on a hurt or down back's past best. Each strength comes from earlier seasons only, so gains start in 2016.
+Quarterbacks: once next season's Week 1 starters are known, move only the ones whose job changed, by one factor for that season
+and another for the four after it. The starter is whoever threw the most passes for his team that week, because the schedule file
+lists the wrong one in some games. Backs: count the draft pick for more, or lean on a hurt or down back's past best. Every strength
+comes from earlier prices and only what they had returned by then, so gains start in 2016.
 
 Then the size of KTC's edge by late August, once our price has seen the whole season too, and whether it sits with players whose
 situation changed. That needs prices.py run for week 17 as well.
@@ -24,7 +25,8 @@ import pandas as pd
 import versus as V
 
 HERE = Path(__file__).resolve().parent
-FROM, PULL, LEAST = 2016, 20, 20          # First season graded, seasons that pull a factor toward 1, dollars to count
+FROM, PULL, LEAST = 2016, 20, 20          # First season graded, quarterback seasons that pull a factor toward 1, dollars to count
+W, YEARS = 1.08 ** -np.arange(5), [f"y{h}" for h in range(1, 6)]
 STRENGTHS = np.array([0, .1, .2, .3, .4, .5, .7, .9])
 RAW = Path(V.om.RAW)
 
@@ -35,7 +37,19 @@ def december(lg, saved, latest):
     won, ours, theirs = V.returned(lg, d, latest)
     d["Y"] = won + (ours + theirs) / 2
     d["O"] = d.ours * d.groupby("t").Y.transform("sum") / d.groupby("t").ours.transform("sum")
+    usd = V.rookies.dollars(lg, d.drop_duplicates("gid").set_index("gid").pos.to_dict(), latest)[0]
+    for h in range(1, 6):                   # what he won in each season after the price
+        d[f"r{h}"] = [usd.get((g, t + h), 0) for g, t in zip(d.gid, d.t)]
     return d[(d.O >= LEAST) | (d.Y >= LEAST)].reset_index(drop=True)
+
+
+def known(d, t, first=1, last=5):
+    """What earlier prices had returned by the end of season t, counting only the first to the last season after each. Then what our
+    price said the same seasons were worth, on the same total, and how many of them each player has."""
+    seen = (np.arange(1, 6) <= (t - d.t).to_numpy()[:, None]) & (np.arange(1, 6) >= first) & (np.arange(1, 6) <= last)
+    got, said = (pd.Series((d[c].to_numpy() * W * seen).sum(1), d.index) for c in ([f"r{h}" for h in range(1, 6)], YEARS))
+    total = lambda x: x.groupby(d.t).transform("sum")
+    return got.to_numpy(), (said * total(got) / total(said).replace(0, 1)).to_numpy(), seen.sum(1)
 
 
 def games():
@@ -68,32 +82,42 @@ def grade(d, price, who):
                 without_best2=round(float(rest.mean()), 1), miss=[miss(d.O.to_numpy()), miss(price)])
 
 
+def factor(d, job, group, t):
+    """What a group had returned per $1 of our price by the end of season t, pulled toward 1: next season, then the four after it."""
+    out = []
+    for first, last in ((1, 1), (2, 5)):
+        got, said, n = known(d, t, first, last)
+        k = np.isin(job, group)
+        out.append((n[k].sum() * got[k].sum() / max(said[k].sum(), 1e-9) + PULL) / (n[k].sum() + PULL))
+    return out
+
+
 def move(d, job, moved):
-    """Each group's factor is what earlier seasons returned per $1 of our price, pulled toward 1."""
-    p, used = d.O.to_numpy(float).copy(), {}
+    """Each group moves by its factors. Returns the prices and the factors after the last season."""
+    p, path = d.O.to_numpy(float).copy(), d[YEARS].to_numpy() * W
+    soon = path[:, 0] / path.sum(1).clip(1e-9)
     for t in range(FROM, d.t.max() + 1):
         for g in moved:
-            before, k = np.isin(job, g) & (d.t < t).to_numpy(), np.isin(job, g) & (d.t == t).to_numpy()
-            n = before.sum()
-            used[g[0]] = (n * d.Y[before].sum() / d.O[before].sum() + PULL) / (n + PULL)
-            p[k] *= used[g[0]]
-    return p, {k: round(float(v), 2) for k, v in used.items()}
+            k, (one, later) = np.isin(job, g) & (d.t == t).to_numpy(), factor(d, job, g, t)
+            p[k] *= (one * soon + later * (1 - soon))[k]
+    return p, {g[0]: [round(float(x), 2) for x in factor(d, job, g, V.om.NOW - 1)] for g in moved}
 
 
-def tilt(d, pos, x, c):
+def tilt(d, price, pos, x, c):
     """exp(c x) for one position, its total held."""
     k = (d.pos == pos).to_numpy()
-    p = pd.Series(np.where(k, d.O * np.exp(c * x), 0))
-    return np.where(k, p * d.O.where(k, 0).groupby(d.t).transform("sum") / p.groupby(d.t).transform("sum").replace(0, 1), d.O)
+    p, total = pd.Series(np.where(k, price * np.exp(c * x), 0)), lambda v: v.groupby(d.t).transform("sum")
+    return np.where(k, p * total(pd.Series(np.where(k, price, 0))) / total(p).replace(0, 1), price)
 
 
 def learned(d, pos, x):
-    """The strength that missed least in earlier seasons."""
+    """The strength that missed least on what earlier prices had returned by then."""
     who, p = ((d.pos == pos) & (d.O >= LEAST)).to_numpy(), d.O.to_numpy(float).copy()
-    tried = {c: tilt(d, pos, x, c) for c in STRENGTHS}
     for t in range(FROM, d.t.max() + 1):
+        got, said, _ = known(d, t)
         before, k = who & (d.t < t).to_numpy(), (d.t == t).to_numpy()
-        p[k] = tried[min(STRENGTHS, key=lambda c: ((tried[c] - d.Y)[before] ** 2).sum())][k]
+        best = min(STRENGTHS, key=lambda c: ((tilt(d, said, pos, x, c) - got)[before] ** 2).sum())
+        p[k] = tilt(d, d.O.to_numpy(float), pos, x, best)[k]
     return grade(d, p, who & (d.t >= FROM).to_numpy())
 
 
