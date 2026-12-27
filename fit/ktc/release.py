@@ -9,6 +9,7 @@ usage: PROSPECT_ROOT=... python3 -I fit/ktc/release.py LATEST.json      once cur
 Adds one file to archive/ and points current/calendar.json at it. Commit both with the prices.
 """
 import json
+import math
 import os
 import sys
 from datetime import datetime, timezone
@@ -49,7 +50,28 @@ def shadow(previous, old, new):
     return {i: {y: max(0.0, v) for y, v in row.items()} for i, row in out.items()}
 
 
-def build(current, latest, old, as_of):
+def refitted_backs(current, lg, old, new):
+    """The same NFL cut, with both RB prices freshly computed by one_method.
+
+    A career adjustment changes the value of the RB term. Carrying forward
+    the previous spread would mix two different scales. Check the unchanged
+    years against the new file so a stale comparison cannot be substituted.
+    """
+    rows = json.loads((current / f"shadow-{lg}.json").read_text())
+    if rows.keys() != old["shadow_overrides"][lg].keys():
+        raise ValueError("RB population changed. Run refresh.sh")
+    for pid, values in rows.items():
+        live = new[pid]["annual"]
+        if (values.keys() != live.keys()
+                or not all(math.isfinite(v) and v >= 0 for v in values.values())
+                or new[pid]["method"] != "one"
+                or not any(abs(live[y] - v) > 1e-12 for y, v in values.items())
+                or any(abs(live[y] - values[y]) > 1e-9 for y in sorted(live)[3:])):
+            raise ValueError("Inconsistent RB refit")
+    return rows
+
+
+def build(current, latest, old, as_of, *, refit=False):
     doc, teams, season = json.loads((current / "roster_titles.json").read_text()), json.loads(latest.read_text()), old["season"]
     if doc["week"] != old["week"] or asof.utc(teams["generated"]) != old["provider_utc"]["rosters"]:
         raise ValueError("New games or rosters. Run refresh.sh")
@@ -58,6 +80,11 @@ def build(current, latest, old, as_of):
         raise ValueError("The record must be newer than the last one and its KTC scores")
     board = [current / "prospect_recent.csv", current / "pick_values.json", *asof.ROOT.glob(f"data/*_{season + 1}.csv")]
     new = {lg: players(current, lg, old["players"][lg], season) for lg in moves.FORMATS}
+    board_version = asof.fingerprint({**{p.name: asof.digest(p) for p in board}, "slot_inputs": asof.pick_inputs()})
+    if refit and (old["board_version"] != board_version or old["roster_sha256"] != asof.digest(latest)
+                  or old["market_sha256"] != asof.digest(current / "ktc.csv")
+                  or old["model_hash"] == asof.model_hash()):
+        raise ValueError("A model refit needs unchanged board, market and rosters, and a new method")
     return {
         **old,
         "as_of": stamp,
@@ -65,11 +92,15 @@ def build(current, latest, old, as_of):
         "players": new,
         "picks": {lg: {i: {str(y): v for y, v in row.items()} for i, row in p.items()}
                   for lg, p in moves.picks(current / "pick_values.json", season).items()},
-        "shadow_overrides": {lg: shadow(old["shadow_overrides"][lg], old["players"][lg], new[lg]) for lg in moves.FORMATS},
+        "shadow_overrides": {
+            lg: refitted_backs(current, lg, old, new[lg]) if refit else
+            shadow(old["shadow_overrides"][lg], old["players"][lg], new[lg])
+            for lg in moves.FORMATS
+        },
         "market_release": market,
         "market_sha256": asof.digest(current / "ktc.csv"),
         "roster_sha256": asof.digest(latest),
-        "board_version": asof.fingerprint({**{p.name: asof.digest(p) for p in board}, "slot_inputs": asof.pick_inputs()}),
+        "board_version": board_version,
         "input_sha256": {**old["input_sha256"], **{p.name: asof.digest(p) for p in board}},
         "pick_model_hash": asof.pick_model_hash(),
         "model_hash": asof.model_hash(),
@@ -91,11 +122,11 @@ def pointer(old, new):
     return {"as_of": new["as_of"], "previous": old["as_of"], "model_hash": new["model_hash"], "prior_model": old["model_hash"], "changes": rows}
 
 
-def main(latest, current=K / "current", root=None, as_of=None):
+def main(latest, current=K / "current", root=None, as_of=None, *, refit=False):
     root = root or Path(os.environ.get("REDUX_ARCHIVE", K / "archive"))
     stamp = json.loads((current / "calendar.json").read_text())["as_of"]
     old = moves.read_record(root / (stamp.replace(":", "-") + ".json.gz"))
-    new = json.loads(json.dumps(build(current, latest, old, as_of or datetime.now(timezone.utc).isoformat()), allow_nan=False))
+    new = json.loads(json.dumps(build(current, latest, old, as_of or datetime.now(timezone.utc).isoformat(), refit=refit), allow_nan=False))
     doc = pointer(old, new)
     path = asof.write_once(root, new)
     (current / "calendar.json").write_text(json.dumps(doc, allow_nan=False, separators=(",", ":")) + "\n")

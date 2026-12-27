@@ -2,7 +2,7 @@
 should age differently, with one consistent method of forecasting it).
 
 For QB, RB, WR and TE alike, fitted separately on each position's own players, four logistic fits for a season h years
-out. Estimate participation, games if active, the game-weighted chance that season PPG beats the bar, and the
+out. Estimate participation, remaining game share if active, the game-weighted chance that season PPG beats the bar, and the
 mean positive season margin per game. Training PAR = max(0, season points - games * bar). A bad week cancels
 part of a good week. The weekly input has a zero fantasy-point floor before aggregation. See ../par_floor/RESULTS.md.
 Inputs include recent points a game (three seasons, the
@@ -19,6 +19,7 @@ For the NFL projection each league fits a slope through zero of a player-season'
 on its PAR (replay_payout_<league>.csv). The draft contribution uses the same replacement levels and its own
 forecast conversion. See ../conversion/RESULTS.md. Both use the low-season correction learned from past
 misses (discounts). Scale the five prices once by the relative career factor at next September age.
+Use the transition season's fixed NFL conversion multipliers before the RB and draft terms.
 For drafted players with a prior, blend each remaining career-adjusted draft contribution with its corresponding
 NFL forecast. Young TE weights also use offensive snaps (te_evidence.py). Training still uses
 the historical four-game panel, including for the new forecasts made below four games.
@@ -56,6 +57,40 @@ LV = {'125': dict(QB=13.43019132, RB=7.92814717, WR=8.35968605, TE=8.00361247),
       '50': dict(QB=17.644286157491166, RB=9.113088536103884, WR=9.869898789367449, TE=7.540608012277609)}
 RULE = {'sf': ['100'] * 5, '1qb': ['50'] * 5}
 YEARS = [f't{y}' for y in range(NOW + 1, NOW + 6)]
+
+
+# Hold the observed low-season adjustments fixed through 2026. A simultaneous
+# refit would mix the effect of game exposure with a second pricing change.
+# These are the existing Week 15 calibration coefficients from discounts().
+SMALL = {
+    'sf': dict(QB=0., RB=0., WR=-.465448108572999, TE=0.),
+    '1qb': dict(QB=.5633178276076585, RB=0., WR=-.5579098991434196, TE=0.),
+}
+# A longer scoring window raises the sum of the forecasts but adds no prize
+# money. Calibrated once to preserve each Week 15 annual pool after blending,
+# before any QB list. Fixed by horizon, so a new roster cannot reprice a peer.
+NFL_SCALE = {
+    'sf': (0.9618096711179832, 0.9620546815835928, 0.9635020561726537, 0.9665043151599961, 0.9707698557822921),
+    '1qb': (0.9620016038717342, 0.9621489279831432, 0.9632313739394303, 0.9662363939026377, 0.9708711782631415),
+}
+
+
+def opportunities(season):
+    """Scoring games per team through the fantasy final, allowing for one bye."""
+    return np.where(np.asarray(season) <= 2020, 15., 16.)
+
+
+def participation_target(games, seasons):
+    """Fraction of remaining games played after the first appearance.
+
+    Nonparticipants have zero fit weight. A change of teams can skip a bye.
+    """
+    return np.clip((games - 1) / (opportunities(seasons) - 1), 0, 1)
+
+
+def nfl_price(league, annual, career):
+    """Convert corrected annual NFL prices once, before RB and draft terms."""
+    return annual * np.asarray(career)[:, None] * NFL_SCALE[league]
 
 
 def weekly(*, final=False):
@@ -189,17 +224,22 @@ def project(B, league, base=NOW, with_fifth=False, *, jobs=None, diagnostics=Non
             s = tr['total' + r].values / np.maximum(1, g)
             above, cap, gw = (s > lv) * 1., max(24., float((s - lv).max()) + 1), g / 12
             X, T = design(tr, r, pos), design(te, r, pos)
-            c = [fit(X, y, w * u, q) for y, w, q in (((g > 0) * 1., np.ones(len(g)), 4), ((g - 1) / 16, (g > 0) * 1., 3),
+            fraction = participation_target(g, tr.t + tr.h)
+            c = [fit(X, y, w * u, q) for y, w, q in (((g > 0) * 1., np.ones(len(g)), 4), (fraction, (g > 0) * 1., 3),
                                                     (above, gw, 3), (np.maximum(0, s - lv) / cap, gw * above, 1.))]
-            play, games, hit, margin = [expit(T @ b) for b in c]
+            play, share, hit, margin = [expit(T @ b) for b in c]
+            games = 1 + (opportunities(te.t + te.h) - 1) * share
             if pos == "QB" and jobs is not None:
                 from fit.young_qb.starter import apply
-                play, games = apply(te, play, games, jobs, diagnostics)
+                # The separate job model supplies absolute expected games and
+                # parametrizes its conditional count on the NFL's 1–17 scale.
+                play, normalized = apply(te, play, (games - 1) / 16, jobs, diagnostics)
+                games = 1 + 16 * normalized
             if with_fifth:
                 state = te[['player_id', 'h']].assign(
-                    survival=play, games_if_active=1 + 16 * games, hit=hit, margin=margin * cap)
+                    survival=play, games_if_active=games, hit=hit, margin=margin * cap)
                 fifth.append(state[state.h == 5])
-            out.append(te[['player_id', 'h']].assign(par=play * (1 + 16 * games) * hit * margin * cap))
+            out.append(te[['player_id', 'h']].assign(par=play * games * hit * margin * cap))
     o = pd.concat(out).pivot(index='player_id', columns='h', values='par')
     assert (o.notna().all().all() or base < NOW) and not (o.values < 0).any()
     result = o.set_axis(YEARS[:o.shape[1]], axis=1)
@@ -320,7 +360,7 @@ def main():
     k = rate(whole, league)
     O = O.join(O[YEARS].add_prefix('old_'))
     V = P.reindex(O.player_id).values * k
-    b = discounts(B, league, k)
+    b = SMALL[league]
     V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
     # Fit rates and discounts on unscaled seasons. Apply only after all annual fits.
     age = now.age + 1
@@ -335,7 +375,7 @@ def main():
     O['tail_points'] = 0.
     O.loc[has, 'career_factor'] = scale
     O.loc[has, 'tail_points'] = tail
-    V *= O.career_factor.values[:, None]
+    V = nfl_price(league, V, O.career_factor)
     need = O.g + O.g_prev >= 4
     assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))

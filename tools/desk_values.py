@@ -7,7 +7,6 @@ from pathlib import Path
 
 from maxpf.desk_names import validate
 from fit.ktc.market_names import canon
-from fit.ktc.schedule_log import preview
 
 HISTORY = Path(__file__).resolve().parents[1] / "fit/ktc/history"
 
@@ -153,7 +152,7 @@ def last_step(step):
     return next((step[k] for k in ("out", "draft", "role", "job") if k in step), step["s"][-1])
 
 
-def profile_basis(league, report, snapshot, schedule=None):
+def profile_basis(league, report, snapshot):
     """A lazy evidence file. Never reprice the rounded, displayed annual rows."""
 
     key = league["key"]
@@ -182,13 +181,6 @@ def profile_basis(league, report, snapshot, schedule=None):
                     row.setdefault("pick", int(float(evidence["pick"])))
             if source["yexp"] is not None:
                 row["entry"] = snapshot["season"] - int(source["yexp"])
-            pair = (schedule or {}).get(source.get("gsis"))
-            if pair and p.get("t") and evidence and evidence["pos"] == p["p"]:
-                # Prices on the Desk round each of five discounted seasons to 0.01 units.
-                path = [v / (37 * 1.08**h) for h, v in enumerate(pair["live"])]
-                if len(p["t"]) != len(path) or any(abs(a-b) > .005001 for a, b in zip(p["t"], path)):
-                    raise ValueError("Desk and schedule trial differ on the live price")
-                row["schedule"] = preview(pair)
             step = built.get(source.get("gsis"))
             if step and p.get("t") and abs(last_step(step) - 37 * sum(p["t"])) < 2:
                 row["steps"] = step
