@@ -56,20 +56,21 @@ def read(path=LIST, season=NOW + 1):
     return d
 
 
-def cut(frame, league, jobs):
-    """frame's season values with the list applied. frame has player_id, name, pos and one column a season."""
-    out = frame[YEARS].copy()
-    if jobs is None:
-        return out
-    known = frame.set_index("player_id")
+def check(frame, jobs):
+    """Every no has to be a quarterback in the price file. A wrong id would leave his price alone without a word."""
+    known, plain = frame.set_index("player_id"), lambda s: re.sub(r"[^a-z]", "", str(s).lower())
     for r in jobs[jobs.week1 == "no"].itertuples():
-        # A wrong id would leave the price alone without a word.
-        plain = lambda s: re.sub(r"[^a-z]", "", str(s).lower())
         if r.player_id not in known.index or known.pos[r.player_id] != "QB" or plain(known.name[r.player_id]) != plain(r.name):
             raise ValueError(f"Not a quarterback we price: {r.name}, {r.player_id}")
-    first, later = KEEP[league]
-    off = frame.player_id.isin(jobs.player_id[jobs.week1 == "no"]).to_numpy()
-    out.loc[off] = out.loc[off].to_numpy() * ([first] + [later] * (len(YEARS) - 1))
+
+
+def cut(frame, league, jobs):
+    """frame's season values with the list applied. reprice.py uses it too, on a frame without names."""
+    out = frame[YEARS].copy()
+    if jobs is not None:
+        first, later = KEEP[league]
+        off = frame.player_id.isin(jobs.player_id[jobs.week1 == "no"]).to_numpy()
+        out.loc[off] = out.loc[off].to_numpy() * ([first] + [later] * (len(YEARS) - 1))
     return out
 
 
@@ -98,6 +99,7 @@ def apply(folder, jobs, write=True):
             if d is not raw and write:
                 save(d, folder / name)
             continue
+        check(d, jobs)
         new = cut(d, league, jobs)
         d = d.join(d[YEARS].set_axis(BEFORE, axis=1)).assign(**{y: new[y] for y in YEARS})
         if write:

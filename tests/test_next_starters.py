@@ -1,9 +1,11 @@
 """The list of next season's starting quarterbacks: who it moves, by how much, and that no list means no change."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -67,6 +69,13 @@ def test_trying_a_list_changes_nothing(tmp_path, capsys, monkeypatch):
     assert ns.apply(tmp_path, ns.read(path)).strip() == shown.strip()       # the same list, applied
 
 
+def test_the_cut_needs_no_names(tmp_path):
+    book(tmp_path)
+    d = pd.read_csv(tmp_path / ns.FILES["sf"], float_precision="round_trip")
+    jobs = ns.read(listed(tmp_path, ("b", "Bo Backup Jr.", "no")))
+    assert ns.cut(d.drop(columns="name"), "sf", jobs).equals(ns.cut(d, "sf", jobs))
+
+
 def test_no_list_leaves_the_files_alone(tmp_path):
     book(tmp_path)
     once = [(tmp_path / f).read_bytes() for f in ns.FILES.values()]
@@ -96,3 +105,21 @@ def test_the_list_ends_when_its_season_starts(tmp_path):
     assert ns.read(listed(tmp_path, *rows, season=SEASON), season=SEASON + 1) is None
     with pytest.raises(ValueError):
         ns.read(listed(tmp_path, *rows, season=SEASON + 1), season=SEASON)
+
+
+@pytest.mark.skipif(not os.getenv("REDUX_REFIT"), reason="Refits the prices on this week's games")
+def test_the_weekly_check_reprices_with_the_list(monkeypatch):
+    # The next refresh with a list in place prices last week's clock again. Those frames carry no names.
+    import nflweek
+    from fit.ktc import reprice
+    current = ROOT / "fit/ktc/current"
+    week = nflweek.evidence_week(reprice.om.RAW, ns.NOW)
+    full = {lg: pd.read_csv(current / f).query("method == 'one'").set_index("player_id") for lg, f in ns.FILES.items()}
+    who = full["sf"][full["sf"].pos == "QB"].index[20]
+    monkeypatch.setattr(reprice.next_starters, "read", lambda: pd.DataFrame(dict(player_id=[who], name=[full["sf"].name[who]], week1=["no"])))
+    for lg, prices in reprice.prices(current, week, week).items():
+        first, later = ns.KEEP[lg]
+        want = full[lg][ns.YEARS].copy()
+        want.loc[who] *= [first] + [later] * 4
+        assert set(prices) == set(want.index)
+        np.testing.assert_allclose([prices[i] for i in want.index], want, atol=1e-7, rtol=0)
