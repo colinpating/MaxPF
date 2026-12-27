@@ -186,9 +186,9 @@ for (const L of Object.values(api.LG)) {
     const impact = slots.fit(offer.give, offer.get);
     assert.equal(offer.relief,impact.relief);
     assert.equal(offer.focus,impact.focus);
-    const tier = Number(offer.priceOK && offer.them > .05);
-    if (previous) assert(previous.tier > tier || (previous.tier === tier && previous.relief >= offer.relief));
-    previous = {tier, relief:offer.relief};
+    const tier = Number(offer.priceOK && 37 * offer.them >= 1);
+    if (previous) assert(previous.tier > tier || (previous.tier === tier && previous.gain >= offer.g));
+    previous = {tier, gain:offer.g};
     for (const p of [...offer.give, ...offer.get])
       assert(!held.has(p), 'Automatic trade includes ' + p.n);
     const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
