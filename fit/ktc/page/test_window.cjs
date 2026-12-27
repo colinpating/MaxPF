@@ -1,7 +1,7 @@
 // node fit/ktc/page/test_window.cjs [path to a built Redux page]
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const { windowValue, teamValue, lineupRoster } = require('./lineup.cjs');
+const { windowValue, teamValue, lineupRoster, starterReport } = require('./lineup.cjs');
 const html = fs.readFileSync(process.argv[2] || __dirname + '/../current/index.html', 'utf8');
 const data = html.split('id="data">')[1].split('</script>')[0];
 const script = html.split('<script>')[1].split('</script>')[0];
@@ -171,11 +171,20 @@ for (const L of Object.values(api.LG)) {
     }
   }
   state.as[key] = me;
+  const slots = starterReport(L, L.teams.map((_,o) => L.players.filter(p => p.o === o)), me, L.years.length);
+  let previous = null;
   for (const offer of api.TF[id]) {
+    const impact = slots.fit(offer.give, offer.get);
+    assert.equal(offer.relief,impact.relief);
+    assert.equal(offer.focus,impact.focus);
+    const tier = Number(offer.priceOK && offer.them > .05);
+    if (previous) assert(previous.tier > tier || (previous.tier === tier && previous.relief >= offer.relief));
+    previous = {tier, relief:offer.relief};
     for (const p of [...offer.give, ...offer.get])
       assert(!held.has(p), 'Automatic trade includes ' + p.n);
     const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
     assert(quote.t1 >= Math.round(quote.t2 * (1 - api.HAIRCUT)));
+    assert.equal(offer.priceOK, quote.t2 >= Math.round(quote.t1 * (1 - api.HAIRCUT)));
   }
   console.log(key, api.TF[id].length, 'offers passed');
 }

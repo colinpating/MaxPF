@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { HAIRCUT, ktcPricer, teamValue, ktcCalc, ktcNear, upgradeRoles } = require('./lineup.cjs');
+const { HAIRCUT, ktcPricer, teamValue, ktcCalc, ktcNear, starterReport } = require('./lineup.cjs');
 
 const { futureDrafts } = require('../futures/slots.cjs');
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
@@ -35,7 +35,7 @@ function build(L, season, meta) {
     if (add) roster.push(add);
     return score(roster, i).map((v, j) => v - base[i][j]);
   }
-  const upgrades = upgradeRoles(L,rosters,me,years);
+  const starters = starterReport(L, rosters, me, HORIZON);
   const rawAudit = fs.readFileSync(path.join(out, 'flags-' + L.key + '.json'));
   const audit = JSON.parse(rawAudit.toString('utf8'));
   // A price rebuild can reuse the same Tuesday roster timestamp. Match checks to that exact review.
@@ -118,6 +118,8 @@ function build(L, season, meta) {
   const playerDeal = d => d.a.p !== 'PICK' && d.b.p !== 'PICK';
   const needs = {};
   for (const h of new Set([1, Math.min(3, HORIZON), HORIZON])) {
+    const report = h === HORIZON ? starters : starterReport(L, rosters, me, h);
+    const fit = new Map(deals.map(d => [d, report.fit([d.a], [d.b]).relief]));
     const spare = (p) => sum(p.t, h) >= 1 && sum(lost.get(p), h) <= 0.6 * sum(p.t, h);
     function options(incoming) {
       const seen = new Set();
@@ -130,9 +132,10 @@ function build(L, season, meta) {
           price: p.k,
           gain: round(sum(gain, h)),
           loss: round(sum(lost.get(p), h)),
+          relief: incoming ? report.fit([], [p]).relief : report.fit([p], []).relief,
         }))
         .filter((a) => a.gain - a.loss >= 0.05)
-        .sort((a, b) => b.gain - b.loss - (a.gain - a.loss))
+        .sort((a, b) => b.relief - a.relief || b.gain - b.loss - (a.gain - a.loss))
         .filter((a) => {
           const k = incoming ? a.pos : a.name;
           if (seen.has(k)) return false;
@@ -146,15 +149,16 @@ function build(L, season, meta) {
         (d) =>
           sum(d.mine, h) >= 0.05 &&
           sum(d.other, h) >= 0.05 &&
-          d.get >= Math.round(d.give * (1 - HAIRCUT)),
+          d.get >= Math.round(d.give * (1 - HAIRCUT)) &&
+          d.give >= Math.round(d.get * (1 - HAIRCUT)),
       )
-      .sort((a, b) => a.give - b.give || sum(b.mine, h) - sum(a.mine, h));
+      .sort((a, b) => fit.get(b) - fit.get(a) || sum(b.mine, h) - sum(a.mine, h));
     const targets = matches.filter((d) => spare(d.b));
-    const reverse = matches.filter((d) => spare(d.a)).sort((a, b) => sum(b.other, h) - sum(a.other, h));
+    const reverse = matches.filter((d) => spare(d.a)).sort((a, b) => fit.get(b) - fit.get(a) || sum(b.other, h) - sum(a.other, h));
     needs[h] = {
       incoming: options(true),
       outgoing: options(false),
-      roles: upgrades.map((u) => [u.role, round(sum(u.delta, h))]).sort((a, b) => b[1] - a[1]),
+      roles: report.roles,
       targets: targets
         .filter((d, i) => targets.findIndex((x) => x.b.p === d.b.p) === i)
         .map((d) => quote(d, h)),
@@ -197,7 +201,7 @@ function build(L, season, meta) {
     insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB, future: L.future },
     trades: { ...header, comparisons,
-      plan: require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, upgrades, change) },
+      plan: require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change) },
   };
 }
 

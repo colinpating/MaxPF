@@ -65,9 +65,11 @@ def copy(hub):
                 raise ValueError("Refresh the Desk after reviewing this week's gaps")
             if tab == "trades":
                 plan = report.get("plan", {})
-                if plan.get("owner") != league["me"]:
+                if plan.get("owner") != league["me"] or plan.get("method") != "starters-v1":
                     raise ValueError("Rebuild the weekly team plan with the finder")
                 actions = set(plan["sell"] + plan["monitor"] + [t["id"] for t in plan["targets"]])
+                for package in plan["packages"]:
+                    actions.update(package["out"] + package["into"])
                 for offer in plan["offers"]:
                     actions.update((offer["out"], offer["into"]))
                     a, b = (league["players"][offer[k]] for k in ("out", "into"))
@@ -124,7 +126,7 @@ def copy(hub):
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
         for file in files:
             Path(temp, file.name).write_bytes(file.read_bytes())
-        extra["lineup.js"] = (source.parent / "page/lineup.cjs").read_text().split("function upgradeRoles")[0]
+        extra["lineup.js"] = (source.parent / "page/lineup.cjs").read_text().split("// Node exports")[0]
         if "function teamValue(" not in extra["lineup.js"] or extra["lineup.js"] not in page.read_text():
             raise ValueError("Rebuild Redux with the current lineup calculations")
         for name, content in extra.items():

@@ -1,7 +1,7 @@
 // Run with node fit/ktc/page/test_team_plan.cjs
 const assert = require('node:assert/strict');
 const { plan, split } = require('./team_plan.cjs');
-const { upgradeRoles } = require('./lineup.cjs');
+const { starterReport } = require('./lineup.cjs');
 const years = [2027, 2028, 2029, 2030, 2031];
 const lineup = { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 3, SFLEX: 1 };
 const create = (o, p, n, t, k) => ({o, p, n, t: years.map(() => t), k});
@@ -15,7 +15,7 @@ const rosters = Array.from({length:12}, (_, i) => players.filter(p => p.o === i)
 const d = {a:wr, b:qb, give:3100, get:3100, mine:[1,1,1,0,0], other:[0,0,1,1,0]};
 function build(blocked = [], flags = {}, provisional = []) {
   return plan(L, rosters, [d], new Set(blocked), flags, provisional,
-    upgradeRoles(L, rosters, 0, years), () => d.mine);
+    starterReport(L, rosters, 0, years.length), () => d.mine);
 }
 const base = build();
 assert.deepEqual(base.sell, [0]);
@@ -52,4 +52,38 @@ assert.equal(parts.first, parts.picks);
 assert.equal(parts.QB, 740);
 assert.equal(parts.starters, 7*370); // 2 QBs and 5 WRs
 assert.equal(parts.total, parts.starters + parts.bench + parts.picks);
+// A weak first starter was invisible when only RB2 and WR2 were tested.
+// Give the same second starter to all teams. A bench gift cannot make
+// a group above the median a priority.
+const slot = (p, n) => ({p, t: [n, n]});
+for (const pos of ['RB', 'WR']) {
+  const cfg = {lineup:{QB:0, RB:0, WR:0, TE:0, FLEX:0, SFLEX:0, [pos]:2}};
+  const room = n => [slot(pos,n), slot(pos,2)];
+  const teams = [room(3),room(8),room(8),room(11)];
+  let report = starterReport(cfg,teams,0,2);
+  assert.deepEqual(report.roles, [[pos,10]]);
+  assert.deepEqual(report.needs[0].slots.map(x=>[x.role,x.rank,x.gap]),[[pos+'1',4,370],[pos+'2',1,0]]);
+  assert.equal(report.fit([],[slot(pos,20)]).relief,370); // cap at the deficit
+  assert.equal(starterReport(cfg,teams,3,2).fit([],[slot(pos,20)]).relief,0);
+  teams[0] = [slot(pos,8)];
+  report = starterReport(cfg,teams,0,1);
+  assert.equal(report.needs[0].slots[1].gap,74);
+  assert.equal(report.needs[0].gap,74);
+}
+// Regroup SF fallback separately from FLEX. Giving away a mandatory
+// starter opens a hole even if the incoming player addresses another gap.
+const cfg = {lineup: {QB:1, RB:1, WR:0, TE:0, FLEX:1, SFLEX:1}};
+const typical = () => [slot('QB',8),slot('QB',5),slot('RB',6),slot('WR',4)];
+const user = [slot('QB',8),slot('RB',2),slot('WR',4),slot('WR',3),slot('TE',1)];
+const board = starterReport(cfg, [user,typical(),typical()],0,1);
+assert.deepEqual(board.roles,[['RB',4],['QB',2],['FLEX',0]]);
+assert.equal(board.needs[1].slots[1].role,'SF1');
+assert.equal(board.needs[1].slots[1].gap,74);
+assert.equal(board.fit([user[0]],[slot('RB',6)]).relief,-148);
+assert.equal(board.fit([],[slot('TE',1)]).relief,0);
+assert.equal(board.fit([],[slot('QB',5)]).relief,74);
+// Compare medians of whole lineups. Do not sum individual slot medians.
+const wholeGroup = starterReport({lineup:{...lineup,SFLEX:0,FLEX:0}},
+  [[slot('WR',6),slot('WR',5)],[slot('WR',9),slot('WR',1)],[slot('WR',8),slot('WR',4)]],0,1);
+assert.equal(wholeGroup.needs.find(r => r.pos === 'WR').gap,0);
 console.log('Weekly plan checks passed');
