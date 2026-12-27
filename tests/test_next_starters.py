@@ -1,5 +1,6 @@
 """The list of next season's starting quarterbacks: who it moves, by how much, and that no list means no change."""
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,7 +29,12 @@ def listed(folder, *rows, season=SEASON):
 
 def test_the_cut_is_the_one_we_tested():
     tested = json.loads((ROOT / "fit/versus_ktc/fixes.json").read_text())
-    assert {lg: list(keep) for lg, keep in ns.KEEP.items()} == {lg: r["quarterbacks"]["end_of_season"]["factors"]["lost"] for lg, r in tested.items()}
+    assert {lg: list(keep) for lg, keep in ns.KEEP.items()} == {lg: r["quarterbacks"]["end_of_season"]["cut"]["factors"] for lg, r in tested.items()}
+
+
+def test_git_keeps_the_list():
+    # .gitignore skips CSV files. A list left out of the commit would drop off at the next refresh without a word.
+    assert subprocess.run(["git", "check-ignore", "-q", "fit/ktc/qb_starters.csv"], cwd=ROOT).returncode == 1
 
 
 def test_only_a_no_moves_a_price(tmp_path):
@@ -48,6 +54,17 @@ def test_only_a_no_moves_a_price(tmp_path):
     assert ns.apply(tmp_path, None) == ""
     for lg, f in ns.FILES.items():
         assert pd.read_csv(tmp_path / f, float_precision="round_trip").set_index("player_id").equals(before[lg])
+
+
+def test_trying_a_list_changes_nothing(tmp_path, capsys, monkeypatch):
+    book(tmp_path)
+    once = {f.name: f.read_bytes() for f in tmp_path.iterdir()}
+    path = listed(tmp_path / "..", ("b", "Bo Backup Jr.", "no"))
+    monkeypatch.setattr(sys, "argv", ["next_starters.py", str(tmp_path), "--try", str(path)])
+    ns.main()
+    shown = capsys.readouterr().out
+    assert "Bo Backup Jr. $" in shown and {f.name: f.read_bytes() for f in tmp_path.iterdir()} == once
+    assert ns.apply(tmp_path, ns.read(path)).strip() == shown.strip()       # the same list, applied
 
 
 def test_no_list_leaves_the_files_alone(tmp_path):

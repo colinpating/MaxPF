@@ -3,10 +3,11 @@
 Our price can't see a job change until he plays again. The list can: one row a quarterback, with season, player_id, name,
 week1 and note. week1 is yes, open or no. Only a no moves his price. He keeps KEEP of it, the first number for next season and
 the second for the four after it, whatever his age or draft pick (fit/versus_ktc/fixes.py has the test). An open competition is
-open for everyone in it, and a starter who is only hurt is a yes. The list ends by itself once next season's games are in.
+open for everyone in it, and a starter who is only hurt or suspended is a yes. The list ends by itself once next season's games are in.
 
 usage: python3 next_starters.py WORK_DIR             after one_method.py, on both dynasty_title files
        python3 next_starters.py WORK_DIR --sheet     print every quarterback at $20 or more, ready to fill in
+       python3 next_starters.py WORK_DIR --try LIST  print who a list would move, and change nothing
 """
 import re
 import sys
@@ -20,7 +21,7 @@ sys.path.insert(0, str(K))
 from one_method import NOW, YEARS
 
 LIST = K / "qb_starters.csv"
-KEEP = {"sf": (.34, .50), "1qb": (.29, .54)}      # fit/versus_ktc/fixes.json, end_of_season
+KEEP = {"sf": (.30, .38), "1qb": (.29, .36)}      # fit/versus_ktc/fixes.json, end_of_season, cut
 FILES = {"sf": "dynasty_title.csv", "1qb": "dynasty_title_1qb.csv"}
 BEFORE = ["before_" + y for y in YEARS]           # his prices without the list, kept beside the ones that use it
 COLUMNS, ANSWERS = ["season", "player_id", "name", "week1", "note"], ("yes", "open", "no", "")
@@ -77,25 +78,31 @@ def restored(d):
     return d.assign(**{y: d[b] for y, b in zip(YEARS, BEFORE)}).drop(columns=BEFORE) if BEFORE[0] in d else d
 
 
-def apply(folder, jobs):
-    """Rewrite both files. Returns a line for the summary, or nothing without a list."""
+def moves(d, league, jobs):
+    """Who the list marks down, from before to now, and who still needs an answer."""
+    old, now = dollars(d, BEFORE), dollars(d)
+    moved = d.assign(old=old, now=now)[old - now >= 1].sort_values("old", ascending=False)
+    quiet = d[priced(d) & (old >= FLOOR) & ~d.player_id.isin(jobs.player_id[jobs.week1 != ""])]
+    return (f"{'Super Dynasty' if league == 'sf' else 'Die Nasty'}: "
+            + (", ".join(f"{r.name} ${r.old:.0f} → ${r.now:.0f}" for r in moved.itertuples(index=False)) or "nobody moves")
+            + (f". No answer yet, so no change: {', '.join(quiet.name)}" if len(quiet) else ""))
+
+
+def apply(folder, jobs, write=True):
+    """Rewrite both files. Returns a few lines for the summary, or nothing without a list."""
     lines = []
     for league, name in FILES.items():
         raw = pd.read_csv(folder / name, float_precision="round_trip")
         d = restored(raw)
         if jobs is None:
-            if d is not raw:
+            if d is not raw and write:
                 save(d, folder / name)
             continue
         new = cut(d, league, jobs)
         d = d.join(d[YEARS].set_axis(BEFORE, axis=1)).assign(**{y: new[y] for y in YEARS})
-        save(d, folder / name)
-        old, now = dollars(d, BEFORE), dollars(d)
-        moved = d.assign(old=old, now=now)[old - now >= 1].sort_values("old", ascending=False)
-        quiet = d[priced(d) & (old >= FLOOR) & ~d.player_id.isin(jobs.player_id[jobs.week1 != ""])]
-        lines.append(f"{'Super Dynasty' if league == 'sf' else 'Die Nasty'}: "
-                     + (", ".join(f"{r.name} ${r.old:.0f} → ${r.now:.0f}" for r in moved.itertuples(index=False)) or "nobody moves")
-                     + (f". No answer yet, so no change: {', '.join(quiet.name)}" if len(quiet) else ""))
+        if write:
+            save(d, folder / name)
+        lines.append(moves(d, league, jobs))
     return "\n".join([f"## Not starting in {NOW + 1}", *lines]) + "\n" if lines else ""
 
 
@@ -122,6 +129,9 @@ def main():
     folder = Path(sys.argv[1])
     if "--sheet" in sys.argv:
         sheet(folder).to_csv(sys.stdout, index=False)
+        return
+    if "--try" in sys.argv:
+        print(apply(folder, read(Path(sys.argv[sys.argv.index("--try") + 1])), write=False))
         return
     text = apply(folder, read())
     (folder / "next_starters.txt").write_text(text)

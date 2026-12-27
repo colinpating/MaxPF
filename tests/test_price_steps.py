@@ -36,6 +36,7 @@ def test_typical_is_the_middle_of_those_who_score_alike():
 
 @pytest.mark.parametrize("key", ["sf", "1qb"])
 def test_steps_end_at_the_published_price(key):
+    from tools.desk_values import last_step
     path = CURRENT / "price_steps.json"
     if not path.exists():
         pytest.skip("no price steps in this build")
@@ -46,7 +47,7 @@ def test_steps_end_at_the_published_price(key):
     assert len(doc[key]) > 400
     for pid, step in doc[key].items():
         price = 37 * sum(float(rows[pid][f"t{y}"]) / 1.08 ** i for i, y in enumerate(range(2027, 2032)))
-        last = step.get("draft", step.get("role", step.get("job", step["s"][-1])))
+        last = last_step(step)
         assert abs(last - price) <= 1.01, (rows[pid]["name"], last, price)
         assert ("draft" in step) == bool(rows[pid]["prior_weight"]), rows[pid]["name"]
         assert len(step["s"]) == 6 and len(step["i"]) == 8 and len(step["u"]) == 3 and min(step["s"]) >= 0
