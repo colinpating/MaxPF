@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## Before free agency · reconnect next season's starters list
+
+Dropping `fit/ktc/qb_starters.csv` in place does nothing today, because `one_method.py` replaces the values `--starters` scales. Apply the [tested rule](fit/versus_ktc/RESULTS.md#two-fixes-without-ktc) to the finished price in `one_method.py`: about half for a late-season starter off the list, about 1.5 times for a quarterback on it who wasn't starting late, nobody else. Refit both factors with `fixes.py` on all seasons. Store the season with the list and ignore it once that season's Week 1 is played. The archive, the calendar gate and the price-steps chart have to know about the factor too. Show Colin the names it moves before the list goes in.
+
 ## December 25 · Late rookies and light college receiving, published
 
 MaxPF #67 (with the notes from #66), hub #54 and prospect model #30. [Rule and evidence](fit/ktc/rookie_classes/README.md#late-rookies-lean-on-the-rankings). `current/` was rebuilt on the December 23 inputs with `reprice_picks.py`, after a control run matched every published file, so there is no new archive entry. When the 2027 class is drafted, keep it in the prospect model's mock export on post-draft rankings so its late prices don't jump back. Next: test college receiving inside the tight end draft and NFL forecasts.

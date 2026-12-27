@@ -16,7 +16,8 @@ our price has no say in what a player is still worth. "plain" repeats that with 
 receivers and tight ends in place of the replayed prizes, so nothing in the result comes from us.
 
 The trade puts two calls together: a receiver (or quarterback) we'd sell for a back we'd buy at the same KTC price. The draft-round
-check leaves our price out: two backs at the same KTC price, one drafted in rounds 1-2 and one later.
+check leaves our price out: two backs at the same KTC price, one drafted in rounds 1-2 and one later. "split" reruns both with the
+prize money divided between positions the way it was in 2015-19, to take out the league's shift toward backs.
 
 The last part asks what KTC knows that we don't, by mixing the two prices:
   position   our total for each position, split between its players the way KTC splits it
@@ -53,8 +54,10 @@ FLOOR, CALL, EARLY = 50, 1.2, 64
 RNG = np.random.default_rng(1226)
 
 
-def returned(lg, players, latest):
-    """Prizes won so far, then what is left at our price and at KTC $, each discounted to the season after the price."""
+def returned(lg, players, latest, size=None):
+    """Prizes won so far, then what is left at our price and at KTC $, each discounted to the season after the price.
+
+    size rescales a position's money by season, with the row "left" for what is left. See held()."""
     pos = players.drop_duplicates("gid").set_index("gid").pos.to_dict()
     usd, priced, book = rookies.dollars(lg, pos, latest)
     career = 1 + json.loads((ROOT / "fit/ktc/adjacent.json").read_text())[lg]["excess"]
@@ -63,8 +66,9 @@ def returned(lg, players, latest):
     ours = {g: rookies.lifetime(p) for g, p in priced.items()}
     theirs = {g: rate * (p.get("k") or 0) ** POWER for g, p in priced.items()}
     end = om.NOW + 1
-    won = [sum(usd.get((g, y), 0) / 1.08 ** (y - s) for y in range(s, end)) / career for g, s in zip(players.gid, players.cls)]
-    fade = 1.08 ** -(end - players.cls.to_numpy(float))
+    much = (lambda y, g: 1.) if size is None else (lambda y, g: size.at[y, pos[g]])
+    won = [sum(usd.get((g, y), 0) * much(y, g) / 1.08 ** (y - s) for y in range(s, end)) / career for g, s in zip(players.gid, players.cls)]
+    fade = 1.08 ** -(end - players.cls.to_numpy(float)) * [much("left", g) for g in players.gid]
     return np.array(won), fade * players.gid.map(ours).fillna(0).to_numpy(), fade * players.gid.map(theirs).fillna(0).to_numpy()
 
 
@@ -325,14 +329,36 @@ def stress(d):
     return out
 
 
-def eras(lg):
-    """Each position's share of replayed prizes, earlier and later seasons."""
+def split(lg, latest):
+    """Each position's share of the prizes, by season. This season's is so far."""
     d = pd.read_csv(ROOT / f"fit/ktc/replay_payout_{lg}.csv")
-    who = pd.read_parquet(om.RAW + "/players.parquet").dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id").position
-    d["pos"] = d.pid.map(who).replace("FB", "RB")
-    s = d.pivot_table(index="season", columns="pos", values="cash", aggfunc="sum")[list(POS)]
-    s = s.div(s.sum(axis=1), axis=0)
-    return {f"{a}-{b}": {p: round(100 * float(v), 1) for p, v in s.loc[a:b].mean().items()} for a, b in ((2015, 2020), (2021, 2025))}
+    who = pd.read_parquet(om.RAW + "/players.parquet").dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id").position.replace("FB", "RB")
+    who = who[who.isin(POS)]
+    s = d.assign(pos=d.pid.map(who)).pivot_table(index="season", columns="pos", values="cash", aggfunc="sum")[list(POS)]
+    now = pd.Series({g: v for (g, y), v in rookies.dollars(lg, who.to_dict(), latest)[0].items() if y == om.NOW})
+    s.loc[om.NOW] = now.groupby(now.index.map(who)).sum()
+    return s.div(s.sum(axis=1), axis=0)
+
+
+def held(lg, d, latest):
+    """How much of the edge is the league shifting toward backs? The same trades with every season's prize split, and today's prices,
+    held at what positions earned in 2015-19, then in 2015-16, the best stretch for receivers."""
+    s = split(lg, latest)
+    recent, draws = s.loc[2023:2025].mean(), RNG.bit_generator.state
+    out = dict(shares={f"{a}-{b}": {p: round(100 * float(v), 1) for p, v in s.loc[a:b].mean().items()}
+                       for a, b in ((2015, 2016), (2015, 2019), (2015, 2020), (2020, 2022), (2021, 2025), (2023, 2025), (om.NOW, om.NOW))})
+    anyone = lambda pos: lambda g: g[g.pos == pos]
+    kinds = dict(trade=(SELL["WR"], BUY), any_back=(anyone("WR"), anyone("RB")), rounds=(lambda g: drafted(g, "RB", False), lambda g: drafted(g, "RB", True)))
+    for name, then in (("as_it_happened", None), ("2015-19", s.loc[2015:2019].mean()), ("2015-16", s.loc[2015:2016].mean())):
+        z = d.drop(columns=["hold", "hold_plain"], errors="ignore")
+        if then is not None:
+            size = then / s
+            size.loc["left"] = then / recent
+            z["won"], z["left_ours"], z["left_theirs"] = returned(lg, z, latest, size)
+        z = level(z)
+        out[name] = {k: [t["gain"], sum(v > 0 for v in t["years"])] for k, t in ((k, trade(z, *who)) for k, who in kinds.items())}
+    RNG.bit_generator.state = draws         # so this check leaves every other range as it was
+    return out
 
 
 def names(z, ids):
@@ -404,6 +430,7 @@ def page(lg, res):
     return dict(schema=1, league=lg, seasons=[SEASONS[0], SEASONS[-1]], line=CALL, calls=calls,
                 trade={p: dict(price=t["career"]["price"], career=pick(t["career"]), season=pick(t["season"]), august=pick(t["august"]),
                                any=pick(t["any_early"]), late=pick(t["any_late"]), won=round(100 * t["career"]["won"])) for p, t in res["trade"].items()},
+                held=[round(res["split"]["2015-19"]["trade"][0]), res["split"]["2015-19"]["trade"][1]],
                 rounds=dict(career=pick(res["rounds"]["RB"]["career"]), season=pick(res["rounds"]["RB"]["season"]), august=pick(res["rounds"]["RB"]["august"]),
                             rest=round(float(np.mean(res["rounds"]["RB"]["without_best3"]))), missed=december["calls"]["sell RB"]["worst3"]),
                 waiting={d: [round(100 * float(np.mean(v)) - 100), sum(x > 1 for x in v)] for d, v in res["waiting"].items() if d in ("January 12", "August 28")},
@@ -464,7 +491,7 @@ def main():
         full = level(at[15]), level(at["August 28"])
         res["trade"] = {p: trades(*full, p) for p in (("WR", "QB") if lg == "sf" else ("WR",))}
         res["rounds"] = {p: rounds(*full, p) for p in ("RB", "WR", "TE")} | dict(our_price=longer(lg, saved[15][lg], latest))
-        res["waiting"], res["stress"], res["prize_shares"] = waiting(at), stress(at[15]), eras(lg)
+        res["waiting"], res["stress"], res["split"] = waiting(at), stress(at[15]), held(lg, at[15], latest)
         site[lg] = page(lg, res)
     (HERE / "results.json").write_text(json.dumps(result, indent=1) + "\n")
     for lg in LEAGUES:

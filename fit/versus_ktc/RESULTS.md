@@ -87,15 +87,36 @@ Waiting costs. The same players' trade was 9% / 10% dearer by January 12 and 15%
 
 - **Our own closing price.** Buy at KTC $, keep a player one season, sell at KTC $. Each season counts once and our price has no say. Early-round backs we'd buy beat the average player by 42% / 34% and receivers we'd sell trailed by 15% / 18%, all in five of five.
 - **Our replayed prizes.** Swap them for fantasy points above one bar shared by backs, receivers and tight ends. Those backs +37% / +36%, receivers −12% / −14%.
-- **A back-friendly stretch.** Backs took 37% / 42% of replayed prizes in 2015–20 and 38% / 43% in 2021–25.
+- **The league shifting toward backs.** Backs took 36% / 41% of replayed prizes in 2015–19 and 39% / 43% in 2023–25. Receivers slipped from 31% / 32% to 30% / 31%. With every season's split between positions held at 2015–19, the trade makes $206 / $250 instead of $256 / $285, five of five, and two backs $138 / $131. Any receiver for any back, a pure bet on the position, leans on the shift more: $127 / $126 falls to $88 / $102. At the 2015–16 split, receivers' best years, the trade still makes $96 / $132 and that bet makes nothing. The bigger change is KTC's. It cut backs from 28% / 36% of its player dollars in December 2020 to 22% / 29% in 2024.
 - **The KTC dollar curve.** Powers of 1.6 and 2.2 in place of 1.9 keep every trusted call at four or five of five years, the trade at $233 to $287 and the two-backs edge at $136 to $163.
 - **Another market.** FantasyPros rankings for everyone, on KTC's scale: buy early-round RB +85% / +54%, sell WR −39% / −50%, the trade $232 / $290, two backs $107 / $139, each ahead in at least four of five. Without its three best players Die Nasty's back call turns to −9%.
 
 ## What KTC knows that we don't
 
-Keeping our total for each position and splitting half of it the way KTC does would have gained $13 / $10 a close trade in December and $25 / $21 in August, five of five years each, with a smaller typical miss. KTC orders players inside a position at least as well as we do, and much better by August, after trades, injuries and the draft. Its totals by position lost $9 to $13, zero of five.
+Keeping our total for each position and splitting half of it the way KTC does would have gained $13 / $10 a close trade in December, five of five years, with a smaller typical miss. KTC orders players inside a position at least as well as we do. Its totals by position lost $9 to $13, zero of five.
+
+By late August the gain is $20 / $18 with our price brought through Week 17, or $25 / $21 with our price left at Week 15. Quarterbacks gain most ($34 / $24) and receivers least ($14 / $12). It isn't only offseason news. Players with a new team, a Week 1 reserve spot, a changed quarterback job or a top-100 rookie at their position gained $18 / $16, and everyone else $22 / $20.
 
 Colin decided on December 17 that our price stays independent of the market, so nothing here feeds a price. This is the evidence if he wants to reopen it. Between two players KTC prices within 15%, the one we liked more still returned $61 / $79 more, five of five.
+
+## Two fixes without KTC
+
+The players KTC read better were often quarterbacks whose job was changing (Watson, Love, Fields) and early-round backs after a hurt or down year (McCaffrey, Taylor, Barkley, Henry). [fixes.py](fixes.py) tests whether our own price can learn either one, on December boards since 2012.
+
+**Quarterback jobs. Worth adding before next season.** The table shows what each group returned per $1 of our December price, once the next season's Week 1 starter was known.
+
+| | Super Dynasty | Die Nasty |
+|---|---|---|
+| Kept the job | $1.10 | $1.08 |
+| Got it back after losing it or getting hurt | $1.55 | $1.54 |
+| Won a job | $1.92 | $2.16 |
+| Lost the job | $0.38 | $0.42 |
+
+Halve the ones who lost it, raise the ones who won it or got it back by half and leave everyone else alone. With those factors learned from earlier seasons only, close quarterback trades came out $12 / $7 better, ahead in 9 / 8 of nine seasons and still $8 / $4 without the two quarterbacks who helped most. Moving every group by its own record did worse. No price moves unless a job does.
+
+The starters list built for this on December 4 no longer works. It scales season values that the December 17 method replaces, and cutting every quarterback there by 60% moved only 15 fringe players. [HANDOFF.md](../../HANDOFF.md) has the steps to reconnect it.
+
+**Hurt or down backs. No change.** Only 21% / 19% of early-round backs coming off one beat our price. They returned 52¢ / 57¢ per $1 before 2020 and $1.76 / $1.75 since, or 90¢ / 88¢ without McCaffrey, Taylor and Barkley. Counting the draft pick for more, or leaning on a back's best recent season or the games he missed, moved close trades by −$3 to +$1 and lost money without the two backs who helped most. None of them helped at another position.
 
 ## Limits
 
@@ -105,4 +126,4 @@ Colin decided on December 17 that our price stays independent of the market, so 
 - A young back's rushing profile is left out. It moves today's young backs by 8% at the median.
 - The one-season look stops at 2025. Calls from the December 2025 board are ungraded. Grade them after January's locked scoring.
 
-[results.json](results.json) has every number. `site-sf.json` and `site-1qb.json` are copied to Dynasty Desk as `dynasty/versus-*.json`.
+[results.json](results.json) and [fixes.json](fixes.json) have every number. `site-sf.json` and `site-1qb.json` are copied to Dynasty Desk as `dynasty/versus-*.json`.

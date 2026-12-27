@@ -934,6 +934,10 @@ of the two, but two dates are too few to adopt one. Tested next: a quarterback's
 
 ## A quarterback's own job (Dec 4; `qbjob_test.py`, `qbjob_test.txt`; Colin: "Ok yes" to testing it): ready for the offseason, off until then
 
+**December 27: the list no longer reaches the price.** `--starters` scales the season values that `one_method.py` has replaced since
+December 17. Reconnect it with the rule in [Us or KTC?](../versus_ktc/RESULTS.md#two-fixes-without-ktc) before filling the list. The rest of this
+section describes the old method.
+
 The page's worst buys against KTC were quarterbacks without a job the next season (above). Two kinds of information,
 each built as boosted inputs (`boosted.QB_ROLE_FEATS`, `QB_START_FEATS`; `dynasty_title.py --qbjob=role|role,start`) and
 as a targeted multiplier, held out as every test (trade accuracy against the page; Super Dynasty, then Die Nasty):

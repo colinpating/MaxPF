@@ -98,3 +98,34 @@ def test_the_desk_file_comes_from_the_results(vk, key):
     look = res["rounds"]["RB"]
     assert all(min(look[k]["years"]) > 0 for k in ("career", "august")) and np.mean(look["without_best3"]) > 0
     assert res["status"]["sell RB"] == "ktc" and res["status"]["buy late RB"] == "mixed"
+
+
+@pytest.fixture(scope="module")
+def fixes():
+    return pytest.importorskip("fixes")
+
+
+def test_a_job_is_read_from_who_threw_the_most(fixes):
+    line = lambda who, season, weeks, team, attempts=30: [dict(player_id=who, season=season, week=w, team=team, attempts=attempts) for w in weeks]
+    g = pd.DataFrame(line("kept", 2020, range(1, 16), "A") + line("kept", 2021, [1], "A") + line("neither", 2021, [1], "A", 2)
+                     + line("back", 2020, range(1, 10), "B") + line("lost", 2020, range(10, 16), "B") + line("back", 2021, [1], "C") + line("won", 2021, [1], "B"))
+    d = pd.DataFrame(dict(gid=["kept", "back", "won", "lost", "neither", "kept"], t=2020, pos=["QB"] * 5 + ["RB"]))
+    assert list(fixes.jobs(d, g)) == ["kept", "back", "won", "lost", "neither", ""]
+
+
+def test_job_factors_come_from_earlier_seasons(fixes):
+    n = fixes.PULL                                                                       # as many earlier cases as the pull toward 1
+    d = pd.DataFrame(dict(t=[2014] * n + [2016, 2016], O=100.0, Y=[40.0] * n + [900, 900]))
+    price, used = fixes.move(d, np.array(["lost"] * (n + 1) + ["kept"]), [("lost",)])
+    assert price[-2:].tolist() == pytest.approx([70, 100]) and used == {"lost": .7}       # halfway from 1 to 0.4, and nobody else moves
+
+
+def test_a_position_total_can_be_held_at_an_older_split(vk):
+    """Scaling a position's money moves his winnings and what he has left by the same share."""
+    d = pd.DataFrame(dict(gid=["a"], pos=["RB"], cls=[vk.om.NOW]))
+    dollars = lambda lg, pos, latest: ({("a", vk.om.NOW): 100.0}, {"a": dict(t=[1.0], k=5000)}, dict(players=[dict(t=[1.0], k=5000)]))
+    size = pd.DataFrame(dict(RB=[.5, .25]), index=[vk.om.NOW, "left"])
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(vk.rookies, "dollars", dollars)
+        plain, held = vk.returned("sf", d, None), vk.returned("sf", d, None, size)
+    assert [float(h[0] / p[0]) for h, p in zip(held, plain)] == pytest.approx([.5, .25, .25])
