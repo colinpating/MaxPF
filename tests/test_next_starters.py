@@ -58,6 +58,18 @@ def test_only_a_no_moves_a_price(tmp_path):
         assert pd.read_csv(tmp_path / f, float_precision="round_trip").set_index("player_id").equals(before[lg])
 
 
+def test_new_prices_beat_the_saved_ones(tmp_path):
+    book(tmp_path)
+    ns.apply(tmp_path, ns.read(listed(tmp_path, ("b", "Bo Backup Jr.", "no"))))
+    path = tmp_path / ns.FILES["sf"]
+    d = pd.read_csv(path, float_precision="round_trip")
+    d[ns.YEARS] = 7.0                                                       # one_method.py on its own, on the same file
+    ns.save(d, path)
+    ns.apply(tmp_path, None)
+    d = pd.read_csv(path)
+    assert (d[ns.YEARS] == 7).all(axis=None) and not set(ns.BEFORE) & set(d)
+
+
 def test_trying_a_list_changes_nothing(tmp_path, capsys, monkeypatch):
     book(tmp_path)
     once = {f.name: f.read_bytes() for f in tmp_path.iterdir()}
@@ -114,7 +126,7 @@ def test_the_weekly_check_reprices_with_the_list(monkeypatch):
     from fit.ktc import reprice
     current = ROOT / "fit/ktc/current"
     week = nflweek.evidence_week(reprice.om.RAW, ns.NOW)
-    full = {lg: pd.read_csv(current / f).query("method == 'one'").set_index("player_id") for lg, f in ns.FILES.items()}
+    full = {lg: ns.restored(pd.read_csv(current / f)).query("method == 'one'").set_index("player_id") for lg, f in ns.FILES.items()}
     who = full["sf"][full["sf"].pos == "QB"].index[20]
     monkeypatch.setattr(reprice.next_starters, "read", lambda: pd.DataFrame(dict(player_id=[who], name=[full["sf"].name[who]], week1=["no"])))
     for lg, prices in reprice.prices(current, week, week).items():

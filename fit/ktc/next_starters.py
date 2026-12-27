@@ -76,7 +76,13 @@ def cut(frame, league, jobs):
 
 def restored(d):
     """The file as one_method.py left it, so a second run starts from the same place."""
-    return d.assign(**{y: d[b] for y, b in zip(YEARS, BEFORE)}).drop(columns=BEFORE) if BEFORE[0] in d else d
+    if BEFORE[0] not in d:
+        return d
+    full = d.assign(**{y: d[b] for y, b in zip(YEARS, BEFORE)})
+    rest = d.pos != "QB"
+    # one_method.py run again since then rewrites everyone. Then the saved prices are the old ones.
+    fresh = np.array_equal(d.loc[rest, YEARS].to_numpy(float), full.loc[rest, YEARS].to_numpy(float), equal_nan=True)
+    return (full if fresh else d).drop(columns=BEFORE)
 
 
 def moves(d, league, jobs):
