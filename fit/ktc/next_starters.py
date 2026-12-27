@@ -1,0 +1,132 @@
+"""Mark down quarterbacks who won't start next season. Nothing changes until qb_starters.csv is here.
+
+Our price can't see a job change until he plays again. The list can: one row a quarterback, with season, player_id, name,
+week1 and note. week1 is yes, open or no. Only a no moves his price. He keeps KEEP of it, the first number for next season and
+the second for the four after it, whatever his age or draft pick (fit/versus_ktc/fixes.py has the test). An open competition is
+open for everyone in it, and a starter who is only hurt is a yes. The list ends by itself once next season's games are in.
+
+usage: python3 next_starters.py WORK_DIR             after one_method.py, on both dynasty_title files
+       python3 next_starters.py WORK_DIR --sheet     print every quarterback at $20 or more, ready to fill in
+"""
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+K = Path(__file__).resolve().parent
+sys.path.insert(0, str(K))
+from one_method import NOW, YEARS
+
+LIST = K / "qb_starters.csv"
+KEEP = {"sf": (.34, .50), "1qb": (.29, .54)}      # fit/versus_ktc/fixes.json, end_of_season
+FILES = {"sf": "dynasty_title.csv", "1qb": "dynasty_title_1qb.csv"}
+BEFORE = ["before_" + y for y in YEARS]           # his prices without the list, kept beside the ones that use it
+COLUMNS, ANSWERS = ["season", "player_id", "name", "week1", "note"], ("yes", "open", "no", "")
+FLOOR = 20
+
+
+def dollars(d, columns=YEARS):
+    return 37 * d[columns].to_numpy(float) @ 1.08 ** -np.arange(len(columns))
+
+
+def priced(d):
+    """The quarterbacks the site prices. The rest have too few games."""
+    return (d.pos == "QB") & (d.method == "one")
+
+
+def read(path=LIST, season=NOW + 1):
+    """Next season's list, or None when there isn't one or its season has started."""
+    if not path.exists():
+        return None
+    d = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if list(d.columns) != COLUMNS or d.empty:
+        raise ValueError(f"{path.name} needs the columns {', '.join(COLUMNS)}")
+    d["week1"] = d.week1.str.strip().str.lower()
+    bad = d[~d.week1.isin(ANSWERS) | d.player_id.duplicated(keep=False)]
+    if len(bad) or d.season.nunique() != 1:
+        raise ValueError(f"{path.name}: one season, one row a player, and yes, open or no: {bad.name.tolist()}")
+    if int(d.season[0]) < season:
+        print(f"starters list: {d.season[0]} is under way, so it no longer counts")
+        return None
+    if int(d.season[0]) > season:
+        raise ValueError(f"{path.name} is for {d.season[0]}, not {season}")
+    return d
+
+
+def cut(frame, league, jobs):
+    """frame's season values with the list applied. frame has player_id, name, pos and one column a season."""
+    out = frame[YEARS].copy()
+    if jobs is None:
+        return out
+    known = frame.set_index("player_id")
+    for r in jobs[jobs.week1 == "no"].itertuples():
+        # A wrong id would leave the price alone without a word.
+        plain = lambda s: re.sub(r"[^a-z]", "", str(s).lower())
+        if r.player_id not in known.index or known.pos[r.player_id] != "QB" or plain(known.name[r.player_id]) != plain(r.name):
+            raise ValueError(f"Not a quarterback we price: {r.name}, {r.player_id}")
+    first, later = KEEP[league]
+    off = frame.player_id.isin(jobs.player_id[jobs.week1 == "no"]).to_numpy()
+    out.loc[off] = out.loc[off].to_numpy() * ([first] + [later] * (len(YEARS) - 1))
+    return out
+
+
+def restored(d):
+    """The file as one_method.py left it, so a second run starts from the same place."""
+    return d.assign(**{y: d[b] for y, b in zip(YEARS, BEFORE)}).drop(columns=BEFORE) if BEFORE[0] in d else d
+
+
+def apply(folder, jobs):
+    """Rewrite both files. Returns a line for the summary, or nothing without a list."""
+    lines = []
+    for league, name in FILES.items():
+        raw = pd.read_csv(folder / name, float_precision="round_trip")
+        d = restored(raw)
+        if jobs is None:
+            if d is not raw:
+                save(d, folder / name)
+            continue
+        new = cut(d, league, jobs)
+        d = d.join(d[YEARS].set_axis(BEFORE, axis=1)).assign(**{y: new[y] for y in YEARS})
+        save(d, folder / name)
+        old, now = dollars(d, BEFORE), dollars(d)
+        moved = d.assign(old=old, now=now)[old - now >= 1].sort_values("old", ascending=False)
+        quiet = d[priced(d) & (old >= FLOOR) & ~d.player_id.isin(jobs.player_id[jobs.week1 != ""])]
+        lines.append(f"{'Super Dynasty' if league == 'sf' else 'Die Nasty'}: "
+                     + (", ".join(f"{r.name} ${r.old:.0f} → ${r.now:.0f}" for r in moved.itertuples(index=False)) or "nobody moves")
+                     + (f". No answer yet, so no change: {', '.join(quiet.name)}" if len(quiet) else ""))
+    return "\n".join([f"## Not starting in {NOW + 1}", *lines]) + "\n" if lines else ""
+
+
+def save(d, path):
+    d["title3"], d["title5"] = d[YEARS[:3]].sum(axis=1).round(1), d[YEARS].sum(axis=1).round(1)
+    d.sort_values("title5", ascending=False, kind="stable").to_csv(path, index=False)
+
+
+def sheet(folder):
+    """Every quarterback at $20 or more in either league, most expensive first."""
+    price = {}
+    for league, name in FILES.items():
+        d = restored(pd.read_csv(folder / name))
+        d = d[priced(d)].set_index("player_id")
+        price[league] = pd.Series(dollars(d), d.index)
+        price["name"] = d.name
+    d = pd.DataFrame(price).fillna({"sf": 0, "1qb": 0})
+    d = d[d[list(FILES)].max(axis=1) >= FLOOR].sort_values("sf", ascending=False).reset_index()
+    note = [f"${a:.0f} Super Dynasty and ${b:.0f} Die Nasty" for a, b in zip(d.sf, d["1qb"])]
+    return d.assign(season=NOW + 1, week1="", note=note)[COLUMNS]
+
+
+def main():
+    folder = Path(sys.argv[1])
+    if "--sheet" in sys.argv:
+        sheet(folder).to_csv(sys.stdout, index=False)
+        return
+    text = apply(folder, read())
+    (folder / "next_starters.txt").write_text(text)
+    print(text or "starters list: none, so no price changes")
+
+
+if __name__ == "__main__":
+    main()

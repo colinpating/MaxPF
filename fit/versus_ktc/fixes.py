@@ -7,7 +7,8 @@ Quarterbacks: once next season's Week 1 starters are known, cut the ones who are
 another for the four after it. Raising the ones who won a job is tried too. The starter is whoever threw the most passes for his
 team that week, because the schedule file lists the wrong one in some games. Backs: count the draft pick for more, or lean on a
 hurt or down back's past best. Every strength comes from earlier prices and only what they had returned by then, so gains start in
-2016, and players are picked by their price at the time.
+2016, and players are picked by their price at the time. next_starters.py uses the cut fitted on end-of-season prices, because the
+list goes in after the season.
 
 Then the size of KTC's edge by late August, once our price has seen the whole season too, and whether it sits with players whose
 situation changed. That needs prices.py run for week 17 as well.
@@ -183,6 +184,10 @@ def main():
         off, young = some & np.isin(job, ("lost", "neither")), (d.exp <= 2).to_numpy()
         res["quarterbacks"]["off_the_list"] = dict(n=int(off.sum()), beat_our_price=round(float((d.Y > d.O)[off].mean()), 2), veteran=per(off & ~young),
                                                    young=per(off & young), young_first_round=per(off & young & (d.pick <= 32).to_numpy()))
+        end = december(lg, saved[17], latest)
+        role = jobs(end, g)
+        p, used = move(end, role, [("lost", "neither")])
+        res["quarterbacks"]["end_of_season"] = dict(grade(end, p, (end.pos == "QB").to_numpy() & (end.t >= FROM).to_numpy()), factors=used)
         for name, moved in (("cut_the_rest", [("lost", "neither")]), ("move_the_changed", [("lost",), ("won", "back")]),
                             ("move_everyone", [("kept",), ("back",), ("won",), ("lost",), ("neither",)])):
             p, used = move(d, job, moved)

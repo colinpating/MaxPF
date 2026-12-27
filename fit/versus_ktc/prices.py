@@ -26,7 +26,8 @@ import credibility
 import te_evidence
 
 om, tp, W = F.om, F.tp, F.W
-SEASONS = {15: range(2012, 2025)}          # KTC's scores start in 2020. December goes back further to check our own price.
+# KTC's scores start in 2020. December and the end of the season go back further, to check our own price.
+SEASONS = {15: range(2012, 2025), 17: range(2012, 2025)}
 
 
 def draft_prices(lg, rates, career):
