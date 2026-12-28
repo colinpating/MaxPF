@@ -73,7 +73,7 @@ for (const L of require('../current/roster_titles.json').leagues) {
       if (h > 2) assert(B.v[i][h] >= teamValue(L,pool.filter(a=>!(a.season>L.years[2])),h)-1e-9);
     }
   }
-  const blocked = new Set(Object.keys(cards.checks).map(i => L.players[i]));
+  const blocked = new Set(Object.keys(cards.checks).filter(i => !cards.ir.includes(+i)).map(i => L.players[i]));
   const top = Math.max(...L.players.map(p => p.k || 0));
   const valid = L.players.filter(p => finderAsset(p, blocked.has(p)));
   const singles = [];
@@ -98,7 +98,7 @@ for (const L of require('../current/roster_titles.json').leagues) {
     assert(!ids.has(name)); ids.add(name);
     for(const i of all) {
       const p=L.players[i];
-      assert(!p.s && !cards.rbFlags[p.n] && !cards.provisional.includes(i) && !blocked.has(p));
+      assert((!p.s || (p.s === 'IR' && cards.ir.includes(i))) && !cards.rbFlags[p.n] && !cards.provisional.includes(i) && !blocked.has(p));
     }
     const pair=left.length===2?left:right;
     assert(pair[0].k>=pair[1].k && pair[1].k>=.15*pair[0].k);

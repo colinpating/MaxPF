@@ -1,10 +1,8 @@
 # MaxPF handoff
 
-**December 27 · Dynasty Desk packages and revaluation.** [Trade exports](fit/ktc/page/README.md) replace the standalone build. The Week 15 snapshot has 32 Super Dynasty and 70 Die Nasty uneven packages, plus the existing 5 and 44 two-for-twos. The calculator uses one price source. The weekly report supplies 12 and 10 league trades. Keep the paired hub release and static redirect. The weekly job no longer builds or parses a dashboard.
+## December 28 · Dynasty Desk trades
 
-## December 27 · standalone KTC Redux
-
-The standalone build inlines the shared finder rules from [MaxPF #89](https://github.com/colinpating/MaxPF/pull/89) and the review indices. Keep the paired hub HTML and consistency check together. The underlying roster JSON, trade reports and prices are unchanged. Test with `node fit/ktc/page/test_window.cjs` after building both league reports.
+[The shared finder](fit/ktc/page/README.md#shared-trade-finder) keeps IR-only players in trades with a dated warning. On unchanged Week 15 prices and rosters, Super Dynasty gained 13 one-for-one comparisons and 6 packages. Die Nasty gained 10 comparisons and 69 packages. All 202 prior comparisons and 151 packages retained their estimates. The full roster review still applies outside trades. Keep the paired hub release with the static redirect. The standalone build is retired.
 
 ## December 27 · trade rules
 

@@ -66,11 +66,28 @@ function build(L, season, meta) {
   const checks = Object.fromEntries(audit.flags.filter(f => blocked.has(L.players[f.asset])).map(f => [f.asset, f.reason]));
   const cleared = audit.flags.filter(f => !blocked.has(L.players[f.asset])).map(f => f.asset);
   const provisional = audit.flags.filter(f => audit.jobs[f.id]?.provisional).map(f => f.asset);
-  const valid = L.players.filter(p => finderAsset(p, blocked.has(p)));
-  const pool = valid.filter(p => p.p !== 'PICK');
-  // The finder can trade quoted picks. Keep personnel-specific needs and
-  // the suggested player trade scoped to players with NFL evidence.
-  const tradable = pool.concat(valid.filter(p => p.p === 'PICK'));
+  const { flags, blends, levels, hiddenRB } = display[L.key];
+  assert(Array.isArray(hiddenRB));
+  const rbFlags = {};
+  for (const r of season.rosters) {
+    if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
+  }
+  // Keep medical cautions for roster insights. Only an IR-only warning
+  // can be waived for swaps. Untagged reviews still require a fresh screen.
+  const reserve = new Set(audit.flags.filter(f => f.type === 'missing_information' &&
+    f.tags.includes('availability') && f.tags.includes('IR only')).map(f => f.asset));
+  const tradeBlocked = new Set(blocked), ir = [];
+  L.players.forEach((p, i) => {
+    if (p.s !== 'IR') return;
+    if (rbFlags[p.n] || provisional.includes(i) || (blocked.has(p) && !reserve.has(i))) {
+      tradeBlocked.add(p);
+      return;
+    }
+    tradeBlocked.delete(p);
+    ir.push(i);
+  });
+  const tradable = L.players.filter(p => finderAsset(p, tradeBlocked.has(p)));
+  const pool = tradable.filter(p => p.p !== 'PICK' && !blocked.has(p));
   const lost = new Map(tradable.map((p) => [p, change(p.o, p, null).map((v) => -v)]));
   // Separate possible roster fits from actual swaps. A player can
   // upgrade another lineup even when no one-for-one return works.
@@ -138,7 +155,7 @@ function build(L, season, meta) {
         })
         .slice(0, 4);
     }
-    const matches = deals.filter(playerDeal)
+    const matches = deals.filter(d => playerDeal(d) && !blocked.has(d.a) && !blocked.has(d.b))
       .filter(
         (d) =>
           sum(d.mine, h) >= 0.05 &&
@@ -185,14 +202,8 @@ function build(L, season, meta) {
     .map((p) => [p.n, p.gap]);
   const tiers = L.ktc_picks.map(({ n, k, gap, t5 }) => ({ n, k, gap, t5 }));
   // Keep NFL IDs inside the engine. Never attach manager or roster data to draft prices.
-  const { flags, blends, levels, hiddenRB } = display[L.key];
-  assert(Array.isArray(hiddenRB));
-  const rbFlags = {};
-  for (const r of season.rosters) {
-    if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
-  }
-  const plan = require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared);
-  plan.uneven = require('./packages.cjs').uneven(L, rosters, blocked, rbFlags, provisional);
+  const plan = require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared, tradeBlocked);
+  plan.uneven = require('./packages.cjs').uneven(L, rosters, tradeBlocked, rbFlags, provisional);
   const packages = plan.packages.concat(plan.uneven);
   // Score the same identities in the same order on every rebuild. Write no
   // report if the simulation, pricing audit or row reconciliation fails.
@@ -208,7 +219,7 @@ function build(L, season, meta) {
   rows.forEach((r,i) => {r.prize = estimates[i];});
   const header = { ...meta, review, rbFlags, league: L.key, years, discount: L.disc, haircut: HAIRCUT };
   return {
-    insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
+    insights: { ...header, checks, cleared, provisional, ir, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB, future: L.future },
     trades: { ...header, comparisons, plan, recent: L.trades },
   };
