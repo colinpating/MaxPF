@@ -124,6 +124,7 @@ def model_hash():
                 "player_metadata.py",
                 "price_rows.py",
                 "nflweek.py",
+                "team_signs.py",
             )
         ],
         K / "adjacent.json",

@@ -149,7 +149,7 @@ def price_steps(key, week):
 
 def last_step(step):
     """Where the steps end, which is the price. The ones after the first six are there only when they moved it."""
-    return next((step[k] for k in ("out", "draft", "role", "job") if k in step), step["s"][-1])
+    return next((step[k] for k in ("out", "team", "draft", "role", "job") if k in step), step["s"][-1])
 
 
 def profile_basis(league, report, snapshot):

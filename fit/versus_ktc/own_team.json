@@ -1,0 +1,1578 @@
+{
+ "sf": {
+  "factors": {
+   "moved": [
+    0.86,
+    0.63
+   ],
+   "rival": [
+    0.82,
+    0.64
+   ]
+  },
+  "season_end": {
+   "moved": {
+    "gain": 3.2,
+    "years": [
+     1.2,
+     4.7,
+     3.5,
+     0.1,
+     9.4,
+     2.6,
+     1.5,
+     2.3,
+     3.3
+    ],
+    "ahead": 9,
+    "without_best2": 2.5,
+    "miss": [
+     264,
+     263
+    ],
+    "positions": {
+     "QB": {
+      "gain": 3.6,
+      "ahead": 6
+     },
+     "RB": {
+      "gain": 2.1,
+      "ahead": 7
+     },
+     "WR": {
+      "gain": 3.9,
+      "ahead": 8
+     },
+     "TE": {
+      "gain": 3.6,
+      "ahead": 8
+     }
+    }
+   },
+   "rival": {
+    "gain": 2.1,
+    "years": [
+     1.5,
+     1.6,
+     7.3,
+     1.3,
+     2.0,
+     5.6,
+     0.7,
+     0.5,
+     -1.6
+    ],
+    "ahead": 8,
+    "without_best2": 1.1,
+    "miss": [
+     269,
+     269
+    ],
+    "positions": {
+     "QB": {
+      "gain": 1.6,
+      "ahead": 5
+     },
+     "RB": {
+      "gain": 1.9,
+      "ahead": 7
+     },
+     "WR": {
+      "gain": 2.8,
+      "ahead": 6
+     },
+     "TE": {
+      "gain": 1.6,
+      "ahead": 7
+     }
+    }
+   },
+   "both": {
+    "gain": 4.8,
+    "years": [
+     2.7,
+     5.8,
+     10.2,
+     1.1,
+     10.8,
+     6.9,
+     1.6,
+     1.9,
+     2.2
+    ],
+    "ahead": 9,
+    "without_best2": 3.9,
+    "miss": [
+     264,
+     263
+    ],
+    "positions": {
+     "QB": {
+      "gain": 4.8,
+      "ahead": 6
+     },
+     "RB": {
+      "gain": 3.6,
+      "ahead": 6
+     },
+     "WR": {
+      "gain": 6.1,
+      "ahead": 8
+     },
+     "TE": {
+      "gain": 4.8,
+      "ahead": 7
+     }
+    }
+   },
+   "returned": {
+    "QB": {
+     "moved": [
+      {
+       "n": 175,
+       "returned": 0.69
+      },
+      {
+       "n": 402,
+       "returned": 1.1
+      }
+     ],
+     "rival": [
+      {
+       "n": 62,
+       "returned": 0.58
+      },
+      {
+       "n": 515,
+       "returned": 1.06
+      }
+     ]
+    },
+    "RB": {
+     "moved": [
+      {
+       "n": 279,
+       "returned": 0.69
+      },
+      {
+       "n": 873,
+       "returned": 1.03
+      }
+     ],
+     "rival": [
+      {
+       "n": 180,
+       "returned": 0.6
+      },
+      {
+       "n": 972,
+       "returned": 1.03
+      }
+     ]
+    },
+    "WR": {
+     "moved": [
+      {
+       "n": 217,
+       "returned": 0.59
+      },
+      {
+       "n": 835,
+       "returned": 1.08
+      }
+     ],
+     "rival": [
+      {
+       "n": 339,
+       "returned": 0.83
+      },
+      {
+       "n": 713,
+       "returned": 1.1
+      }
+     ]
+    },
+    "TE": {
+     "moved": [
+      {
+       "n": 179,
+       "returned": 0.7
+      },
+      {
+       "n": 589,
+       "returned": 1.06
+      }
+     ],
+     "rival": [
+      {
+       "n": 64,
+       "returned": 1.11
+      },
+      {
+       "n": 704,
+       "returned": 0.99
+      }
+     ]
+    }
+   },
+   "examples": {
+    "hits": [
+     {
+      "name": "Tyreek Hill",
+      "pos": "WR",
+      "year": 2023,
+      "price": 631.0,
+      "cut": 360.0,
+      "returned": 360.0
+     },
+     {
+      "name": "T.J. Hockenson",
+      "pos": "TE",
+      "year": 2024,
+      "price": 658.0,
+      "cut": 438.0,
+      "returned": 239.0
+     },
+     {
+      "name": "Saquon Barkley",
+      "pos": "RB",
+      "year": 2025,
+      "price": 656.0,
+      "cut": 455.0,
+      "returned": 358.0
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "year": 2024,
+      "price": 553.0,
+      "cut": 346.0,
+      "returned": 355.0
+     },
+     {
+      "name": "Odell Beckham Jr.",
+      "pos": "WR",
+      "year": 2017,
+      "price": 768.0,
+      "cut": 585.0,
+      "returned": 145.0
+     },
+     {
+      "name": "DeAndre Hopkins",
+      "pos": "WR",
+      "year": 2021,
+      "price": 460.0,
+      "cut": 281.0,
+      "returned": 86.0
+     }
+    ],
+    "misses": [
+     {
+      "name": "Christian McCaffrey",
+      "pos": "RB",
+      "year": 2023,
+      "price": 811.0,
+      "cut": 541.0,
+      "returned": 1765.0
+     },
+     {
+      "name": "Justin Jefferson",
+      "pos": "WR",
+      "year": 2024,
+      "price": 766.0,
+      "cut": 601.0,
+      "returned": 810.0
+     },
+     {
+      "name": "Stefon Diggs",
+      "pos": "WR",
+      "year": 2021,
+      "price": 518.0,
+      "cut": 356.0,
+      "returned": 537.0
+     },
+     {
+      "name": "Amari Cooper",
+      "pos": "WR",
+      "year": 2021,
+      "price": 348.0,
+      "cut": 197.0,
+      "returned": 472.0
+     },
+     {
+      "name": "Amon-Ra St. Brown",
+      "pos": "WR",
+      "year": 2023,
+      "price": 639.0,
+      "cut": 498.0,
+      "returned": 1459.0
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "year": 2023,
+      "price": 530.0,
+      "cut": 298.0,
+      "returned": 480.0
+     }
+    ]
+   }
+  },
+  "week_1": {
+   "moved": {
+    "gain": 6.2,
+    "years": [
+     1.7,
+     7.5,
+     14.4,
+     9.3,
+     7.5,
+     4.8,
+     4.6,
+     3.8,
+     2.0
+    ],
+    "ahead": 9,
+    "without_best2": 5.4,
+    "miss": [
+     264,
+     262
+    ],
+    "positions": {
+     "QB": {
+      "gain": 8.2,
+      "ahead": 9
+     },
+     "RB": {
+      "gain": 5.8,
+      "ahead": 8
+     },
+     "WR": {
+      "gain": 5.6,
+      "ahead": 8
+     },
+     "TE": {
+      "gain": 6.0,
+      "ahead": 8
+     }
+    }
+   },
+   "rival": {
+    "gain": 4.1,
+    "years": [
+     2.3,
+     5.4,
+     8.6,
+     2.6,
+     6.4,
+     4.6,
+     -0.1,
+     3.9,
+     3.7
+    ],
+    "ahead": 8,
+    "without_best2": 2.9,
+    "miss": [
+     270,
+     270
+    ],
+    "positions": {
+     "QB": {
+      "gain": 3.7,
+      "ahead": 7
+     },
+     "RB": {
+      "gain": 4.1,
+      "ahead": 7
+     },
+     "WR": {
+      "gain": 5.1,
+      "ahead": 7
+     },
+     "TE": {
+      "gain": 3.1,
+      "ahead": 7
+     }
+    }
+   },
+   "both": {
+    "gain": 9.0,
+    "years": [
+     3.8,
+     11.1,
+     21.4,
+     11.5,
+     10.5,
+     8.0,
+     4.4,
+     5.6,
+     5.2
+    ],
+    "ahead": 9,
+    "without_best2": 7.8,
+    "miss": [
+     264,
+     262
+    ],
+    "positions": {
+     "QB": {
+      "gain": 10.4,
+      "ahead": 9
+     },
+     "RB": {
+      "gain": 8.5,
+      "ahead": 8
+     },
+     "WR": {
+      "gain": 9.6,
+      "ahead": 9
+     },
+     "TE": {
+      "gain": 8.0,
+      "ahead": 8
+     }
+    }
+   },
+   "returned": {
+    "QB": {
+     "moved": [
+      {
+       "n": 232,
+       "returned": 0.66
+      },
+      {
+       "n": 345,
+       "returned": 1.13
+      }
+     ],
+     "rival": [
+      {
+       "n": 110,
+       "returned": 0.57
+      },
+      {
+       "n": 467,
+       "returned": 1.08
+      }
+     ]
+    },
+    "RB": {
+     "moved": [
+      {
+       "n": 411,
+       "returned": 0.67
+      },
+      {
+       "n": 741,
+       "returned": 1.08
+      }
+     ],
+     "rival": [
+      {
+       "n": 298,
+       "returned": 0.58
+      },
+      {
+       "n": 854,
+       "returned": 1.07
+      }
+     ]
+    },
+    "WR": {
+     "moved": [
+      {
+       "n": 315,
+       "returned": 0.64
+      },
+      {
+       "n": 737,
+       "returned": 1.11
+      }
+     ],
+     "rival": [
+      {
+       "n": 525,
+       "returned": 0.85
+      },
+      {
+       "n": 527,
+       "returned": 1.15
+      }
+     ]
+    },
+    "TE": {
+     "moved": [
+      {
+       "n": 245,
+       "returned": 0.6
+      },
+      {
+       "n": 523,
+       "returned": 1.12
+      }
+     ],
+     "rival": [
+      {
+       "n": 127,
+       "returned": 0.86
+      },
+      {
+       "n": 641,
+       "returned": 1.01
+      }
+     ]
+    }
+   },
+   "examples": {
+    "hits": [
+     {
+      "name": "Leonard Fournette",
+      "pos": "RB",
+      "year": 2020,
+      "price": 745.0,
+      "cut": 443.0,
+      "returned": 348.0
+     },
+     {
+      "name": "Kareem Hunt",
+      "pos": "RB",
+      "year": 2019,
+      "price": 681.0,
+      "cut": 400.0,
+      "returned": 314.0
+     },
+     {
+      "name": "Tyreek Hill",
+      "pos": "WR",
+      "year": 2023,
+      "price": 631.0,
+      "cut": 360.0,
+      "returned": 360.0
+     },
+     {
+      "name": "Todd Gurley",
+      "pos": "RB",
+      "year": 2020,
+      "price": 722.0,
+      "cut": 494.0,
+      "returned": 46.0
+     },
+     {
+      "name": "T.J. Hockenson",
+      "pos": "TE",
+      "year": 2024,
+      "price": 658.0,
+      "cut": 438.0,
+      "returned": 239.0
+     },
+     {
+      "name": "DeAndre Hopkins",
+      "pos": "WR",
+      "year": 2021,
+      "price": 460.0,
+      "cut": 243.0,
+      "returned": 86.0
+     }
+    ],
+    "misses": [
+     {
+      "name": "Christian McCaffrey",
+      "pos": "RB",
+      "year": 2023,
+      "price": 811.0,
+      "cut": 541.0,
+      "returned": 1765.0
+     },
+     {
+      "name": "Davante Adams",
+      "pos": "WR",
+      "year": 2022,
+      "price": 538.0,
+      "cut": 320.0,
+      "returned": 676.0
+     },
+     {
+      "name": "Tyreek Hill",
+      "pos": "WR",
+      "year": 2022,
+      "price": 449.0,
+      "cut": 249.0,
+      "returned": 625.0
+     },
+     {
+      "name": "Zach Ertz",
+      "pos": "TE",
+      "year": 2018,
+      "price": 524.0,
+      "cut": 342.0,
+      "returned": 743.0
+     },
+     {
+      "name": "Amari Cooper",
+      "pos": "WR",
+      "year": 2020,
+      "price": 362.0,
+      "cut": 182.0,
+      "returned": 477.0
+     },
+     {
+      "name": "Justin Jefferson",
+      "pos": "WR",
+      "year": 2024,
+      "price": 766.0,
+      "cut": 601.0,
+      "returned": 810.0
+     }
+    ]
+   }
+  },
+  "moved_by_season": {
+   "2013": [
+    1.15,
+    0.96
+   ],
+   "2014": [
+    0.73,
+    1.05
+   ],
+   "2015": [
+    0.68,
+    1.04
+   ],
+   "2016": [
+    0.68,
+    1.05
+   ],
+   "2017": [
+    0.27,
+    1.15
+   ],
+   "2018": [
+    0.34,
+    1.11
+   ],
+   "2019": [
+    0.61,
+    1.04
+   ],
+   "2020": [
+    0.65,
+    1.06
+   ],
+   "2021": [
+    0.47,
+    1.12
+   ],
+   "2022": [
+    0.71,
+    1.06
+   ],
+   "2023": [
+    0.79,
+    1.07
+   ],
+   "2024": [
+    0.72,
+    1.08
+   ],
+   "2025": [
+    0.84,
+    1.06
+   ]
+  },
+  "moved_by_years_in_nfl": {
+   "2 to 4": [
+    {
+     "n": 194,
+     "returned": 0.48
+    },
+    {
+     "n": 1392,
+     "returned": 1.07
+    }
+   ],
+   "5 to 7": [
+    {
+     "n": 394,
+     "returned": 0.73
+    },
+    {
+     "n": 375,
+     "returned": 0.96
+    }
+   ],
+   "8 or more": [
+    {
+     "n": 245,
+     "returned": 0.65
+    },
+    {
+     "n": 198,
+     "returned": 1.05
+    }
+   ]
+  },
+  "in_season": {
+   "week 2": {
+    "gain": 6.5,
+    "years": [
+     12.1,
+     9.5,
+     7.2,
+     3.0,
+     0.7
+    ],
+    "ahead": 5,
+    "without_best2": 5.0
+   },
+   "week 4": {
+    "gain": 8.0,
+    "years": [
+     9.9,
+     9.8,
+     10.4,
+     8.2,
+     1.8
+    ],
+    "ahead": 5,
+    "without_best2": 6.5
+   },
+   "week 6": {
+    "gain": 7.9,
+    "years": [
+     12.3,
+     8.1,
+     10.9,
+     5.4,
+     2.6
+    ],
+    "ahead": 5,
+    "without_best2": 6.5
+   },
+   "week 8": {
+    "gain": 5.0,
+    "years": [
+     6.4,
+     7.7,
+     3.8,
+     5.1,
+     2.1
+    ],
+    "ahead": 5,
+    "without_best2": 3.5
+   },
+   "week 10": {
+    "gain": 5.0,
+    "years": [
+     8.0,
+     8.5,
+     5.5,
+     3.4,
+     -0.7
+    ],
+    "ahead": 4,
+    "without_best2": 3.7
+   },
+   "week 12": {
+    "gain": 5.5,
+    "years": [
+     8.4,
+     9.2,
+     7.7,
+     1.1,
+     1.1
+    ],
+    "ahead": 5,
+    "without_best2": 4.1
+   }
+  }
+ },
+ "1qb": {
+  "factors": {
+   "moved": [
+    0.85,
+    0.61
+   ],
+   "rival": [
+    0.8,
+    0.62
+   ]
+  },
+  "season_end": {
+   "moved": {
+    "gain": 3.8,
+    "years": [
+     1.7,
+     6.6,
+     4.9,
+     0.2,
+     8.5,
+     2.3,
+     0.4,
+     5.4,
+     4.6
+    ],
+    "ahead": 9,
+    "without_best2": 3.2,
+    "miss": [
+     254,
+     254
+    ],
+    "positions": {
+     "QB": {
+      "gain": 4.4,
+      "ahead": 9
+     },
+     "RB": {
+      "gain": 3.6,
+      "ahead": 8
+     },
+     "WR": {
+      "gain": 3.5,
+      "ahead": 8
+     },
+     "TE": {
+      "gain": 4.2,
+      "ahead": 8
+     }
+    }
+   },
+   "rival": {
+    "gain": 1.8,
+    "years": [
+     0.1,
+     3.1,
+     7.5,
+     1.0,
+     1.1,
+     6.5,
+     0.5,
+     -1.5,
+     -1.8
+    ],
+    "ahead": 7,
+    "without_best2": 0.9,
+    "miss": [
+     260,
+     260
+    ],
+    "positions": {
+     "QB": {
+      "gain": 0.1,
+      "ahead": 5
+     },
+     "RB": {
+      "gain": 1.5,
+      "ahead": 7
+     },
+     "WR": {
+      "gain": 3.1,
+      "ahead": 5
+     },
+     "TE": {
+      "gain": 1.9,
+      "ahead": 6
+     }
+    }
+   },
+   "both": {
+    "gain": 5.5,
+    "years": [
+     1.8,
+     9.4,
+     11.9,
+     0.9,
+     9.6,
+     8.0,
+     0.5,
+     4.1,
+     3.6
+    ],
+    "ahead": 9,
+    "without_best2": 4.4,
+    "miss": [
+     254,
+     254
+    ],
+    "positions": {
+     "QB": {
+      "gain": 4.6,
+      "ahead": 8
+     },
+     "RB": {
+      "gain": 4.9,
+      "ahead": 7
+     },
+     "WR": {
+      "gain": 6.5,
+      "ahead": 7
+     },
+     "TE": {
+      "gain": 5.8,
+      "ahead": 8
+     }
+    }
+   },
+   "returned": {
+    "QB": {
+     "moved": [
+      {
+       "n": 146,
+       "returned": 0.64
+      },
+      {
+       "n": 365,
+       "returned": 1.09
+      }
+     ],
+     "rival": [
+      {
+       "n": 48,
+       "returned": 0.55
+      },
+      {
+       "n": 463,
+       "returned": 1.05
+      }
+     ]
+    },
+    "RB": {
+     "moved": [
+      {
+       "n": 270,
+       "returned": 0.66
+      },
+      {
+       "n": 855,
+       "returned": 1.01
+      }
+     ],
+     "rival": [
+      {
+       "n": 171,
+       "returned": 0.56
+      },
+      {
+       "n": 954,
+       "returned": 1.01
+      }
+     ]
+    },
+    "WR": {
+     "moved": [
+      {
+       "n": 173,
+       "returned": 0.6
+      },
+      {
+       "n": 752,
+       "returned": 1.1
+      }
+     ],
+     "rival": [
+      {
+       "n": 294,
+       "returned": 0.85
+      },
+      {
+       "n": 631,
+       "returned": 1.12
+      }
+     ]
+    },
+    "TE": {
+     "moved": [
+      {
+       "n": 143,
+       "returned": 0.72
+      },
+      {
+       "n": 505,
+       "returned": 1.13
+      }
+     ],
+     "rival": [
+      {
+       "n": 48,
+       "returned": 1.11
+      },
+      {
+       "n": 600,
+       "returned": 1.06
+      }
+     ]
+    }
+   },
+   "examples": {
+    "hits": [
+     {
+      "name": "Tyreek Hill",
+      "pos": "WR",
+      "year": 2024,
+      "price": 633.0,
+      "cut": 388.0,
+      "returned": 23.0
+     },
+     {
+      "name": "Saquon Barkley",
+      "pos": "RB",
+      "year": 2025,
+      "price": 679.0,
+      "cut": 453.0,
+      "returned": 340.0
+     },
+     {
+      "name": "DeAndre Hopkins",
+      "pos": "WR",
+      "year": 2021,
+      "price": 428.0,
+      "cut": 247.0,
+      "returned": 26.0
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "year": 2024,
+      "price": 543.0,
+      "cut": 327.0,
+      "returned": 345.0
+     },
+     {
+      "name": "Leonard Fournette",
+      "pos": "RB",
+      "year": 2022,
+      "price": 488.0,
+      "cut": 310.0,
+      "returned": 171.0
+     },
+     {
+      "name": "Josh Jacobs",
+      "pos": "RB",
+      "year": 2025,
+      "price": 506.0,
+      "cut": 339.0,
+      "returned": 237.0
+     }
+    ],
+    "misses": [
+     {
+      "name": "Christian McCaffrey",
+      "pos": "RB",
+      "year": 2023,
+      "price": 820.0,
+      "cut": 517.0,
+      "returned": 1836.0
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "year": 2023,
+      "price": 498.0,
+      "cut": 260.0,
+      "returned": 477.0
+     },
+     {
+      "name": "Davante Adams",
+      "pos": "WR",
+      "year": 2023,
+      "price": 517.0,
+      "cut": 330.0,
+      "returned": 598.0
+     },
+     {
+      "name": "Amari Cooper",
+      "pos": "WR",
+      "year": 2021,
+      "price": 317.0,
+      "cut": 170.0,
+      "returned": 430.0
+     },
+     {
+      "name": "Amon-Ra St. Brown",
+      "pos": "WR",
+      "year": 2023,
+      "price": 616.0,
+      "cut": 470.0,
+      "returned": 1356.0
+     },
+     {
+      "name": "DeAndre Hopkins",
+      "pos": "WR",
+      "year": 2018,
+      "price": 771.0,
+      "cut": 645.0,
+      "returned": 854.0
+     }
+    ]
+   }
+  },
+  "week_1": {
+   "moved": {
+    "gain": 6.0,
+    "years": [
+     3.4,
+     9.7,
+     14.8,
+     6.6,
+     7.0,
+     3.3,
+     2.6,
+     5.2,
+     1.2
+    ],
+    "ahead": 9,
+    "without_best2": 5.0,
+    "miss": [
+     254,
+     253
+    ],
+    "positions": {
+     "QB": {
+      "gain": 7.3,
+      "ahead": 9
+     },
+     "RB": {
+      "gain": 6.2,
+      "ahead": 7
+     },
+     "WR": {
+      "gain": 4.5,
+      "ahead": 7
+     },
+     "TE": {
+      "gain": 6.4,
+      "ahead": 9
+     }
+    }
+   },
+   "rival": {
+    "gain": 4.9,
+    "years": [
+     1.1,
+     9.4,
+     7.7,
+     3.9,
+     6.5,
+     4.7,
+     5.9,
+     1.7,
+     3.6
+    ],
+    "ahead": 9,
+    "without_best2": 3.8,
+    "miss": [
+     262,
+     261
+    ],
+    "positions": {
+     "QB": {
+      "gain": 3.1,
+      "ahead": 8
+     },
+     "RB": {
+      "gain": 4.8,
+      "ahead": 8
+     },
+     "WR": {
+      "gain": 7.4,
+      "ahead": 8
+     },
+     "TE": {
+      "gain": 3.1,
+      "ahead": 6
+     }
+    }
+   },
+   "both": {
+    "gain": 9.9,
+    "years": [
+     4.6,
+     17.1,
+     21.0,
+     10.0,
+     11.4,
+     7.5,
+     7.4,
+     5.9,
+     4.3
+    ],
+    "ahead": 9,
+    "without_best2": 8.2,
+    "miss": [
+     254,
+     253
+    ],
+    "positions": {
+     "QB": {
+      "gain": 9.4,
+      "ahead": 8
+     },
+     "RB": {
+      "gain": 9.8,
+      "ahead": 8
+     },
+     "WR": {
+      "gain": 11.1,
+      "ahead": 9
+     },
+     "TE": {
+      "gain": 8.6,
+      "ahead": 9
+     }
+    }
+   },
+   "returned": {
+    "QB": {
+     "moved": [
+      {
+       "n": 192,
+       "returned": 0.61
+      },
+      {
+       "n": 319,
+       "returned": 1.13
+      }
+     ],
+     "rival": [
+      {
+       "n": 87,
+       "returned": 0.53
+      },
+      {
+       "n": 424,
+       "returned": 1.07
+      }
+     ]
+    },
+    "RB": {
+     "moved": [
+      {
+       "n": 401,
+       "returned": 0.65
+      },
+      {
+       "n": 724,
+       "returned": 1.06
+      }
+     ],
+     "rival": [
+      {
+       "n": 289,
+       "returned": 0.54
+      },
+      {
+       "n": 836,
+       "returned": 1.06
+      }
+     ]
+    },
+    "WR": {
+     "moved": [
+      {
+       "n": 255,
+       "returned": 0.66
+      },
+      {
+       "n": 670,
+       "returned": 1.12
+      }
+     ],
+     "rival": [
+      {
+       "n": 456,
+       "returned": 0.87
+      },
+      {
+       "n": 469,
+       "returned": 1.17
+      }
+     ]
+    },
+    "TE": {
+     "moved": [
+      {
+       "n": 195,
+       "returned": 0.63
+      },
+      {
+       "n": 453,
+       "returned": 1.19
+      }
+     ],
+     "rival": [
+      {
+       "n": 103,
+       "returned": 0.85
+      },
+      {
+       "n": 545,
+       "returned": 1.09
+      }
+     ]
+    }
+   },
+   "examples": {
+    "hits": [
+     {
+      "name": "Leonard Fournette",
+      "pos": "RB",
+      "year": 2020,
+      "price": 780.0,
+      "cut": 429.0,
+      "returned": 390.0
+     },
+     {
+      "name": "Kareem Hunt",
+      "pos": "RB",
+      "year": 2019,
+      "price": 762.0,
+      "cut": 431.0,
+      "returned": 236.0
+     },
+     {
+      "name": "Todd Gurley",
+      "pos": "RB",
+      "year": 2020,
+      "price": 732.0,
+      "cut": 469.0,
+      "returned": 57.0
+     },
+     {
+      "name": "Tyreek Hill",
+      "pos": "WR",
+      "year": 2024,
+      "price": 633.0,
+      "cut": 388.0,
+      "returned": 23.0
+     },
+     {
+      "name": "Justin Jefferson",
+      "pos": "WR",
+      "year": 2023,
+      "price": 1107.0,
+      "cut": 760.0,
+      "returned": 814.0
+     },
+     {
+      "name": "Saquon Barkley",
+      "pos": "RB",
+      "year": 2025,
+      "price": 679.0,
+      "cut": 453.0,
+      "returned": 340.0
+     }
+    ],
+    "misses": [
+     {
+      "name": "Christian McCaffrey",
+      "pos": "RB",
+      "year": 2023,
+      "price": 820.0,
+      "cut": 517.0,
+      "returned": 1836.0
+     },
+     {
+      "name": "Davante Adams",
+      "pos": "WR",
+      "year": 2022,
+      "price": 510.0,
+      "cut": 285.0,
+      "returned": 766.0
+     },
+     {
+      "name": "Tyreek Hill",
+      "pos": "WR",
+      "year": 2022,
+      "price": 417.0,
+      "cut": 216.0,
+      "returned": 669.0
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "year": 2023,
+      "price": 498.0,
+      "cut": 260.0,
+      "returned": 477.0
+     },
+     {
+      "name": "Amari Cooper",
+      "pos": "WR",
+      "year": 2020,
+      "price": 342.0,
+      "cut": 157.0,
+      "returned": 467.0
+     },
+     {
+      "name": "D'Andre Swift",
+      "pos": "RB",
+      "year": 2023,
+      "price": 433.0,
+      "cut": 274.0,
+      "returned": 643.0
+     }
+    ]
+   }
+  },
+  "moved_by_season": {
+   "2013": [
+    1.05,
+    0.97
+   ],
+   "2014": [
+    0.62,
+    1.07
+   ],
+   "2015": [
+    0.63,
+    1.03
+   ],
+   "2016": [
+    0.74,
+    1.05
+   ],
+   "2017": [
+    0.27,
+    1.14
+   ],
+   "2018": [
+    0.32,
+    1.12
+   ],
+   "2019": [
+    0.62,
+    1.04
+   ],
+   "2020": [
+    0.65,
+    1.06
+   ],
+   "2021": [
+    0.47,
+    1.12
+   ],
+   "2022": [
+    0.69,
+    1.05
+   ],
+   "2023": [
+    0.8,
+    1.07
+   ],
+   "2024": [
+    0.7,
+    1.08
+   ],
+   "2025": [
+    0.85,
+    1.05
+   ]
+  },
+  "moved_by_years_in_nfl": {
+   "2 to 4": [
+    {
+     "n": 155,
+     "returned": 0.43
+    },
+    {
+     "n": 1272,
+     "returned": 1.07
+    }
+   ],
+   "5 to 7": [
+    {
+     "n": 343,
+     "returned": 0.74
+    },
+    {
+     "n": 358,
+     "returned": 0.98
+    }
+   ],
+   "8 or more": [
+    {
+     "n": 220,
+     "returned": 0.63
+    },
+    {
+     "n": 187,
+     "returned": 0.99
+    }
+   ]
+  },
+  "in_season": {
+   "week 2": {
+    "gain": 5.5,
+    "years": [
+     11.8,
+     7.1,
+     6.4,
+     2.0,
+     0.3
+    ],
+    "ahead": 5,
+    "without_best2": 4.2
+   },
+   "week 4": {
+    "gain": 6.1,
+    "years": [
+     13.3,
+     9.2,
+     6.2,
+     3.1,
+     -1.3
+    ],
+    "ahead": 4,
+    "without_best2": 4.8
+   },
+   "week 6": {
+    "gain": 7.0,
+    "years": [
+     11.1,
+     7.7,
+     9.8,
+     7.9,
+     -1.5
+    ],
+    "ahead": 4,
+    "without_best2": 5.8
+   },
+   "week 8": {
+    "gain": 5.5,
+    "years": [
+     9.1,
+     8.5,
+     3.1,
+     6.4,
+     0.1
+    ],
+    "ahead": 5,
+    "without_best2": 4.1
+   },
+   "week 10": {
+    "gain": 4.7,
+    "years": [
+     10.6,
+     7.7,
+     2.3,
+     3.8,
+     -0.6
+    ],
+    "ahead": 4,
+    "without_best2": 3.5
+   },
+   "week 12": {
+    "gain": 3.4,
+    "years": [
+     7.5,
+     6.0,
+     0.3,
+     4.1,
+     -1.1
+    ],
+    "ahead": 4,
+    "without_best2": 1.7
+   }
+  }
+ }
+}
