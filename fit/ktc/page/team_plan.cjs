@@ -1,6 +1,7 @@
 // Manager-specific, generated alongside the finder. Only indices within the
 // reviewed release leave this module. Never modify valuations or simulate games.
-const { windowValue, HAIRCUT, ktcPricer, ktcCalc, teamValue } = require('./lineup.cjs');
+const { windowValue, ktcPricer, teamValue } = require('./lineup.cjs');
+const { finderLimit, finderPrice } = require('./finder.cjs');
 const sum = (a) => a.reduce((s, n) => s + n, 0);
 const money = (x) => Math.round(3700 * x) / 100;
 const cents = (p) => (p.t ? Math.round(3700 * (sum(p.t) + (p.extra || 0))) : 0);
@@ -35,7 +36,7 @@ function split(roster, slots, first) {
   };
 }
 
-function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change) {
+function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared = []) {
   const { players, me, lineup } = L;
   const years = L.years.slice(0, 5);
   const own = rosters[me],
@@ -79,13 +80,13 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   const choices = [];
   for (const [index, d] of deals.entries()) {
     const { a, b, mine, other, get, give } = d;
-    if (held(a) || held(b) || get < Math.round(give * (1 - HAIRCUT))) continue;
+    if (held(a) || held(b) || get < finderLimit(give)) continue;
     const gain = money(sum(mine)),
       partner = money(sum(other));
     if (37 * sum(mine) < 1) continue;
     const both = 37 * sum(other) >= 1;
     const { focus, relief } = fit([a], [b]);
-    const priceOK = give >= Math.round(get * (1 - HAIRCUT));
+    const priceOK = give >= finderLimit(get);
     // Near misses are explanations only. A one-sided offer with no
     // upside for them in any season is not a negotiation lead.
     if (!both && Math.max(...other) * 37 < 1) continue;
@@ -150,8 +151,14 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   // for the few viable packages. These are outside the single-swap study.
   const top = Math.max(...players.map(p => p.k || 0));
   const nfl = ktcPricer(players.filter(p => p.p !== 'PICK'), p => cents(p) / 100);
+  // The separate signal study needs a reviewed disagreement on every
+  // piece, but allows a low RB flag. Cover both sets in one search.
+  const reviewed = new Set(cleared);
+  const signal = p => reviewed.has(ids.get(p)) && !blocked.has(p) && !p.s &&
+    !provisional.includes(ids.get(p)) && rbFlags[p.n] !== 'high';
   const pairs = rosters.map(roster => {
-    const pool = roster.filter(p => p.p !== 'PICK' && !held(p) && p.t && p.k > 0 && nfl(p.k) >= 50);
+    const pool = roster.filter(p => p.p !== 'PICK' && (!held(p) || signal(p)) &&
+      p.t && p.k > 0 && nfl(p.k) >= 50);
     return pool.flatMap((a,i) => pool.slice(i+1).map(b => [a,b]));
   });
   const delta = (o, out, incoming) => {
@@ -159,20 +166,29 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
     return 37 * sum(years.map((_, h) =>
       teamValue(L, after, h, null, o) - teamValue(L, rosters[o], h, null, o)));
   };
-  const packages = [];
+  const packages = [], signalExtras = [];
   for (const [o, theirs] of pairs.entries()) {
     if (o === me) continue;
     for (const give of pairs[me]) for (const get of theirs) {
-      const {t1, t2} = ktcCalc(get.map(p => p.k), give.map(p => p.k), top);
-      if (Math.min(t1,t2) < Math.round(Math.max(t1,t2) * (1 - HAIRCUT))) continue;
+      const pieces = give.concat(get);
+      const standard = !pieces.some(held), study = pieces.every(signal);
+      if ((!standard && !study) || !finderPrice(give, get, top)?.priceOK) continue;
       const gain = delta(me, give, get);
       if (gain < 1 || delta(o, get, give) < 1) continue;
+      if (!standard) {
+        // The browser already has every standard package. Only a low RB
+        // warning can leave a reviewed study candidate outside that list.
+        signalExtras.push(pieces.map(p => ids.get(p)));
+        continue;
+      }
       const {relief, focus} = fit(give, get);
       packages.push({gain, out: give.map(p => ids.get(p)), into: get.map(p => ids.get(p)), relief, focus});
     }
   }
   packages.sort((a,b) => b.gain - a.gain);
   for (const t of packages) t.gain = Math.round(t.gain * 100) / 100;
-  return { method: 'starters-v1', owner: me, portfolio, ranks, peak, needs, sell, monitor, caution, targets, offers, packages };
+  const result = { method: 'starters-v1', owner: me, portfolio, ranks, peak, needs, sell, monitor, caution, targets, offers, packages };
+  if (signalExtras.length) result.signalExtras = signalExtras;
+  return result;
 }
 module.exports = { plan, split };

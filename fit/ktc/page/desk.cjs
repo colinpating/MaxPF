@@ -2,7 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { HAIRCUT, ktcPricer, teamValue, ktcCalc, ktcNear, starterReport } = require('./lineup.cjs');
+const { HAIRCUT, ktcPricer, teamValue, starterReport } = require('./lineup.cjs');
+const { finderAsset, finderLimit, finderSingles, finderTier } = require('./finder.cjs');
 
 const { futureDrafts } = require('../futures/slots.cjs');
 const HORIZON = 5; // validated proxy window, bounded by the available annual values
@@ -65,12 +66,11 @@ function build(L, season, meta) {
   const checks = Object.fromEntries(audit.flags.filter(f => blocked.has(L.players[f.asset])).map(f => [f.asset, f.reason]));
   const cleared = audit.flags.filter(f => !blocked.has(L.players[f.asset])).map(f => f.asset);
   const provisional = audit.flags.filter(f => audit.jobs[f.id]?.provisional).map(f => f.asset);
-  const pool = L.players.filter(
-    (p) => !blocked.has(p) && p.p !== 'PICK' && p.k > 0 && p.t && sum(p.t, HORIZON) >= 1,
-  );
+  const valid = L.players.filter(p => finderAsset(p, blocked.has(p)));
+  const pool = valid.filter(p => p.p !== 'PICK');
   // The finder can trade quoted picks. Keep personnel-specific needs and
   // the suggested player trade scoped to players with NFL evidence.
-  const tradable = pool.concat(L.players.filter(p => p.p === 'PICK' && p.k > 0 && p.t));
+  const tradable = pool.concat(valid.filter(p => p.p === 'PICK'));
   const lost = new Map(tradable.map((p) => [p, change(p.o, p, null).map((v) => -v)]));
   // Separate possible roster fits from actual swaps. A player can
   // upgrade another lineup even when no one-for-one return works.
@@ -86,14 +86,10 @@ function build(L, season, meta) {
   const quoted = ktcPricer(L.players, price);
   const premium = (p) => quoted(p.k) - price(p);
   const deals = [];
-  for (const a of tradable.filter((p) => p.o === me)) {
-    for (const b of tradable.filter((p) => p.o !== me)) {
-      if (a.generic && b.generic && a.season === b.season && a.rd === b.rd) continue;
-      const { t1: get, t2: give } = ktcCalc([b.k], [a.k], top);
-      if (!ktcNear(get, give) || get < Math.round(give * (1 - HAIRCUT))) continue;
+  finderSingles(tradable.filter(p => p.o === me), tradable.filter(p => p.o !== me), top,
+    (a, b, {t1: get, t2: give}) => {
       deals.push({ a, b, give, get, mine: change(me, a, b), other: change(b.o, b, a) });
-    }
-  }
+    });
   function quote(d, h) {
     const { a, b, give, get } = d;
     return {
@@ -103,7 +99,7 @@ function build(L, season, meta) {
       partner: L.teams[b.o],
       give,
       get,
-      floor: Math.round(give * (1 - HAIRCUT)),
+      floor: finderLimit(give),
       status: [a.s, b.s],
       first: [round(d.mine[0]), round(d.other[0])],
       raw: [a.k, b.k],
@@ -169,7 +165,7 @@ function build(L, season, meta) {
     };
   }
   // Market feasibility and partner benefit first, then our discounted gain.
-  const mutual = d => 37 * Math.min(sum(d.mine),sum(d.other)) >= 1 && d.give >= Math.round(d.get * (1 - HAIRCUT));
+  const mutual = d => finderTier(d.give >= finderLimit(d.get), 37 * sum(d.mine), 37 * sum(d.other)) === 0;
   // Keep the headline and needs limited to players. The finder includes
   // all quoted assets and sorts its results by the selected gain.
   const comparisons = deals
@@ -195,7 +191,7 @@ function build(L, season, meta) {
   for (const r of season.rosters) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
   }
-  const plan = require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change);
+  const plan = require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared);
   // Score the same identities in the same order on every rebuild. Write no
   // report if the simulation, pricing audit or row reconciliation fails.
   const swaps = deals.map(({a,b}) => [[L.players.indexOf(a)], [L.players.indexOf(b)]])
