@@ -192,15 +192,17 @@ function build(L, season, meta) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
   }
   const plan = require('./team_plan.cjs').plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared);
+  plan.uneven = require('./packages.cjs').uneven(L, rosters, blocked, rbFlags, provisional);
+  const packages = plan.packages.concat(plan.uneven);
   // Score the same identities in the same order on every rebuild. Write no
   // report if the simulation, pricing audit or row reconciliation fails.
   const swaps = deals.map(({a,b}) => [[L.players.indexOf(a)], [L.players.indexOf(b)]])
-    .concat(plan.packages.map(t => [t.out, t.into]));
+    .concat(packages.map(t => [t.out, t.into]));
   const code = path.join(__dirname, '../../prize_trades/export.py');
   const result = require('node:child_process').execFileSync('python3',
     ['-I', code, path.dirname(file), latest], {input: JSON.stringify([L, swaps]), encoding: 'utf8'});
   const [metadata, estimates] = JSON.parse(result);
-  const rows = comparisons.concat(plan.packages);
+  const rows = comparisons.concat(packages);
   assert.equal(estimates.length, rows.length);
   plan.prizes = metadata;
   rows.forEach((r,i) => {r.prize = estimates[i];});
@@ -208,7 +210,7 @@ function build(L, season, meta) {
   return {
     insights: { ...header, checks, cleared, provisional, lead: needs[HORIZON].roles[0], trade: deals.length && playerDeal(deals[0]) ? comparisons[0] : null, qbs, tiers },
     needs: { ...header, needs, levels, blends, hiddenRB, future: L.future },
-    trades: { ...header, comparisons, plan },
+    trades: { ...header, comparisons, plan, recent: L.trades },
   };
 }
 

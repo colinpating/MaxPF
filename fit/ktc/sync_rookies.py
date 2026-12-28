@@ -69,7 +69,6 @@ def rebuild(work, latest, stamp):
     for key in ('sf', '1qb'):
         (work / f'flags-{key}.json').replace(work / f'desk/flags-{key}.json')
     run('node', K / 'page/desk.cjs', roster, latest, work / 'desk')
-    run(sys.executable, '-I', K / 'page/build.py', roster, work / 'index.html')
 
 
 def main(source, latest):

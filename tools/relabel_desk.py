@@ -2,7 +2,7 @@
 
 Run once with the hub checkout and a private directory containing the two
 <league id>-users.json and <league id>-rosters.json Sleeper responses.
-Then rebuild Redux HTML, desk.cjs outputs and run tools/copy_redux.py.
+Then rebuild desk.cjs outputs and run tools/copy_redux.py.
 Normal weekly runs get the labels directly in maxpf.league.load.
 """
 import json

@@ -11,7 +11,7 @@ included, is simulated player by player: a data-driven level for every player, h
 Mike Clay's ESPN projections are no longer used.
 
 MaxPF needs points per game and availability for each simulated week. Its next-season
-[form and boosted mix](maxpf/nextmodel.py) is separate from [KTC Redux](fit/ktc/README.md),
+[form and boosted mix](maxpf/nextmodel.py) is separate from [Dynasty Desk pricing](fit/ktc/README.md),
 which estimates lifetime winnings with five annual forecasts and one adjustment for later seasons.
 See the [shared replacement levels and separate conversions](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft). The two share fitted season weights. Redux supplies
 the tank report's pick values and later-season estimates. MaxPF simulates title chances.
@@ -43,7 +43,7 @@ or opponent gains in a real deal. It does not justify a tank recommendation.
   `maxpf/config.json` and commits the numbers the page at colinpating.github.io/vibe-projects-hub/maxpf/ shows.
   Colin's standing instruction (Dec 2, 2026: "Always update hub too"): when a session changes something the hub page
   shows (the page's files, `tools/publish.py`, the numbers behind it), update the hub in the same session, without asking
-  first, rather than waiting for Tuesday's Action. The same goes for KTC Redux's hub copy (see fit/ktc/README.md).
+  first, rather than waiting for Tuesday's Action. The same goes for the Desk price export (see fit/ktc/README.md).
 
 ## Layout
 | Path | What it does |
