@@ -138,6 +138,8 @@ def copy(hub):
             raise ValueError("Rebuild Redux with the current lineup calculations")
         finder = (source.parent / "page/finder.cjs").read_text()
         extra["finder.js"] = finder.split("// Browser code\n", 1)[1].split("// Node exports")[0]
+        if "function finderPrice(" not in extra["finder.js"] or extra["finder.js"] not in page.read_text():
+            raise ValueError("Rebuild Redux with the current finder rules")
         for name, content in extra.items():
             file = Path(temp, name)
             file.write_text(content)

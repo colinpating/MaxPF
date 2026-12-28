@@ -27,7 +27,7 @@ for (let i = 0; i < 12; i++) {
 assert(q[0][0] > q[11][0]);
 assert(probabilities(strengths,0,true).flat().every(p=>p===1/12));
 const api = new Function('document', 'setTimeout', script.slice(0,script.indexOf('window.claude?.hot?.snapshot'))+
-  'return {LG,esc,renderNeeds,teamRows,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
+  'return {LG,esc,renderNeeds,teamRows,renderFinder,tfStart,tfKey,TF,ktcCalc,HAIRCUT,windowRows,windowTrade,sides,lineupDelta,renderWindow,showResult,request:()=>scenario,state:s=>S=s};}')({getElementById:element}, fn=>fn());
 for (const L of Object.values(api.LG)) {
   const key=L.key, me=L.me, other=(me+1)%L.teams.length;
   const one = t=>L.players.find(p=>p.o===t && p.p!=='PICK');
@@ -155,7 +155,7 @@ for (const L of Object.values(api.LG)) {
   assert.match(element('oddsNote').textContent,/unavailable/);
   // Run every offer through the same adjusted price check, even offers
   // hidden by the display limit or the second lineup filter.
-  state.lg = key;
+  Object.assign(state, {lg:key, tfPos:'all', tfShape:'all', tfTeam:'all', tfN:500, tfBoth:true});
   element('tfShape').querySelectorAll = () => [];
   const id = api.tfKey(L);
   api.tfStart(L, id);
@@ -181,19 +181,52 @@ for (const L of Object.values(api.LG)) {
   }
   state.as[key] = me;
   const slots = starterReport(L, L.teams.map((_,o) => L.players.filter(p => p.o === o)), me, L.years.length);
+  const cards = require('../current/desk/insights-' + key + '.json');
+  const desk = require('../current/desk/trades-' + key + '.json');
+  const byTeam = L.teams.map((_,o) => L.players.filter(p => p.o === o));
+  const predicted = [];
+  // Recalculate on the same roster at full precision. Desk exports round
+  // to .01 points, which can move a trade across the $1 gain threshold.
+  const delta = (o, give, get) => {
+    const before = byTeam[o], after = before.filter(p => p !== give).concat(get);
+    return L.years.reduce((total, _, h) => total +
+      (teamValue(L, after, h, null, o) - teamValue(L, before, h, null, o)), 0);
+  };
+  for (const row of desk.comparisons) {
+    const o = L.teams.indexOf(row.partner), a = byTeam[me].find(p => p.n === row.send);
+    const b = byTeam[o].find(p => p.n === row.receive && p.p === row.pos);
+    const g = delta(me,a,b), them = delta(o,b,a);
+    if (37 * g >= 1) predicted.push(JSON.stringify([a.id,b.id,o,g,them,row.give-row.get]));
+  }
+  const actual = api.TF[id].filter(d => d.sh === '11').map(d =>
+    JSON.stringify([d.give[0].id,d.get[0].id,d.t,d.g,d.them,d.kn]));
+  assert.deepEqual(actual.sort(), predicted.sort(), 'Desk and standalone one-for-ones disagree');
   let previous = null;
   for (const offer of api.TF[id]) {
     const impact = slots.fit(offer.give, offer.get);
     assert.equal(offer.relief,impact.relief);
     assert.equal(offer.focus,impact.focus);
-    const tier = Number(offer.priceOK && 37 * offer.them >= 1);
-    if (previous) assert(previous.tier > tier || (previous.tier === tier && previous.gain >= offer.g));
-    previous = {tier, gain:offer.g};
+    const paused = offer.give.concat(offer.get).some(p =>
+      p.s || cards.rbFlags[p.n] || cards.provisional.includes(L.players.indexOf(p)));
+    const tier = paused ? 4 : Number(!offer.priceOK) + Number(37 * offer.them < 1);
+    assert.equal(offer.tier, tier);
+    assert.equal(Boolean(offer.reason), tier > 0);
+    if (previous) assert(previous.tier < tier || (previous.tier === tier &&
+      (previous.gain > offer.gain || previous.gain === offer.gain && previous.asset >= offer.asset)));
+    previous = offer;
     for (const p of [...offer.give, ...offer.get])
       assert(!held.has(p), 'Automatic trade includes ' + p.n);
     const quote = api.ktcCalc(offer.get.map(p=>p.k), offer.give.map(p=>p.k), L.ktop);
     assert(quote.t1 >= Math.round(quote.t2 * (1 - api.HAIRCUT)));
     assert.equal(offer.priceOK, quote.t2 >= Math.round(quote.t1 * (1 - api.HAIRCUT)));
   }
-  console.log(key, api.TF[id].length, 'offers passed');
+  for (const tfShape of ['11','12','21']) for (const tfBoth of [true,false]) {
+    Object.assign(state,{tfShape,tfBoth});
+    api.renderFinder(L);
+    const rows = [...element('tfList').innerHTML.matchAll(/data-tf="(\d+)"/g)].map(m => api.TF[id][+m[1]]);
+    const pool = api.TF[id].filter(d => d.sh === tfShape && (!tfBoth || 37 * d.them >= 1));
+    assert.equal(rows[0],pool[0]);
+    assert(rows.every(d => pool.includes(d) && element('tfList').innerHTML.includes(d.reason)));
+  }
+  console.log(key, api.TF[id].length, 'offers passed,', actual.length, 'Desk singles matched');
 }

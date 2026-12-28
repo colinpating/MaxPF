@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 27 · standalone KTC Redux
+
+The standalone build inlines the shared finder rules from [MaxPF #89](https://github.com/colinpating/MaxPF/pull/89) and the review indices. Keep the paired hub HTML and consistency check together. The underlying roster JSON, trade reports and prices are unchanged. Test with `node fit/ktc/page/test_window.cjs` after building both league reports.
+
 ## December 27 · trade rules
 
 [Hub #79](https://github.com/colinpating/vibe-projects-hub/pull/79) loads the [finder](fit/ktc/page/finder.cjs) after the lineup calculations. Run `node fit/ktc/page/test_finder.cjs` and `node fit/ktc/page/test_team_plan.cjs` when changing eligibility. After copying, run the hub's `tools/test_trade_signals.cjs` against the served site to compare saved packages with a fresh exhaustive search. Keep both the live data and review timestamps paired.

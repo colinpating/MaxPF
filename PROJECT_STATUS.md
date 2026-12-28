@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 27 · standalone finder.** The [Redux build](fit/ktc/page/README.md#shared-trade-finder) matches the Desk's 41 positive Super Dynasty and 23 positive Die Nasty one-for-ones. Applying the $37 player minimum and skipping equivalent generic picks removes 14 one-sided swaps for the two selected teams. The set of two-sided gains is unchanged.
+
 **December 27 · [Trade finder](fit/ktc/page/README.md#shared-trade-finder).** The weekly exporter and Dynasty Desk share eligibility, adjusted KTC thresholds and ranking rules. The browser checks the saved packages against current owners, prices and review flags. Week 15 retained 202 single swaps, 49 packages and their prize estimates. The public trade files are unchanged.
 
 **December 27 · [Weekly pricing](fit/ktc/SCHEDULE.md#weekly-price-inputs).** One player list feeds both schedule-adjusted fits. The Week 15 change preserved all 7,090 annual forecasts and all 1,778 player and pick prices. The weekly job skips the legacy projection, recalibration and 19 expected-points downloads. The young RB check, resale scenario and prize simulation remain separate.
