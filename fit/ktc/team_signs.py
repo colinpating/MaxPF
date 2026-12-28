@@ -85,25 +85,25 @@ def keep(signs, league):
 
 
 def why(row):
-    """The signs in words, for the summary."""
-    out = [f"{row.first_team} → {row.team}"] if row.moved else []
-    return ", ".join(out + ([f"{row.team} drafted {row.rival}"] if isinstance(row.rival, str) else []))
+    """His signs in words."""
+    return ", ".join([f"{row.first_team} → {row.team}"] * bool(row.moved) + [f"{row.team} drafted {row.rival}"] * isinstance(row.rival, str))
 
 
 def changes(new, old, dollars):
-    """Players worth FLOOR or more who changed teams or got a rival since the published prices."""
-    both = new.merge(old[["player_id", "team", "rival"]], on="player_id", suffixes=("", "_old"))
-    same = lambda c: both[c].fillna("") == both[c + "_old"].fillna("")
-    d = both[(~same("team") | (~same("rival") & both.rival.notna())) & (dollars(both) >= FLOOR)]
-    return [f"{r.name} ({why(r._replace()) or 'back with ' + str(r.team)})" for r in d.rename(columns={"name": "who"}).itertuples()]
+    """Everyone worth FLOOR or more who has a new team or a new rival since the published prices."""
+    was = old.set_index("player_id")[["team", "rival"]].fillna("").reindex(new.player_id).to_numpy()
+    now = new[["team", "rival"]].fillna("").to_numpy()
+    fresh = (now[:, 0] != was[:, 0]) | ((now[:, 1] != was[:, 1]) & (now[:, 1] != ""))
+    known = new.player_id.isin(old.player_id).to_numpy()
+    rows = new.rename(columns={"name": "who"})[fresh & known & (dollars(new) >= FLOOR)]
+    return [f"{r.who} ({why(r) or f'back with {r.team}'})" for r in rows.itertuples()]
 
 
 def main():
     from one_method import YEARS
     work, published = Path(sys.argv[1]), Path(sys.argv[2])
-    dollars = lambda d: 37 * d[YEARS].fillna(0).to_numpy(float) @ 1.08 ** -np.arange(len(YEARS))
-    new, old = (pd.read_csv(x / "dynasty_title.csv") for x in (work, published))
-    lines = changes(new, old, dollars) if "rival" in old else []
+    new, old = (pd.read_csv(folder / "dynasty_title.csv") for folder in (work, published))
+    lines = changes(new, old, lambda d: 37 * d[YEARS].fillna(0).to_numpy() @ 1.08 ** -np.arange(HORIZON)) if "rival" in old else []
     text = f"## New teams and rivals\n{', '.join(lines)}\n" if lines else ""
     (work / "team_signs.txt").write_text(text)
     print(text or "team signs: nobody new")

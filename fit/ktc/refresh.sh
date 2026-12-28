@@ -55,6 +55,8 @@ python3 -I "$K/player_metadata.py" "$W/player_metadata.csv"
 log "price players once per league"
 python3 "$K/one_method.py" sf "$W/dynasty_title.csv" --metadata "$W/player_metadata.csv"
 python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv" --metadata "$W/player_metadata.csv"
+# who has a new team or a new rival since the published prices, for the summary
+python3 "$K/team_signs.py" "$W" "$K/current"
 # quarterbacks who won't start next season, once qb_starters.csv is here (README, "A quarterback's own job"). No list, no change
 python3 "$K/next_starters.py" "$W"
 # what builds each price, for the Desk's player pages. Display only: without it the pages leave the chart out
@@ -73,7 +75,7 @@ log "Dynasty Desk roster and trade inputs"
 python3 "$K/roster_titles.py" "$LATEST" "$W/roster_titles.json"
 PREV=$W/previous_roster_titles.json; [ -f "$PREV" ] || PREV=-
 python3 "$K/refresh_summary.py" "$PREV" "$W/roster_titles.json" > "$W/summary.txt" || { cat "$W/summary.txt"; exit 1; }
-cat "$W/next_starters.txt" >> "$W/summary.txt"
+cat "$W/team_signs.txt" "$W/next_starters.txt" >> "$W/summary.txt"
 
 python3 -I "$K/display.py" "$W"
 log "review market disagreements before generating recommendations"

@@ -1,0 +1,71 @@
+"""The two signs that a player's own team has moved on from him."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "fit/ktc"), str(ROOT)]
+ts = pytest.importorskip("team_signs")
+WEEKS = range(18)
+
+
+def league():
+    """Old Al has been in Ohio since 2021. The team drafted Bo early in 2024 and Cy late in 2025, and picked up Di, whom Texas drafted."""
+    p = pd.DataFrame([("al", "RB", 2021, 2021, 40), ("bo", "RB", 2024, 2024, 50), ("cy", "RB", 2025, 2025, 120), ("di", "RB", 2025, 2025, 10),
+                      ("ed", "WR", 2025, 2025, 5)], columns=["id", "position", "rookie_season", "draft_year", "draft_pick"]).set_index("id")
+    first = dict(al="OHI", bo="OHI", cy="OHI", di="TEX", ed="OHI")
+    return p, first
+
+
+def rival(p, now, first, season=2026, who="al"):
+    return ts.rivals([who], ["RB"], [p.rookie_season[who]], now, first, p, season).iloc[0]
+
+
+def test_a_rival_is_an_early_pick_his_own_team_made_after_he_arrived():
+    p, first = league()
+    now = dict(first, di="OHI")
+    r = rival(p, now, first)
+    assert (r.rival, r.drafted) == ("bo", 2024)                              # not the late pick, the castoff or the receiver
+    assert rival(p, now, first, who="bo").rival is None                      # and never someone who came before him
+    assert rival(p, dict(now, bo="TEX"), first).rival is None                # gone when the team lets him go
+    assert rival(p, now, first, season=2023).rival is None                   # and not before the draft
+    assert rival(p, dict(now, al="TEX"), first).rival is None
+    newer = pd.concat([p, pd.DataFrame(dict(position="RB", rookie_season=2027, draft_year=2027, draft_pick=20), index=["flo"])])
+    assert rival(newer, dict(now, flo="OHI"), dict(first, flo="OHI"), season=2027).rival == "flo"
+
+
+def test_the_second_sign_fades_without_a_jump():
+    path = np.array([ts.left([2024], t, w)[0] for t in range(2023, 2029) for w in (WEEKS if t > 2023 else [17])])
+    assert path[0] == 1 and path[-1] == 0                                    # full once he's drafted, still before the season
+    assert (np.diff(path) <= 0).all() and np.diff(path).min() > -.02         # a week never takes more than a sliver
+    assert ts.left([2024], 2025, 17) == ts.left([2024], 2026, 0)             # and the new season starts where the old one ended
+    assert ts.left([np.nan], 2026, 5) == 0
+
+
+def test_what_he_keeps():
+    signs = pd.DataFrame(dict(moved=[False, True, False, True], left=[0, 0, 1, .5]))
+    for lg, k in ts.KEEP.items():
+        none, moved, new, both = ts.keep(signs, lg)
+        assert (none == 1).all()
+        assert moved.tolist() == [k["moved"][0]] + [k["moved"][1]] * 4
+        np.testing.assert_allclose(new, [k["rival"][0]] + [k["rival"][1]] * 4)
+        np.testing.assert_allclose(both, moved * (1 + new) / 2)
+        assert ((0 < both) & (both <= 1)).all()
+
+
+def test_the_cuts_are_the_ones_the_study_fitted():
+    study = json.loads((ROOT / "fit/versus_ktc/own_team.json").read_text())
+    assert {lg: {s: list(v) for s, v in k.items()} for lg, k in ts.KEEP.items()} == {lg: study[lg]["factors"] for lg in ts.KEEP}
+
+
+def test_the_summary_names_who_is_new():
+    old = pd.DataFrame(dict(player_id=list("abcde"), team=["PIT", "NYJ", "SF", "LV", "PIT"], rival=[None, None, "Old Pick", None, None]))
+    new = pd.DataFrame(dict(player_id=list("abcdef"), name=["Al", "Bo", "Cy", "Di", "Ed", "Flo"], first_team=["PIT", "NYJ", "CAR", "KC", "PIT", "SF"],
+                            team=["DAL", "NYJ", "SF", "KC", "DAL", "SF"], moved=[True, False, True, False, True, False],
+                            rival=[None, "New Pick", None, None, None, None], usd=[90, 90, 90, 90, 5, 90]))
+    text = ts.changes(new, old, lambda d: d.usd.to_numpy())
+    assert text == ["Al (PIT → DAL)", "Bo (NYJ drafted New Pick)", "Di (back with KC)"]          # Cy's rival left, Ed is too cheap, Flo is new

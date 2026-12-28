@@ -24,7 +24,8 @@ The last part asks what KTC knows that we don't, by mixing the two prices:
   half       halfway between that and ours
   theirs     KTC's total for each position, split our way
 
-usage: RAW=... python3 versus.py PRICES_DIR BOARDS_DIR LATEST.json      Writes results.json, site-sf.json and site-1qb.json here.
+usage: RAW=... python3 versus.py PRICES_DIR BOARDS_DIR LATEST.json      after prices.py, own_team.py (PRICES_DIR is its signed folder)
+and timing.py. Writes results.json, site-sf.json and site-1qb.json here.
 """
 import json
 import pickle
@@ -39,6 +40,7 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "fit/ktc/rookie_classes"), str(ROOT / "fit/ktc"), str(ROOT)]
 import one_method as om
 import study as rookies  # fit/ktc/rookie_classes/study.py, for the replayed prizes
+import timing
 from boards import Boards, canon
 from compare_ktc import load_ktc
 from market_price import POWER
@@ -329,6 +331,24 @@ def waiting(at):
     return out
 
 
+def drift(at):
+    """What was left of KTC's January 12 price by each later date, for the players behind each December call, and in how many years it
+    had dropped. No games are played in between."""
+    base, out = level(at[15]), {}
+    for call in (f"{way} {p}" for way in ("buy", "sell") for p in GROUPS):
+        way, p = call.split(" ", 1)
+        usd = {name: np.zeros(len(SEASONS)) for name in AFTER}
+        for i, t in enumerate(SEASONS):
+            g = base[base.t == t]
+            ids = g.gid[g.index.isin(side(g, p, way).index)]
+            for name in AFTER:
+                d = at[name][at[name].t == t].set_index("gid")
+                usd[name][i] = (d.score.reindex(ids).fillna(0) ** POWER).sum()
+        first = usd["January 12"]
+        out[call] = {name: [round(float(v.sum() / first.sum()), 2), int((v < first).sum())] for name, v in usd.items()}
+    return out
+
+
 def stress(d):
     """The calls and the trade with another dollar curve for KTC's scores, and with FantasyPros rankings as the market. Then the trade
     with the 20% line and the 15% price match moved, because one player on the line can carry a back in or out."""
@@ -430,6 +450,8 @@ def page(lg, res):
                 rounds=dict(career=pick(res["rounds"]["RB"]["career"]), season=pick(res["rounds"]["RB"]["season"]), august=pick(res["rounds"]["RB"]["august"]),
                             rest=round(float(np.mean(res["rounds"]["RB"]["without_best3"]))), missed=december["calls"]["sell RB"]["worst3"]),
                 waiting={d: [round(100 * float(np.mean(v)) - 100), sum(x > 1 for x in v)] for d, v in res["waiting"].items() if d in ("January 12", "August 28")},
+                drift={c: v["August 28"] for c, v in res["drift"].items()},
+                timing=timing.shown(json.loads((HERE / "timing.json").read_text())[lg]),
                 swap=[[round(float(np.mean(m["swaps"]["ours"]))), sum(v > 0 for v in m["swaps"]["ours"])] for m in (december, august)],
                 stars=dict(tiers=[round(float(np.mean(v)), 2) for v in december["stars"]["tiers"].values()],
                            **{k: december["stars"][k] for k in ("star", "pair", "ahead")}))
@@ -487,7 +509,7 @@ def main():
         full = level(at[15]), level(at["August 28"])
         res["trade"] = {p: trades(*full, p) for p in (("WR", "QB") if lg == "sf" else ("WR",))}
         res["rounds"] = {p: rounds(*full, p) for p in ("RB", "WR", "TE")} | dict(our_price=longer(lg, saved[15][lg], latest))
-        res["waiting"], res["stress"], res["split"] = waiting(at), stress(at[15]), held(lg, at[15], latest)
+        res["waiting"], res["drift"], res["stress"], res["split"] = waiting(at), drift(at), stress(at[15]), held(lg, at[15], latest)
         site[lg] = page(lg, res)
     (HERE / "results.json").write_text(json.dumps(result, indent=1) + "\n")
     for lg in LEAGUES:
