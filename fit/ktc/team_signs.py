@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-KEEP = {"sf": dict(moved=(.86, .63), rival=(.82, .64)), "1qb": dict(moved=(.85, .61), rival=(.80, .62))}      # own_team.json, factors
+KEEP = {"sf": dict(moved=(.86, .63), rival=(.84, .69)), "1qb": dict(moved=(.85, .61), rival=(.82, .67))}      # own_team.json, factors
 EARLY, FADE, HORIZON, FLOOR = 64, 4, 5, 20      # last pick that counts, seasons it lasts, seasons in a price, dollars to list
 POS = ("QB", "RB", "WR", "TE")
 CODES = {"OAK": "LV", "SD": "LAC", "STL": "LA", "SL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS", "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE",
@@ -67,8 +67,8 @@ def read(raw, ids, positions, season, week):
     # A rookie is on no weekly roster until September. His draft team stands in.
     first = {**p.draft_team.replace(CODES).dropna().to_dict(), **r.groupby("gsis_id").team.first().to_dict()}
     last = {**r.groupby("gsis_id").team.last().to_dict(), **p.latest_team.replace(CODES).dropna().to_dict()}
-    out = set(p.index[p.status.isin(["CUT", "RET"])])
-    d = rivals(ids, positions, p.rookie_season.reindex(ids), last, first, p[~p.index.isin(out)], season + 1)
+    gone = p.status.isin(["CUT", "RET"]) | (p.last_season < season - (week == 0))          # released, retired or out of the league
+    d = rivals(ids, positions, p.rookie_season.reindex(ids), last, first, p[~gone], season + 1)
     d.insert(0, "first_team", [first.get(i) for i in ids])
     d.insert(1, "team", [last.get(i) for i in ids])
     d["moved"] = d.first_team.notna() & d.team.notna() & (d.first_team != d.team)

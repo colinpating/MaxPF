@@ -31,75 +31,75 @@ NAME = PEOPLE.display_name
 
 
 def teams(season, week, ahead=False):
-    """Who everyone played for after a week, or in the next Week 1."""
+    """Who everyone played for after a week, or in the next Week 1, and who was still on a roster then."""
     r = ROSTERS[ROSTERS.season == season + ahead]
-    r = r[(r.week == r.week.min()) & ~r.status.isin(["CUT", "RET"])] if ahead else r[r.week <= (week if week < 17 else 99)]
-    return r.groupby("gsis_id").team.last().to_dict()
+    r = r[r.week == r.week.min()] if ahead else r[r.week <= (week if week < 17 else 99)]
+    last = r.groupby("gsis_id")[["team", "status"]].last()
+    here = last[~last.status.isin(["CUT", "RET", "UFA"])].team.to_dict()
+    return here if ahead else last.team.to_dict(), here
 
 
 def signed(d, week, ahead=False):
-    """How much of each sign every player on the board had, 0 to 1. Anyone on no roster in Week 1 keeps his signs from the season."""
+    """How much of each sign every player on the board had, 0 to 1. Anyone on no roster in Week 1 keeps his last team. A rival has to
+    be on a roster."""
     out = pd.DataFrame(0., d.index, SIGNS)
     for t, k in d.groupby("t"):
-        now = {**teams(t, week), **(teams(t, week, True) if ahead else {})}
-        r = S.rivals(k.gid, k.pos, k.t - k.exp, now, FIRST, PEOPLE, t + ahead)
+        now, here = teams(t, week)
+        if ahead:
+            spring, here = teams(t, week, True)
+            now = {**now, **spring}
+        r = S.rivals(k.gid, k.pos, k.t - k.exp, now, FIRST, PEOPLE[PEOPLE.index.isin(here)], t + ahead)
         out.loc[k.index, "moved"] = [float(i in now and i in FIRST and now[i] != FIRST[i]) for i in k.gid]
         out.loc[k.index, "rival"] = S.left(r.drafted, t, week)
     return out
 
 
-def factors(boards, sign, t):
-    """What the marked players kept of our price by the end of season t, next season then the four after it, pulled toward no cut."""
+def share(size, kept):
+    """What's left of each of the five seasons, for a sign this strong that keeps kept of next season and of the four after it."""
+    return 1 - np.asarray(size, float)[:, None] * (1 - np.array([kept[0]] + [kept[1]] * 4))
+
+
+def factors(boards, sign, t, first=None):
+    """What the marked players kept of our price by the end of season t, next season then the four after it, pulled toward no cut.
+
+    first is what the other sign already keeps, so this one is fitted on what it left."""
     out = []
-    for first, last in ((1, 1), (2, 5)):
+    for since, to in ((1, 1), (2, 5)):
         short = marked = seasons = 0
         for d, size in boards:
-            got, said, n = F.known(d, t, first, last)
+            if first:
+                d = d.assign(**dict(zip(F.YEARS, (d[F.YEARS].to_numpy() * share(size.moved, first)).T)))
+            got, said, n = F.known(d, t, since, to)
             s = np.where(d.ours >= F.LEAST, size[sign], 0)
             short, marked, seasons = short + ((said - got)[s > 0]).sum(), marked + (s * said).sum(), seasons + (n * s).sum()
         out.append(1 - short / max(marked, 1e-9) * seasons / (seasons + F.PULL))
     return out
 
 
-def cut(d, size, one, later):
+def learned(boards, t):
+    """Both cuts as they stood after season t, the first sign's before the second's."""
+    one = factors(boards, "moved", t)
+    return one, factors(boards, "rival", t, one)
+
+
+def keep(d, size, cuts, signs=SIGNS):
+    """What each player keeps of every season, each year at the cuts known at the time. A row a player."""
+    out = np.ones((len(d), 5))
+    for t in sorted(d.t.unique()):
+        k = (d.t == t).to_numpy()
+        for sign, kept in zip(SIGNS, cuts[t]):
+            if sign in signs:
+                out[k] *= share(size[sign][k], kept)
+    return out
+
+
+def priced(d, kept):
     path = d[F.YEARS].to_numpy() * F.W
-    soon = path[:, 0] / path.sum(1).clip(1e-9)
-    return d.O.to_numpy() * (1 - size * ((1 - one) * soon + (1 - later) * (1 - soon)))
-
-
-def tested(boards, sign):
-    """Every board at the factors known at the time, and the factors after the last season."""
-    out = []
-    for d, size in boards:
-        p = d.O.to_numpy(float).copy()
-        for t in range(F.FROM, d.t.max() + 1):
-            k = (d.t == t).to_numpy()
-            p[k] = cut(d, size[sign].to_numpy(), *factors(boards, sign, t))[k]
-        out.append(p)
-    return out, [round(float(x), 2) for x in factors(boards, sign, V.om.NOW - 1)]
-
-
-def both(boards):
-    """The first sign, then the second on what's left."""
-    one, first = tested(boards, "moved")
-    after = [(d.assign(O=p, ours=d.ours * p / d.O.clip(lower=1e-9)), s) for (d, s), p in zip(boards, one)]
-    two, second = tested(after, "rival")
-    return one, two, dict(moved=first, rival=second), after
+    return d.O.to_numpy() * (path * kept).sum(1) / path.sum(1).clip(1e-9)
 
 
 def per(d, k):
     return dict(n=int(k.sum()), returned=round(float(d.Y[k].sum() / d.O[k].sum()), 2))
-
-
-def marked(e, size, boards, after):
-    """Prices from any week with both signs, each season at the factors known at the time."""
-    keep = np.ones((len(e), 5))
-    for t in sorted(e.t.unique()):
-        k = (e.t == t).to_numpy()
-        for sign, known in (("moved", boards), ("rival", after)):
-            one, later = factors(known, sign, t)
-            keep[k] *= 1 - size[sign].to_numpy()[k, None] * (1 - np.array([one] + [later] * 4))
-    return keep
 
 
 def graded(d, p, base=None):
@@ -151,10 +151,12 @@ def main():
     for lg in V.LEAGUES:
         d = F.december(lg, saved[17], latest)
         boards = [(d, signed(d, 17, ahead)) for ahead in (False, True)]
-        one, two, used, after = both(boards)
+        cuts = {t: learned(boards, t) for t in sorted(d.t.unique())}
+        used = {sign: [round(float(x), 2) for x in v] for sign, v in zip(SIGNS, learned(boards, V.om.NOW - 1))}
         res = out[lg] = dict(factors=used)
         some = d.O >= F.LEAST
-        for (_, size), a, b, when in zip(boards, one, two, ("season_end", "week_1")):
+        for (_, size), when in zip(boards, ("season_end", "week_1")):
+            a, b = priced(d, keep(d, size, cuts, ["moved"])), priced(d, keep(d, size, cuts))
             res[when] = dict(moved=graded(d, a), rival=graded(d, b, a), both=graded(d, b),
                              returned={q: {s: [per(d, some & (d.pos == q) & (size[s] > 0)), per(d, some & (d.pos == q) & (size[s] == 0))] for s in SIGNS}
                                        for q in V.POS}, examples=examples(d, b, size))
@@ -165,13 +167,11 @@ def main():
         res["in_season"] = {}
         for w, prices in saved.items():
             e = F.december(lg, prices, latest)
-            keep = marked(e, signed(e, w), boards, after)
+            kept = keep(e, signed(e, w), cuts)
             if w <= 12:
-                path = e[F.YEARS].to_numpy() * F.W
-                p = e.O.to_numpy() * (path * keep).sum(1) / path.sum(1).clip(1e-9)
-                res["in_season"][f"week {w}"] = {k: v for k, v in F.grade(e, p, (e.t > 0).to_numpy()).items() if k != "miss"}
+                res["in_season"][f"week {w}"] = {k: v for k, v in F.grade(e, priced(e, kept), (e.t > 0).to_numpy()).items() if k != "miss"}
             # The same boards with the signs in, for versus.py and fixes.py.
-            y = prices[lg][F.YEARS].to_numpy() * keep
+            y = prices[lg][F.YEARS].to_numpy() * kept
             with_signs.setdefault(w, {})[lg] = prices[lg].assign(ours=y @ F.W, **{c: y[:, j] for j, c in enumerate(F.YEARS)})
         res["ktc"] = market(lg, saved, ktc, latest)
         print(lg, json.dumps(res["ktc"]))

@@ -43,18 +43,24 @@ def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
     for t in range(2008, 2027):
         rows = who(t, 1, vet="OAK") + (who(t, 1, al="PIT") if t == 2025 else who(t, 1, al="PIT") + who(t, 9, al="DAL") if t == 2026 else [])
         pd.DataFrame(rows).to_parquet(tmp_path / f"roster_weekly_{t}.parquet")
-    columns = ["gsis_id", "display_name", "position", "rookie_season", "draft_year", "draft_pick", "draft_team", "latest_team", "status"]
-    players = [("vet", "Vet", "WR", 2005, 2005, 100, "OAK", "LV", "ACT"), ("al", "Al", "RB", 2025, 2025, 90, "PIT", "DAL", "ACT")]
+    columns = ["gsis_id", "display_name", "position", "rookie_season", "draft_year", "draft_pick", "draft_team", "latest_team", "status", "last_season"]
+    players = [("vet", "Vet", "WR", 2005, 2005, 100, "OAK", "LV", "ACT", 2026), ("al", "Al", "RB", 2025, 2025, 90, "PIT", "DAL", "ACT", 2026),
+               ("out", "Out", "RB", 2026, 2026, 9, "DAL", "DAL", "CUT", 2026)]                          # an early pick Dallas has already cut
     pd.DataFrame(players, columns=columns).to_parquet(tmp_path / "players.parquet")
     d = ts.read(tmp_path, ["vet", "al"], ["WR", "RB"], 2026, 15)
     assert d.moved.tolist() == [False, True] and d.rival.isna().all()              # a franchise that moved cities isn't a new team
     # Next spring the draft is in and there are no weekly rosters yet. The rookie's draft team counts from day one.
-    players += [("flo", "Flo", "FB", 2027, 2027, 30, "DAL", "DAL", "ACT")]
+    players += [("flo", "Flo", "FB", 2027, 2027, 30, "DAL", "DAL", "ACT", 2027)]
     pd.DataFrame(players, columns=columns).to_parquet(tmp_path / "players.parquet")
     for season, week in ((2026, 17), (2027, 0)):
         d = ts.read(tmp_path, ["vet", "al", "flo"], ["WR", "RB", "RB"], season, week)
         assert d.moved.tolist() == [False, True, False]
         assert d.rival.fillna("").tolist() == ["", "Flo", ""] and d.left.tolist() == [0, 1, 0]
+    # Two years later he's out of the league, whatever his old status still says.
+    pd.DataFrame(who(2028, 1, al="DAL", vet="LV")).to_parquet(tmp_path / "roster_weekly_2027.parquet")
+    pd.DataFrame(who(2028, 1, al="DAL", vet="LV")).to_parquet(tmp_path / "roster_weekly_2028.parquet")
+    pd.DataFrame([(*r[:-1], 2028) if r[0] != "flo" else r for r in players], columns=columns).to_parquet(tmp_path / "players.parquet")
+    assert ts.read(tmp_path, ["al"], ["RB"], 2028, 5).rival.isna().all()
 
 
 def test_the_second_sign_fades_without_a_jump():
