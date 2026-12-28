@@ -4,8 +4,8 @@ The Desk exports a career adjustment inside the five annual prices. Split
 each price into the NFL and draft contributions before removing their
 separate multipliers. This leaves the original price files unchanged.
 
-resale_play_draft.json comes from vibe-projects-hub/tools/build_resale_play.py
-with --prospects. Refresh it when the recent prospect board changes.
+draft_scale.json sits beside the prices. refresh.sh writes it with draft_scale.py
+whenever it builds the recent prospect board.
 """
 import csv
 import hashlib
@@ -51,10 +51,10 @@ def play(directory: Path, L: dict, season: dict) -> list[list[float]]:
     if (key not in ("sf", "1qb") or L["teams"] != season["teams"]
             or years != [season["season"] + i for i in range(1, 6)]):
         raise ValueError("Mismatched league, roster order or forecast years")
-    cache = json.loads(Path(__file__).with_name("resale_play_draft.json").read_text())
+    cache = json.loads((directory / "draft_scale.json").read_text())
     board = directory / "prospect_recent.csv"
     if cache["board"] != hashlib.sha256(board.read_bytes()).hexdigest():
-        raise ValueError("Rebuild resale_play_draft.json for the updated prospect board")
+        raise ValueError("Run draft_scale.py for the updated prospect board")
     draft = {p["player_id"]: (p, factor)
              for p, factor in zip(_rows(board), cache[key], strict=True)}
     source = Path(__file__).resolve().parents[1] / "ktc" / f"rookie_shares_{key}.json"

@@ -47,6 +47,7 @@ fi
 
 log "prospect values for the four most recent classes (the prospect model's outputs)"
 python3 "$K/prospect_recent.py" "$PROS" "$W/prospect_recent.csv"
+python3 -I "$REPO/fit/prize_trades/draft_scale.py" "$W" "$PROS"
 export PROSPECTS_FILE=$W/prospect_recent.csv
 AS_OF=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
 
@@ -89,7 +90,7 @@ if [ -n "${REDUX_PRIOR_ROOT:-}" ]; then
   python3 -I "$REDUX_PRIOR_ROOT/fit/ktc/reprice.py" "$W" "$LATEST" "${REDUX_ARCHIVE:-$K/archive}" "$REDUX_BRIDGE"
 fi
 python3 -I "$K/asof.py" "$W" "$LATEST" /tmp/nfl/raw "${REDUX_ARCHIVE:-$K/archive}" "$AS_OF" "$NFL_CAPTURE"
-for f in ktc.csv prospect_recent.csv dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
+for f in ktc.csv prospect_recent.csv draft_scale.json dynasty_title.csv dynasty_title_1qb.csv pick_values.json ktc_vs_dynasty_title.csv \
          ktc_vs_dynasty_title_1qb.csv roster_titles.json summary.txt calendar.json display.json FLAGS.md; do
   cp "$W/$f" "$K/current/$f"
 done
