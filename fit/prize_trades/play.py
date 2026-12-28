@@ -35,7 +35,8 @@ def _unscaled(row, draft, shares, key, year):
             annual = (float(prospect[f"title_points_{key}_{age + 1}"]) if age < 5
                       else float(prospect[f"title_{key}"]) * curve[age])
             prior = float(row["prior_weight"]) * annual
-            # A manual starter override scales both contributions to that year.
+            # Both parts carry the cut for a team that has moved on from him and the one for a quarterback who won't start.
+            prior *= float(row.get("keep_later" if f"t{year - 1}" in row else "keep_next") or 1)
             before = float(row.get(f"before_t{year}") or price)
             if before:
                 prior *= price / before

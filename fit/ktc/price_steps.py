@@ -22,7 +22,6 @@ K = Path(__file__).resolve().parent
 sys.path[:0] = [str(K), str(K.parents[1])]
 import nflweek
 import one_method as om
-import team_signs
 
 SWAPS = (("age", "exp"), ("pick",), ("rec",), ("g", "prev", "n", "avail"), ("now", "last"))
 NEAR, SINCE = 60, 2015
@@ -90,7 +89,7 @@ def build(league, folder, raw, week, jobs, moves):
     listed = "before_" + om.YEARS[0] in final                  # what he was worth before the starters list
     before = final[["before_" + y if listed else y for y in om.YEARS]].to_numpy()
     team = 37 * (before @ W)
-    draft = 37 * (before / team_signs.keep(final, league) @ W)          # and before his team moved on
+    draft = 37 * (before / final[["keep_next"] + ["keep_later"] * 4].to_numpy() @ W)          # and before his team moved on
     settled = final.prior_weight.isna().to_numpy()
     if not np.allclose(role[settled], draft[settled], atol=0.5):
         raise ValueError(f"{league}: the last step isn't the published price")

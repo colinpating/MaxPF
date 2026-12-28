@@ -429,9 +429,10 @@ def main():
     # A player his own team has moved on from, after the blend because the test marked down the whole price (team_signs.py).
     import team_signs
     signs = team_signs.read(RAW, O.player_id, O.pos, NOW, week)
+    keep = team_signs.keep(signs, league)
     for frame in (previous, O):
-        frame[YEARS] = frame[YEARS].to_numpy() * team_signs.keep(signs, league)
-    O = O.join(signs[['first_team', 'team', 'moved', 'rival', 'left']].reset_index(drop=True))
+        frame[YEARS] = frame[YEARS].to_numpy() * keep
+    O = O.join(signs[['first_team', 'team', 'moved', 'rival']].reset_index(drop=True)).assign(keep_next=keep[:, 0], keep_later=keep[:, 1])
     changed = has & (previous[YEARS] != O[YEARS]).any(axis=1)
     assert O.pos[changed].eq("RB").all()
     shadow = previous[changed].set_index("player_id")[YEARS]
