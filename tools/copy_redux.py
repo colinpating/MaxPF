@@ -1,6 +1,7 @@
 """Publish the Dynasty Desk price rows, lineup logic and reports to a local Pages checkout."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -47,6 +48,13 @@ def copy(hub):
         audit = json.loads(audit_file.read_text())
         blocked = {f["asset"]: f["reason"] for f in audit["flags"] if f["type"] != "plausible_market_disagreement"}
         league, = [x for x in snapshot_prices["leagues"] if x["key"] == key]
+        provisional = {f["asset"] for f in audit["flags"]
+                       if audit["jobs"].get(f["id"], {}).get("provisional")}
+        reserve = {f["asset"] for f in audit["flags"] if f["type"] == "missing_information"
+                   and "availability" in f["tags"] and ("IR only" in f["tags"] or
+                   re.fullmatch(r"On reserve after \d+ games\. Check his return plan\.", f["reason"]))}
+        ir = [i for i, p in enumerate(league["players"]) if p.get("s") == "IR"
+              and (i not in blocked or i in reserve) and i not in provisional and p["n"] not in flags]
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
@@ -80,7 +88,8 @@ def copy(hub):
                     delta = result["us"] - result["finish"] - result["weekly"] - result["tail"]
                     if not abs(delta) <= .020001 or min(result["se"], result["otherSe"]) < 0:
                         raise ValueError("Check the paired payout components")
-                actions = set(plan["sell"] + plan["monitor"] + [t["id"] for t in plan["targets"]])
+                watch = set(plan["sell"] + plan["monitor"] + [t["id"] for t in plan["targets"]])
+                actions = set(watch)
                 for package in packages:
                     actions.update(package["out"] + package["into"])
                 for offer in plan["offers"]:
@@ -91,12 +100,14 @@ def copy(hub):
                             (a["n"], b["n"], league["teams"][b["o"]]) !=
                             (deal["send"], deal["receive"], deal["partner"])):
                         raise ValueError("Offer no longer matches the finder")
-                provisional = {f["asset"] for f in audit["flags"]
-                               if audit["jobs"].get(f["id"], {}).get("provisional")}
                 for i in actions:
                     p = league["players"][i]
+                    if i in ir and i not in watch:
+                        continue
                     if i in blocked or i in provisional or p.get("s") or p["n"] in flags:
                         raise ValueError("Team plan includes a player under review")
+            if tab == "insights" and report.get("ir") != ir:
+                raise ValueError("Refresh the IR trade warnings with this review")
             if tab == "insights" and report["tiers"] != [
                     {k: p[k] for k in ("n", "k", "gap", "t5")} for p in league["ktc_picks"]]:
                 raise ValueError("Stale KTC pick curve")

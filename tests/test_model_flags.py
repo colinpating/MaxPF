@@ -183,8 +183,15 @@ def test_published_watchlist_and_swaps_are_screened():
                 assert fit["name"] not in names
             for swap in group["targets"] + group["reverse"]:
                 assert not names.intersection([swap["send"], swap["receive"]])
+        allowed = {players[i]["n"] for i in cards["ir"]}
+        for i in cards["ir"]:
+            assert players[i]["s"] == "IR" and i not in cards["provisional"]
+            assert players[i]["n"] not in cards["rbFlags"]
+            if str(i) in cards["checks"]:
+                assert cards["checks"][str(i)].startswith("On reserve after ")
         for pair in read("trades")["comparisons"]:
-            assert not names.intersection([pair["send"], pair["receive"]])
+            for name, status in zip([pair["send"], pair["receive"]], pair["status"], strict=True):
+                assert name not in names or (status == "IR" and name in allowed)
 
 
 def test_soft_notes_cannot_block_healthy_disagreements():
@@ -209,7 +216,12 @@ def test_soft_notes_cannot_block_healthy_disagreements():
             active["handoff"] = True
             assert decision()[0] == INFO
         player["s"] = "IR"
-        assert "reserve" in decision()[1]
+        assert decision()[0] == INFO and "IR only" not in decision()[2]
+        active.update(meaningful=4, handoff=False)
+        assert "reserve" in decision()[1] and "IR only" in decision()[2]
+        assert classify(player, {"gsis": "unknown"}, inputs, None, 2026)[1].startswith("NFL identity")
+        if pos == "TE":
+            assert classify(player, {"gsis": "p"}, inputs, None, 2026, 100)[0] == FLAW
 
 
 def test_early_blocking_tight_end_is_held_back_only_when_we_price_him_higher(tmp_path):

@@ -1,10 +1,6 @@
 # MaxPF project status
 
-**December 27 · Dynasty Desk packages and revaluation.** [Trade exports](fit/ktc/page/README.md) replace the standalone build. The Week 15 snapshot has 32 Super Dynasty and 70 Die Nasty uneven packages, plus the existing 5 and 44 two-for-twos. The calculator uses one price source. The weekly report supplies 12 and 10 league trades. Keep the paired hub release and static redirect. The weekly job no longer builds or parses a dashboard.
-
-**December 27 · standalone finder.** The [Redux build](fit/ktc/page/README.md#shared-trade-finder) matches the Desk's 41 positive Super Dynasty and 23 positive Die Nasty one-for-ones. Applying the $37 player minimum and skipping equivalent generic picks removes 14 one-sided swaps for the two selected teams. The set of two-sided gains is unchanged.
-
-**December 27 · [Trade finder](fit/ktc/page/README.md#shared-trade-finder).** The weekly exporter and Dynasty Desk share eligibility, adjusted KTC thresholds and ranking rules. The browser checks the saved packages against current owners, prices and review flags. Week 15 retained 202 single swaps, 49 packages and their prize estimates. The public trade files are unchanged.
+**December 28 · Dynasty Desk trades.** [The shared finder](fit/ktc/page/README.md#shared-trade-finder) keeps IR-only players in trades with a dated warning. On unchanged Week 15 prices and rosters, Super Dynasty gained 13 one-for-one comparisons and 8 packages. Die Nasty gained 10 comparisons and 69 packages. All 202 prior comparisons and 151 packages retained their estimates. The full roster review still applies outside trades. Keep the paired hub release with the static redirect. The standalone build is retired.
 
 **December 27 · [Weekly pricing](fit/ktc/SCHEDULE.md#weekly-price-inputs).** One player list feeds both schedule-adjusted fits. The Week 15 change preserved all 7,090 annual forecasts and all 1,778 player and pick prices. The weekly job skips the legacy projection, recalibration and 19 expected-points downloads. The young RB check, resale scenario and prize simulation remain separate.
 

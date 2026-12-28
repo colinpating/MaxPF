@@ -108,6 +108,16 @@ def evidence(raw, season, week, *, observed=None):
 
 
 def classify(p, r, inputs, job, year, light=None):
+    # Check the role even on IR. Otherwise the early availability return
+    # hides a second reason to withhold a trade, such as thin usage.
+    kind, reason, tags = _screen(p, r, inputs, job, year, light)
+    if p.get("s") == "IR" and kind == OK:
+        games = inputs[0].get(r.get("gsis"), {}).get("games", 0)
+        return INFO, f"On reserve after {games} games. Check his return plan.", tags + ["IR only"]
+    return kind, reason, tags
+
+
+def _screen(p, r, inputs, job, year, light):
     active, info, expiring, reserve, out = inputs
     i = r.get("gsis")
     pos = p["p"]
@@ -145,7 +155,9 @@ def classify(p, r, inputs, job, year, light=None):
     if i not in info.index:
         return INFO, "NFL identity needs checking before relying on this price.", tags
     reserve_status = i in reserve or status in ("IR", "PUP", "NFI")
-    if reserve_status or status == "Out" or (i in out and status != "Questionable"):
+    if status != "IR" and (
+        reserve_status or status == "Out" or (i in out and status != "Questionable")
+    ):
         if reserve_status:
             return (
                 INFO,

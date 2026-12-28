@@ -36,7 +36,7 @@ function split(roster, slots, first) {
   };
 }
 
-function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared = []) {
+function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change, cleared = [], tradeBlocked = blocked) {
   const { players, me, lineup } = L;
   const years = L.years.slice(0, 5);
   const own = rosters[me],
@@ -56,7 +56,9 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   const windowGain = (x) => money(sum(x.slice(peak, peak + 3)));
   // What KTC charges above our price, with the star premium its calculator adds.
   const premium = (p) => quote(p.k) - cents(p) / 100;
-  const held = (p) => blocked.has(p) || !!p.s || !!rbFlags[p.n] || provisional.includes(ids.get(p));
+  const flagged = p => !!rbFlags[p.n] || provisional.includes(ids.get(p));
+  const held = p => blocked.has(p) || !!p.s || flagged(p);
+  const tradeHeld = p => tradeBlocked.has(p) || (p.s && p.s !== 'IR') || flagged(p);
   const eligible = (p) => !held(p) && p.k > 0 && cents(p) >= 3700;
   const caution = own
     .filter((p) => p.p !== 'PICK' && held(p))
@@ -80,7 +82,7 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   const choices = [];
   for (const [index, d] of deals.entries()) {
     const { a, b, mine, other, get, give } = d;
-    if (held(a) || held(b) || get < finderLimit(give)) continue;
+    if (tradeHeld(a) || tradeHeld(b) || get < finderLimit(give)) continue;
     const gain = money(sum(mine)),
       partner = money(sum(other));
     if (37 * sum(mine) < 1) continue;
@@ -154,10 +156,11 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
   // The separate signal study needs a reviewed disagreement on every
   // piece, but allows a low RB flag. Cover both sets in one search.
   const reviewed = new Set(cleared);
-  const signal = p => reviewed.has(ids.get(p)) && !blocked.has(p) && !p.s &&
-    !provisional.includes(ids.get(p)) && rbFlags[p.n] !== 'high';
+  const signal = p => p.s === 'IR' ? !tradeHeld(p) :
+    reviewed.has(ids.get(p)) && !blocked.has(p) && !p.s &&
+      !provisional.includes(ids.get(p)) && rbFlags[p.n] !== 'high';
   const pairs = rosters.map(roster => {
-    const pool = roster.filter(p => p.p !== 'PICK' && (!held(p) || signal(p)) &&
+    const pool = roster.filter(p => p.p !== 'PICK' && (!tradeHeld(p) || signal(p)) &&
       p.t && p.k > 0 && nfl(p.k) >= 50);
     return pool.flatMap((a,i) => pool.slice(i+1).map(b => [a,b]));
   });
@@ -171,7 +174,7 @@ function plan(L, rosters, deals, blocked, rbFlags, provisional, starters, change
     if (o === me) continue;
     for (const give of pairs[me]) for (const get of theirs) {
       const pieces = give.concat(get);
-      const standard = !pieces.some(held), study = pieces.every(signal);
+      const standard = !pieces.some(tradeHeld), study = pieces.every(signal);
       if ((!standard && !study) || !finderPrice(give, get, top)?.priceOK) continue;
       const gain = delta(me, give, get);
       if (gain < 1 || delta(o, get, give) < 1) continue;

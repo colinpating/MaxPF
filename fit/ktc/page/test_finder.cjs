@@ -6,6 +6,11 @@ assert(!finderAsset(tiny));
 assert(finderAsset(tiny, false, false)); // package piece
 assert(finderAsset({...tiny,t:[1]}));
 assert(!finderAsset({...tiny,t:[1]}, true));
+const hurt = {...tiny, t:[1], s:'IR', check:'review'};
+assert(!finderAsset(hurt));
+assert(finderAsset({...hurt, tradeIR:true}));
+assert(!finderAsset({...hurt, tradeIR:true, s:'PUP'}));
+assert(!finderAsset({...hurt, tradeIR:true}, true));
 const right = {...tiny,p:'PICK',generic:true,season:2029,rd:2};
 assert(finderAsset(right));
 assert(!finderPrice([right],[{...right}], 9000));
@@ -14,7 +19,7 @@ for (const [player,price,us,them,tier,reason] of [
   [{},true,1,1,0,''], [{},true,.999,1,3,'You gain less than $1'],
   [{},false,1,1,1,'Below their KTC limit'], [{},true,1,.999,1,'Partner gains less than $1'],
   [{},false,1,-1,2,'Below their KTC limit · Partner gains less than $1'],
-  [{s:'Out'},true,3,3,4,'Check status'], [{flag:true},true,3,3,4,'Review RB flag'],
+  [{s:'IR'},true,3,3,0,''], [{s:'Out'},true,3,3,4,'Check status'], [{flag:true},true,3,3,4,'Review RB flag'],
   [{provisional:true},true,3,3,4,'Provisional projection'],
 ]) {
   const rank = finderRank([{},player],price,us,them,0);

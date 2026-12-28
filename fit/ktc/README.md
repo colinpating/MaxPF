@@ -1220,7 +1220,7 @@ subtracting replacement for every statistical game. These cautions leave prices 
 
 ### Weekly team plan
 
-[The generator](page/team_plan.cjs) runs inside the Wednesday Desk export. Both `trades-*.json` files carry a plan with local array indices into the paired values and finder. Review holds, listed statuses, RB cautions and provisional QB roles stay out of all actions. The copy step rejects a stale owner, flagged action or mismatched offer.
+[The generator](page/team_plan.cjs) runs inside the Wednesday Desk export. Both `trades-*.json` files carry a plan with local array indices into the paired values and finder. IR alone allows a [flagged trade](page/README.md#shared-trade-finder) without changing the watchlist. Other review holds, listed statuses, RB cautions and provisional QB roles still block the weekly shortlist. The copy step rejects a stale owner, flagged action or mismatched offer.
 
 - Fill the starting slots by lifetime prize dollars, including the usual preference for a viable second QB in superflex. Count other players as bench. Count all owned picks separately. Rank each component across the 12 rosters. The first draft also gets its own rank.
 - Use the established annual calculator with future drafts and four quarter-weight reserves for lineup ranks. Take the best three consecutive ranks on average, earliest on ties. Show the gain from adding a median starter at each position independently. A top-two QB value includes both players, while the upgrade column tests one addition.

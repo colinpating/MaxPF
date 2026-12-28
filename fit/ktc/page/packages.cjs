@@ -6,7 +6,7 @@ const {finderAsset, finderPrice} = require('./finder.cjs');
 function uneven(L, rosters, blocked, rbFlags, provisional) {
   const ids = new Map(L.players.map((p, i) => [p, i]));
   const eligible = p => finderAsset(p, blocked.has(p), false) &&
-    !p.s && !rbFlags[p.n] && !provisional.includes(ids.get(p));
+    (!p.s || p.s === 'IR') && !rbFlags[p.n] && !provisional.includes(ids.get(p));
   const top = Math.max(...L.players.map(p => p.k || 0));
   const base = rosters.map((r, o) => L.years.map((_, h) => teamValue(L, r, h, null, o)));
   function gain(o, send, receive) {
