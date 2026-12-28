@@ -1238,8 +1238,8 @@ node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/l
 node fit/ktc/page/test_window.cjs
 node fit/ktc/page/test_team_plan.cjs
 node fit/ktc/page/test_finder.cjs
-python3 -I tools/copy_redux.py "$hub"
-(cd "$hub" && python3 -I tools/research_study.py --copy && python3 tools/check_desk.py)
+python3 -I tools/copy_redux.py "$hub"          # also rebuilds the hub's resale season and page stamp
+(cd "$hub" && python3 tools/check_desk.py)
 ```
 
 Use the copy command in the existing Wednesday publication step. It checks the
@@ -1256,7 +1256,8 @@ The join starts with the same two approved rosters as the price file. NFL keys
 use the public player ID. Pick rights use league, season, round and original
 roster. Current owner is checked independently. When staging individual files
 include both basis files. Commit `current/` at source and stage all
-of `ktc-redux/` with `maxpf/data/latest.json` in the hub. No schedule change.
+of `ktc-redux/` with `maxpf/data/latest.json`, `dynasty/resale-play-data.mjs`
+and `dynasty/index.html` in the hub.
 Only Super Dynasty and Die Nasty publish Sleeper team names with owner display names. Use the display name alone when the team has no custom name. MaxPF joins on owner ID in memory and preserves sorted roster order for odds, earlier snapshots and draft rights. Keep raw profiles out of Git. The one-time label migration in tools/relabel_desk.py is separate from normal refreshes.
 
 The values export includes cpdodger’s roster matches for each historical lead. Rank WRs by the full league-specific KTC board. Include players through the 180th price, ties included. Flag others as outside the comparison. For the April comparison include only the upcoming firsts owned now. Use only other rosters’ players in the comparison group within a 1.05 price ratio. The current gap subtracts their mean discounted career price from the asset’s discounted career price in dollars. No haircut or historical premium enters this calculation. The WR versus RB screen compares each asset with the opposite position. These projections do not reproduce realized historical outcomes.
