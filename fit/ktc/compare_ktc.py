@@ -1,7 +1,6 @@
 """KTC (crowdsourced dynasty values, .5 PPR) against projected value points over the next seasons in Colin's two leagues:
 Super Dynasty on KTC's superflex values with TE+, Die Nasty on its 1QB values. Veteran value points come
-from one_method.py, including the adjustment for small seasons. recal.apply preserves
-those rows and recal.discount applies the 8% annual discount.
+from one_method.py, including the adjustment for small seasons. recal.discount applies the 8% annual discount.
 
 KTC's lists: its full 1QB top 500 with each player's superflex value, and all its picks (ktc_lists.py,
 ktc_2026-11-30.csv; until Nov 30, 2026 only the top 47 superflex players a page fetch shows).
@@ -15,7 +14,7 @@ a local straight-line fit at each point through the quarter of the veterans near
 weights), then made to only rise (isotonic). A player's gap is his KTC value minus the curve at his value points.
 Rookies of the 2026 class (KTC marks them) and players with fewer than 4 games over 2025-26 stay out of the fit.
 
-usage: python3 compare_ktc.py [--league sf|1qb] [--tep 1|0]   (run where dynasty_title*.csv and dynasty_title_check*.csv are)
+usage: python3 compare_ktc.py [--league sf|1qb] [--tep 1|0]   (run where dynasty_title*.csv are)
 Outputs: ktc_vs_dynasty_title_tep0.csv (optional sensitivity), ktc_vs_dynasty_title.csv (Super Dynasty),
 ktc_vs_dynasty_title_1qb.csv (Die Nasty): every veteran in the fit, with his value points, KTC value and gap.
 """
@@ -29,11 +28,13 @@ import pandas as pd
 import os
 sys.path.insert(0, os.path.dirname(__file__))
 import recal
+import price_rows
+from one_method import NOW
 
 # KTC's lists as of the latest refresh (refresh.sh writes current/ktc.csv; ktc_2026-11-30.csv was the first)
 KTC_FILE = os.environ.get('KTC_FILE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'current', 'ktc.csv')
 LIST_LEN = 500          # players and picks in KTC's list (the rank term moves a top TE by a few points at most)
-MIN_GAMES = 4
+MIN_GAMES = price_rows.MIN_GAMES
 FRAC = 0.25             # share of the veterans in each local fit
 
 if __package__:
@@ -92,9 +93,7 @@ def at(curve, x):
 
 def projections(league):
     suf = '' if league == 'sf' else '_1qb'
-    O0, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
-                                f'/home/claude/maxpf/fit/ktc/replay_title_odds_{league}.csv',
-                                f'/home/claude/maxpf/fit/ktc/season_age_{league}.json')
+    O0 = price_rows.read(f'dynasty_title{suf}.csv', range(NOW + 1, NOW + 6))
     return O0, recal.discount(O0)
 
 

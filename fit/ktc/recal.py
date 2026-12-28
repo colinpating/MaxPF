@@ -5,7 +5,7 @@ calibration. The annual time discount in recal.py still applies.
 Recalibrates the five-season projections on their own held-out check (dynasty_title_check*.csv): one factor a
 position (actual over predicted, three seasons, through the origin so the best players weigh most), then one for each
 age band within it, shrunk toward the position's factor with 30 players' weight. The check under-projected players
-under 24 and over-projected backs and receivers past 30. Shared by compare_ktc.py and roster_titles.py.
+under 24 and over-projected backs and receivers past 30. Only the discount helpers are used in weekly pricing.
 
 Players in their first two NFL seasons (exp 0 or 1 at the base season) instead get a factor by draft round, all
 positions together, times the position's (since Nov 30, 2026). Held out a season at a time, the age bands left young
@@ -189,6 +189,6 @@ def discount(O, rate=DISCOUNT):
     O = O.copy()
     for c, w in zip(yrs, weights([c[1:] for c in yrs], rate)):
         O[c] = O[c] * w
-    O['title3'] = O[yrs[:3]].sum(axis=1)
-    O['title5'] = O[yrs].sum(axis=1)
+    O['title3'] = O[yrs[:3]].sum(axis=1, skipna=False)
+    O['title5'] = O[yrs].sum(axis=1, skipna=False)
     return O

@@ -14,7 +14,7 @@ import pandas as pd
 K = Path(__file__).resolve().parent
 ROOT = K.parents[1]
 sys.path.insert(0, str(K))
-import recal
+import price_rows
 from one_method import LV, RULE
 
 
@@ -72,26 +72,14 @@ def write_once(root, record):
 
 def amounts(directory, key, years):
     suffix = "" if key == "sf" else "_1qb"
-    read = lambda x: pd.read_csv(
-        directory / f"dynasty_title{x}{suffix}.csv", float_precision="round_trip"
-    )
-    # Match roster_titles, including legacy fallback rows. Don't use rounded t5.
-    raw = read("")
-    frame, _, _ = recal.apply(
-        raw,
-        read("_check"),
-        K / f"replay_title_odds_{key}.csv",
-        K / f"season_age_{key}.json",
-    )
-    if frame.player_id.duplicated().any() or frame.player_id.isna().any():
-        raise ValueError("Ambiguous NFL identity")
+    frame = price_rows.read(directory / f"dynasty_title{suffix}.csv", years)
     cols = [f"t{year}" for year in years]
     return {
         r.player_id: {
             "method": r.method,
             "annual": {
                 y: float(getattr(r, c)) for y, c in zip(years, cols, strict=True)
-            },
+            } if r.method == "one" else {},
             "prior": None if pd.isna(r.prior_weight) else r.prior_weight,
             "career_factor": r.career_factor,
         }
@@ -114,7 +102,7 @@ def pick_model_hash():
 
 def pick_inputs():
     # The slot simulation reads older prospect prices too. Do not store the source rows.
-    source = Path(os.environ.get("PROSPECT_ROOT", "/home/claude/nfl-prospect-model"))
+    source = Path(os.environ.get("PROSPECT_ROOT", ROOT.parent / "nfl-prospect-model"))
     files = [source / "outputs" / f"{p}_players.json" for p in ("qb", "rb", "wr", "te")]
     files.append(source / "data/nfl/draft_picks.csv")
     return fingerprint({p.name: digest(p) for p in files})
@@ -133,13 +121,14 @@ def model_hash():
                 "prospect_years.py",
                 "pick_values.py",
                 "recal.py",
-                "dynasty_title.py",
+                "player_metadata.py",
+                "price_rows.py",
                 "nflweek.py",
             )
         ],
         K / "adjacent.json",
         *K.glob("rookie_shares_*.json"),
-        *K.glob("replay_*.csv"),
+        *[K / f"replay_payout_{lg}.csv" for lg in RULE],
         *K.glob("rookie_ranks_*.csv"),
         *([K / "qb_starters.csv", K / "next_starters.py"] if (K / "qb_starters.csv").exists() else []),
         *[K.parent / "young_qb" / f for f in ("starter.py", "roles.py", "medical.py")],
@@ -197,7 +186,6 @@ def snapshot(directory, latest, raw, as_of, nfl_capture=None):
         "roster_weekly",
         "injuries",
         "snap_counts",
-        "ep_weekly",
     ]:
         inputs.extend(raw.glob(prefix + "_*.parquet"))
     assets = {

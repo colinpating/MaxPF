@@ -6,7 +6,8 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 K=$REPO/fit/ktc
 W=/tmp/nfl/ktc                  # work folder: the scripts read and write their files here
 SRC=/tmp/nfl/src                # other repos' files: the hub's rosters, the KTC scrape (data only, never run)
-PROS=$(dirname "$REPO")/nfl-prospect-model
+PROS=${PROSPECT_ROOT:-$(dirname "$REPO")/nfl-prospect-model}
+export PROSPECT_ROOT="$PROS"
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
 [ -d "$PROS/outputs" ] || { echo "Missing sibling prospect outputs"; exit 2; }
@@ -17,11 +18,11 @@ if [ -f "$K/current/roster_titles.json" ]; then cp "$K/current/roster_titles.jso
 
 node --version
 log "python packages"
-python3 -c "import numpy, pandas, scipy, sklearn, lightgbm, pyarrow" 2>/dev/null \
-  || pip install -q --break-system-packages numpy pandas scipy scikit-learn lightgbm pyarrow
+python3 -c "import numpy, pandas, scipy, sklearn, pyarrow" 2>/dev/null \
+  || pip install -q --break-system-packages numpy pandas scipy scikit-learn pyarrow
 
 log "nflverse data (this season's files fresh)"
-python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh --qb-history
+python3 -I "$REPO/fit/download.py" /tmp/nfl/raw 2008 2026 --fresh --qb-history --skip-ep
 python3 -I "$REPO/fit/ev/download.py" /tmp/nfl/raw 2026
 NFL_CAPTURE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 log "2026 through (week, games): $(python3 "$K/nflweek.py")"
@@ -49,16 +50,11 @@ python3 "$K/prospect_recent.py" "$PROS" "$W/prospect_recent.csv"
 export PROSPECTS_FILE=$W/prospect_recent.csv
 AS_OF=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
 
-log "projections: Super Dynasty"
-python3 "$K/dynasty_title.py" sf
-log "projections: Die Nasty"
-python3 "$K/dynasty_title.py" 1qb
-
-# since Dec 17, 2026 (Colin): one aging method for every position replaces the season-by-season values; the old
-# projections stay in old_t2027-old_t2031. To go back, drop these three lines.
-log "one aging method, every position"
-python3 "$K/one_method.py" sf "$W/dynasty_title.csv"
-python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv"
+log "player identities and recent game counts"
+python3 -I "$K/player_metadata.py" "$W/player_metadata.csv"
+log "price players once per league"
+python3 "$K/one_method.py" sf "$W/dynasty_title.csv" --metadata "$W/player_metadata.csv"
+python3 "$K/one_method.py" 1qb "$W/dynasty_title_1qb.csv" --metadata "$W/player_metadata.csv"
 # quarterbacks who won't start next season, once qb_starters.csv is here (README, "A quarterback's own job"). No list, no change
 python3 "$K/next_starters.py" "$W"
 # what builds each price, for the Desk's player pages. Display only: without it the pages leave the chart out

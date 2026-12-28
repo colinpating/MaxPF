@@ -24,17 +24,12 @@ import moves
 
 
 def players(current, lg, old, season):
-    """Full precision amounts from the published file. A fallback row keeps its archived amounts."""
-    suffix = "" if lg == "sf" else "_1qb"
-    x = pd.read_csv(current / f"dynasty_title{suffix}.csv", float_precision="round_trip").set_index("player_id")
-    if set(x.index) != set(old) or any(x.method[i] != r["method"] for i, r in old.items()):
+    """Use the weekly archive reader for same-week code and board releases too."""
+    years = [str(y) for y in range(season + 1, season + 6)]
+    new = asof.amounts(current, lg, years)
+    if set(new) != set(old) or any(new[i]["method"] != r["method"] for i, r in old.items()):
         raise ValueError("Players changed. Run refresh.sh")
-    return {i: r if r["method"] == "old" else {
-        "method": "one",
-        "annual": {str(y): float(x.at[i, f"t{y}"]) for y in range(season + 1, season + 6)},
-        "prior": None if pd.isna(x.prior_weight[i]) else float(x.prior_weight[i]),
-        "career_factor": float(x.career_factor[i]),
-    } for i, r in old.items()}
+    return new
 
 
 def shadow(previous, old, new):

@@ -1,8 +1,7 @@
 """Five-season lineup value points for the trade-check page.
 
-Inputs, from the folder it runs in: the projections from dynasty_title.py for each league (dynasty_title.csv in Super
-Dynasty's scoring, dynasty_title_1qb.csv in Die Nasty's) after one_method.py updates veteran values.
-recal.py preserves those rows, recalibrates the baseline and discounts later seasons. Other inputs include KTC's
+one_method.py produces the annual forecasts for Super Dynasty and Die Nasty.
+compare_ktc.projections applies the annual discount once. Other inputs include KTC's
 values in each league's format (ktc_2026-11-30.csv by compare_ktc.load_ktc: superflex with TE+ in Super
 Dynasty, 1QB in Die Nasty) and the veterans what KTC pays is fit on (compare_ktc.py's ktc_vs_dynasty_title.csv and
 ktc_vs_dynasty_title_1qb.csv). Each player's and pick's gap is his KTC value minus that curve at his value points,
@@ -39,20 +38,11 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import boosted
 import nflweek
 import recal
-from compare_ktc import KTC_FILE, at, canon, load_ktc, pays
+from compare_ktc import KTC_FILE, at, canon, load_ktc, pays, projections
 
-MIN_GAMES = 4
 norm = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv|v)\b', '', re.sub(r"[^a-z ]", '', str(s).lower())).strip()
-
-
-def league_values(suf):
-    key = 'sf' if suf == '' else '1qb'
-    O, cal, cell = recal.apply(pd.read_csv(f'dynasty_title{suf}.csv'), pd.read_csv(f'dynasty_title_check{suf}.csv'),
-                               f'/home/claude/maxpf/fit/ktc/replay_title_odds_{key}.csv', f'/home/claude/maxpf/fit/ktc/season_age_{key}.json')
-    return recal.discount(O)
 
 
 ORD = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th'}
@@ -173,12 +163,12 @@ def main():
     D = json.load(open(latest))
     kf = pd.read_csv(KTC_FILE, usecols=lambda c: c == 'scraped', nrows=1)
     week = nflweek.evidence_week(os.environ.get('RAW', '/tmp/nfl/raw'), 2026)
-    res = {'asof': D['generated'][:10], 'week': week, 'boost': boosted.share_at(week), 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
+    res = {'asof': D['generated'][:10], 'week': week, 'built': datetime.now(ZoneInfo('America/Phoenix')).strftime('%Y-%m-%d'),   # Colin's day
            'ktc_asof': kf.scraped.iloc[0][:10] if 'scraped' in kf else re.search(r'\d{4}-\d\d-\d\d', KTC_FILE).group(0), 'leagues': []}
     for L in D['leagues']:
         sf = 'superflex' in L['slots']
         key = 'sf' if sf else '1qb'
-        O = league_values('' if sf else '_1qb')
+        _, O = projections(key)
         # KTC in the league's format, and what it pays for value points (the curve through its veterans, compare_ktc.py)
         K = load_ktc(key)
         K = K[K.pos != 'PICK'].drop_duplicates(['key', 'pos'], keep=False)
@@ -212,7 +202,7 @@ def main():
                 if pd.notna(prior):
                     row.update(src='blend', weight=round(float(prior), 6), cls=int(yrs[0][1:])-1-int(x.exp),
                                career=int(x.career_games), pick=int(x.pick))
-                if g < MIN_GAMES and pd.isna(prior):
+                if x.method == 'old':
                     row['f'] = 'few'
                 else:
                     row['t'] = [round(float(x[c]), 2) for c in yrs]
@@ -236,7 +226,8 @@ def main():
             if key in lineup:
                 lineup[key] += int(n)
         # the contender edge from the replays (fit/contender.py): title odds per point by preseason rank, against average
-        cj = f"/home/claude/maxpf/fit/leagues/{'superflex' if sf else '1qb'}_contender.json"
+        cj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'leagues',
+                          ('superflex' if sf else '1qb') + '_contender.json')
         contend = json.load(open(cj))['multiplier'] if os.path.exists(cj) else None
         # MaxPF's next-season simulation as rosters stand (tools/publish.py): each team's playoff and title odds and where
         # its own pick in the draft after lands, for the page's contend-or-rebuild card

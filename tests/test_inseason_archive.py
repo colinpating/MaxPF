@@ -46,7 +46,13 @@ def test_release_vectors(key):
     name = f"dynasty_title{suffix}.csv"
     ref = pd.read_csv(C / name).set_index("player_id")
     projected = ref.filter(regex="^t20")
-    assert projected.shape[1] == 5 and np.isfinite(projected).all().all()
+    eligible = (ref.g + ref.g_prev >= 4) | ref.prior_weight.notna()
+    assert ref.method.eq(np.where(eligible, "one", "old")).all()
+    assert projected.shape[1] == 5 and np.isfinite(projected[eligible]).all().all()
+    assert (projected[eligible] >= 0).all().all()
+    assert ref.loc[~eligible, [*projected.columns, "title3", "title5"]].isna().all().all()
+    archived = asof.amounts(C, key, range(2027, 2032))
+    assert all(len(archived[i]["annual"]) == (5 if ok else 0) for i, ok in eligible.items())
     if active["built"] == "2026-12-20" and active["week"] == 14:
         assert ref.method.value_counts().to_dict() == {"one": 709, "old": 94}
     # Even without the NFL cache, verify the annual arithmetic of the public comparison.
@@ -69,13 +75,9 @@ def test_release_vectors(key):
     assert set(got.index) == set(ref.index)
     got = got.loc[ref.index]
     assert ref.method.equals(got.method)
-    # The legacy ensemble rounds to hundredths upstream. Require exact
-    # public values below even when two raw bins differ by one export unit.
-    for method, tol in [("old", 0.010000001), ("one", 1e-8)]:
-        keep = ref.method.eq(method)
-        np.testing.assert_allclose(
-            got.loc[keep, projected.columns], projected.loc[keep], atol=tol, rtol=0
-        )
+    np.testing.assert_allclose(
+        got[projected.columns], projected, atol=1e-8, rtol=0, equal_nan=True
+    )
     np.testing.assert_allclose(got.title5, ref.title5, atol=1e-8, rtol=0)
     np.testing.assert_allclose(got.prior_weight, ref.prior_weight, equal_nan=True)
 
@@ -99,7 +101,7 @@ def test_release_vectors(key):
     not os.environ.get("REDUX_REFIT"), reason="Needs the pinned NFL cache"
 )
 def test_fit_from_archived_inputs(tmp_path, league):
-    """Repeat the four fits from the pinned vintage, retaining only legacy inputs."""
+    """Rebuild player metadata and both league fits from the pinned vintage."""
     import subprocess
     import sys
 
@@ -112,19 +114,12 @@ def test_fit_from_archived_inputs(tmp_path, league):
     name = "dynasty_title" + ("_1qb" if league == "1qb" else "") + ".csv"
     frame = pd.read_csv(C / name, float_precision="round_trip")
     cols = list(frame.filter(regex="^t20"))
-    draft = frame.copy()
-    draft[cols] = draft[["old_" + c for c in cols]].to_numpy()
-    draft = draft.drop(
-        columns=[
-            "method",
-            "career_factor",
-            "tail_points",
-            "prior_weight",
-            "career_games",
-            *["old_" + c for c in cols],
-        ]
+    metadata = tmp_path / "player_metadata.csv"
+    subprocess.run(
+        [sys.executable, "-I", str(K / "player_metadata.py"), str(metadata), str(week)],
+        check=True,
+        cwd=tmp_path,
     )
-    draft.to_csv(tmp_path / name, index=False)
     env = dict(os.environ, PROSPECTS_FILE=str(C / "prospect_recent.csv"))
     subprocess.run(
         [
@@ -133,11 +128,19 @@ def test_fit_from_archived_inputs(tmp_path, league):
             league,
             str(tmp_path / name),
             str(week),
+            "--metadata",
+            str(metadata),
         ],
         check=True,
         cwd=tmp_path,
         env=env,
     )
-    result = pd.read_csv(tmp_path / name).set_index("player_id").loc[frame.player_id]
+    result = pd.read_csv(tmp_path / name).set_index("player_id")
+    assert result.index.is_unique and set(result.index) == set(frame.player_id)
+    result = result.loc[frame.player_id]
+    pd.testing.assert_frame_equal(
+        result[["name", "pos", "g", "g_prev", "prior_weight"]],
+        frame.set_index("player_id")[["name", "pos", "g", "g_prev", "prior_weight"]],
+    )
     np.testing.assert_allclose(result[cols], frame[cols], rtol=0, atol=1e-8)
     assert result.method.tolist() == frame.method.tolist()

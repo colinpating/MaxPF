@@ -54,14 +54,13 @@ def build(league, folder, raw, week, jobs, moves):
 
     csv = pd.read_csv(folder / ("dynasty_title" + ("_1qb" if league == "1qb" else "") + ".csv"))
     board = pd.read_csv(folder / "prospect_recent.csv")
-    # one_method.py starts from the projections it was handed, kept in old_t*.
-    before = csv.assign(**{y: csv["old_" + y] for y in om.YEARS})
-    B, whole = om.panel(week, before, expanded=True, prospects=board)
-    B = B[(B.g + B.prev >= 4) | ((B.t == om.NOW) & B.player_id.isin(board.player_id))]
+    # The panel reads only player metadata. Use the published years below as the final check.
+    B, whole = om.panel(week, csv, expanded=True, prospects=board)
+    B = om.pricing_panel(B, board)
     r = om.RULE[league][0]
     names = {r: "ppg", "now" + r: "now", "last" + r: "last"}
     one = B[B.h == 1].rename(columns=names)
-    players = one[(one.t == om.NOW) & (one.g + one.prev >= 4)].reset_index(drop=True)
+    players = one[(one.t == om.NOW) & (one.g + one.prev >= om.MIN_GAMES)].reset_index(drop=True)
     steps = swapped(players, typical(one[one.t.between(SINCE, om.NOW) & (one.g + one.prev >= 8)], players))
     asked = pd.concat([s.assign(player_id=s.player_id + f"|{j}", h=h) for j, s in enumerate(steps) for h in range(1, 6)],
                       ignore_index=True).rename(columns={v: k for k, v in names.items()})

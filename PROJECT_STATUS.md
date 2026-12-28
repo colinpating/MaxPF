@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**December 27 · [Weekly pricing](fit/ktc/SCHEDULE.md#weekly-price-inputs).** One player list feeds both schedule-adjusted fits. The Week 15 change preserved all 7,090 annual forecasts and all 1,778 player and pick prices. The weekly job skips the legacy projection, recalibration and 19 expected-points downloads. The young RB check, resale scenario and prize simulation remain separate.
+
 **December 27 · [Us or KTC?](fit/versus_ktc/RESULTS.md)** When we and KTC disagree on an NFL player, trust us on backs the NFL drafted in rounds 1–2 to buy and on receivers to sell in both leagues, and on veteran quarterbacks to sell in Super Dynasty. Sending a receiver we'd sell for one of those backs at the same KTC price returned $254 / $249 more, five of five years each. Between any two backs at the same KTC price, the early-round one returned $157 / $143 more. It holds with KTC's own resale price, plain fantasy points and another market. The league's shift toward backs since 2015–19 explains about a fifth / a seventh of the trade's gain. Dynasty Desk has a card with today's version of that trade, plus the record on player pages, Price gaps and Your team. It also corrects the numbers on "Stars or depth?". No price changes.
 
 **December 27 · [Next season's starters](fit/ktc/README.md#a-quarterbacks-own-job), waiting for a list.** The list reaches prices again. A quarterback marked as not starting keeps a bit over a third of his price. Nothing moves until it is filled in, after free agency and the draft.

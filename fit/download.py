@@ -7,7 +7,7 @@ contracts files and the last season's weekly files), as the trade check's weekly
 The schedule file names the wrong starting quarterback in some games (33 in 2024, 14 through Week 15 of 2026). real_starters corrects
 our copy, because the young quarterback forecast and the review flags count starts from it.
 
-usage: python3 -I fit/download.py <data_dir> [first_season] [last_season] [--fresh]
+usage: python3 -I fit/download.py <data_dir> [first_season] [last_season] [--fresh] [--qb-history] [--skip-ep]
 """
 import os, sys, urllib.request
 
@@ -68,7 +68,8 @@ def main():
     for y in range(first, last + 1):
         now = fresh and y == last
         get(f'{REL}/stats_player/stats_player_week_{y}.parquet', f'{out}/stats_player_week_{y}.parquet', now)
-        get(f'{EP}/ep_weekly_{y}.parquet', f'{out}/ep_weekly_{y}.parquet', now)
+        if '--skip-ep' not in sys.argv:
+            get(f'{EP}/ep_weekly_{y}.parquet', f'{out}/ep_weekly_{y}.parquet', now)
         # weekly NFL rosters with each player's status (active, reserve lists, practice squad): who started the season
         # healthy, for the chance of a whole season lost (Dec 12, 2026)
         get(f'{REL}/weekly_rosters/roster_weekly_{y}.parquet', f'{out}/roster_weekly_{y}.parquet', now)
