@@ -1,7 +1,11 @@
-"""Publish the Dynasty Desk price rows, lineup logic and reports to a local Pages checkout."""
+"""Publish the Dynasty Desk price rows, lineup logic and reports to a local Pages checkout.
+
+Then the hub's own two steps that depend on them: next season's play for the resale scenario and the stamp on the page's files.
+"""
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 
@@ -182,4 +186,7 @@ def copy(hub):
 
 
 if __name__ == "__main__":
-    copy(Path(sys.argv[1]).resolve())
+    hub = Path(sys.argv[1]).resolve()
+    copy(hub)
+    for command in (["build_resale_play.py", ROOT], ["research_study.py", "--copy"]):
+        subprocess.run([sys.executable, "-I", hub / "tools" / command[0], *command[1:]], check=True)

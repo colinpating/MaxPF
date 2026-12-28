@@ -1,9 +1,15 @@
 """Compare the fast paired replay to the production season engine on identical draws."""
+import hashlib
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from fit.prize_trades import engine
 from maxpf import sim, tank
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize("sf", [True, False])
@@ -55,3 +61,15 @@ def test_paired_cash_matches_season_engine(sf):
     delta = (check - check[:1]).sum(axis=-1)
     np.testing.assert_allclose(mean, check.mean(axis=1), rtol=0, atol=1e-8)
     np.testing.assert_allclose(se, delta.std(axis=1, ddof=1) / paths**.5, rtol=0, atol=1e-8)
+
+
+def test_the_draft_multipliers_belong_to_the_published_prices():
+    # play.py stops the refresh when they don't, and a new prospect board used to leave them behind.
+    current = ROOT / "fit/ktc/current"
+    board = (current / "prospect_recent.csv").read_bytes()
+    scale = json.loads((current / "draft_scale.json").read_text())
+    assert scale["board"] == hashlib.sha256(board).hexdigest()
+    rows = len(board.decode().strip().splitlines()) - 1
+    assert all(len(scale[lg]) == rows and min(scale[lg]) > 0 for lg in ("sf", "1qb"))
+    steps = (ROOT / "fit/ktc/refresh.sh").read_text()
+    assert steps.index("prospect_recent.py") < steps.index("draft_scale.py") < steps.index("desk.cjs")
