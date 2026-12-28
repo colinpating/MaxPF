@@ -423,9 +423,7 @@ def report():
                 r.hit_new < 0.45 or r.cash_hi < 0,
                 f"{r.pairs} pairs, {r.flips} flips from the old switch, {r.hit_new:.1%} hits. Repeated opponents make this volatile.",
             )
-        html = (C / "index.html").read_text()
-        js = html[html.index("const ktcNear") :].split("return {t1:")[0]
-        js += "return {t1:" + html.split("return {t1:", 1)[1].split("\n}", 1)[0] + "\n}"
+        js = "const {ktcCalc} = require(" + json.dumps(str(C.parent / "page/lineup.cjs")) + ");"
         r = json.loads(
             subprocess.check_output(
                 [

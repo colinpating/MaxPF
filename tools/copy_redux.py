@@ -1,4 +1,4 @@
-"""Publish the matched Redux page, price rows, lineup logic and reports to a local Pages checkout."""
+"""Publish the Dynasty Desk price rows, lineup logic and reports to a local Pages checkout."""
 import hashlib
 import json
 from pathlib import Path
@@ -26,18 +26,11 @@ def copy(hub):
     snapshot = json.loads(original)
     if {x["id"] for x in snapshot["leagues"]} != set(LEAGUES) or len(snapshot["leagues"]) != 2:
         raise ValueError("Review league rollover")
-    page = source / "index.html"
-    for filename in ("office.css", "office.js"):
-        shared = hub / "office" / filename
-        if shared.exists() and page.read_bytes().count(shared.read_bytes()) != 1:
-            raise ValueError(f"Rebuild Redux with the matching {filename} before copying")
-    embedded = json.loads(page.read_text().split('id="data">')[1].split('</script>')[0])
-    if embedded != json.loads((source / "roster_titles.json").read_text()):
-        raise ValueError("Rebuild the HTML from current rosters first")
+    snapshot_prices = json.loads((source / "roster_titles.json").read_text())
+    if {x["key"] for x in snapshot_prices["leagues"]} != set(LEAGUES.values()):
+        raise ValueError("Missing Desk prices")
     refresh(snapshot)
-    holds = json.loads(page.read_text().split("const HOLDS = ")[1].split(";")[0])
-    future = json.loads(page.read_text().split("const FUTURE = ")[1].split(";")[0])
-    files = [page]
+    files = []
     extra = {}
     display = json.loads((source / "display.json").read_text())
     book = json.loads((source / 'pick_values.json').read_text())
@@ -53,14 +46,15 @@ def copy(hub):
         review = hashlib.sha256(audit_file.read_bytes()).hexdigest()
         audit = json.loads(audit_file.read_text())
         blocked = {f["asset"]: f["reason"] for f in audit["flags"] if f["type"] != "plausible_market_disagreement"}
-        if holds.get(key) != sorted(blocked):
-            raise ValueError("Rebuild the standalone finder with the current holds")
+        league, = [x for x in snapshot_prices["leagues"] if x["key"] == key]
         for tab in ("needs", "trades", "insights"):
             file = source / "desk" / f"{tab}-{key}.json"
             report = json.loads(file.read_text())
             if (report["run"] != snapshot["generated"] or report["league"] != key
-                    or report["market"] != embedded["ktc_asof"] or report["built"] != embedded["built"]):
-                raise ValueError("Refresh Redux against the current MaxPF run first")
+                    or report["market"] != snapshot_prices["ktc_asof"] or report["built"] != snapshot_prices["built"]
+                    or report["rosters"] != snapshot_prices["asof"] or report["week"] != snapshot_prices["week"]
+                    or report["years"] != league["years"]):
+                raise ValueError("Refresh prices against the current MaxPF run first")
             if report["review"] != review:
                 raise ValueError("Refresh the Desk after reviewing this week's gaps")
             if tab == "trades":
@@ -69,13 +63,25 @@ def copy(hub):
                     raise ValueError("Rebuild the weekly team plan with the finder")
                 if plan.get("prizes") != dict(method="paired-v1", paths=32768, rate=.08, primary="lineup", years=5):
                     raise ValueError("Missing paired payout run")
-                for row in report["comparisons"] + plan["packages"]:
+                if report["recent"] != league["trades"]:
+                    raise ValueError("Refresh league trades with the roster")
+                packages = plan["packages"] + plan["uneven"]
+                for idea in packages:
+                    left, right = idea["out"], idea["into"]
+                    ids = left + right
+                    partner = league["players"][right[0]]["o"]
+                    if ((len(left), len(right)) not in ((1, 2), (2, 1), (2, 2)) or
+                            len(ids) != len(set(ids)) or partner == league["me"] or
+                            any(league["players"][i]["o"] != league["me"] for i in left) or
+                            any(league["players"][i]["o"] != partner for i in right)):
+                        raise ValueError("Package does not match roster ownership")
+                for row in report["comparisons"] + packages:
                     result = row["prize"]
                     delta = result["us"] - result["finish"] - result["weekly"] - result["tail"]
                     if not abs(delta) <= .020001 or min(result["se"], result["otherSe"]) < 0:
                         raise ValueError("Check the paired payout components")
                 actions = set(plan["sell"] + plan["monitor"] + [t["id"] for t in plan["targets"]])
-                for package in plan["packages"]:
+                for package in packages:
                     actions.update(package["out"] + package["into"])
                 for offer in plan["offers"]:
                     actions.update((offer["out"], offer["into"]))
@@ -91,6 +97,9 @@ def copy(hub):
                     p = league["players"][i]
                     if i in blocked or i in provisional or p.get("s") or p["n"] in flags:
                         raise ValueError("Team plan includes a player under review")
+            if tab == "insights" and report["tiers"] != [
+                    {k: p[k] for k in ("n", "k", "gap", "t5")} for p in league["ktc_picks"]]:
+                raise ValueError("Stale KTC pick curve")
             if tab == "insights" and report["checks"] != {str(i): reason for i, reason in blocked.items()}:
                 raise ValueError("Inconsistent player warnings")
             if report.get("rbFlags") != flags:
@@ -98,12 +107,9 @@ def copy(hub):
             if tab == "needs" and any(report.get(k) != display[key][k] for k in ("levels", "blends", "hiddenRB")):
                 raise ValueError("Rebuild the prospect display metadata")
             if tab == "needs":
-                league, = [x for x in embedded["leagues"] if x["key"] == key]
                 roster, = [x for x in snapshot["leagues"] if LEAGUES[x["id"]] == key]
                 if any(audit[k] != report[k] for k in ("run","league","built","week","market")):
                     raise ValueError("Review this week's gaps before copying the Desk")
-                if report["future"] != future[key]:
-                    raise ValueError("Rebuild the lineup estimates for both pages")
                 rights = [(r["season"], r["round"], r["from"], r["owner"]) for r in roster["pick_owners"]]
                 priced = [(r["season"], r["rd"], r["frm"], r["o"]) for r in league["players"] if r["p"] == "PICK"]
                 if sorted(rights) != sorted(priced):
@@ -127,19 +133,32 @@ def copy(hub):
                         basis["rows"][flag["id"]]["context"] = flag["reason"]
                 extra[f"basis-{key}.json"] = json.dumps(basis,
                     separators=(",", ":"), allow_nan=False) + "\n"
-                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=future[key], slots=prices, draftSync=sync), allow_nan=False,
+                extra[f"values-{key}.json"] = json.dumps(dict(values(league, report, blocked), review=review, future=report["future"], slots=prices, draftSync=sync), allow_nan=False,
                                                           separators=(",", ":")) + "\n"
             files.append(file)
     with tempfile.TemporaryDirectory(dir=hub.parent) as temp:
         for file in files:
             Path(temp, file.name).write_bytes(file.read_bytes())
         extra["lineup.js"] = (source.parent / "page/lineup.cjs").read_text().split("// Node exports")[0]
-        if "function teamValue(" not in extra["lineup.js"] or extra["lineup.js"] not in page.read_text():
-            raise ValueError("Rebuild Redux with the current lineup calculations")
+        if "function teamValue(" not in extra["lineup.js"]:
+            raise ValueError("Missing lineup calculations")
         finder = (source.parent / "page/finder.cjs").read_text()
         extra["finder.js"] = finder.split("// Browser code\n", 1)[1].split("// Node exports")[0]
-        if "function finderPrice(" not in extra["finder.js"] or extra["finder.js"] not in page.read_text():
-            raise ValueError("Rebuild Redux with the current finder rules")
+        if "function finderPrice(" not in extra["finder.js"]:
+            raise ValueError("Missing finder rules")
+        # Bind the cold price rows to the exact lazy files used by the calculator.
+        # No executable page or second public roster is needed for the release check.
+        for key in LEAGUES.values():
+            name = f"values-{key}.json"
+            price_rows = json.loads(extra[name])
+            linked = [f"{part}-{key}.json" for part in ("basis", "trades", "insights", "needs")]
+            linked += ["lineup.js", "finder.js", name]
+            price_rows["files"] = {
+                part: hashlib.sha256(extra[part].encode() if part in extra
+                                     else Path(temp, part).read_bytes()).hexdigest()
+                for part in linked
+            }
+            extra[name] = json.dumps(price_rows, allow_nan=False, separators=(",", ":")) + "\n"
         for name, content in extra.items():
             file = Path(temp, name)
             file.write_text(content)

@@ -1,4 +1,4 @@
-# KTC Redux · Lifetime prices for players, rosters, picks and trades
+# Dynasty Desk · Lifetime prices for players, rosters, picks and trades
 
 [December 24 candidate](../ev/RESULTS.md) · For first through third NFL seasons, adjust RB workload for situational rushing and estimated receiving opportunities before blending. The weekly job downloads public play data, Next Gen Stats rushing and PFR advanced rushing via nflverse. The next three annual prices can move. At the end of the regular season accept Week 18 evidence once all games and weekly stats are final. Keep Week 17 fantasy scoring. Archive schema 3 stores previous-method annual differences for the [rollback review](../SCORING.md).
 
@@ -10,12 +10,7 @@
 
 [December 19 · early rookie checkpoints](../blend/CHECKPOINTS.md). Local `codex/blend-early` stages the bounded Week 1, 4 and 8 update. Week 14 and draft quotes are unchanged. Five-year close decisions improve $6.37 SF and $4.12 1QB with dated priors. Only SF clears zero. Monitor low QB forecasts and retest on new classes.
 
-Colin asked whether KeepTradeCut reflects positional differences, then for every rostered player and pick valued in
-the same unit on a page for checking trades. Since Dec 1 the page is called KTC Redux (Colin: "Can we also add trade check to the
-vibe code hub. Can we name it something like ktc redux"), as the claude.ai artifact and on the projects hub
-(https://colinpating.github.io/vibe-projects-hub/ktc-redux/, a copy of `current/index.html`). The scripts ran from a scratch folder (/tmp/nfl/ktc) with nflverse weekly
-data in /tmp/nfl/raw; their inputs and outputs are kept here, dated. The page is a claude.ai artifact ("Dynasty trade
-check"), built from `page/` with the latest `roster_titles_*.json`.
+[Dynasty Desk](https://colinpating.github.io/vibe-projects-hub/dynasty/#trades/packages) hosts the trade calculator, automatic packages and recent league trades. The December 27 migration retired the separate Redux page. Older development notes below describe the historical interface. See [trade exports](page/README.md) for the live workflow.
 
 ## Super Dynasty scoring · December 18, 2026
 
@@ -658,21 +653,7 @@ only current/ and loses the archive when the workspace is discarded.
 Leave the archive out of the public page copy.
 Prices changed between refreshes need [their own record](archive/README.md) in the same commit.
 
-The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
-dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,
-with the matching calendar record and Desk reports. Earlier weeks are in git history. The dated files from Nov 29-30
-are the first builds, which the notes above describe. The page's footer gives the rosters' date, the NFL week, KTC's
-date and the build date.
-
-A scheduled task ("Weekly trade check refresh", Wednesdays 5:41 a.m. Phoenix time, after the MaxPF page's Tuesday
-refresh and the prospect model's Wednesday one) clones this repo and the prospect model, runs refresh.sh, publishes
-current/index.html to the KTC Redux artifact, commits current/ to master, copies the page, six reports, lineup script, two values files and two basis files to the projects hub with `tools/copy_redux.py`
-(see the paired release commands below) and sends Colin the
-summary. Colin's standing instruction (Dec 2, 2026: "Always update hub too"): whenever any session, scheduled or not,
-publishes the page to the KTC Redux artifact, it copies the page to the hub in the same session, without asking first.
-Like the
-prospect dashboard's, it stops after January 20, 2027; past the season the projections need a 2027 base (the 2027
-rookie class drafted, a new horizon), which is a rebuild, not a refresh.
+The weekly refresh writes prices, roster_titles.json, calendar information, the review and Desk reports to current/. Keep Tuesday's MaxPF and Wednesday's prospect and trade refreshes in order. Publish the matching data through tools/copy_redux.py in the same session. The static redirect remains unchanged. A new season requires an updated horizon and draft class.
 
 ## Earlier KTC TE+ comparison (superseded December 18)
 
@@ -1247,14 +1228,13 @@ subtracting replacement for every statistical game. These cautions leave prices 
 - Start from the original one-for-one finder. Keep nonnegative lifetime changes. Prefer gains of at least $1 in each lineup over five seasons. Otherwise require a sale or discounted need, with at least $1 gained both overall and in the best stretch. For those one-sided offers, protect thin positions and require at least one year of upside if the partner loses more in lineup value than the entire lifetime price received. These are display choices. Always show the cost to the other team. The counterparty might refuse even a deal that helps both.
 
 `refresh.sh` needs Node 18 or newer. After the usual checks it generates eight
-small JSON files under `current/desk/`. The template and report generator
+small JSON files under `current/desk/`. The Desk and report generator
 share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
 snapshot that supplied the rosters. Run from the repository root.
 
 ```sh
 hub=../vibe-projects-hub
 node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/latest.json" fit/ktc/current/desk
-python3 fit/ktc/page/build.py fit/ktc/current/roster_titles.json fit/ktc/current/index.html
 node fit/ktc/page/test_window.cjs
 node fit/ktc/page/test_team_plan.cjs
 node fit/ktc/page/test_finder.cjs
@@ -1264,7 +1244,7 @@ python3 -I tools/copy_redux.py "$hub"
 
 Use the copy command in the existing Wednesday publication step. It checks the
 input run, teams, player identities, next-season results and report dates. It
-copies the built page and eight reports to `ktc-redux/` and rejoins price labels
+copies the shared trade rules, evaluated packages and reports to `ktc-redux/` and rejoins price labels
 to the hub's matching tank rows. It leaves simulated results and history
 intact. A changed parent needs a new export against the newer run.
 It also writes `ktc-redux/lineup.js` and `ktc-redux/finder.js` from the shared calculation sources and
