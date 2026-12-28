@@ -115,7 +115,7 @@ def apply(folder, jobs, write=True):
 
 
 def save(d, path):
-    d["title3"], d["title5"] = d[YEARS[:3]].sum(axis=1).round(1), d[YEARS].sum(axis=1).round(1)
+    d["title3"], d["title5"] = d[YEARS[:3]].sum(axis=1, min_count=3).round(1), d[YEARS].sum(axis=1, min_count=5).round(1)
     d.sort_values("title5", ascending=False, kind="stable").to_csv(path, index=False)
 
 

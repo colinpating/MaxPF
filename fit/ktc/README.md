@@ -38,11 +38,11 @@ Keep `adjacent.json` and `career_model.py` paired with the prospect version. Imp
 
 The same published player and pick streams drive the Desk and Redux. Sum the annual amounts and any later pick years before rounding for display. The KTC dollar equivalent uses the ratio of lifetime dollars to total KTC quotes for assets with both. It conveys relative market demand. The gap subtracts the usual quote at a given model price, estimated from veterans. The trade minimum still uses the original package calculation before display conversion.
 
-Since December 17 the refresh runs `dynasty_title.py` first, then `one_method.py`.
-For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value and relative career adjustments
-but no time discount yet. The `old_t*`, Marcel and boosted columns describe the baseline.
-`recal.apply` preserves the new annual values. `recal.discount` divides by 1.08 per year after 2027
-for comparison and roster totals. The roster JSON already contains discounted values.
+The [weekly job](SCHEDULE.md#weekly-price-inputs) runs `player_metadata.py` once, then `one_method.py` once per league.
+For rows marked `method=one`, use `t2027` through `t2031`. They include the low-value and relative career adjustments.
+The historical `method=old` marker identifies unpriced players. Their annual fields stay blank. A zero is a valid price.
+`price_rows.read` validates the same annual amounts for the archive, market and rosters.
+`recal.discount` divides by 1.08 per year after 2027 for comparison and roster totals. The roster JSON already contains discounted values.
 The trade box reports discounted lifetime prices in dollars. Its separate lineup change covers 2027–31. Expected 2030–31 rookies compete for lineup spots but carry no trade price. MaxPF's simulated title percentages appear separately.
 
 ## One price for trades and the rookie draft
@@ -117,9 +117,7 @@ levels (0.660 against 0.685 superflex), because the higher bar already rewards b
 [December 21 replay and trade checks](../par_floor/RESULTS.md). In the current NFL model, add each game's nonnegative fantasy score, subtract games times the money-weighted bar, then floor that season at zero. A 20 followed by a 4 at a bar of 10 earns 4 PAR. The third fit in one_method measures the game-weighted chance that a **season average** clears that bar. Actual replay payouts can be negative. The 5% limit applies only to changes in the career multiplier when age alone advances.
 
 ## One aging method for every position (Dec 17; `one_method.py`; Colin: "every position should age differently but should use a consistent method of evaluating/forecasting that age curve")
-- Original Dec 17, 2026 specification. The live levels, rates and prospect updates are described above. `one_method.py` replaces the veterans' t2027-t2031 that `dynasty_title.py` writes (kept in `old_t*`).
-  `recal.apply` leaves rows marked `method == 'one'` alone. The sections below on the Marcel-style and boosted projection,
-  the season-by-age correction and the top pull-in now describe only the old projections, the baseline for comparisons.
+- Original Dec 17, 2026 specification. The live levels, rates and prospect updates are described above. Earlier builds kept the old projections in `old_t*` for comparison. The December 27 refresh removed that step. The sections on Marcel, boosted projections, season-by-age correction and the top pull-in describe historical studies.
   The original release left picks and rookies under four games unchanged. The smooth blend now updates the draft contribution.
 - The method: four logistic fits a position (plays at all; games; game-weighted probability of season PPG above replacement; margin when
   above), multiplied into points above replacement (PAR). Same inputs and rules everywhere, each position fitted on its own
@@ -638,18 +636,14 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 
 ## Weekly refresh (Nov 30, night; Colin: "add a regular refresh with the rest")
 
-`bash fit/ktc/refresh.sh` rebuilds the whole page from an empty workspace in about four minutes: nflverse's data
-(`fit/download.py --fresh`, which also gets OverTheCap's contracts, read by the tests since Dec 2), the rosters and
-draft-slot odds in the MaxPF page's latest.json (colinpating/vibe-projects-hub, refreshed Tuesday mornings), KTC's
-lists (the public scrape above; a scrape more than four days old or broken keeps the last good list), the prospect
-model's values for the 2025 and 2026 classes (a clone of colinpating/nfl-prospect-model at
-/home/claude/nfl-prospect-model, refreshed Wednesday mornings); then both leagues' projections refitted, the picks,
-the KTC curves, the page data and the page. The season goes as far as the data does: `nflweek.py` takes the latest
-regular-season week with at least half its games final and the games a team had played by then (12 and 11 on Nov 30,
-as they were fixed before), and dynasty_title.py cuts every base season there. `refresh_summary.py` checks the result
-(players valued, KTC coverage, the curves, title odds in range; a failed check stops the refresh before anything is
-published) and writes a note for Colin: the data's dates, his players whose 2027-31 title odds moved a point or more,
-each league's five biggest moves, and players on or off his rosters.
+`bash fit/ktc/refresh.sh` downloads NFL data with `--skip-ep`, reads rosters and draft-slot odds from the hub's
+`latest.json` and keeps the last good KTC list if the scrape fails or is over four days old. Set `PROSPECT_ROOT`
+to the prospect checkout if it differs from the sibling `nfl-prospect-model` directory. The four latest draft classes supply priors.
+
+`nflweek.evidence_week` uses the latest week through Week 17 with at least half its games final. Week 18 only contributes
+after all games and player stats are in. The fantasy scoring window still ends in Week 17. The job rebuilds prices,
+picks, KTC curves, reviews, [trade reports](page/README.md#shared-trade-finder) and HTML. `refresh_summary.py`
+checks coverage and totals before publication and reports the data dates, price moves and roster changes.
 
 The [calendar guard](../inseason/ARCHIVE.md#weekly-mover-attribution--schema-2)
 adds news, calendar and release dollars to the summary and records all
@@ -666,7 +660,7 @@ Prices changed between refreshes need [their own record](archive/README.md) in t
 
 The record of the latest build is `current/`: ktc.csv, prospect_recent.csv, pick_values.json, dynasty_title.csv,
 dynasty_title_1qb.csv, ktc_vs_dynasty_title*.csv, roster_titles.json, index.html (the published page) and summary.txt,
-with `season_age_<league>.json` refitted in place for the baseline only; earlier weeks are in git history. The dated files from Nov 29-30
+with the matching calendar record and Desk reports. Earlier weeks are in git history. The dated files from Nov 29-30
 are the first builds, which the notes above describe. The page's footer gives the rosters' date, the NFL week, KTC's
 date and the build date.
 

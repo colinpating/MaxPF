@@ -44,7 +44,7 @@ def prices(directory, evidence, clock, *, previous=False):
     from fit.ev.runtime import adjustments, apply
     delta = {} if previous else adjustments(om.RAW, om.NOW, evidence)
     clock = min(17, clock)
-    cur = pd.read_csv(directory / "dynasty_title.csv")
+    cur = om.read_metadata(directory / "dynasty_title.csv")
     board = pd.read_csv(directory / "prospect_recent.csv")
     current, whole = om.panel(
         evidence, cur, expanded=True, prospects=board, clock=clock
@@ -53,7 +53,7 @@ def prices(directory, evidence, clock, *, previous=False):
     b = pd.concat([tr[tr.t < om.NOW], current[current.t == om.NOW]], ignore_index=True)
     if clock == 0:
         b["avail"] = b.avail.fillna(0)
-    b = b[(b.g + b.prev >= 4) | ((b.t == om.NOW) & b.player_id.isin(board.player_id))]
+    b = om.pricing_panel(b, board)
     now = b[(b.t == om.NOW) & (b.h == 1)].set_index("player_id")
     jobs = None
     if starter.enabled(clock):

@@ -25,14 +25,15 @@ NFL forecast. Young TE weights also use offensive snaps (te_evidence.py). Traini
 the historical four-game panel, including for the new forecasts made below four games.
 From Week 14, a provisional starter forecast with retention credit sets expected future games for QBs currently in NFL years 1-3.
 Reserve or last-game Out status keeps the original forecast. See ../young_qb/PROVISIONAL.md.
-recal.apply leaves these rows alone: its age factors and top pull-in were fitted to the old projections.
+Players below four statistical games with no draft prior have no price. Keep their metadata for the Desk.
 
 Scoring: TE catches 1.00 in Super Dynasty in every season, half PPR otherwise. The
 forecasts locked on Dec 17 (week 14) predate the low-value discount. Research: five-season walk-forward tests 2016-24.
 
-usage: python3 one_method.py <sf|1qb> <dynasty_title*.csv> [week]   rewrites that file's t2027-t2031 in place
-       (the old projections are kept in old_t2027-old_t2031)
+usage: python3 one_method.py <sf|1qb> <output.csv> [week] --metadata player_metadata.csv
+       Without --metadata, read just the input columns of an existing output and rebuild it in place.
 """
+import argparse
 import json
 import os
 import sys
@@ -43,6 +44,13 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import expit
+
+if __package__:
+    from .price_rows import MIN_GAMES
+else:
+    # Also used by the isolated weekly CLI.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from price_rows import MIN_GAMES
 
 K = os.path.dirname(os.path.abspath(__file__))
 RAW = os.environ.get('RAW', '/tmp/nfl/raw')
@@ -113,7 +121,7 @@ def seasons(d):
 
 
 def panel(week, cur, *, expanded=False, prospects=None, clock=None):
-    """One row per player and base season, as he stood after `week`; cur: this season's dynasty_title.csv (pos, exp, pick)."""
+    """One row per player and base season after `week`. cur supplies current positions, NFL experience and picks."""
     d = weekly(final=True) if week == 18 else weekly()
     assert d[d.season == NOW].week.max() >= week, ('raw data only reaches week', d[d.season == NOW].week.max(), 'not', week)
     whole, cut = seasons(d), seasons(d[d.week <= week])
@@ -161,9 +169,9 @@ def panel(week, cur, *, expanded=False, prospects=None, clock=None):
         ix = pd.MultiIndex.from_arrays([b.player_id, b.t])
         tab = whole.g.unstack(fill_value=0).cumsum(axis=1).shift(axis=1, fill_value=0)
         b['career'] = b.g + tab.stack().reindex(ix).fillna(0).values
-        keep = (b.g + b.prev >= 4) | (b.exp.between(0, 3) & b.pick.lt(300))
+        keep = (b.g + b.prev >= MIN_GAMES) | (b.exp.between(0, 3) & b.pick.lt(300))
     else:
-        keep = b.g + b.prev >= 4
+        keep = b.g + b.prev >= MIN_GAMES
     b = b[keep & (b.exp >= 0)].reset_index(drop=True)
     out = []
     for h in range(1, 6):
@@ -325,25 +333,58 @@ def starters(week):
     return forecast(RAW, NOW, week)
 
 
+def read_metadata(path):
+    """Read only player inputs, including when the source is an older price file."""
+    if __package__:
+        from .player_metadata import COLUMNS
+    else:
+        from player_metadata import COLUMNS
+    players = pd.read_csv(path, usecols=COLUMNS)[COLUMNS]
+    if players.player_id.isna().any() or not players.player_id.is_unique:
+        raise ValueError("Missing or repeated NFL identity")
+    return players
+
+
+def pricing_panel(rows, board):
+    """Fit on established players. Add current prospects even before their first game."""
+    recent = rows.g + rows.prev >= MIN_GAMES
+    return rows[recent | ((rows.t == NOW) & rows.player_id.isin(board.player_id))]
+
+
+def label_prices(players, values, board):
+    """Only publish complete forecasts. The old tag keeps archived eligibility checks compatible."""
+    priced = players.g + players.g_prev >= MIN_GAMES
+    expected = (priced | players.player_id.isin(board.player_id)).to_numpy()
+    if not np.isfinite(values[expected]).all() or (values[expected] < 0).any():
+        raise ValueError("Missing or invalid eligible NFL projection")
+    if not np.isnan(values[~expected]).all():
+        raise ValueError("Unexpected forecast below the evidence threshold")
+    players[YEARS] = values
+    players['method'] = np.where(expected, 'one', 'old')
+
+
 def main():
-    league, path = sys.argv[1:3]
+    parser = argparse.ArgumentParser(description="Price NFL players from the shared metadata file.")
+    parser.add_argument("league", choices=RULE)
+    parser.add_argument("path")
+    parser.add_argument("week", nargs="?", type=int)
+    parser.add_argument("--metadata", help="Player input CSV, defaults to the existing price file")
+    args = parser.parse_args()
+    league, path = args.league, args.path
     sys.path.insert(0, K)
     import nflweek
-    week = int(sys.argv[3]) if len(sys.argv) > 3 else nflweek.evidence_week(RAW, NOW)
-    O = pd.read_csv(path)
-    old = [c for c in O.columns if c.startswith('old_t')]
-    if old:                                     # run twice: start again from the old projections
-        O[YEARS] = O[old]; O = O.drop(columns=old + ['method'])
+    week = args.week if args.week is not None else nflweek.evidence_week(RAW, NOW)
+    O = read_metadata(args.metadata or path)
     # Keep training and the small-season calibration fixed. Add prediction
     # rows for every prospect, including those with no statistical games.
     from credibility import update
     board = pd.read_csv(os.environ.get('PROSPECTS_FILE') or os.path.join(K, 'current/prospect_recent.csv'))
     B, whole = panel(week, O, expanded=True, prospects=board)
-    B = B[(B.g + B.prev >= 4) | ((B.t == NOW) & B.player_id.isin(board.player_id))]
+    B = pricing_panel(B, board)
     now = B[(B.t == NOW) & (B.h == 1)].set_index('player_id')
     add = now[~now.index.isin(O.player_id)].reset_index()
     if len(add):
-        add = add[['player_id', 'pos', 'age', 'pick', 'exp', 'g', 'prev', 'n']].rename(columns={'prev':'g_prev'})
+        add = add[['player_id', 'pos', 'age', 'pick', 'exp', 'g', 'prev']].rename(columns={'prev':'g_prev'})
         add['name'] = add.player_id.map(board.set_index('player_id').player)
         add['age'] = (add.age + .25).round(1)
         O = pd.concat([O, add], ignore_index=True)
@@ -358,7 +399,6 @@ def main():
         pd.concat(diagnostics).assign(season=NOW,week=week).to_csv(
             os.path.join(os.path.dirname(path), "qb_jobs.csv"), index=False)
     k = rate(whole, league)
-    O = O.join(O[YEARS].add_prefix('old_'))
     V = P.reindex(O.player_id).values * k
     b = SMALL[league]
     V = V * (1 + O.pos.map(b).values[:, None] * np.clip(1 - V / 2, 0, None))
@@ -376,26 +416,24 @@ def main():
     O.loc[has, 'career_factor'] = scale
     O.loc[has, 'tail_points'] = tail
     V = nfl_price(league, V, O.career_factor)
-    need = O.g + O.g_prev >= 4
-    assert (has | ~need).all(), ('no projection for', O[need & ~has].name.tolist())
     assert set(P.index) <= set(O.player_id), ('projected but not in the file', sorted(set(P.index) - set(O.player_id)))
-    O[YEARS] = np.where(has[:, None], V, O[YEARS].values)
-    O['method'] = np.where(has, 'one', 'old')
-    # Archive both methods with identical evidence. The new terms only touch
-    # the NFL portion of the first three years, before the existing blend.
+    label_prices(O, V, board)
+    # Retain the pre-adjustment quotes for the young RB audit. Both use the
+    # same NFL forecast, and the adjustment precedes the draft blend.
     from fit.ev.runtime import adjustments, apply
     previous = O.copy()
     update(previous, board, YEARS, league, NOW, week, raw=RAW)
     apply(O, YEARS, league, k, O.career_factor, adjustments(RAW, NOW, week))
     update(O, board, YEARS, league, NOW, week, raw=RAW)
-    changed = (previous[YEARS] != O[YEARS]).any(axis=1)
+    changed = has & (previous[YEARS] != O[YEARS]).any(axis=1)
     assert O.pos[changed].eq("RB").all()
     shadow = previous[changed].set_index("player_id")[YEARS]
     with open(os.path.join(os.path.dirname(path), f"shadow-{league}.json"), "w") as fp:
         json.dump({pid: dict(zip([str(NOW+j) for j in range(1,6)], row))
                    for pid, row in zip(shadow.index, shadow.to_numpy().tolist())}, fp, allow_nan=False)
-    O['title3'], O['title5'] = O[YEARS[:3]].sum(axis=1).round(1), O[YEARS].sum(axis=1).round(1)
-    O = O.sort_values('title5', ascending=False)
+    for h in (3, 5):
+        O[f'title{h}'] = O[YEARS[:h]].sum(axis=1, min_count=h).round(1)
+    O = O.sort_values(['title5', 'player_id'], ascending=[False, True])
     O.to_csv(path, index=False)
     tr = B[B.t < NOW]
     print(f'one_method {league}: week {week}, {has.sum()} players, {len(board)} updated draft forecasts; {k:.5f} value points a point of PAR; low-value seasons x (1 + b(1 - f/2)), b ' +

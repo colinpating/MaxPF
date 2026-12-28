@@ -293,7 +293,7 @@ def history_inputs(frozen):
         d['pts'] = d.fantasy_points_ppr.fillna(0) - .5 * d.receptions.fillna(0)
         players = pd.read_csv(PROSPECT_ROOT / 'data/nfl/players.csv', low_memory=False)
     else:
-        d = weekly(one_method.RAW, 2012, max(CLASSES) + H - 1)
+        d = weekly(one_method.RAW, 2012, max(CLASSES) + H - 1, include_expected=False)
         players = pd.read_parquet(Path(one_method.RAW) / 'players.parquet')
     return d[(d.week <= 17) & d.position.isin(['QB', 'RB', 'WR', 'TE'])], players.drop_duplicates('gsis_id')
 

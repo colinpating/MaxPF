@@ -19,7 +19,7 @@ POOL_N = {'QB': 32, 'RB': 60, 'WR': 72, 'TE': 32}
 MIN_G = 4
 
 
-def weekly(data_dir, first=2012, last=2026):
+def weekly(data_dir, first=2012, last=2026, *, include_expected=True):
     """One row per player-game with a stat line: season, week, player_id, position, team, pts, age, rookie_season."""
     rows = []
     for y in range(first, last + 1):
@@ -34,6 +34,8 @@ def weekly(data_dir, first=2012, last=2026):
     p['birth_date'] = pd.to_datetime(p.birth_date, errors='coerce')
     d = d.merge(p, left_on='player_id', right_on='gsis_id', how='left').drop(columns='gsis_id')
     d['age'] = (pd.to_datetime(d.season.astype(str) + '-09-01') - d.birth_date).dt.days / 365.25
+    if not include_expected:
+        return d.sort_values(['season', 'week']).reset_index(drop=True)
     lk = expected_luck(data_dir, first, last)
     d = d.merge(lk, on=['season', 'week', 'player_id'], how='left') if len(lk) else d.assign(luck=np.nan)
     d['has_ep'] = d.luck.notna()
