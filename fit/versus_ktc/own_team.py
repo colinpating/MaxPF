@@ -82,12 +82,13 @@ def learned(boards, t):
     return one, factors(boards, "rival", t, one)
 
 
-def keep(d, size, cuts, signs=SIGNS):
-    """What each player keeps of every season, each year at the cuts known at the time. A row a player."""
+def keep(d, size, cuts, signs=SIGNS, week=17):
+    """What each player keeps of every season, each year at the cuts known at the time. A row a player. Before the season is over
+    that means the cuts from the season before."""
     out = np.ones((len(d), 5))
     for t in sorted(d.t.unique()):
         k = (d.t == t).to_numpy()
-        for sign, kept in zip(SIGNS, cuts[t]):
+        for sign, kept in zip(SIGNS, cuts[t - (week < 17)]):
             if sign in signs:
                 out[k] *= share(size[sign][k], kept)
     return out
@@ -151,7 +152,7 @@ def main():
     for lg in V.LEAGUES:
         d = F.december(lg, saved[17], latest)
         boards = [(d, signed(d, 17, ahead)) for ahead in (False, True)]
-        cuts = {t: learned(boards, t) for t in sorted(d.t.unique())}
+        cuts = {t: learned(boards, t) for t in range(d.t.min() - 1, d.t.max() + 1)}
         used = {sign: [round(float(x), 2) for x in v] for sign, v in zip(SIGNS, learned(boards, V.om.NOW - 1))}
         res = out[lg] = dict(factors=used)
         some = d.O >= F.LEAST
@@ -167,7 +168,7 @@ def main():
         res["in_season"] = {}
         for w, prices in saved.items():
             e = F.december(lg, prices, latest)
-            kept = keep(e, signed(e, w), cuts)
+            kept = keep(e, signed(e, w), cuts, week=w)
             if w <= 12:
                 res["in_season"][f"week {w}"] = {k: v for k, v in F.grade(e, priced(e, kept), (e.t > 0).to_numpy()).items() if k != "miss"}
             # The same boards with the signs in, for versus.py and fixes.py.

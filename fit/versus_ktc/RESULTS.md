@@ -2,7 +2,7 @@
 
 When we and KTC disagree on an NFL player, who has been right? Research only. No price changes.
 
-**Answer.** Most of the edge is in running backs the NFL drafted in the first two rounds. Trust us on those to buy and on receivers to sell in both leagues, and on veteran quarterbacks to sell in Super Dynasty. Send a receiver we'd sell for one of those backs at the same KTC price and the back returned $356 more on about $275 in Super Dynasty and $381 more on about $293 in Die Nasty, ahead every year. Backs drafted later aren't proven.
+**Answer.** Most of the edge is in running backs the NFL drafted in the first two rounds. Trust us on those to buy and on receivers to sell in both leagues, and on veteran quarterbacks to sell in Super Dynasty. Send a receiver we'd sell for one of those backs at the same KTC price and the back returned $356 more on about $275 in Super Dynasty and $382 more on about $293 in Die Nasty, ahead every year. Backs drafted later aren't proven.
 
 Rerun December 28 on the schedule-adjusted prices, with the [two team signs](#his-own-team-moved-on) in. They took KTC's better record away on early-round backs we'd sell and on tight ends we'd sell in Die Nasty. Only veteran quarterbacks we'd buy in Super Dynasty still go KTC's way.
 
@@ -12,7 +12,7 @@ Our price at the time comes from [prices.py](prices.py), today's method fitted o
 
 A call is a player we price 20% or more away from KTC, with $50 or more at stake. Returned is replayed prize money from the next season on, discounted 8% a year, plus what is left at half our price and half KTC $ ([the agreed scoring](../SCORING.md)). What is left counts every NFL player, whether or not someone in the league holds him today. It counts 2026 through Week 15. Five December boards, 2020–24, with August as a second look.
 
-Quarterbacks split at their fourth season. In years one to three the live December price uses a [job forecast](../young_qb/PROVISIONAL.md), refitted here on earlier seasons only, with the [starters corrected](../download.py) where the schedule file is wrong. Backs split after the NFL draft's second round (pick 64). [own_team.py](own_team.py) then adds the team signs, each season with the cut fitted on earlier ones.
+Quarterbacks split at their fourth season. In years one to three the live December price uses a [job forecast](../young_qb/PROVISIONAL.md), refitted here on earlier seasons only, with the [starters corrected](../download.py) where the schedule file is wrong. Backs split after the NFL draft's second round (pick 64). [own_team.py](own_team.py) then adds the team signs, each board with the cut fitted on the seasons finished by then.
 
 ## The calls
 
@@ -20,18 +20,18 @@ KTC $ → returned, December boards. Years is how many of the five we were right
 
 | | Super Dynasty | Years | August | Die Nasty | Years | August |
 |---|---|---|---|---|---|---|
-| Buy RB, rounds 1–2 | $256 → $479 | 5 | +77% | $274 → $492 | 5 | +54% |
-| Sell WR | $206 → $122 | 5 | −26% | $202 → $102 | 5 | −32% |
-| Sell veteran QB | $349 → $239 | 4 | −21% | $254 → $200, 12 players | 2 | +2% |
-| Buy RB, drafted later | $105 → $129 | 4 | +44% | $106 → $142 | 4 | +39% |
-| Sell RB, rounds 1–2 | $373 → $322 | 3 | +43% | $355 → $372 | 3 | +35% |
-| Sell RB, drafted later | $136 → $104 | 4 | +3% | $163 → $115 | 5 | −9% |
-| Buy veteran QB | $155 → $119 | 1 | −43% | $139 → $193 | 3 | +24% |
-| Sell QB, years 1–3 | $424 → $393 | 4 | −22% | $196 → $70, 13 players | 5 | +3% |
-| Buy QB, years 1–3 | $140 → $150, 14 players | 2 | −15% | $164 → $239 | 4 | +43% |
-| Buy WR | $275 → $269 | 3 | −15% | $394 → $450 | 4 | −7% |
-| Buy TE | $120 → $125 | 3 | +36% | $106 → $108 | 3 | +14% |
-| Sell TE | $183 → $162 | 4 | +2% | $205 → $189 | 2 | −13% |
+| Buy RB, rounds 1–2 | $256 → $479 | 5 | +77% | $274 → $492 | 5 | +52% |
+| Sell WR | $206 → $122 | 5 | −25% | $202 → $101 | 5 | −32% |
+| Sell veteran QB | $377 → $254 | 5 | −21% | $254 → $200, 12 players | 2 | +2% |
+| Buy RB, drafted later | $105 → $129 | 4 | +44% | $109 → $140 | 4 | +38% |
+| Sell RB, rounds 1–2 | $373 → $322 | 3 | +42% | $361 → $373 | 2 | +35% |
+| Sell RB, drafted later | $136 → $104 | 4 | +3% | $163 → $115 | 5 | −10% |
+| Buy veteran QB | $155 → $119 | 1 | −45% | $139 → $193 | 3 | +23% |
+| Sell QB, years 1–3 | $424 → $393 | 4 | −23% | $196 → $70, 13 players | 5 | +3% |
+| Buy QB, years 1–3 | $140 → $150, 14 players | 2 | −15% | $164 → $239 | 4 | +47% |
+| Buy WR | $275 → $269 | 3 | −15% | $385 → $437 | 4 | −7% |
+| Buy TE | $119 → $124 | 3 | +36% | $106 → $108 | 3 | +17% |
+| Sell TE | $183 → $162 | 4 | −2% | $209 → $193 | 2 | −13% |
 
 We trust a call that moved our way by 10% or more in at least three seasons and still did without its three best players, from both December and August. KTC gets the credit when it was right by the same 10% and we won two seasons at most.
 
@@ -39,13 +39,13 @@ We trust a call that moved our way by 10% or more in at least three seasons and 
 
 | | Super Dynasty | Die Nasty |
 |---|---|---|
-| Buy RB, rounds 1–2 | +32% to +142%, +43% to +123% | +25% to +133%, +41% to +111% |
-| Sell WR | −53% to −28%, −44% to −36% | −61% to −38%, −52% to −47% |
-| Sell veteran QB | −54% to −9%, −46% to −17% | too few |
+| Buy RB, rounds 1–2 | +32% to +142%, +43% to +123% | +26% to +132%, +41% to +111% |
+| Sell WR | −54% to −28%, −44% to −36% | −61% to −40%, −53% to −47% |
+| Sell veteran QB | −54% to −9%, −45% to −25% | too few |
 
 Without their three best (Gibbs, Robinson, and Cook or Henry) the early-round backs still made 53% / 43%. Only 46% / 47% of them beat their KTC price. The quarterback call is the thinnest. From August it is down to −11% without Mahomes, Jackson and Murray. Die Nasty's young quarterbacks to buy now pass the same line, on 35 players. Treat that one as new.
 
-**The misses are a few stars.** Of the early-round backs we'd have sold, 80% / 71% did lose value. Taylor, McCaffrey and Henry took back most of the gain in Super Dynasty and all of it in Die Nasty. Without those three the sells return 54% / 52% less than KTC's price. Nobody could have named the stars in advance, so hold an early-round back even when KTC pays a little more than we would.
+**The misses are a few stars.** Of the early-round backs we'd have sold, 80% / 71% did lose value. Taylor, McCaffrey and Henry took back most of the gain in Super Dynasty and all of it in Die Nasty. Without those three the sells return 54% / 53% less than KTC's price. Nobody could have named the stars in advance, so hold an early-round back even when KTC pays a little more than we would.
 
 Don't sell a rookie quarterback on our price either. In the December 26 run the 19 we had well below KTC in Super Dynasty returned $356 on $366: Purdy, Burrow and Hurts paid for Stroud, Richardson and Lance.
 
@@ -55,15 +55,15 @@ Every back KTC had at $50 or more, whatever we thought: one drafted in rounds 1�
 
 | Early minus later | Super Dynasty | Years | Die Nasty | Years |
 |---|---|---|---|---|
-| Career, December | $152 (17 to 301) | 5 | $137 (3 to 293) | 5 |
-| Career, August | $150 (6 to 298) | 5 | $151 (23 to 295) | 5 |
+| Career, December | $152 (17 to 298) | 5 | $137 (0 to 294) | 5 |
+| Career, August | $150 (5 to 299) | 5 | $151 (22 to 288) | 5 |
 | Career, without the three best | $49 | 4 | $17 | 4 |
-| One season, KTC resale | $42 (−17 to 103) | 4 | $28 (−23 to 81) | 4 |
+| One season, KTC resale | $42 (−15 to 101) | 4 | $28 (−25 to 81) | 4 |
 | Same test, receivers | −$4 | 4 | −$7 | 3 |
 
 The gain comes from longer careers more than from next season. Teams keep feeding backs they spent a high pick on, and managers mark those backs down for age. Henry, Cook and McCaffrey are the three best in both leagues.
 
-**Our own price misses some of it too.** At the same price of ours, early-round backs returned $83 / $114 more every December since 2012 (−29 to 213 and 2 to 244), ahead in 9 / 10 of 13. But the gap is new. It averages $216 / $236 in 2020–24 against −$27 / −$10 in 2012–15. A heavier draft pick for backs was tried in the live price on December 26 and helped little, so no change is proposed. Retest it after January's locked scoring.
+**Our own price misses some of it too.** At the same price of ours, early-round backs returned $83 / $109 more every December since 2012 (−31 to 211 and −7 to 238), ahead in 10 of 13. But the gap is new. It averages $216 / $223 in 2020–24 against −$27 / −$7 in 2012–15. A heavier draft pick for backs was tried in the live price on December 26 and helped little, so no change is proposed. Retest it after January's locked scoring.
 
 ## The trade
 
@@ -71,35 +71,35 @@ Each early-round back we'd buy against the receivers we'd sell within 15% of his
 
 | Back minus receiver | Super Dynasty | Years | Die Nasty | Years |
 |---|---|---|---|---|
-| Career, December | $356 (175 to 571) | 5 | $381 (196 to 602) | 5 |
-| Career, August | $303 (144 to 467) | 5 | $296 (125 to 484) | 5 |
-| One season, KTC resale | $181 (92 to 296) | 5 | $134 (69 to 206) | 4 |
-| One season, plain points | $166 (73 to 281) | 4 | $134 (61 to 223) | 4 |
-| Any early-round back, any receiver | $231 (80 to 408) | 4 | $219 (72 to 395) | 5 |
-| Any later back, any receiver | $62 (7 to 123) | 5 | $73 (14 to 142) | 5 |
+| Career, December | $356 (177 to 564) | 5 | $382 (199 to 602) | 5 |
+| Career, August | $300 (138 to 458) | 5 | $285 (119 to 470) | 5 |
+| One season, KTC resale | $181 (87 to 296) | 5 | $136 (70 to 209) | 4 |
+| One season, plain points | $166 (74 to 280) | 4 | $135 (62 to 224) | 4 |
+| Any early-round back, any receiver | $231 (75 to 406) | 4 | $218 (68 to 386) | 5 |
+| Any later back, any receiver | $62 (6 to 123) | 5 | $73 (15 to 142) | 5 |
 
-Ranges resample the backs. The back won 75% / 74% of these. The gain was $254 / $249 before the team signs. Sending a veteran quarterback we'd sell in Super Dynasty made $222 (82 to 386) on about $231, and $112 (33 to 196) after one season, ahead in four of five years each time.
+Ranges resample the backs. The back won 75% / 74% of these. The gain was $254 / $249 before the team signs. Sending a veteran quarterback we'd sell in Super Dynasty made $220 (72 to 386) on about $232, and $101 (20 to 189) after one season, ahead in four of five years each time.
 
 Most of it is still the kind of player. Our prices matter more over one season, where any early-round back for any receiver made $55 / $30.
 
-Waiting costs. The same players' trade was 8% / 9% dearer by January 12 and 20% / 18% by August 28, in all five years each time. [Timing](#when-ktc-moves) has the rest of the offseason.
+Waiting costs. The same players' trade was 8% / 9% dearer by January 12 and 20% / 19% by August 28, in all five years each time. [Timing](#when-ktc-moves) has the rest of the offseason.
 
 ## Tries to break it
 
 - **Our own closing price.** Buy at KTC $, keep a player one season, sell at KTC $. Each season counts once and our price has no say. Early-round backs we'd buy beat the average player by 44% / 34%, ahead in four of five, and receivers we'd sell trailed by 18%, five of five.
 - **Our replayed prizes.** Swap them for fantasy points above one bar shared by backs, receivers and tight ends. Those backs +37% / +37%, receivers −16% / −13%.
-- **The league shifting toward backs.** With every season's split between positions held at 2015–19, the trade makes $298 / $339 instead of $356 / $381, five of five, and two backs $130 / $124. Any receiver for any back, a pure bet on the position, leans on the shift more: $125 / $126 falls to $85 / $99. At the 2015–16 split, receivers' best years, the trade still makes $169 / $199 and that bet makes nothing.
-- **The KTC dollar curve.** Powers of 1.6 and 2.2 in place of 1.9 keep the backs and receivers at five of five years, the trade at $227 to $391 and the two-backs edge at $127 to $153.
-- **Our own cutoffs.** Put the 20% line anywhere from 15% to 25% and the price match anywhere from 10% to 25%, and the trade makes $255 to $363 in Super Dynasty and $297 to $404 in Die Nasty, ahead in all five years.
+- **The league shifting toward backs.** With every season's split between positions held at 2015–19, the trade makes $298 / $340 instead of $356 / $382, five of five, and two backs $130 / $124. Any receiver for any back, a pure bet on the position, leans on the shift more: $125 / $126 falls to $85 / $99. At the 2015–16 split, receivers' best years, the trade still makes $169 / $201 and that bet makes nothing.
+- **The KTC dollar curve.** Powers of 1.6 and 2.2 in place of 1.9 keep the backs and receivers at five of five years, the trade at $243 to $395 and the two-backs edge at $127 to $152.
+- **Our own cutoffs.** Put the 20% line anywhere from 15% to 25% and the price match anywhere from 10% to 25%, and the trade makes $254 to $363 in Super Dynasty and $281 to $405 in Die Nasty, ahead in all five years.
 - **Another market.** FantasyPros rankings for everyone, on KTC's scale: buy early-round RB +64% / +69%, sell WR −40% / −51%, the trade $251 / $343, two backs $99 / $132, each ahead in at least four of five.
 
 ## What KTC knows that we don't
 
-Keeping our total for each position and splitting half of it the way KTC does would have gained $11 / $5 a close trade in December, five and three of five years. That was $13 / $10 before the team signs. KTC orders players inside a position at least as well as we do. Its totals by position lost $11 / $10, zero of five.
+Keeping our total for each position and splitting half of it the way KTC does would have gained $11 / $6 a close trade in December, five and four of five years. That was $13 / $10 before the team signs. KTC orders players inside a position at least as well as we do. Its totals by position lost $11 / $10, zero of five.
 
-By late August the gain is $19 / $17 with our price brought through Week 17, or $24 / $19 with our price left at Week 15. The signs in this test come from the season before, not from that spring's moves. Quarterbacks gain most ($33 / $21) and receivers least ($13 / $12).
+By late August the gain is $19 / $17 with our price brought through Week 17, or $24 / $20 with our price left at Week 15. The signs in this test come from the season before, not from that spring's moves. Quarterbacks gain most ($33 / $21) and receivers least ($13 / $12).
 
-Colin decided on December 17 that our price stays independent of the market, so nothing here feeds a price. This is the evidence if he wants to reopen it. Between two players KTC prices within 15%, the one we liked more still returned $74 / $89 more, five of five.
+Colin decided on December 17 that our price stays independent of the market, so nothing here feeds a price. This is the evidence if he wants to reopen it. Between two players KTC prices within 15%, the one we liked more still returned $73 / $88 more, five of five.
 
 ## Two fixes without KTC
 
@@ -110,13 +110,13 @@ The players KTC read better were often quarterbacks whose job was changing (Wats
 | | Super Dynasty | Die Nasty |
 |---|---|---|
 | Kept the job | $1.08 | $1.06 |
-| Got it back after losing it or getting hurt | $1.50 | $1.42 |
-| Won a job | $1.26 | $1.46 |
+| Got it back after losing it or getting hurt | $1.51 | $1.43 |
+| Won a job | $1.28 | $1.46 |
 | Still the starter but hurt or suspended for the opener | $0.54 | $0.59 |
 | Lost the job | $0.24 | $0.24 |
-| Wasn't starting and still isn't | $0.62 | $0.45 |
+| Wasn't starting and still isn't | $0.59 | $0.45 |
 
-So cut the ones who won't start and leave everyone else alone. The list goes in after the season, so the cut is fitted on end-of-season prices, with the team signs already in. They keep about 30% of their price for next season and 40% of it after that. With each year's cut learned only from what earlier prices had returned by then, close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues and still $4 / $2 without the two quarterbacks who helped most. That's a best case, because the test knows who started each team's first game. On December prices it made $8 / $5. Only 11% / 10% of the ones cut beat our price.
+So cut the ones who won't start and leave everyone else alone. The list goes in after the season, so the cut is fitted on end-of-season prices, with the team signs already in. They keep about 30% of their price for next season and 40% of it after that. With each year's cut learned only from what earlier prices had returned by then, close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues and still $4 / $2 without the two quarterbacks who helped most. That's a best case, because the test knows who started each team's first game. On December prices it made $8 / $5. Only 10% of the ones cut beat our price.
 
 Three changes to that cut, each tested against it:
 
@@ -128,7 +128,7 @@ Starters who missed the opener hurt or suspended are left alone, because the lis
 
 [next_starters.py](../ktc/next_starters.py) applies the cut once the list is filled in.
 
-**Hurt or down backs. No change.** Only 22% / 19% of early-round backs coming off one beat our price. They returned 52¢ / 57¢ per $1 before 2020 and $1.71 / $1.68 since, or 91¢ / 87¢ without McCaffrey, Taylor and Barkley. Counting the draft pick for more, or leaning on a back's best recent season or the games he missed, moved close trades by −$4 to $0. None of them helped at another position either.
+**Hurt or down backs. No change.** Only 21% / 19% of early-round backs coming off one beat our price. They returned 52¢ / 57¢ per $1 before 2020 and $1.71 / $1.68 since, or 91¢ / 87¢ without McCaffrey, Taylor and Barkley. Counting the draft pick for more, or leaning on a back's best recent season or the games he missed, moved close trades by −$3 to $0. None of them helped at another position either.
 
 ## His own team moved on
 

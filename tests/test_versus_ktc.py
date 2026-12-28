@@ -115,6 +115,17 @@ def test_what_the_timing_card_says(vk, key):
         assert all(left[part][p][0] < left[part][p][1] - .1 and left[part][p][2] >= 4 for p in ("RB", "WR", "TE"))
 
 
+def test_midseason_prices_use_the_cuts_from_the_season_before():
+    try:
+        own = pytest.importorskip("own_team")
+    except FileNotFoundError:
+        pytest.skip("needs the roster files")
+    d, size = pd.DataFrame(dict(t=[2020, 2021])), pd.DataFrame(dict(moved=[1.0, 1], rival=[0.0, 0]))
+    cuts = {t: ((k, k), (1, 1)) for t, k in {2019: .9, 2020: .8, 2021: .7}.items()}
+    assert own.keep(d, size, cuts, week=15)[:, 0] == pytest.approx([.9, .8])                    # this season's prizes aren't in yet
+    assert own.keep(d, size, cuts)[:, 0] == pytest.approx([.8, .7])
+
+
 @pytest.fixture(scope="module")
 def fixes():
     return pytest.importorskip("fixes")
