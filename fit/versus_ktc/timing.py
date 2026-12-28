@@ -92,11 +92,15 @@ def main():
 
 
 def shown(res):
-    """What the site needs: each position's path, and for each career stage its best and worst dates."""
+    """What the site needs: each position's change in % on four dates, with the years it was up, then the best and worst dates for
+    each career stage, and the season's change for rookies and for players in year seven or later."""
     off, on = res["offseason"], res["season"]
-    return dict(days=off["days"], years=off["years"], positions={p: [v["share"], v["up"]] for p, v in off["positions"].items()},
-                groups={p: {k: [v["high"], v["low"], v["gap"], v["years"]] for k, v in g.items()} for p, g in off["groups"].items()},
-                season=dict(years=on["years"], groups={p: {k: [v["share"][-1], v["up"][-1]] for k, v in g.items()} for p, g in on["groups"].items()}))
+    days = ["03-20", "04-20", "05-10", "08-28"]
+    pct = lambda x: round(100 * x - 100)
+    return dict(years=off["years"], days=days, change={p: [[pct(v["share"][i]), v["up"][i]] for i in map(OFF.index, days)] for p, v in off["positions"].items()},
+                best={p: {k: [v["high"], v["low"], round(100 * v["gap"]), v["years"]] for k, v in g.items()} for p, g in off["groups"].items()},
+                season=dict(years=on["years"], **{name: {p: [pct(g[k]["share"][-1]), g[k]["up"][-1]] for p, g in on["groups"].items()}
+                                                  for name, k in (("rookie", "rookie"), ("late", "7+"))}))
 
 
 if __name__ == "__main__":

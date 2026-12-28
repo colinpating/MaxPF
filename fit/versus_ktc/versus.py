@@ -452,6 +452,7 @@ def page(lg, res):
                 waiting={d: [round(100 * float(np.mean(v)) - 100), sum(x > 1 for x in v)] for d, v in res["waiting"].items() if d in ("January 12", "August 28")},
                 drift={c: v["August 28"] for c, v in res["drift"].items()},
                 timing=timing.shown(json.loads((HERE / "timing.json").read_text())[lg]),
+                moved=json.loads((HERE / "own_team.json").read_text())[lg]["ktc"]["one_season"],
                 swap=[[round(float(np.mean(m["swaps"]["ours"]))), sum(v > 0 for v in m["swaps"]["ours"])] for m in (december, august)],
                 stars=dict(tiers=[round(float(np.mean(v)), 2) for v in december["stars"]["tiers"].values()],
                            **{k: december["stars"][k] for k in ("star", "pair", "ahead")}))

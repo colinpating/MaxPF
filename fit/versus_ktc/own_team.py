@@ -6,7 +6,7 @@ then drafted another one at their position early. fit/ktc/team_signs.py defines 
 Each sign has one cut for every position: one factor for next season and one for the four after it. They're fitted on two copies of
 each board, one with the teams at the end of the season and one with the teams in the next Week 1, so one set of factors serves all
 year. A season is graded with factors from earlier prices only and what those had returned by then, so grades start in 2016. Weeks 2
-to 12 of 2020-24 then check the same factors inside a season.
+to 12 of 2020-24 then check the same factors inside a season. The last part asks whether KTC's price saw the first sign.
 
 usage: RAW=... python3 own_team.py OUT_DIR BOARDS LATEST.json      after prices.py for weeks 2 4 6 8 10 12 15 17
 Writes own_team.json, and OUT_DIR/signed, the same prices with the signs in, for versus.py and fixes.py.
@@ -117,8 +117,36 @@ def examples(d, p, size, n=6):
     return dict(hits=rows(x.sort_values("better", ascending=False)), misses=rows(x.sort_values("better")))
 
 
+def market(lg, saved, boards, latest):
+    """What players off their first team returned per $1 of KTC's price, against everyone else at their position.
+
+    First from January 5 on, the way the calls in versus.py count it. Then for one season alone, bought in December at KTC's price
+    and sold a year later at KTC's price, once with replayed prizes and once with plain fantasy points. Our price has no say in that."""
+    def board(week, day):
+        d = pd.concat([boards.add(saved[week][lg].query("t == @t").reset_index(drop=True), lg, day(t)) for t in V.SEASONS], ignore_index=True)
+        d["won"], d["left_ours"], d["left_theirs"] = V.returned(lg, d, latest)
+        return d
+
+    jan, dec = board(17, lambda t: f"{t + 1}-01-05"), board(15, lambda t: pd.Timestamp(V.KICKOFF[t]) + pd.Timedelta(days=7 * 15 - 2))
+    dec["prizes"], dec["points"] = V.one_season(boards, lg, dec, latest)
+    jan, dec = V.pool(V.level(jan)), V.level(dec)
+    off, moved = signed(jan, 17).moved > 0, signed(dec, 15).moved > 0
+    some, held = jan.E >= F.LEAST, dec.E >= F.LEAST
+    pair = lambda k: [round(float(jan.Y[k & x].sum() / jan.E[k & x].sum()), 2) for x in (off, ~off)]
+
+    def season(k, source):
+        r = lambda k: float((dec[source] * dec.E)[k].sum() / dec.E[k & dec[source].notna()].sum())
+        return [round(r(k & moved), 2), round(r(k & ~moved), 2), sum(r(k & moved & (dec.t == t)) < r(k & ~moved & (dec.t == t)) for t in V.SEASONS)]
+
+    catch = some & jan.pos.isin(["WR", "TE"])
+    return dict(career=dict(all=pair(some), seasons={t + 1: pair(some & (jan.t == t)) for t in V.SEASONS}, positions={p: pair(some & (jan.pos == p)) for p in V.POS},
+                            receivers_and_tight_ends={name: pair(catch & jan.age.between(*ages)) for name, ages in (("under 27", (0, 26.99)), ("27-29", (27, 29.99)), ("30+", (30, 99)))}),
+                one_season={p: season(held & (dec.pos == p), "prizes") for p in V.POS}, one_season_plain_points={p: season(held & (dec.pos == p), "points") for p in V.POS})
+
+
 def main():
     folder, latest, out, with_signs = Path(sys.argv[1]), json.loads(Path(sys.argv[3]).read_text()), {}, {}
+    ktc = V.Boards(sys.argv[2], F.RAW)
     saved = {w: pickle.loads((folder / f"prices-w{w}.pkl").read_bytes()) for w in (2, 4, 6, 8, 10, 12, 15, 17)}
     for lg in V.LEAGUES:
         d = F.december(lg, saved[17], latest)
@@ -145,6 +173,8 @@ def main():
             # The same boards with the signs in, for versus.py and fixes.py.
             y = prices[lg][F.YEARS].to_numpy() * keep
             with_signs.setdefault(w, {})[lg] = prices[lg].assign(ours=y @ F.W, **{c: y[:, j] for j, c in enumerate(F.YEARS)})
+        res["ktc"] = market(lg, saved, ktc, latest)
+        print(lg, json.dumps(res["ktc"]))
         print(lg, json.dumps(used), "\n  season end", {k: (v["gain"], v["ahead"], v["without_best2"], v["miss"]) for k, v in res["season_end"].items() if "gain" in v},
               "\n  week 1    ", {k: (v["gain"], v["ahead"], v["without_best2"], v["miss"]) for k, v in res["week_1"].items() if "gain" in v},
               "\n  in season ", {k: (v["gain"], v["ahead"]) for k, v in res["in_season"].items()}, "\n  moved, by season", res["moved_by_season"],

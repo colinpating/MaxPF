@@ -1,5 +1,15 @@
 # MaxPF handoff
 
+## December 28 · draft, team signs and trade timing
+
+Branch `claude/moved-teams`, on top of `claude/weekly-refresh-fix` (#93), pairs with the hub branch of the same name. Colin hasn't seen it. **Don't merge before he says yes.** Then:
+
+1. Merge #93 and its hub branch first if they aren't in yet, then this branch, then the hub's.
+2. Run `REDUX_PRIOR_ROOT=<checkout of master before this branch> bash fit/ktc/refresh.sh`. Every move has to land under release, with nothing under news or calendar beyond the week's games.
+3. `python3 -I tools/copy_redux.py <hub>`, the hub's `tools/check_desk.py`, then commit both.
+
+[What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Rehearsed on Week 15 data twice in a row: the first run files every move under release and the second finds nothing. If prices are rebuilt with a new method, recheck `NFL_SCALE` against the pool with the signs in.
+
 ## December 28 · Dynasty Desk trades
 
 [The shared finder](fit/ktc/page/README.md#shared-trade-finder) keeps IR-only players in trades with a dated warning. On unchanged Week 15 prices and rosters, Super Dynasty gained 13 one-for-one comparisons and 6 packages. Die Nasty gained 10 comparisons and 69 packages. All 202 prior comparisons and 151 packages retained their estimates. The full roster review still applies outside trades. Keep the paired hub release with the static redirect. The standalone build is retired.
