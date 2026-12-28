@@ -93,11 +93,26 @@ def test_the_desk_file_comes_from_the_results(vk, key):
     assert res["status"] == {c: vk.status(c, december, august) for c in december}
     assert json.loads((HERE / f"site-{key}.json").read_text()) == json.loads(json.dumps(vk.page(key, res)))
     trust = {c for c, s in res["status"].items() if s == "trust"}
-    assert trust == {"buy RB", "sell WR"} | ({"sell QB"} if key == "sf" else set())       # RESULTS.md and the card's headline
+    assert trust == {"buy RB", "sell WR", "sell QB" if key == "sf" else "buy young QB"}       # RESULTS.md and the card's headline
     # The card's advice on two backs, and the warning not to sell an early-round one on our price.
     look = res["rounds"]["RB"]
     assert all(min(look[k]["years"]) > 0 for k in ("career", "august")) and np.mean(look["without_best3"]) > 0
-    assert res["status"]["sell RB"] == "ktc" and res["status"]["buy late RB"] == "mixed"
+    assert res["main"]["December"]["calls"]["sell RB"]["each"] > .5 and res["status"]["buy late RB"] == "mixed"
+    assert [c for c, s in res["status"].items() if s == "ktc"] == (["buy QB"] if key == "sf" else [])
+
+
+@pytest.mark.parametrize("key", ["sf", "1qb"])
+def test_what_the_timing_card_says(vk, key):
+    site = json.loads((HERE / f"site-{key}.json").read_text())
+    when = site["timing"]
+    assert when == json.loads(json.dumps(vk.timing.shown(json.loads((HERE / "timing.json").read_text())[key])))
+    backs = dict(zip(when["days"], when["change"]["RB"]))
+    assert when["years"] == 6 and backs["05-10"][1] == backs["08-28"][1] == 0                  # down by May and still down in August, every time
+    assert site["drift"]["sell WR"][1] == 5 and site["drift"]["sell WR"][0] < site["drift"]["buy RB"][0] - .05
+    left = json.loads((HERE / "own_team.json").read_text())[key]["ktc"]
+    assert site["moved"] == left["one_season"]
+    for part in ("one_season", "one_season_plain_points"):                                      # KTC overpays except at quarterback
+        assert all(left[part][p][0] < left[part][p][1] - .1 and left[part][p][2] >= 4 for p in ("RB", "WR", "TE"))
 
 
 @pytest.fixture(scope="module")

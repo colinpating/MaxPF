@@ -38,6 +38,25 @@ def test_a_rival_is_an_early_pick_his_own_team_made_after_he_arrived():
     assert rival(newer, dict(now, flo="OHI"), dict(first, flo="OHI"), season=2027).rival == "flo"
 
 
+def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
+    who = lambda t, w, **teams: [dict(season=t, week=w, game_type="REG", gsis_id=i, team=team, status="ACT") for i, team in teams.items()]
+    for t in range(2008, 2027):
+        rows = who(t, 1, vet="OAK") + (who(t, 1, al="PIT") if t == 2025 else who(t, 1, al="PIT") + who(t, 9, al="DAL") if t == 2026 else [])
+        pd.DataFrame(rows).to_parquet(tmp_path / f"roster_weekly_{t}.parquet")
+    columns = ["gsis_id", "display_name", "position", "rookie_season", "draft_year", "draft_pick", "draft_team", "latest_team", "status"]
+    players = [("vet", "Vet", "WR", 2005, 2005, 100, "OAK", "LV", "ACT"), ("al", "Al", "RB", 2025, 2025, 90, "PIT", "DAL", "ACT")]
+    pd.DataFrame(players, columns=columns).to_parquet(tmp_path / "players.parquet")
+    d = ts.read(tmp_path, ["vet", "al"], ["WR", "RB"], 2026, 15)
+    assert d.moved.tolist() == [False, True] and d.rival.isna().all()              # a franchise that moved cities isn't a new team
+    # Next spring the draft is in and there are no weekly rosters yet. The rookie's draft team counts from day one.
+    players += [("flo", "Flo", "FB", 2027, 2027, 30, "DAL", "DAL", "ACT")]
+    pd.DataFrame(players, columns=columns).to_parquet(tmp_path / "players.parquet")
+    for season, week in ((2026, 17), (2027, 0)):
+        d = ts.read(tmp_path, ["vet", "al", "flo"], ["WR", "RB", "RB"], season, week)
+        assert d.moved.tolist() == [False, True, False]
+        assert d.rival.fillna("").tolist() == ["", "Flo", ""] and d.left.tolist() == [0, 1, 0]
+
+
 def test_the_second_sign_fades_without_a_jump():
     path = np.array([ts.left([2024], t, w)[0] for t in range(2023, 2029) for w in (WEEKS if t > 2023 else [17])])
     assert path[0] == 1 and path[-1] == 0                                    # full once he's drafted, still before the season

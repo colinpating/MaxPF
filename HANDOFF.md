@@ -2,11 +2,10 @@
 
 ## December 28 · draft, team signs and trade timing
 
-Branch `claude/moved-teams`, on top of `claude/weekly-refresh-fix` (#93), pairs with the hub branch of the same name. Colin hasn't seen it. **Don't merge before he says yes.** Then:
+Branch `claude/moved-teams`, on top of `claude/weekly-refresh-fix` (#93), pairs with the hub branch of the same name. **Don't merge before Colin says yes.** It carries its own prices, rebuilt on the published Week 15 inputs, December 22 rosters and December 24 KTC list, so only the rule moves anyone. Then:
 
-1. Merge #93 and its hub branch first if they aren't in yet, then this branch, then the hub's.
-2. Run `REDUX_PRIOR_ROOT=<checkout of master before this branch> bash fit/ktc/refresh.sh`. Every move has to land under release, with nothing under news or calendar beyond the week's games.
-3. `python3 -I tools/copy_redux.py <hub>`, the hub's `tools/check_desk.py`, then commit both.
+1. If no refresh has landed on `master` since December 28, merge #93 and its hub branch, then this branch, then the hub's.
+2. If one has, take `master`'s `fit/ktc/current/` and `archive/`, run `REDUX_PRIOR_ROOT=<checkout of master> bash fit/ktc/refresh.sh`, then `python3 -I tools/copy_redux.py <hub>` and the hub's `tools/check_desk.py`, and merge in the same order. Every move has to land under release, with nothing under news or calendar beyond the week's games.
 
 [What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Rehearsed on Week 15 data twice in a row: the first run files every move under release and the second finds nothing. If prices are rebuilt with a new method, recheck `NFL_SCALE` against the pool with the signs in.
 

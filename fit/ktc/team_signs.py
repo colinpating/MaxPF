@@ -26,8 +26,10 @@ CODES = {"OAK": "LV", "SD": "LAC", "STL": "LA", "SL": "LA", "LAR": "LA", "JAC": 
 
 def rosters(raw, last):
     """Every weekly regular-season roster since 2008, oldest first, with one code a team."""
-    d = pd.concat([pd.read_parquet(Path(raw) / f"roster_weekly_{t}.parquet", columns=["season", "week", "game_type", "gsis_id", "team", "status"])
-                   for t in range(2008, last + 1)])
+    files = [Path(raw) / f"roster_weekly_{t}.parquet" for t in range(2008, last + 1)]
+    if not files[-1].exists():               # nflverse starts a season's file in September
+        files.pop()
+    d = pd.concat([pd.read_parquet(f, columns=["season", "week", "game_type", "gsis_id", "team", "status"]) for f in files])
     d = d[(d.game_type == "REG") & d.gsis_id.notna()].sort_values(["season", "week"], kind="stable")
     return d.assign(team=d.team.replace(CODES))
 
