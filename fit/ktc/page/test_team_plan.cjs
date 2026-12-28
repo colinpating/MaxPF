@@ -100,4 +100,21 @@ assert.equal(board.fit([],[slot('QB',5)]).relief,74);
 const wholeGroup = starterReport({lineup:{...lineup,SFLEX:0,FLEX:0}},
   [[slot('WR',6),slot('WR',5)],[slot('WR',9),slot('WR',1)],[slot('WR',8),slot('WR',4)]],0,1);
 assert.equal(wholeGroup.needs.find(r => r.pos === 'WR').gap,0);
+// Same two-for-two and gains, different review rules. A low RB warning
+// takes an offer off the weekly plan but leaves a valid study comparison.
+const squad = [create(0,'RB','A',2,4000), create(0,'RB','B',2,4000), create(0,'RB','C',3,0),
+  create(1,'QB','D',2,4000), create(1,'QB','E',2,4000), create(1,'QB','F',3,0)];
+const sides = [squad.slice(0,3),squad.slice(3)];
+const league = {me:0, years, players:squad, lineup:{QB:1,RB:1,WR:0,TE:0,FLEX:0,SFLEX:0}};
+const packagePlan = (flags, review = [0,1,3,4]) => plan(league, sides, [], new Set(), flags, [],
+  {needs:[], fit:()=>({relief:0,focus:null})}, () => [], review);
+assert.equal(packagePlan({}).packages.length,1);
+assert.equal(packagePlan({}).signalExtras,undefined);
+assert.equal(packagePlan({},[]).signalExtras,undefined);
+assert.deepEqual(packagePlan({A:'low'}).packages,[]);
+assert.deepEqual(packagePlan({A:'low'}).signalExtras,[[0,1,3,4]]);
+assert.equal(packagePlan({A:'low'},[]).signalExtras,undefined);
+assert.equal(packagePlan({A:'high'}).signalExtras,undefined);
+squad[3].s = 'Questionable';
+assert.equal(packagePlan({A:'low'}).signalExtras,undefined);
 console.log('Weekly plan checks passed');

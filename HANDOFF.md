@@ -1,5 +1,9 @@
 # MaxPF handoff
 
+## December 27 · trade rules
+
+[Hub #79](https://github.com/colinpating/vibe-projects-hub/pull/79) loads the [finder](fit/ktc/page/finder.cjs) after the lineup calculations. Run `node fit/ktc/page/test_finder.cjs` and `node fit/ktc/page/test_team_plan.cjs` when changing eligibility. After copying, run the hub's `tools/test_trade_signals.cjs` against the served site to compare saved packages with a fresh exhaustive search. Keep both the live data and review timestamps paired.
+
 ## December 27 · weekly projections
 
 Run [refresh.sh](fit/ktc/refresh.sh) with the prospect checkout available through `PROSPECT_ROOT` or the sibling folder. It builds one player list and fits each league directly. Keep blank annual amounts for unpriced players. The old projection scripts remain for historical studies only. Keep the [release archive](fit/ktc/archive/README.md) with the matching prices. The existing Week 15 roster, trade reports and public prices are unchanged.

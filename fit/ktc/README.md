@@ -1257,8 +1257,9 @@ node fit/ktc/page/desk.cjs fit/ktc/current/roster_titles.json "$hub/maxpf/data/l
 python3 fit/ktc/page/build.py fit/ktc/current/roster_titles.json fit/ktc/current/index.html
 node fit/ktc/page/test_window.cjs
 node fit/ktc/page/test_team_plan.cjs
+node fit/ktc/page/test_finder.cjs
 python3 -I tools/copy_redux.py "$hub"
-(cd "$hub" && python3 tools/check_desk.py)
+(cd "$hub" && python3 -I tools/research_study.py --copy && python3 tools/check_desk.py)
 ```
 
 Use the copy command in the existing Wednesday publication step. It checks the
@@ -1266,7 +1267,7 @@ input run, teams, player identities, next-season results and report dates. It
 copies the built page and eight reports to `ktc-redux/` and rejoins price labels
 to the hub's matching tank rows. It leaves simulated results and history
 intact. A changed parent needs a new export against the newer run.
-It also writes `ktc-redux/lineup.js` from the shared calculation source and
+It also writes `ktc-redux/lineup.js` and `ktc-redux/finder.js` from the shared calculation sources and
 `ktc-redux/values-{sf,1qb}.json` from the embedded price inputs, needs and
 up to four prior local KTC quotes. The same command now emits
 `ktc-redux/basis-{sf,1qb}.json`. These on-demand files carry stat games,
