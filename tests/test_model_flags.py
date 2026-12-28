@@ -188,7 +188,9 @@ def test_published_watchlist_and_swaps_are_screened():
             assert players[i]["s"] == "IR" and i not in cards["provisional"]
             assert players[i]["n"] not in cards["rbFlags"]
             if str(i) in cards["checks"]:
-                assert cards["checks"][str(i)].startswith("On reserve after ")
+                flag, = (f for f in blocked if f["asset"] == i)
+                assert flag["type"] == INFO and "IR only" in flag["tags"]
+                assert "thin evidence" not in flag["tags"] and "change at QB" not in flag["tags"]
         for pair in read("trades")["comparisons"]:
             for name, status in zip([pair["send"], pair["receive"]], pair["status"], strict=True):
                 assert name not in names or (status == "IR" and name in allowed)

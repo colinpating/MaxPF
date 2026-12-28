@@ -1,7 +1,6 @@
 """Publish the Dynasty Desk price rows, lineup logic and reports to a local Pages checkout."""
 import hashlib
 import json
-import re
 from pathlib import Path
 import sys
 import tempfile
@@ -51,8 +50,7 @@ def copy(hub):
         provisional = {f["asset"] for f in audit["flags"]
                        if audit["jobs"].get(f["id"], {}).get("provisional")}
         reserve = {f["asset"] for f in audit["flags"] if f["type"] == "missing_information"
-                   and "availability" in f["tags"] and ("IR only" in f["tags"] or
-                   re.fullmatch(r"On reserve after \d+ games\. Check his return plan\.", f["reason"]))}
+                   and "availability" in f["tags"] and "IR only" in f["tags"]}
         ir = [i for i, p in enumerate(league["players"]) if p.get("s") == "IR"
               and (i not in blocked or i in reserve) and i not in provisional and p["n"] not in flags]
         for tab in ("needs", "trades", "insights"):

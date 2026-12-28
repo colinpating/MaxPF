@@ -73,10 +73,9 @@ function build(L, season, meta) {
     if (r.pos === 'RB' && flags[r.gsis]) rbFlags[r.name] = flags[r.gsis];
   }
   // Keep medical cautions for roster insights. Only an IR-only warning
-  // can be waived for swaps. Frozen screens predate the explicit tag.
+  // can be waived for swaps. Untagged reviews still require a fresh screen.
   const reserve = new Set(audit.flags.filter(f => f.type === 'missing_information' &&
-    f.tags.includes('availability') && (f.tags.includes('IR only') ||
-      /^On reserve after [0-9]+ games\. Check his return plan\.$/.test(f.reason))).map(f => f.asset));
+    f.tags.includes('availability') && f.tags.includes('IR only')).map(f => f.asset));
   const tradeBlocked = new Set(blocked), ir = [];
   L.players.forEach((p, i) => {
     if (p.s !== 'IR') return;

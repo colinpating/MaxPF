@@ -1,6 +1,6 @@
 # MaxPF project status
 
-**December 28 · Dynasty Desk trades.** [The shared finder](fit/ktc/page/README.md#shared-trade-finder) keeps IR-only players in trades with a dated warning. On unchanged Week 15 prices and rosters, Super Dynasty gained 13 one-for-one comparisons and 8 packages. Die Nasty gained 10 comparisons and 69 packages. All 202 prior comparisons and 151 packages retained their estimates. The full roster review still applies outside trades. Keep the paired hub release with the static redirect. The standalone build is retired.
+**December 28 · Dynasty Desk trades.** [The shared finder](fit/ktc/page/README.md#shared-trade-finder) keeps IR-only players in trades with a dated warning. On unchanged Week 15 prices and rosters, Super Dynasty gained 13 one-for-one comparisons and 6 packages. Die Nasty gained 10 comparisons and 69 packages. All 202 prior comparisons and 151 packages retained their estimates. The full roster review still applies outside trades. Keep the paired hub release with the static redirect. The standalone build is retired.
 
 **December 27 · [Weekly pricing](fit/ktc/SCHEDULE.md#weekly-price-inputs).** One player list feeds both schedule-adjusted fits. The Week 15 change preserved all 7,090 annual forecasts and all 1,778 player and pick prices. The weekly job skips the legacy projection, recalibration and 19 expected-points downloads. The young RB check, resale scenario and prize simulation remain separate.
 
