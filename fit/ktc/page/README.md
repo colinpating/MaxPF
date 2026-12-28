@@ -8,7 +8,7 @@ The third draft follows its original franchise for slot strength and its owner f
 
 ## Shared trade finder
 
-The [finder module](finder.cjs) supplies the weekly exporter and Dynasty Desk with eligibility rules, adjusted KTC limits, warning reasons and ordering. Rank on the full-precision discounted lineup gain, then use lifetime asset value to break ties. The browser loads the shared lineup functions before the finder. Run `node fit/ktc/page/test_finder.cjs` to check the trade rules.
+The [finder module](finder.cjs) supplies the weekly exporter, Dynasty Desk and standalone KTC Redux with eligibility rules, adjusted KTC limits, warning reasons and ordering. Rank on the full-precision discounted lineup gain, then use lifetime asset value to break ties. The browser loads the shared lineup functions before the finder. Run `node fit/ktc/page/test_finder.cjs` to check the trade rules and `node fit/ktc/page/test_window.cjs` to compare every positive single swap with Desk. Standalone keeps one-for-two and two-for-one searches for all managers. It can price a manual trade even when a review blocks automatic suggestions.
 
 [The weekly plan](team_plan.cjs) searches two-for-twos once. The signal study reuses the existing packages and requires a reviewed disagreement for all four players. The team shortlist excludes flagged players. If a low RB flag leaves an otherwise eligible study candidate outside that list, the exporter saves just its four indices in `signalExtras`. Desk rechecks ownership, status, KTC and both gains before showing a change under resale.
 
