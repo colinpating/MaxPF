@@ -1,5 +1,14 @@
 # MaxPF handoff
 
+## December 28 · team signs and trade timing, live
+
+[What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Published on the Week 15 inputs, December 22 rosters and December 24 KTC list, so only the rule moved anyone. The archive has the release, so the next refresh runs without `REDUX_PRIOR_ROOT`. Two refreshes in a row on the same data moved nobody the second time.
+
+- **First refresh on new data: December 30.** The summary should name anyone with a new team, a new rival or an extension that cancels one. Check those against the news.
+- **Extensions.** They come from OverTheCap's contracts through nflverse, by year. A raise without new years (Nico Collins, May 2026) doesn't count. A year after an extension the few past players did no better than the rest, so look again once there are more.
+- **Grading.** `versus.py` takes the signs out of today's prices before valuing what's left of a career. Keep that if the rule changes. In-season extensions are dated by hand in `own_team.py`.
+- If prices are rebuilt with a new method, recheck `NFL_SCALE` against the pool with the signs in.
+
 ## December 28 · Dynasty Desk trades
 
 [The shared finder](fit/ktc/page/README.md#shared-trade-finder) keeps IR-only players in trades with a dated warning. On unchanged Week 15 prices and rosters, Super Dynasty gained 13 one-for-one comparisons and 6 packages. Die Nasty gained 10 comparisons and 69 packages. All 202 prior comparisons and 151 packages retained their estimates. The full roster review still applies outside trades. Keep the paired hub release with the static redirect. The standalone build is retired.

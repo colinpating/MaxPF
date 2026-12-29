@@ -77,7 +77,7 @@ def season_prices(B, vet, lg, t, week, draft, spec, shares, small, jobs=None):
     f = f * (1 + beta[:, None] * (1 - f / 2).clip(min=0))
     scale, _ = om.extend_prices(lg, fifth.loc[d.player_id].reset_index().assign(
         age=d.age.to_numpy() + 1, pos=d.pos.to_numpy(), par=P.to_numpy()[:, -1], k=k, beta=beta, live=f @ W))
-    f = f * np.asarray(scale)[:, None]
+    f = om.nfl_price(lg, f, scale)
     exp = d.exp.to_numpy(float)
     young = np.array([i in draft and draft[i]["cls"] == t - int(e) and e <= 3 for i, e in zip(d.player_id, exp)])
     weight, prior = np.zeros(len(d)), np.full((len(d), 5), np.nan)
@@ -125,8 +125,7 @@ def main():
         vet, out, jobs = B[B.g + B.prev >= 4], {}, {t: starters(t, week) for t in years}
         for lg in om.RULE:
             shares = json.loads((ROOT / f"fit/ktc/rookie_shares_{lg}.json").read_text())["shares"]
-            small = om.discounts(vet, lg, F.NFL[lg])
-            out[lg] = pd.concat([season_prices(B, vet, lg, t, week, draft[lg], spec, shares, small, jobs[t]) for t in years], ignore_index=True)
+            out[lg] = pd.concat([season_prices(B, vet, lg, t, week, draft[lg], spec, shares, om.SMALL[lg], jobs[t]) for t in years], ignore_index=True)
         (OUT / f"prices-w{week}.pkl").write_bytes(pickle.dumps(out))
         print("week", week, {lg: len(d) for lg, d in out.items()}, flush=True)
 

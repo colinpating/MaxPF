@@ -93,11 +93,60 @@ def test_the_desk_file_comes_from_the_results(vk, key):
     assert res["status"] == {c: vk.status(c, december, august) for c in december}
     assert json.loads((HERE / f"site-{key}.json").read_text()) == json.loads(json.dumps(vk.page(key, res)))
     trust = {c for c, s in res["status"].items() if s == "trust"}
-    assert trust == {"buy RB", "sell WR"} | ({"sell QB"} if key == "sf" else set())       # RESULTS.md and the card's headline
+    assert trust == {"buy RB", "sell WR", *(["sell QB"] if key == "sf" else ["buy young QB", "sell late RB"])}      # RESULTS.md and the card's headline
     # The card's advice on two backs, and the warning not to sell an early-round one on our price.
     look = res["rounds"]["RB"]
     assert all(min(look[k]["years"]) > 0 for k in ("career", "august")) and np.mean(look["without_best3"]) > 0
-    assert res["status"]["sell RB"] == "ktc" and res["status"]["buy late RB"] == "mixed"
+    assert res["main"]["December"]["calls"]["sell RB"]["each"] > .5 and res["status"]["buy late RB"] == "mixed"
+    assert [c for c, s in res["status"].items() if s == "ktc"] == (["buy QB"] if key == "sf" else [])
+
+
+@pytest.mark.parametrize("key", ["sf", "1qb"])
+def test_what_the_timing_card_says(vk, key):
+    site = json.loads((HERE / f"site-{key}.json").read_text())
+    when = site["timing"]
+    assert when == json.loads(json.dumps(vk.timing.shown(json.loads((HERE / "timing.json").read_text())[key])))
+    backs = dict(zip(when["days"], when["change"]["RB"]))
+    assert when["years"] == 6 and backs["05-10"][1] == backs["08-28"][1] == 0                  # down by May and still down in August, every time
+    assert site["drift"]["sell WR"][1] == 5 and site["drift"]["sell WR"][0] < site["drift"]["buy RB"][0] - .05
+    left = json.loads((HERE / "own_team.json").read_text())[key]["ktc"]
+    assert site["moved"] == left["one_season"]
+    for part in ("one_season", "one_season_plain_points"):                                      # KTC overpays except at quarterback
+        assert all(left[part][p][0] < left[part][p][1] - .1 and left[part][p][2] >= 4 for p in ("RB", "WR", "TE"))
+
+
+@pytest.mark.parametrize("key", ["sf", "1qb"])
+def test_what_is_left_leaves_the_team_signs_out(vk, key):
+    """Otherwise the signs would be graded partly with their own prices."""
+    current = HERE.parent / "ktc/current"
+    book = next(x for x in json.loads((current / "roster_titles.json").read_text())["leagues"] if x["key"] == key)
+    d = pd.read_csv(current / f"dynasty_title{'' if key == 'sf' else '_1qb'}.csv").set_index("player_id")
+    ours = pd.Series(vk.left(key, book)[0])
+    price = pd.Series(37 * d.filter(regex=r"^t20\d\d$").to_numpy() @ 1.08 ** -np.arange(5), d.index)[ours.index]
+    keep, some = d.keep_later[ours.index], price > 5
+    assert ours.sum() == pytest.approx(price.sum(), rel=1e-3)
+    assert (ours / price)[some & (keep < .9)].min() > 1 > (ours / price)[some & (keep == 1)].max()
+
+
+@pytest.fixture(scope="module")
+def own():
+    try:
+        return pytest.importorskip("own_team")
+    except FileNotFoundError:
+        pytest.skip("needs the roster files")
+
+
+def test_an_extension_during_a_season_counts_once_it_was_signed(own):
+    for (i, year), week in own.LATE.items():
+        signed = lambda season, w: any(y == year for _, y in own.deals(season, w)[i])
+        assert not signed(year, week - 1) and signed(year, week) and signed(year + 1, 0)
+
+
+def test_midseason_prices_use_the_cuts_from_the_season_before(own):
+    d, size = pd.DataFrame(dict(t=[2020, 2021])), pd.DataFrame(dict(moved=[1.0, 1], rival=[0.0, 0]))
+    cuts = {t: ((k, k), (1, 1)) for t, k in {2019: .9, 2020: .8, 2021: .7}.items()}
+    assert own.keep(d, size, cuts, week=15)[:, 0] == pytest.approx([.9, .8])                    # this season's prizes aren't in yet
+    assert own.keep(d, size, cuts)[:, 0] == pytest.approx([.8, .7])
 
 
 @pytest.fixture(scope="module")
@@ -136,8 +185,10 @@ def test_what_is_left_covers_players_nobody_rosters(vk):
     book = next(x for x in json.loads((vk.ROOT / "fit/ktc/current/roster_titles.json").read_text())["leagues"] if x["key"] == "sf")
     ours, theirs = vk.left("sf", book)
     held = {(p["n"], p["p"]): (37 * sum(p["t"]), p.get("k")) for p in book["players"] if p["p"] != "PICK" and p.get("t")}
-    seen = d[[x in held for x in zip(d.name, d.pos)]]
-    assert len(seen) > 200 and max(abs(ours[g] - held[n, p][0]) for g, n, p in zip(seen.player_id, seen.name, seen.pos)) < 1       # rounding only
+    seen = d[d.keep_later == 1]
+    seen = seen[[x in held and held[x][0] >= 20 for x in zip(seen.name, seen.pos)]]
+    off = [ours[g] / held[n, p][0] for g, n, p in zip(seen.player_id, seen.name, seen.pos)]
+    assert len(seen) > 100 and .92 < min(off) and max(off) < 1       # his published price, less the raise that pays for the team signs
     assert sum(ours[g] >= 20 for g, x in zip(d.player_id, zip(d.name, d.pos)) if g in ours and x not in held) > 5
     assert set(ours) == set(theirs) and min(theirs.values()) == 0
 

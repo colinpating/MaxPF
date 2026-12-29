@@ -2,62 +2,131 @@
  "sf": {
   "dates": {
    "week 2": {
-    "best": 0.38,
+    "best": 0.42,
     "0": {
-     "trades": 9.0,
-     "ahead": "3/3",
-     "miss": -4.3
-    },
-    "0.25": {
      "trades": 9.5,
      "ahead": "3/3",
-     "miss": -6.6
+     "miss": -3.1
+    },
+    "0.25": {
+     "trades": 8.4,
+     "ahead": "3/3",
+     "miss": -6.2
     },
     "0.5": {
-     "trades": 10.7,
+     "trades": 11.1,
      "ahead": "3/3",
-     "miss": -6.6
+     "miss": -6.7
     },
     "0.75": {
-     "trades": 11.3,
+     "trades": 10.0,
      "ahead": "3/3",
-     "miss": -4.4
+     "miss": -4.6
     }
    },
    "week 4": {
-    "best": 0.43,
+    "best": 0.5,
     "0": {
-     "trades": 10.3,
-     "ahead": "4/4",
-     "miss": -1.8
+     "trades": 9.2,
+     "ahead": "3/4",
+     "miss": 0.1
     },
     "0.25": {
-     "trades": 10.2,
+     "trades": 10.1,
+     "ahead": "3/4",
+     "miss": -2.8
+    },
+    "0.5": {
+     "trades": 10.8,
      "ahead": "4/4",
      "miss": -3.9
     },
-    "0.5": {
-     "trades": 11.4,
-     "ahead": "4/4",
-     "miss": -4.3
-    },
     "0.75": {
-     "trades": 10.4,
+     "trades": 9.6,
      "ahead": "4/4",
-     "miss": -3.0
+     "miss": -2.9
     }
    },
    "week 6": {
-    "best": 0.44,
+    "best": 0.55,
     "0": {
-     "trades": 9.7,
+     "trades": 7.5,
      "ahead": "5/5",
-     "miss": -1.8
+     "miss": 1.5
     },
     "0.25": {
-     "trades": 10.0,
+     "trades": 8.1,
      "ahead": "5/5",
-     "miss": -4.0
+     "miss": -1.9
+    },
+    "0.5": {
+     "trades": 9.1,
+     "ahead": "5/5",
+     "miss": -3.3
+    },
+    "0.75": {
+     "trades": 7.4,
+     "ahead": "5/5",
+     "miss": -2.6
+    }
+   },
+   "week 8": {
+    "best": 0.49,
+    "0": {
+     "trades": 8.3,
+     "ahead": "5/5",
+     "miss": -0.2
+    },
+    "0.25": {
+     "trades": 9.5,
+     "ahead": "5/5",
+     "miss": -3.3
+    },
+    "0.5": {
+     "trades": 9.6,
+     "ahead": "5/5",
+     "miss": -4.4
+    },
+    "0.75": {
+     "trades": 8.5,
+     "ahead": "5/5",
+     "miss": -3.2
+    }
+   },
+   "week 10": {
+    "best": 0.52,
+    "0": {
+     "trades": 7.7,
+     "ahead": "5/5",
+     "miss": 0.6
+    },
+    "0.25": {
+     "trades": 8.8,
+     "ahead": "5/5",
+     "miss": -2.6
+    },
+    "0.5": {
+     "trades": 9.9,
+     "ahead": "5/5",
+     "miss": -3.8
+    },
+    "0.75": {
+     "trades": 8.7,
+     "ahead": "5/5",
+     "miss": -2.9
+    }
+   },
+   "week 12": {
+    "best": 0.48,
+    "0": {
+     "trades": 8.6,
+     "ahead": "5/5",
+     "miss": -0.7
+    },
+    "0.25": {
+     "trades": 9.8,
+     "ahead": "5/5",
+     "miss": -3.6
     },
     "0.5": {
      "trades": 10.5,
@@ -67,425 +136,356 @@
     "0.75": {
      "trades": 9.1,
      "ahead": "5/5",
-     "miss": -3.1
+     "miss": -3.2
     }
    },
-   "week 8": {
-    "best": 0.41,
+   "week 15": {
+    "best": 0.43,
     "0": {
-     "trades": 9.7,
-     "ahead": "5/5",
-     "miss": -2.7
-    },
-    "0.25": {
-     "trades": 10.2,
-     "ahead": "5/5",
-     "miss": -4.8
-    },
-    "0.5": {
      "trades": 11.2,
      "ahead": "5/5",
-     "miss": -5.1
-    },
-    "0.75": {
-     "trades": 9.4,
-     "ahead": "5/5",
-     "miss": -3.4
-    }
-   },
-   "week 10": {
-    "best": 0.44,
-    "0": {
-     "trades": 9.6,
-     "ahead": "5/5",
-     "miss": -1.8
+     "miss": -2.0
     },
     "0.25": {
-     "trades": 10.7,
+     "trades": 11.5,
      "ahead": "5/5",
-     "miss": -4.0
+     "miss": -4.4
     },
     "0.5": {
-     "trades": 11.1,
-     "ahead": "5/5",
-     "miss": -4.5
-    },
-    "0.75": {
-     "trades": 10.2,
-     "ahead": "5/5",
-     "miss": -3.1
-    }
-   },
-   "week 12": {
-    "best": 0.4,
-    "0": {
-     "trades": 11.3,
-     "ahead": "5/5",
-     "miss": -2.7
-    },
-    "0.25": {
-     "trades": 12.8,
+     "trades": 11.9,
      "ahead": "5/5",
      "miss": -4.8
-    },
-    "0.5": {
-     "trades": 12.5,
-     "ahead": "5/5",
-     "miss": -5.0
     },
     "0.75": {
      "trades": 9.3,
      "ahead": "5/5",
-     "miss": -3.4
-    }
-   },
-   "week 15": {
-    "best": 0.36,
-    "0": {
-     "trades": 12.7,
-     "ahead": "5/5",
-     "miss": -3.6
-    },
-    "0.25": {
-     "trades": 12.8,
-     "ahead": "5/5",
-     "miss": -5.2
-    },
-    "0.5": {
-     "trades": 12.8,
-     "ahead": "5/5",
-     "miss": -5.1
-    },
-    "0.75": {
-     "trades": 9.1,
-     "ahead": "5/5",
-     "miss": -3.4
+     "miss": -3.3
     }
    },
    "January 12": {
-    "best": 0.18,
+    "best": 0.26,
     "0": {
-     "trades": 19.3,
+     "trades": 17.9,
      "ahead": "5/5",
-     "miss": -9.2
+     "miss": -7.6
     },
     "0.25": {
-     "trades": 20.0,
+     "trades": 19.1,
      "ahead": "5/5",
-     "miss": -9.6
+     "miss": -8.6
     },
     "0.5": {
-     "trades": 18.8,
+     "trades": 18.7,
      "ahead": "5/5",
-     "miss": -8.1
+     "miss": -7.7
     },
     "0.75": {
-     "trades": 13.0,
+     "trades": 13.2,
      "ahead": "5/5",
-     "miss": -4.9
+     "miss": -4.8
     }
    },
    "February 15": {
-    "best": 0.16,
+    "best": 0.23,
     "0": {
-     "trades": 20.0,
+     "trades": 18.8,
      "ahead": "5/5",
-     "miss": -10.1
+     "miss": -8.5
     },
     "0.25": {
-     "trades": 20.9,
+     "trades": 19.7,
      "ahead": "5/5",
-     "miss": -10.3
+     "miss": -9.4
     },
     "0.5": {
-     "trades": 19.5,
+     "trades": 18.2,
      "ahead": "5/5",
-     "miss": -8.7
+     "miss": -8.2
     },
     "0.75": {
-     "trades": 13.5,
+     "trades": 13.7,
      "ahead": "5/5",
-     "miss": -5.2
+     "miss": -5.1
     }
    },
    "March 20": {
-    "best": 0.14,
+    "best": 0.22,
     "0": {
-     "trades": 21.8,
-     "ahead": "5/5",
-     "miss": -10.6
-    },
-    "0.25": {
-     "trades": 21.9,
-     "ahead": "5/5",
-     "miss": -10.7
-    },
-    "0.5": {
-     "trades": 20.1,
+     "trades": 21.2,
      "ahead": "5/5",
      "miss": -9.0
     },
-    "0.75": {
-     "trades": 13.6,
-     "ahead": "5/5",
-     "miss": -5.4
-    }
-   },
-   "April 20": {
-    "best": 0.12,
-    "0": {
-     "trades": 22.1,
-     "ahead": "5/5",
-     "miss": -12.0
-    },
     "0.25": {
-     "trades": 22.3,
-     "ahead": "5/5",
-     "miss": -12.0
-    },
-    "0.5": {
      "trades": 21.4,
      "ahead": "5/5",
      "miss": -9.9
     },
-    "0.75": {
-     "trades": 14.3,
+    "0.5": {
+     "trades": 20.1,
      "ahead": "5/5",
-     "miss": -5.9
+     "miss": -8.6
+    },
+    "0.75": {
+     "trades": 14.8,
+     "ahead": "5/5",
+     "miss": -5.3
+    }
+   },
+   "April 20": {
+    "best": 0.2,
+    "0": {
+     "trades": 20.8,
+     "ahead": "5/5",
+     "miss": -10.5
+    },
+    "0.25": {
+     "trades": 21.5,
+     "ahead": "5/5",
+     "miss": -11.1
+    },
+    "0.5": {
+     "trades": 20.6,
+     "ahead": "5/5",
+     "miss": -9.5
+    },
+    "0.75": {
+     "trades": 14.9,
+     "ahead": "5/5",
+     "miss": -5.8
     }
    },
    "May 10": {
-    "best": 0.09,
+    "best": 0.16,
     "0": {
-     "trades": 22.1,
+     "trades": 21.5,
      "ahead": "5/5",
-     "miss": -13.9
+     "miss": -12.3
     },
     "0.25": {
-     "trades": 22.8,
-     "ahead": "5/5",
-     "miss": -13.6
-    },
-    "0.5": {
      "trades": 22.1,
      "ahead": "5/5",
-     "miss": -11.2
+     "miss": -12.7
+    },
+    "0.5": {
+     "trades": 21.9,
+     "ahead": "5/5",
+     "miss": -10.7
     },
     "0.75": {
-     "trades": 15.7,
+     "trades": 16.1,
+     "ahead": "5/5",
+     "miss": -6.4
+    }
+   },
+   "July 1": {
+    "best": 0.16,
+    "0": {
+     "trades": 22.3,
+     "ahead": "5/5",
+     "miss": -12.8
+    },
+    "0.25": {
+     "trades": 22.5,
+     "ahead": "5/5",
+     "miss": -13.1
+    },
+    "0.5": {
+     "trades": 21.7,
+     "ahead": "5/5",
+     "miss": -11.0
+    },
+    "0.75": {
+     "trades": 16.9,
      "ahead": "5/5",
      "miss": -6.6
     }
    },
-   "July 1": {
-    "best": 0.1,
-    "0": {
-     "trades": 22.9,
-     "ahead": "5/5",
-     "miss": -14.3
-    },
-    "0.25": {
-     "trades": 23.1,
-     "ahead": "5/5",
-     "miss": -14.1
-    },
-    "0.5": {
-     "trades": 22.2,
-     "ahead": "5/5",
-     "miss": -11.6
-    },
-    "0.75": {
-     "trades": 16.6,
-     "ahead": "5/5",
-     "miss": -6.8
-    }
-   },
    "August 1": {
-    "best": 0.11,
+    "best": 0.16,
     "0": {
-     "trades": 23.0,
+     "trades": 22.1,
      "ahead": "5/5",
-     "miss": -14.7
+     "miss": -13.3
     },
     "0.25": {
-     "trades": 23.5,
+     "trades": 23.2,
      "ahead": "5/5",
-     "miss": -14.6
+     "miss": -13.6
     },
     "0.5": {
      "trades": 22.8,
      "ahead": "5/5",
-     "miss": -12.0
+     "miss": -11.5
     },
     "0.75": {
-     "trades": 17.1,
+     "trades": 16.8,
      "ahead": "5/5",
-     "miss": -7.1
+     "miss": -6.9
     }
    },
    "August 28": {
-    "best": 0.14,
+    "best": 0.18,
     "0": {
-     "trades": 24.9,
+     "trades": 24.0,
      "ahead": "5/5",
-     "miss": -15.9
+     "miss": -14.5
     },
     "0.25": {
-     "trades": 25.9,
+     "trades": 25.0,
      "ahead": "5/5",
-     "miss": -16.1
+     "miss": -15.0
     },
     "0.5": {
-     "trades": 24.7,
+     "trades": 24.6,
      "ahead": "5/5",
-     "miss": -13.4
+     "miss": -12.8
     },
     "0.75": {
-     "trades": 18.8,
+     "trades": 18.6,
      "ahead": "5/5",
-     "miss": -7.9
+     "miss": -7.7
     }
    }
   },
   "main": {
    "December": {
-    "players": 1581,
+    "players": 1541,
     "filled": 59,
     "position": {
-     "trades": 12.7,
+     "trades": 11.2,
      "ahead": "5/5",
-     "miss": -3.6
+     "miss": -2.0
     },
     "half": {
-     "trades": 12.8,
+     "trades": 11.9,
      "ahead": "5/5",
-     "miss": -5.1
+     "miss": -4.8
     },
     "theirs": {
-     "trades": -11.7,
+     "trades": -11.5,
      "ahead": "0/5",
-     "miss": 10.0
+     "miss": 11.3
     },
     "ranges": {
      "players": {
       "trades": [
-       8.9,
-       16.4
+       8.0,
+       15.7
       ],
       "miss": [
        -9.4,
-       -0.6
+       0.2
       ]
      },
      "seasons": {
       "trades": [
-       10.6,
-       15.4
+       10.4,
+       13.5
       ],
       "miss": [
-       -7.3,
-       -3.6
+       -6.1,
+       -3.2
       ]
      }
     },
     "groups": {
      "QB": {
-      "trades": 16.5,
+      "trades": 12.6,
+      "ahead": "5/5",
+      "miss": -6.0
+     },
+     "RB": {
+      "trades": 16.3,
       "ahead": "5/5",
       "miss": -5.2
      },
-     "RB": {
-      "trades": 15.8,
-      "ahead": "5/5",
-      "miss": -5.5
-     },
      "WR": {
-      "trades": 8.1,
+      "trades": 6.8,
       "ahead": "5/5",
-      "miss": -1.0
+      "miss": -0.6
      },
      "TE": {
-      "trades": 12.6,
+      "trades": 12.7,
       "ahead": "5/5",
-      "miss": -12.7
+      "miss": -11.2
      },
      "rookies": {
-      "trades": 10.2,
+      "trades": 10.8,
       "ahead": "4/5",
-      "miss": -1.7
+      "miss": -2.5
      },
      "years 2-3": {
-      "trades": 15.9,
+      "trades": 15.3,
       "ahead": "5/5",
-      "miss": -4.0
+      "miss": -3.3
      },
      "years 4-6": {
-      "trades": 14.2,
+      "trades": 13.5,
       "ahead": "5/5",
       "miss": -10.3
      },
      "year 7 on": {
-      "trades": 9.2,
-      "ahead": "5/5",
-      "miss": -3.7
+      "trades": 4.8,
+      "ahead": "4/5",
+      "miss": -1.7
      }
     },
     "without_five": {
-     "trades": 12.2,
-     "ahead": "5/5",
-     "miss": -5.4
-    },
-    "prizes_only": {
      "trades": 10.5,
-     "ahead": "5/5",
-     "miss": -4.2
-    },
-    "ktc_closes": {
-     "trades": 12.9,
      "ahead": "5/5",
      "miss": -5.3
     },
-    "rankings": {
-     "trades": 10.6,
+    "prizes_only": {
+     "trades": 10.0,
      "ahead": "5/5",
-     "miss": -4.2
+     "miss": -4.1
+    },
+    "ktc_closes": {
+     "trades": 11.8,
+     "ahead": "5/5",
+     "miss": -5.0
+    },
+    "rankings": {
+     "trades": 10.1,
+     "ahead": "5/5",
+     "miss": -4.0
     },
     "swaps": {
      "ours": [
-      52.4,
-      57.1,
-      59.7,
-      66.1,
-      76.9
+      65.3,
+      69.3,
+      68.2,
+      71.7,
+      83.3
      ],
      "position": [
-      52.2,
-      31.2,
-      74.8,
-      123.7,
-      87.1
+      53.3,
+      29.6,
+      75.8,
+      121.0,
+      87.3
      ],
      "half": [
-      59.8,
-      72.3,
-      73.4,
-      111.8,
-      91.6
+      71.2,
+      74.7,
+      72.4,
+      109.5,
+      94.9
      ]
     },
     "calls": {
      "buy QB": {
-      "n": 38,
-      "ktc": 141,
-      "ours": 226,
-      "returned": 113,
-      "change": -0.2,
+      "n": 22,
+      "ktc": 160,
+      "ours": 254,
+      "returned": 123,
+      "change": -0.235,
       "by_year": [
-       -0.33,
-       0.16,
-       -0.21,
-       -0.33,
-       -0.55
+       -0.64,
+       0.29,
+       -0.54,
+       -0.39,
+       -0.64
       ],
       "right": [
        false,
@@ -494,36 +494,36 @@
        false,
        false
       ],
-      "each": 0.21,
-      "without_best3": -0.581,
+      "each": 0.18,
+      "without_best3": -0.621,
       "best3": [
        "Jared Goff",
-       "Baker Mayfield",
+       "Sam Darnold",
        "Kirk Cousins"
       ],
-      "without_worst3": 0.1,
+      "without_worst3": 0.112,
       "worst3": [
-       "Ryan Tannehill",
        "Jalen Hurts",
-       "Aaron Rodgers"
+       "Aaron Rodgers",
+       "Kyler Murray"
       ],
       "players": [
-       -0.6,
-       0.38
+       -0.61,
+       0.5
       ],
       "seasons": [
-       -0.46,
-       0.03
+       -0.62,
+       0.18
       ],
       "one_season": {
-       "value": 136,
-       "change": -0.04,
+       "value": 154,
+       "change": -0.039,
        "by_year": [
-        -0.19,
-        0.16,
+        -0.02,
+        0.2,
         -0.05,
-        -0.22,
-        -0.14
+        -0.53,
+        -0.3
        ],
        "right": [
         false,
@@ -532,40 +532,40 @@
         false,
         false
        ],
-       "without_best3": -0.198
+       "without_best3": -0.233
       },
       "one_season_plain_points": {
-       "value": 138,
-       "change": -0.022,
+       "value": 155,
+       "change": -0.033,
        "by_year": [
-        0.02,
-        0.11,
-        -0.11,
-        -0.33,
-        0.01
+        0.46,
+        0.16,
+        -0.14,
+        -0.56,
+        -0.17
        ],
        "right": [
         true,
         true,
         false,
         false,
-        true
+        false
        ],
-       "without_best3": -0.183
+       "without_best3": -0.218
       }
      },
      "sell QB": {
-      "n": 35,
-      "ktc": 502,
-      "ours": 324,
-      "returned": 307,
-      "change": -0.388,
+      "n": 50,
+      "ktc": 340,
+      "ours": 214,
+      "returned": 228,
+      "change": -0.328,
       "by_year": [
-       -0.9,
-       -0.1,
-       -0.6,
-       -0.38,
-       -0.32
+       -0.8,
+       -0.23,
+       -0.22,
+       -0.34,
+       -0.26
       ],
       "right": [
        true,
@@ -574,75 +574,75 @@
        true,
        true
       ],
-      "each": 0.83,
-      "without_best3": -0.293,
+      "each": 0.76,
+      "without_best3": -0.219,
       "best3": [
        "Patrick Mahomes",
-       "Lamar Jackson",
-       "Kyler Murray"
+       "Kyler Murray",
+       "Justin Herbert"
       ],
-      "without_worst3": -0.456,
+      "without_worst3": -0.448,
       "worst3": [
-       "Trevor Lawrence",
+       "Jared Goff",
        "Matthew Stafford",
-       "Dak Prescott"
+       "Geno Smith"
       ],
       "players": [
-       -0.56,
-       -0.21
+       -0.54,
+       -0.1
       ],
       "seasons": [
-       -0.59,
-       -0.27
+       -0.47,
+       -0.24
       ],
       "one_season": {
-       "value": 435,
-       "change": -0.134,
+       "value": 318,
+       "change": -0.063,
        "by_year": [
-        -0.62,
-        0.09,
-        -0.18,
+        -0.4,
+        0.06,
         -0.06,
-        -0.2
+        0.04,
+        -0.17
        ],
        "right": [
         true,
         false,
         true,
-        true,
+        false,
         true
        ],
-       "without_best3": -0.094
+       "without_best3": -0.016
       },
       "one_season_plain_points": {
-       "value": 449,
-       "change": -0.104,
+       "value": 333,
+       "change": -0.019,
        "by_year": [
-        -0.64,
-        0.06,
-        -0.15,
-        -0.03,
-        -0.13
+        -0.18,
+        0.09,
+        -0.05,
+        0.05,
+        -0.11
        ],
        "right": [
         true,
         false,
         true,
-        true,
+        false,
         true
        ],
-       "without_best3": -0.062
+       "without_best3": 0.032
       }
      },
      "buy young QB": {
       "n": 14,
-      "ktc": 134,
-      "ours": 214,
-      "returned": 135,
-      "change": 0.005,
+      "ktc": 141,
+      "ours": 225,
+      "returned": 152,
+      "change": 0.077,
       "by_year": [
-       0.42,
-       1.03,
+       0.53,
+       1.06,
        -1.02,
        -0.86,
        null
@@ -655,74 +655,74 @@
        false
       ],
       "each": 0.43,
-      "without_best3": -0.719,
+      "without_best3": -0.312,
       "best3": [
        "Baker Mayfield",
        "Daniel Jones",
-       "Lamar Jackson"
+       "Sam Darnold"
       ],
-      "without_worst3": 0.387,
+      "without_worst3": 0.459,
       "worst3": [
        "Sam Howell",
        "Zach Wilson",
        "Desmond Ridder"
       ],
       "players": [
-       -0.67,
-       0.51
+       -0.56,
+       0.62
       ],
       "seasons": [
        -0.89,
-       0.64
+       0.65
       ],
       "one_season": {
        "value": 117,
-       "change": -0.125,
+       "change": -0.167,
        "by_year": [
-        0.02,
-        1.6,
+        -0.04,
+        1.73,
         -0.81,
         -0.81,
         null
        ],
        "right": [
-        true,
+        false,
         true,
         false,
         false,
         false
        ],
-       "without_best3": -0.651
+       "without_best3": -0.642
       },
       "one_season_plain_points": {
-       "value": 118,
-       "change": -0.121,
+       "value": 119,
+       "change": -0.154,
        "by_year": [
-        0.09,
-        1.19,
+        -0.0,
+        1.51,
         -0.66,
         -0.82,
         null
        ],
        "right": [
-        true,
+        false,
         true,
         false,
         false,
         false
        ],
-       "without_best3": -0.688
+       "without_best3": -0.698
       }
      },
      "sell young QB": {
-      "n": 35,
-      "ktc": 426,
-      "ours": 256,
-      "returned": 389,
-      "change": -0.086,
+      "n": 36,
+      "ktc": 416,
+      "ours": 260,
+      "returned": 379,
+      "change": -0.089,
       "by_year": [
-       1.3,
-       -0.16,
+       1.31,
+       -0.17,
        -0.22,
        -0.4,
        -0.06
@@ -735,13 +735,13 @@
        true
       ],
       "each": 0.69,
-      "without_best3": 0.179,
+      "without_best3": 0.174,
       "best3": [
        "Justin Herbert",
        "C.J. Stroud",
        "Trey Lance"
       ],
-      "without_worst3": -0.423,
+      "without_worst3": -0.426,
       "worst3": [
        "Brock Purdy",
        "Jordan Love",
@@ -749,18 +749,18 @@
       ],
       "players": [
        -0.45,
-       0.43
+       0.44
       ],
       "seasons": [
        -0.3,
        0.4
       ],
       "one_season": {
-       "value": 408,
-       "change": -0.042,
+       "value": 397,
+       "change": -0.045,
        "by_year": [
         0.46,
-        0.07,
+        0.06,
         -0.02,
         -0.47,
         0.11
@@ -772,14 +772,14 @@
         true,
         false
        ],
-       "without_best3": 0.123
+       "without_best3": 0.118
       },
       "one_season_plain_points": {
-       "value": 417,
-       "change": -0.019,
+       "value": 407,
+       "change": -0.022,
        "by_year": [
         0.35,
-        0.18,
+        0.17,
         0.01,
         -0.48,
         0.09
@@ -791,181 +791,181 @@
         true,
         false
        ],
-       "without_best3": 0.126
+       "without_best3": 0.123
       }
      },
      "buy RB": {
-      "n": 61,
-      "ktc": 237,
-      "ours": 376,
-      "returned": 447,
-      "change": 0.891,
+      "n": 57,
+      "ktc": 257,
+      "ours": 415,
+      "returned": 480,
+      "change": 0.869,
       "by_year": [
-       -0.05,
-       0.25,
-       0.6,
-       1.36,
-       1.1
+       0.55,
+       1.09,
+       0.24,
+       1.28,
+       1.19
       ],
       "right": [
-       false,
+       true,
        true,
        true,
        true,
        true
       ],
-      "each": 0.43,
-      "without_best3": 0.518,
+      "each": 0.46,
+      "without_best3": 0.541,
       "best3": [
        "Jahmyr Gibbs",
-       "Christian McCaffrey",
-       "Bijan Robinson"
+       "Bijan Robinson",
+       "James Cook"
       ],
-      "without_worst3": 1.082,
+      "without_worst3": 1.038,
       "worst3": [
        "Najee Harris",
-       "Joe Mixon",
-       "Dalvin Cook"
+       "Nick Chubb",
+       "Clyde Edwards-Helaire"
       ],
       "players": [
-       0.33,
-       1.47
+       0.31,
+       1.4
       ],
       "seasons": [
-       0.31,
-       1.21
+       0.43,
+       1.22
       ],
       "one_season": {
-       "value": 335,
-       "change": 0.417,
+       "value": 371,
+       "change": 0.442,
        "by_year": [
-        0.21,
-        0.35,
-        0.09,
-        0.7,
-        0.48
+        0.72,
+        0.37,
+        -0.16,
+        0.77,
+        0.63
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         true,
         true
        ],
-       "without_best3": 0.225
+       "without_best3": 0.284
       },
       "one_season_plain_points": {
-       "value": 323,
-       "change": 0.364,
+       "value": 352,
+       "change": 0.371,
        "by_year": [
-        0.02,
-        0.46,
-        0.0,
-        0.64,
-        0.47
+        0.6,
+        0.39,
+        -0.24,
+        0.66,
+        0.6
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         true,
         true
        ],
-       "without_best3": 0.183
+       "without_best3": 0.22
       }
      },
      "sell RB": {
-      "n": 23,
-      "ktc": 403,
-      "ours": 283,
-      "returned": 509,
-      "change": 0.264,
+      "n": 21,
+      "ktc": 359,
+      "ours": 254,
+      "returned": 311,
+      "change": -0.134,
       "by_year": [
-       0.3,
-       0.02,
-       0.07,
-       1.22,
-       1.27
+       -0.59,
+       -0.28,
+       -0.52,
+       0.51,
+       0.57
       ],
       "right": [
-       false,
-       false,
-       false,
+       true,
+       true,
+       true,
        false,
        false
       ],
-      "each": 0.7,
-      "without_best3": 0.651,
+      "each": 0.86,
+      "without_best3": 0.147,
       "best3": [
        "Nick Chubb",
        "J.K. Dobbins",
        "Miles Sanders"
       ],
-      "without_worst3": -0.355,
+      "without_worst3": -0.53,
       "worst3": [
-       "Derrick Henry",
        "Jonathan Taylor",
-       "Christian McCaffrey"
+       "Christian McCaffrey",
+       "Derrick Henry"
       ],
       "players": [
-       -0.34,
-       0.77
+       -0.52,
+       0.26
       ],
       "seasons": [
-       0.07,
-       0.9
+       -0.45,
+       0.45
       ],
       "one_season": {
-       "value": 336,
-       "change": -0.166,
+       "value": 255,
+       "change": -0.288,
        "by_year": [
-        -0.19,
-        -0.29,
-        -0.55,
-        0.42,
-        1.12
+        -0.28,
+        -0.41,
+        -0.82,
+        -0.66,
+        0.44
        ],
        "right": [
         true,
         true,
         true,
-        false,
+        true,
         false
        ],
-       "without_best3": -0.026
+       "without_best3": -0.168
       },
       "one_season_plain_points": {
-       "value": 336,
-       "change": -0.165,
+       "value": 249,
+       "change": -0.306,
        "by_year": [
-        -0.15,
         -0.3,
-        -0.55,
-        0.12,
-        1.3
+        -0.41,
+        -0.82,
+        -0.66,
+        0.37
        ],
        "right": [
         true,
         true,
         true,
-        false,
+        true,
         false
        ],
-       "without_best3": -0.04
+       "without_best3": -0.199
       }
      },
      "buy late RB": {
-      "n": 105,
-      "ktc": 95,
-      "ours": 160,
-      "returned": 118,
-      "change": 0.24,
+      "n": 101,
+      "ktc": 106,
+      "ours": 180,
+      "returned": 131,
+      "change": 0.226,
       "by_year": [
-       0.16,
-       0.57,
-       0.54,
-       0.01,
-       -0.09
+       0.08,
+       0.45,
+       0.42,
+       0.27,
+       -0.13
       ],
       "right": [
        true,
@@ -974,135 +974,135 @@
        true,
        false
       ],
-      "each": 0.29,
-      "without_best3": -0.283,
+      "each": 0.32,
+      "without_best3": -0.227,
       "best3": [
        "Chuba Hubbard",
        "James Conner",
        "David Montgomery"
       ],
-      "without_worst3": 0.547,
+      "without_worst3": 0.497,
       "worst3": [
        "Antonio Gibson",
        "James Robinson",
        "Rachaad White"
       ],
       "players": [
-       -0.32,
-       1.1
+       -0.3,
+       1.02
       ],
       "seasons": [
-       0.02,
-       0.47
+       0.04,
+       0.39
       ],
       "one_season": {
-       "value": 99,
-       "change": 0.031,
+       "value": 115,
+       "change": 0.069,
        "by_year": [
-        0.15,
-        0.06,
-        0.13,
-        0.08,
-        -0.31
+        0.16,
+        0.03,
+        -0.01,
+        0.2,
+        -0.14
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         true,
         false
        ],
-       "without_best3": -0.136
+       "without_best3": -0.05
       },
       "one_season_plain_points": {
-       "value": 92,
-       "change": -0.047,
+       "value": 107,
+       "change": -0.006,
        "by_year": [
-        0.01,
-        -0.13,
-        0.08,
-        0.11,
-        -0.36
+        0.02,
+        -0.14,
+        -0.03,
+        0.18,
+        -0.18
        ],
        "right": [
         true,
         false,
-        true,
+        false,
         true,
         false
        ],
-       "without_best3": -0.209
+       "without_best3": -0.119
       }
      },
      "sell late RB": {
-      "n": 43,
-      "ktc": 147,
-      "ours": 90,
-      "returned": 138,
-      "change": -0.064,
+      "n": 50,
+      "ktc": 140,
+      "ours": 88,
+      "returned": 110,
+      "change": -0.21,
       "by_year": [
-       0.1,
-       -0.19,
-       -0.37,
-       0.3,
-       -0.0
+       -0.4,
+       -0.18,
+       -0.29,
+       0.21,
+       -0.41
       ],
       "right": [
-       false,
+       true,
        true,
        true,
        false,
        true
       ],
-      "each": 0.7,
-      "without_best3": 0.186,
+      "each": 0.74,
+      "without_best3": -0.031,
       "best3": [
        "Isiah Pacheco",
        "Elijah Mitchell",
-       "Dameon Pierce"
+       "Kareem Hunt"
       ],
-      "without_worst3": -0.43,
+      "without_worst3": -0.469,
       "worst3": [
        "Jaylen Warren",
        "Chase Brown",
-       "Austin Ekeler"
+       "Tony Pollard"
       ],
       "players": [
-       -0.5,
-       0.45
+       -0.55,
+       0.23
       ],
       "seasons": [
-       -0.27,
-       0.17
+       -0.37,
+       0.02
       ],
       "one_season": {
-       "value": 142,
-       "change": -0.039,
+       "value": 133,
+       "change": -0.049,
        "by_year": [
-        -0.28,
-        -0.02,
-        -0.02,
-        0.14,
-        -0.05
+        -0.52,
+        0.04,
+        0.03,
+        0.5,
+        -0.28
        ],
        "right": [
         true,
-        true,
-        true,
+        false,
+        false,
         false,
         true
        ],
-       "without_best3": 0.074
+       "without_best3": 0.068
       },
       "one_season_plain_points": {
-       "value": 143,
-       "change": -0.026,
+       "value": 134,
+       "change": -0.045,
        "by_year": [
-        -0.18,
-        0.09,
-        -0.15,
-        0.19,
-        -0.06
+        -0.52,
+        0.16,
+        -0.12,
+        0.59,
+        -0.33
        ],
        "right": [
         true,
@@ -1111,100 +1111,100 @@
         false,
         true
        ],
-       "without_best3": 0.085
+       "without_best3": 0.077
       }
      },
      "buy WR": {
-      "n": 45,
-      "ktc": 285,
-      "ours": 402,
-      "returned": 284,
-      "change": -0.005,
+      "n": 51,
+      "ktc": 275,
+      "ours": 397,
+      "returned": 283,
+      "change": 0.03,
       "by_year": [
-       -0.49,
        0.44,
+       0.17,
+       -0.21,
        -0.13,
-       -0.03,
        -0.01
       ],
       "right": [
-       false,
+       true,
        true,
        false,
        false,
        false
       ],
-      "each": 0.29,
-      "without_best3": -0.292,
+      "each": 0.24,
+      "without_best3": -0.239,
       "best3": [
        "Amon-Ra St. Brown",
        "Jaxon Smith-Njigba",
-       "Puka Nacua"
+       "CeeDee Lamb"
       ],
-      "without_worst3": 0.153,
+      "without_worst3": 0.198,
       "worst3": [
-       "Cooper Kupp",
        "Jaylen Waddle",
-       "Brian Thomas Jr."
+       "Brian Thomas Jr.",
+       "Jayden Reed"
       ],
       "players": [
-       -0.35,
-       0.45
+       -0.34,
+       0.47
       ],
       "seasons": [
-       -0.16,
-       0.22
+       -0.13,
+       0.26
       ],
       "one_season": {
-       "value": 329,
-       "change": 0.153,
+       "value": 309,
+       "change": 0.124,
        "by_year": [
-        -0.05,
-        0.49,
-        0.11,
-        0.04,
+        0.21,
+        0.37,
+        0.0,
+        -0.0,
+        0.1
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        false,
+        true
+       ],
+       "without_best3": -0.005
+      },
+      "one_season_plain_points": {
+       "value": 320,
+       "change": 0.164,
+       "by_year": [
+        0.29,
+        0.38,
+        0.02,
+        0.06,
         0.13
        ],
        "right": [
-        false,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": 0.021
-      },
-      "one_season_plain_points": {
-       "value": 339,
-       "change": 0.191,
-       "by_year": [
-        0.07,
-        0.48,
-        0.16,
-        0.11,
-        0.14
-       ],
-       "right": [
         true,
         true,
         true,
         true,
         true
        ],
-       "without_best3": 0.051
+       "without_best3": 0.028
       }
      },
      "sell WR": {
-      "n": 211,
-      "ktc": 204,
-      "ours": 120,
-      "returned": 128,
-      "change": -0.374,
+      "n": 219,
+      "ktc": 200,
+      "ours": 110,
+      "returned": 115,
+      "change": -0.424,
       "by_year": [
-       -0.4,
-       -0.37,
-       -0.36,
-       -0.41,
+       -0.54,
+       -0.42,
+       -0.39,
+       -0.42,
        -0.32
       ],
       "right": [
@@ -1214,54 +1214,35 @@
        true,
        true
       ],
-      "each": 0.81,
-      "without_best3": -0.365,
+      "each": 0.82,
+      "without_best3": -0.405,
       "best3": [
        "Justin Jefferson",
        "DeAndre Hopkins",
        "DK Metcalf"
       ],
-      "without_worst3": -0.439,
+      "without_worst3": -0.488,
       "worst3": [
-       "Mike Evans",
        "Jameson Williams",
-       "Christian Watson"
+       "Christian Watson",
+       "Tee Higgins"
       ],
       "players": [
-       -0.52,
-       -0.24
+       -0.55,
+       -0.3
       ],
       "seasons": [
-       -0.4,
-       -0.35
+       -0.49,
+       -0.36
       ],
       "one_season": {
-       "value": 174,
-       "change": -0.147,
+       "value": 161,
+       "change": -0.198,
        "by_year": [
-        -0.22,
-        -0.03,
-        -0.22,
-        -0.07,
-        -0.13
-       ],
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": -0.114
-      },
-      "one_season_plain_points": {
-       "value": 179,
-       "change": -0.124,
-       "by_year": [
-        -0.19,
-        -0.04,
-        -0.15,
-        -0.06,
+        -0.33,
+        -0.14,
+        -0.21,
+        -0.12,
         -0.14
        ],
        "right": [
@@ -1271,167 +1252,186 @@
         true,
         true
        ],
-       "without_best3": -0.093
+       "without_best3": -0.169
+      },
+      "one_season_plain_points": {
+       "value": 164,
+       "change": -0.179,
+       "by_year": [
+        -0.31,
+        -0.12,
+        -0.16,
+        -0.1,
+        -0.15
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "without_best3": -0.152
       }
      },
      "buy TE": {
-      "n": 108,
-      "ktc": 109,
-      "ours": 171,
-      "returned": 116,
-      "change": 0.06,
+      "n": 115,
+      "ktc": 119,
+      "ours": 186,
+      "returned": 124,
+      "change": 0.041,
       "by_year": [
-       0.36,
-       0.16,
-       0.01,
-       -0.19,
-       0.13
+       0.29,
+       0.1,
+       -0.21,
+       -0.18,
+       0.15
       ],
       "right": [
        true,
        true,
-       true,
+       false,
        false,
        true
       ],
-      "each": 0.43,
-      "without_best3": -0.065,
+      "each": 0.37,
+      "without_best3": -0.107,
       "best3": [
+       "Travis Kelce",
        "Evan Engram",
-       "Hunter Henry",
        "Dalton Schultz"
       ],
-      "without_worst3": 0.183,
+      "without_worst3": 0.136,
       "worst3": [
        "Noah Fant",
        "Sam LaPorta",
-       "T.J. Hockenson"
+       "Dalton Kincaid"
       ],
       "players": [
-       -0.15,
-       0.31
+       -0.19,
+       0.29
       ],
       "seasons": [
-       -0.1,
-       0.22
+       -0.12,
+       0.18
       ],
       "one_season": {
-       "value": 123,
-       "change": 0.11,
+       "value": 126,
+       "change": 0.051,
        "by_year": [
-        0.2,
-        0.21,
-        0.25,
-        -0.06,
-        0.11
+        0.15,
+        0.16,
+        -0.09,
+        -0.08,
+        0.08
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         false,
         true
        ],
-       "without_best3": 0.035
+       "without_best3": -0.021
       },
       "one_season_plain_points": {
-       "value": 117,
-       "change": 0.053,
+       "value": 120,
+       "change": -0.003,
        "by_year": [
+        0.08,
         0.13,
-        0.15,
-        0.23,
-        -0.12,
-        0.04
+        -0.13,
+        -0.16,
+        0.03
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         false,
         true
        ],
-       "without_best3": -0.026
+       "without_best3": -0.084
       }
      },
      "sell TE": {
-      "n": 31,
-      "ktc": 189,
-      "ours": 123,
-      "returned": 217,
-      "change": 0.145,
+      "n": 35,
+      "ktc": 180,
+      "ours": 117,
+      "returned": 164,
+      "change": -0.087,
       "by_year": [
-       0.51,
+       0.23,
        -0.66,
-       0.52,
+       -0.31,
        -0.13,
-       -0.27
+       -0.34
       ],
       "right": [
        false,
        true,
-       false,
+       true,
        true,
        true
       ],
-      "each": 0.71,
-      "without_best3": 0.327,
+      "each": 0.83,
+      "without_best3": 0.114,
       "best3": [
        "Darren Waller",
-       "Mark Andrews",
-       "Robert Tonyan"
+       "Evan Engram",
+       "Jake Ferguson"
       ],
-      "without_worst3": -0.264,
+      "without_worst3": -0.388,
       "worst3": [
        "George Kittle",
        "Travis Kelce",
        "Isaiah Likely"
       ],
       "players": [
-       -0.32,
-       0.54
+       -0.43,
+       0.25
       ],
       "seasons": [
-       -0.37,
-       0.44
+       -0.46,
+       0.13
       ],
       "one_season": {
-       "value": 160,
-       "change": -0.153,
+       "value": 134,
+       "change": -0.252,
        "by_year": [
-        -0.08,
+        -0.16,
         -0.42,
-        0.16,
         -0.34,
-        -0.31
+        -0.35,
+        -0.2
        ],
        "right": [
         true,
         true,
-        false,
+        true,
         true,
         true
        ],
-       "without_best3": -0.064
+       "without_best3": -0.179
       },
       "one_season_plain_points": {
-       "value": 153,
-       "change": -0.19,
+       "value": 134,
+       "change": -0.256,
        "by_year": [
-        -0.09,
+        -0.15,
         -0.49,
-        0.02,
+        -0.42,
         -0.32,
-        -0.31
+        -0.17
        ],
        "right": [
         true,
         true,
-        false,
+        true,
         true,
         true
        ],
-       "without_best3": -0.101
+       "without_best3": -0.183
       }
      }
     },
@@ -1448,7 +1448,7 @@
        1.22,
        1.14,
        1.3,
-       1.11,
+       1.12,
        1.07
       ],
       "37-150": [
@@ -1466,8 +1466,8 @@
        0.7
       ]
      },
-     "star": 816,
-     "pair": 1036,
+     "star": 817,
+     "pair": 1038,
      "ahead": 1
     },
     "shares": {
@@ -1480,16 +1480,16 @@
        25.8
       ],
       "ours": [
-       23.5,
-       24.3,
-       22.2,
-       21.2,
-       22.2
+       23.2,
+       23.7,
+       21.9,
+       21.4,
+       22.0
       ],
       "returned": [
        25.0,
        24.1,
-       21.2,
+       21.3,
        18.1,
        21.0
       ]
@@ -1503,16 +1503,16 @@
        22.4
       ],
       "ours": [
-       32.5,
-       30.1,
-       30.2,
-       29.5,
-       28.9
+       33.1,
+       30.7,
+       30.9,
+       30.0,
+       28.4
       ],
       "returned": [
        33.7,
        32.7,
-       34.4,
+       34.3,
        37.4,
        33.7
       ]
@@ -1526,11 +1526,11 @@
        39.4
       ],
       "ours": [
-       30.6,
-       30.5,
-       33.4,
-       33.4,
-       33.6
+       30.4,
+       30.3,
+       32.9,
+       32.9,
+       34.2
       ],
       "returned": [
        27.9,
@@ -1549,11 +1549,11 @@
        12.4
       ],
       "ours": [
-       13.4,
-       15.1,
-       14.2,
-       15.9,
-       15.2
+       13.3,
+       15.3,
+       14.3,
+       15.7,
+       15.4
       ],
       "returned": [
        13.4,
@@ -1566,185 +1566,185 @@
     }
    },
    "August": {
-    "players": 1550,
+    "players": 1505,
     "filled": 44,
     "position": {
-     "trades": 24.9,
+     "trades": 24.0,
      "ahead": "5/5",
-     "miss": -15.9
+     "miss": -14.5
     },
     "half": {
-     "trades": 24.7,
+     "trades": 24.6,
      "ahead": "5/5",
-     "miss": -13.4
+     "miss": -12.8
     },
     "theirs": {
-     "trades": -12.6,
+     "trades": -11.1,
      "ahead": "0/5",
-     "miss": 10.6
+     "miss": 11.9
     },
     "ranges": {
      "players": {
       "trades": [
-       20.3,
-       29.3
+       20.0,
+       29.4
       ],
       "miss": [
        -19.2,
-       -7.4
+       -6.4
       ]
      },
      "seasons": {
       "trades": [
-       22.0,
-       26.8
+       21.7,
+       27.4
       ],
       "miss": [
-       -19.1,
-       -9.8
+       -17.4,
+       -9.7
       ]
      }
     },
     "groups": {
      "QB": {
-      "trades": 42.1,
+      "trades": 39.4,
       "ahead": "5/5",
-      "miss": -20.5
+      "miss": -21.1
      },
      "RB": {
-      "trades": 26.8,
+      "trades": 28.4,
       "ahead": "5/5",
-      "miss": -16.6
+      "miss": -16.1
      },
      "WR": {
-      "trades": 18.9,
+      "trades": 18.0,
       "ahead": "5/5",
-      "miss": -7.2
+      "miss": -6.5
      },
      "TE": {
-      "trades": 17.7,
+      "trades": 18.7,
       "ahead": "5/5",
-      "miss": -10.6
+      "miss": -8.7
      },
      "rookies": {
-      "trades": 22.4,
+      "trades": 22.3,
       "ahead": "5/5",
-      "miss": -8.0
+      "miss": -8.2
      },
      "years 2-3": {
-      "trades": 25.4,
+      "trades": 26.8,
       "ahead": "5/5",
-      "miss": -13.0
+      "miss": -12.1
      },
      "years 4-6": {
-      "trades": 27.1,
+      "trades": 27.8,
       "ahead": "5/5",
       "miss": -19.9
      },
      "year 7 on": {
-      "trades": 22.6,
+      "trades": 18.3,
       "ahead": "5/5",
-      "miss": -11.3
+      "miss": -9.1
      }
     },
     "without_five": {
-     "trades": 21.7,
+     "trades": 21.3,
      "ahead": "5/5",
-     "miss": -9.7
+     "miss": -9.3
     },
     "prizes_only": {
-     "trades": 20.4,
+     "trades": 20.9,
      "ahead": "5/5",
-     "miss": -10.2
+     "miss": -9.8
     },
     "ktc_closes": {
-     "trades": 25.0,
+     "trades": 24.8,
      "ahead": "5/5",
-     "miss": -13.7
+     "miss": -13.1
     },
     "rankings": {
      "trades": 23.6,
      "ahead": "5/5",
-     "miss": -13.2
+     "miss": -12.7
     },
     "swaps": {
      "ours": [
-      -2.2,
-      39.0,
-      79.1,
-      63.8,
-      57.8
+      13.2,
+      70.5,
+      76.4,
+      65.3,
+      65.5
      ],
      "position": [
-      48.1,
-      56.3,
-      95.6,
-      96.8,
-      86.7
+      43.4,
+      59.7,
+      94.7,
+      98.8,
+      87.0
      ],
      "half": [
-      19.0,
-      51.7,
-      101.9,
-      96.2,
-      77.2
+      30.2,
+      52.8,
+      92.9,
+      106.2,
+      78.3
      ]
     },
     "calls": {
      "buy QB": {
-      "n": 46,
-      "ktc": 118,
-      "ours": 226,
-      "returned": 103,
-      "change": -0.125,
+      "n": 35,
+      "ktc": 128,
+      "ours": 238,
+      "returned": 72,
+      "change": -0.436,
       "by_year": [
-       0.02,
-       0.19,
-       -0.44,
        -0.28,
-       -0.33
+       -0.49,
+       -0.5,
+       -0.14,
+       -0.69
       ],
       "right": [
-       true,
-       true,
+       false,
+       false,
        false,
        false,
        false
       ],
-      "each": 0.22,
-      "without_best3": -0.663,
+      "each": 0.17,
+      "without_best3": -0.668,
       "best3": [
        "Jared Goff",
-       "Kirk Cousins",
-       "Sam Darnold"
+       "Sam Darnold",
+       "Taylor Heinicke"
       ],
-      "without_worst3": 0.154,
+      "without_worst3": -0.287,
       "worst3": [
        "Jalen Hurts",
        "Deshaun Watson",
-       "Carson Wentz"
+       "Russell Wilson"
       ],
       "players": [
-       -0.67,
-       0.59
+       -0.69,
+       0.06
       ],
       "seasons": [
-       -0.38,
-       0.08
+       -0.61,
+       -0.29
       ]
      },
      "sell QB": {
-      "n": 42,
-      "ktc": 578,
-      "ours": 378,
-      "returned": 455,
-      "change": -0.214,
+      "n": 48,
+      "ktc": 459,
+      "ours": 299,
+      "returned": 360,
+      "change": -0.216,
       "by_year": [
-       -0.07,
-       -0.13,
-       -0.32,
-       -0.3,
-       -0.16
+       -0.17,
+       -0.19,
+       -0.15,
+       -0.34,
+       -0.11
       ],
       "right": [
        true,
@@ -1753,82 +1753,82 @@
        true,
        true
       ],
-      "each": 0.71,
-      "without_best3": -0.037,
+      "each": 0.73,
+      "without_best3": -0.103,
       "best3": [
        "Patrick Mahomes",
        "Lamar Jackson",
        "Kyler Murray"
       ],
-      "without_worst3": -0.3,
+      "without_worst3": -0.327,
       "worst3": [
        "Jared Goff",
-       "Dak Prescott",
-       "Trevor Lawrence"
+       "Baker Mayfield",
+       "Josh Allen"
       ],
       "players": [
-       -0.39,
-       0.01
+       -0.37,
+       -0.02
       ],
       "seasons": [
-       -0.28,
-       -0.12
+       -0.3,
+       -0.13
       ]
      },
      "buy young QB": {
       "n": 21,
-      "ktc": 73,
-      "ours": 183,
-      "returned": 47,
-      "change": -0.361,
+      "ktc": 93,
+      "ours": 208,
+      "returned": 78,
+      "change": -0.156,
       "by_year": [
-       -0.29,
-       -0.34,
+       0.24,
+       -0.39,
        -0.11,
-       -0.5,
+       0.04,
        -0.4
       ],
       "right": [
+       true,
        false,
        false,
-       false,
-       false,
+       true,
        false
       ],
-      "each": 0.33,
-      "without_best3": -0.625,
+      "each": 0.38,
+      "without_best3": -0.588,
       "best3": [
        "Daniel Jones",
-       "Gardner Minshew",
+       "Bryce Young",
        "Mac Jones"
       ],
-      "without_worst3": 0.169,
+      "without_worst3": 0.343,
       "worst3": [
        "Kyler Murray",
        "Zach Wilson",
        "Sam Howell"
       ],
       "players": [
-       -0.65,
-       0.48
+       -0.63,
+       0.53
       ],
       "seasons": [
-       -0.46,
-       -0.26
+       -0.38,
+       0.13
       ]
      },
      "sell young QB": {
-      "n": 43,
-      "ktc": 560,
-      "ours": 325,
-      "returned": 432,
-      "change": -0.229,
+      "n": 41,
+      "ktc": 571,
+      "ours": 339,
+      "returned": 438,
+      "change": -0.232,
       "by_year": [
-       0.26,
-       -0.2,
+       0.25,
+       -0.17,
        -0.39,
        -0.78,
-       -0.35
+       -0.36
       ],
       "right": [
        false,
@@ -1837,40 +1837,40 @@
        true,
        true
       ],
-      "each": 0.65,
-      "without_best3": -0.09,
+      "each": 0.66,
+      "without_best3": -0.089,
       "best3": [
        "Justin Herbert",
        "C.J. Stroud",
        "Jayden Daniels"
       ],
-      "without_worst3": -0.372,
+      "without_worst3": -0.381,
       "worst3": [
        "Jordan Love",
        "Brock Purdy",
        "Josh Allen"
       ],
       "players": [
-       -0.46,
-       0.03
+       -0.47,
+       0.04
       ],
       "seasons": [
        -0.48,
-       0.07
+       0.05
       ]
      },
      "buy RB": {
-      "n": 60,
-      "ktc": 188,
-      "ours": 337,
-      "returned": 294,
-      "change": 0.567,
+      "n": 59,
+      "ktc": 220,
+      "ours": 381,
+      "returned": 387,
+      "change": 0.761,
       "by_year": [
-       0.52,
-       -0.09,
-       0.41,
-       1.11,
-       0.58
+       0.4,
+       -0.03,
+       0.57,
+       1.31,
+       1.11
       ],
       "right": [
        true,
@@ -1879,40 +1879,40 @@
        true,
        true
       ],
-      "each": 0.4,
-      "without_best3": 0.175,
+      "each": 0.47,
+      "without_best3": 0.39,
       "best3": [
-       "D'Andre Swift",
-       "Josh Jacobs",
-       "Jahmyr Gibbs"
+       "Jahmyr Gibbs",
+       "James Cook",
+       "D'Andre Swift"
       ],
-      "without_worst3": 0.766,
+      "without_worst3": 0.956,
       "worst3": [
        "Dalvin Cook",
        "Najee Harris",
        "Miles Sanders"
       ],
       "players": [
-       0.04,
-       1.03
+       0.24,
+       1.21
       ],
       "seasons": [
-       0.21,
-       0.89
+       0.34,
+       1.12
       ]
      },
      "sell RB": {
-      "n": 24,
-      "ktc": 464,
-      "ours": 315,
-      "returned": 556,
-      "change": 0.197,
+      "n": 22,
+      "ktc": 477,
+      "ours": 335,
+      "returned": 671,
+      "change": 0.406,
       "by_year": [
-       0.11,
-       -0.17,
-       0.24,
-       0.18,
-       1.94
+       0.31,
+       -0.2,
+       1.8,
+       0.31,
+       1.78
       ],
       "right": [
        false,
@@ -1921,40 +1921,40 @@
        false,
        false
       ],
-      "each": 0.54,
-      "without_best3": 0.513,
+      "each": 0.5,
+      "without_best3": 0.703,
       "best3": [
-       "Nick Chubb",
-       "Dalvin Cook",
-       "Breece Hall"
+       "Breece Hall",
+       "J.K. Dobbins",
+       "AJ Dillon"
       ],
-      "without_worst3": -0.449,
+      "without_worst3": -0.267,
       "worst3": [
-       "Jonathan Taylor",
        "Christian McCaffrey",
+       "Jonathan Taylor",
        "James Cook"
       ],
       "players": [
-       -0.43,
-       0.67
+       -0.23,
+       0.81
       ],
       "seasons": [
-       -0.04,
-       0.69
+       0.04,
+       1.14
       ]
      },
      "buy late RB": {
-      "n": 119,
-      "ktc": 81,
-      "ours": 161,
-      "returned": 120,
-      "change": 0.474,
+      "n": 108,
+      "ktc": 91,
+      "ours": 182,
+      "returned": 126,
+      "change": 0.374,
       "by_year": [
-       0.35,
-       0.71,
-       1.3,
-       0.12,
-       -0.13
+       0.15,
+       0.47,
+       1.23,
+       0.26,
+       -0.1
       ],
       "right": [
        true,
@@ -1963,124 +1963,124 @@
        true,
        false
       ],
-      "each": 0.34,
-      "without_best3": -0.117,
+      "each": 0.32,
+      "without_best3": -0.126,
       "best3": [
        "Chuba Hubbard",
-       "James Conner",
-       "Kyren Williams"
+       "Kyren Williams",
+       "James Conner"
       ],
-      "without_worst3": 0.639,
+      "without_worst3": 0.515,
       "worst3": [
        "James Robinson",
        "Antonio Gibson",
-       "Brian Robinson"
+       "Nyheim Hines"
       ],
       "players": [
-       -0.16,
-       1.37
+       -0.17,
+       1.29
       ],
       "seasons": [
        0.05,
-       0.92
+       0.82
       ]
      },
      "sell late RB": {
       "n": 44,
-      "ktc": 170,
-      "ours": 98,
-      "returned": 171,
-      "change": 0.008,
+      "ktc": 183,
+      "ours": 112,
+      "returned": 191,
+      "change": 0.046,
       "by_year": [
-       0.08,
-       0.11,
-       -0.21,
-       0.1,
-       -0.01
+       0.03,
+       0.31,
+       -0.16,
+       0.17,
+       0.01
       ],
       "right": [
        false,
        false,
        true,
        false,
-       true
+       false
       ],
-      "each": 0.66,
-      "without_best3": 0.22,
+      "each": 0.64,
+      "without_best3": 0.241,
       "best3": [
        "Isiah Pacheco",
        "Chris Carson",
-       "Elijah Mitchell"
+       "Kareem Hunt"
       ],
-      "without_worst3": -0.325,
+      "without_worst3": -0.248,
       "worst3": [
        "Chase Brown",
        "Tony Pollard",
        "Jaylen Warren"
       ],
       "players": [
-       -0.41,
+       -0.35,
        0.41
       ],
       "seasons": [
-       -0.1,
-       0.1
+       -0.06,
+       0.17
       ]
      },
      "buy WR": {
-      "n": 67,
-      "ktc": 151,
-      "ours": 234,
-      "returned": 96,
-      "change": -0.365,
+      "n": 64,
+      "ktc": 160,
+      "ours": 257,
+      "returned": 131,
+      "change": -0.183,
       "by_year": [
-       -0.81,
-       -0.19,
-       -0.35,
-       -0.38,
-       -0.4
+       -0.65,
+       -0.0,
+       -0.57,
+       0.11,
+       -0.42
       ],
       "right": [
        false,
        false,
        false,
-       false,
+       true,
        false
       ],
-      "each": 0.22,
-      "without_best3": -0.54,
+      "each": 0.25,
+      "without_best3": -0.444,
       "best3": [
+       "Jaxon Smith-Njigba",
        "DeVonta Smith",
-       "Zay Flowers",
-       "Tyreek Hill"
+       "Zay Flowers"
       ],
-      "without_worst3": -0.286,
+      "without_worst3": -0.073,
       "worst3": [
        "Tank Dell",
        "Cooper Kupp",
-       "JuJu Smith-Schuster"
+       "Elijah Moore"
       ],
       "players": [
-       -0.58,
-       -0.13
+       -0.49,
+       0.18
       ],
       "seasons": [
-       -0.56,
-       -0.25
+       -0.57,
+       0.01
       ]
      },
      "sell WR": {
-      "n": 176,
-      "ktc": 288,
-      "ours": 180,
-      "returned": 231,
-      "change": -0.198,
+      "n": 192,
+      "ktc": 270,
+      "ours": 166,
+      "returned": 199,
+      "change": -0.266,
       "by_year": [
+       -0.42,
+       -0.12,
        -0.19,
-       -0.18,
-       -0.16,
-       -0.19,
-       -0.3
+       -0.29,
+       -0.35
       ],
       "right": [
        true,
@@ -2089,110 +2089,110 @@
        true,
        true
       ],
-      "each": 0.76,
-      "without_best3": -0.152,
+      "each": 0.78,
+      "without_best3": -0.241,
       "best3": [
        "Justin Jefferson",
-       "Calvin Ridley",
-       "Garrett Wilson"
+       "Garrett Wilson",
+       "Tyreek Hill"
       ],
-      "without_worst3": -0.301,
+      "without_worst3": -0.363,
       "worst3": [
        "Amon-Ra St. Brown",
-       "CeeDee Lamb",
-       "Christian Watson"
+       "Tee Higgins",
+       "Jameson Williams"
       ],
       "players": [
-       -0.37,
-       -0.03
+       -0.41,
+       -0.11
       ],
       "seasons": [
-       -0.25,
+       -0.36,
        -0.17
       ]
      },
      "buy TE": {
-      "n": 108,
-      "ktc": 83,
-      "ours": 154,
-      "returned": 105,
-      "change": 0.264,
+      "n": 110,
+      "ktc": 99,
+      "ours": 176,
+      "returned": 133,
+      "change": 0.338,
       "by_year": [
-       0.64,
-       0.28,
-       0.96,
-       -0.14,
-       0.0
+       0.62,
+       0.55,
+       0.98,
+       0.1,
+       -0.0
       ],
       "right": [
        true,
        true,
        true,
-       false,
-       true
+       true,
+       false
       ],
-      "each": 0.41,
-      "without_best3": -0.004,
+      "each": 0.42,
+      "without_best3": 0.034,
       "best3": [
+       "George Kittle",
        "Trey McBride",
-       "Hunter Henry",
-       "Dalton Schultz"
+       "Evan Engram"
       ],
-      "without_worst3": 0.465,
+      "without_worst3": 0.544,
       "worst3": [
        "Sam LaPorta",
-       "Noah Fant",
-       "Pat Freiermuth"
+       "Pat Freiermuth",
+       "Noah Fant"
       ],
       "players": [
-       -0.1,
-       0.74
+       -0.04,
+       0.84
       ],
       "seasons": [
-       -0.04,
-       0.71
+       0.1,
+       0.75
       ]
      },
      "sell TE": {
-      "n": 35,
-      "ktc": 287,
-      "ours": 198,
-      "returned": 303,
-      "change": 0.056,
+      "n": 40,
+      "ktc": 262,
+      "ours": 180,
+      "returned": 259,
+      "change": -0.012,
       "by_year": [
-       0.31,
+       -0.06,
        -0.43,
-       -0.11,
-       0.42,
-       0.31
+       -0.09,
+       0.74,
+       0.12
       ],
       "right": [
-       false,
+       true,
        true,
        true,
        false,
        false
       ],
-      "each": 0.69,
-      "without_best3": 0.318,
+      "each": 0.7,
+      "without_best3": 0.281,
       "best3": [
        "Kyle Pitts",
        "Darren Waller",
-       "Irv Smith"
+       "Mark Andrews"
       ],
-      "without_worst3": -0.259,
+      "without_worst3": -0.326,
       "worst3": [
        "George Kittle",
        "Trey McBride",
        "Isaiah Likely"
       ],
       "players": [
-       -0.3,
-       0.52
+       -0.38,
+       0.45
       ],
       "seasons": [
-       -0.21,
-       0.36
+       -0.24,
+       0.35
       ]
      }
     },
@@ -2227,8 +2227,8 @@
        0.94
       ]
      },
-     "star": 897,
-     "pair": 1149,
+     "star": 899,
+     "pair": 1151,
      "ahead": 1
     },
     "shares": {
@@ -2241,16 +2241,16 @@
        25.5
       ],
       "ours": [
-       23.5,
-       24.3,
-       22.2,
-       21.2,
-       22.2
+       23.2,
+       23.7,
+       21.9,
+       21.4,
+       22.0
       ],
       "returned": [
        25.0,
        24.1,
-       21.2,
+       21.3,
        18.1,
        21.0
       ]
@@ -2264,16 +2264,16 @@
        22.4
       ],
       "ours": [
-       32.5,
-       30.1,
-       30.2,
-       29.5,
-       28.9
+       33.1,
+       30.7,
+       30.9,
+       30.0,
+       28.4
       ],
       "returned": [
        33.7,
        32.7,
-       34.4,
+       34.3,
        37.4,
        33.7
       ]
@@ -2287,11 +2287,11 @@
        39.3
       ],
       "ours": [
-       30.6,
-       30.5,
-       33.4,
-       33.4,
-       33.6
+       30.4,
+       30.3,
+       32.9,
+       32.9,
+       34.2
       ],
       "returned": [
        27.9,
@@ -2310,11 +2310,11 @@
        12.8
       ],
       "ours": [
-       13.4,
-       15.1,
-       14.2,
-       15.9,
-       15.2
+       13.3,
+       15.3,
+       14.3,
+       15.7,
+       15.4
       ],
       "returned": [
        13.4,
@@ -2333,9 +2333,9 @@
    "buy young QB": "few",
    "sell young QB": "even",
    "buy RB": "trust",
-   "sell RB": "ktc",
+   "sell RB": "mixed",
    "buy late RB": "mixed",
-   "sell late RB": "even",
+   "sell late RB": "mixed",
    "buy WR": "even",
    "sell WR": "trust",
    "buy TE": "even",
@@ -2344,167 +2344,167 @@
   "trade": {
    "WR": {
     "career": {
-     "price": 245,
-     "gain": 254.1,
+     "price": 277,
+     "gain": 358.6,
      "years": [
-      79.9,
-      184.4,
-      98.5,
-      555.4,
-      352.5
+      280.8,
+      365.5,
+      145.5,
+      600.8,
+      400.3
      ],
-     "backs": 47,
-     "won": 0.72,
+     "backs": 48,
+     "won": 0.73,
      "players": [
-      136,
-      386
+      180,
+      567
      ],
      "seasons": [
-      112,
-      420
+      227,
+      497
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Derrick Henry",
-      "Bijan Robinson"
+      "James Cook"
      ]
     },
     "season": {
-     "price": 245,
-     "gain": 114.9,
+     "price": 277,
+     "gain": 182.9,
      "years": [
-      70.5,
-      107.9,
-      -34.1,
-      295.9,
-      134.1
+      256.6,
+      82.2,
+      8.3,
+      390.2,
+      177.2
      ],
-     "backs": 47,
-     "won": 0.66,
+     "backs": 48,
+     "won": 0.75,
      "players": [
-      47,
-      185
+      87,
+      299
      ],
      "seasons": [
-      28,
-      213
+      72,
+      294
      ],
      "best3": [
       "Jahmyr Gibbs",
-      "Josh Jacobs",
-      "Christian McCaffrey"
+      "Jonathan Taylor",
+      "Josh Jacobs"
      ]
     },
     "plain_points": {
-     "price": 245,
-     "gain": 106.8,
+     "price": 277,
+     "gain": 168.1,
      "years": [
-      75.2,
-      131.9,
-      -83.6,
-      272.5,
-      138.1
+      261.8,
+      91.5,
+      -35.4,
+      349.7,
+      172.9
      ],
-     "backs": 47,
-     "won": 0.6,
+     "backs": 48,
+     "won": 0.65,
      "players": [
-      37,
-      179
+      73,
+      286
      ],
      "seasons": [
-      4,
-      205
+      49,
+      280
+     ],
+     "best3": [
+      "Jahmyr Gibbs",
+      "Jonathan Taylor",
+      "Josh Jacobs"
+     ]
+    },
+    "august": {
+     "price": 274,
+     "gain": 301.7,
+     "years": [
+      264.1,
+      113.9,
+      286.5,
+      484.5,
+      359.6
+     ],
+     "backs": 46,
+     "won": 0.67,
+     "players": [
+      133,
+      476
+     ],
+     "seasons": [
+      193,
+      410
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Josh Jacobs",
-      "Christian McCaffrey"
-     ]
-    },
-    "august": {
-     "price": 244,
-     "gain": 218.2,
-     "years": [
-      165.0,
-      102.3,
-      171.5,
-      446.3,
-      205.7
-     ],
-     "backs": 45,
-     "won": 0.6,
-     "players": [
-      76,
-      360
-     ],
-     "seasons": [
-      137,
-      336
-     ],
-     "best3": [
-      "Josh Jacobs",
-      "D'Andre Swift",
-      "Jahmyr Gibbs"
+      "D'Andre Swift"
      ]
     },
     "without_best3": [
-     79.9,
-     184.4,
-     6.2,
-     272.6,
-     256.1
+     280.8,
+     365.5,
+     73.2,
+     335.9,
+     218.2
     ],
     "season_without_best3": [
-     70.5,
-     59.5,
-     -44.9,
-     238.9,
-     25.6
+     74.6,
+     38.3,
+     -2.3,
+     319.7,
+     106.6
     ],
     "any_early": {
-     "price": 347,
-     "gain": 236.6,
+     "price": 342,
+     "gain": 236.8,
      "years": [
-      156.7,
-      4.7,
-      189.9,
-      490.1,
-      341.6
+      156.9,
+      4.3,
+      190.2,
+      490.6,
+      341.8
      ],
-     "backs": 106,
-     "won": 0.57,
+     "backs": 108,
+     "won": 0.56,
      "players": [
-      80,
-      415
+      86,
+      402
      ],
      "seasons": [
       102,
-      371
+      394
      ],
      "best3": [
       "Christian McCaffrey",
       "Derrick Henry",
-      "Jonathan Taylor"
+      "James Cook"
      ]
     },
     "any_early_season": {
-     "price": 347,
-     "gain": 54.9,
+     "price": 342,
+     "gain": 55.9,
      "years": [
       71.0,
-      -68.2,
-      -54.8,
-      178.9,
-      147.5
+      -63.6,
+      -54.9,
+      179.3,
+      147.9
      ],
-     "backs": 106,
-     "won": 0.49,
+     "backs": 108,
+     "won": 0.48,
      "players": [
-      3,
+      6,
       105
      ],
      "seasons": [
-      -35,
+      -33,
       145
      ],
      "best3": [
@@ -2514,23 +2514,23 @@
      ]
     },
     "any_late": {
-     "price": 175,
-     "gain": 62.0,
+     "price": 174,
+     "gain": 62.7,
      "years": [
-      61.0,
-      42.3,
-      79.0,
-      75.8,
-      51.8
+      60.9,
+      46.5,
+      78.9,
+      75.7,
+      51.7
      ],
-     "backs": 150,
-     "won": 0.44,
+     "backs": 152,
+     "won": 0.45,
      "players": [
-      7,
-      123
+      10,
+      121
      ],
      "seasons": [
-      50,
+      51,
       74
      ],
      "best3": [
@@ -2540,23 +2540,23 @@
      ]
     },
     "any_late_season": {
-     "price": 175,
-     "gain": 17.0,
+     "price": 174,
+     "gain": 17.6,
      "years": [
       12.7,
-      -13.5,
-      42.3,
-      50.3,
+      -10.7,
+      42.4,
+      50.4,
       -6.8
      ],
-     "backs": 150,
-     "won": 0.39,
+     "backs": 152,
+     "won": 0.38,
      "players": [
-      -9,
+      -7,
       44
      ],
      "seasons": [
-      -6,
+      -4,
       40
      ],
      "best3": [
@@ -2568,142 +2568,142 @@
    },
    "QB": {
     "career": {
-     "price": 228,
-     "gain": 279.4,
+     "price": 233,
+     "gain": 216.8,
      "years": [
       91.8,
-      267.7,
-      68.0,
-      655.6,
-      314.0
+      179.8,
+      -165.1,
+      502.4,
+      475.0
      ],
-     "backs": 27,
-     "won": 0.7,
+     "backs": 31,
+     "won": 0.68,
      "players": [
-      113,
-      505
+      77,
+      385
      ],
      "seasons": [
-      117,
-      475
+      7,
+      421
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Bijan Robinson",
-      "Christian McCaffrey"
+      "James Cook"
      ]
     },
     "season": {
-     "price": 228,
-     "gain": 136.1,
+     "price": 233,
+     "gain": 101.8,
      "years": [
       65.9,
-      115.2,
-      103.3,
-      238.9,
-      157.1
+      40.7,
+      -51.6,
+      180.4,
+      273.5
      ],
-     "backs": 27,
-     "won": 0.67,
+     "backs": 31,
+     "won": 0.65,
      "players": [
-      36,
-      243
+      21,
+      189
      ],
      "seasons": [
-      91,
-      190
+      9,
+      208
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Bijan Robinson",
-      "Christian McCaffrey"
+      "James Cook"
      ]
     },
     "plain_points": {
-     "price": 228,
-     "gain": 123.8,
+     "price": 233,
+     "gain": 92.5,
      "years": [
       90.7,
-      156.8,
-      32.0,
-      208.6,
-      130.9
+      69.1,
+      -89.2,
+      149.5,
+      242.6
      ],
-     "backs": 27,
-     "won": 0.67,
+     "backs": 31,
+     "won": 0.61,
      "players": [
-      24,
-      255
+      10,
+      185
      ],
      "seasons": [
-      75,
-      175
+      -5,
+      182
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Bijan Robinson",
-      "Christian McCaffrey"
+      "Josh Jacobs"
      ]
     },
     "august": {
-     "price": 245,
-     "gain": 225.8,
+     "price": 259,
+     "gain": 276.2,
      "years": [
-      122.7,
-      281.0,
-      223.1,
-      393.7,
-      108.7
+      229.9,
+      162.0,
+      187.5,
+      470.0,
+      331.7
      ],
-     "backs": 28,
-     "won": 0.61,
+     "backs": 32,
+     "won": 0.72,
      "players": [
-      -18,
-      442
+      39,
+      517
      ],
      "seasons": [
-      137,
-      317
+      186,
+      381
      ],
      "best3": [
-      "Josh Jacobs",
       "Jahmyr Gibbs",
-      "D'Andre Swift"
+      "Josh Jacobs",
+      "James Cook"
      ]
     },
     "without_best3": [
      91.8,
-     267.7,
-     68.0,
-     244.7,
-     18.6
+     179.8,
+     -165.1,
+     117.6,
+     235.5
     ],
     "season_without_best3": [
      65.9,
-     115.2,
-     103.3,
-     77.2,
-     -38.6
+     40.7,
+     -51.6,
+     42.7,
+     110.4
     ],
     "any_early": {
-     "price": 354,
-     "gain": 285.2,
+     "price": 349,
+     "gain": 282.5,
      "years": [
-      29.1,
-      147.5,
-      272.3,
-      556.5,
-      420.6
+      28.9,
+      132.5,
+      272.5,
+      557.1,
+      421.5
      ],
-     "backs": 103,
-     "won": 0.57,
+     "backs": 105,
+     "won": 0.56,
      "players": [
-      127,
-      457
+      128,
+      451
      ],
      "seasons": [
-      125,
-      445
+      119,
+      446
      ],
      "best3": [
       "Christian McCaffrey",
@@ -2712,23 +2712,23 @@
      ]
     },
     "any_early_season": {
-     "price": 354,
-     "gain": 74.4,
+     "price": 349,
+     "gain": 75.1,
      "years": [
       -72.4,
-      -55.2,
+      -52.8,
       4.7,
-      264.3,
-      230.4
+      264.9,
+      230.9
      ],
-     "backs": 103,
-     "won": 0.47,
+     "backs": 105,
+     "won": 0.46,
      "players": [
-      20,
-      128
+      21,
+      129
      ],
      "seasons": [
-      -50,
+      -49,
       199
      ],
      "best3": [
@@ -2738,23 +2738,23 @@
      ]
     },
     "any_late": {
-     "price": 181,
-     "gain": 17.2,
+     "price": 177,
+     "gain": 17.5,
      "years": [
-      -73.4,
-      -1.2,
-      44.0,
+      -73.9,
+      1.5,
+      43.7,
       106.2,
-      10.3
+      10.0
      ],
-     "backs": 141,
+     "backs": 145,
      "won": 0.46,
      "players": [
-      -42,
-      79
+      -39,
+      76
      ],
      "seasons": [
-      -33,
+      -35,
       69
      ],
      "best3": [
@@ -2764,23 +2764,23 @@
      ]
     },
     "any_late_season": {
-     "price": 181,
-     "gain": 21.6,
+     "price": 177,
+     "gain": 24.3,
      "years": [
       -13.0,
-      -32.1,
-      59.7,
-      85.0,
+      -18.9,
+      59.8,
+      85.2,
       8.4
      ],
-     "backs": 141,
+     "backs": 145,
      "won": 0.5,
      "players": [
-      -11,
-      54
+      -7,
+      56
      ],
      "seasons": [
-      -16,
+      -11,
       60
      ],
      "best3": [
@@ -2794,24 +2794,24 @@
   "rounds": {
    "RB": {
     "career": {
-     "price": 282,
-     "gain": 157.3,
+     "price": 278,
+     "gain": 153.5,
      "years": [
-      28.2,
-      158.8,
-      87.5,
-      343.6,
-      168.2
+      28.4,
+      138.0,
+      87.7,
+      344.6,
+      168.8
      ],
-     "backs": 87,
-     "won": 0.46,
+     "backs": 89,
+     "won": 0.45,
      "players": [
-      21,
-      297
+      24,
+      301
      ],
      "seasons": [
-      76,
-      255
+      72,
+      258
      ],
      "best3": [
       "Derrick Henry",
@@ -2820,24 +2820,24 @@
      ]
     },
     "season": {
-     "price": 282,
-     "gain": 42.6,
+     "price": 278,
+     "gain": 39.9,
      "years": [
       6.9,
-      51.1,
-      -50.7,
-      123.1,
-      82.8
+      37.4,
+      -50.8,
+      123.3,
+      82.9
      ],
-     "backs": 87,
-     "won": 0.49,
+     "backs": 89,
+     "won": 0.48,
      "players": [
       -15,
-      102
+      100
      ],
      "seasons": [
-      -12,
-      93
+      -13,
+      91
      ],
      "best3": [
       "Jonathan Taylor",
@@ -2846,24 +2846,24 @@
      ]
     },
     "plain_points": {
-     "price": 282,
-     "gain": 38.6,
+     "price": 278,
+     "gain": 35.1,
      "years": [
       -4.4,
-      82.7,
-      -57.5,
-      101.5,
-      70.5
+      65.0,
+      -57.6,
+      101.7,
+      70.7
      ],
-     "backs": 87,
-     "won": 0.48,
+     "backs": 89,
+     "won": 0.47,
      "players": [
-      -16,
-      98
+      -20,
+      92
      ],
      "seasons": [
-      -15,
-      88
+      -21,
+      82
      ],
      "best3": [
       "Jonathan Taylor",
@@ -2873,23 +2873,23 @@
     },
     "august": {
      "price": 284,
-     "gain": 155.4,
+     "gain": 155.9,
      "years": [
-      45.0,
-      3.0,
-      232.1,
-      332.4,
-      164.6
+      45.2,
+      3.1,
+      232.6,
+      333.3,
+      165.3
      ],
      "backs": 80,
      "won": 0.53,
      "players": [
-      14,
+      18,
       307
      ],
      "seasons": [
       52,
-      259
+      260
      ],
      "best3": [
       "Derrick Henry",
@@ -2898,40 +2898,40 @@
      ]
     },
     "without_best3": [
-     28.2,
-     17.0,
-     -32.7,
-     207.7,
-     52.9
+     28.4,
+     9.4,
+     -32.6,
+     208.4,
+     53.4
     ],
     "season_without_best3": [
-     -57.5,
-     39.5,
-     -56.5,
-     97.0,
-     -11.6
+     -57.6,
+     25.5,
+     -56.6,
+     97.3,
+     -11.7
     ]
    },
    "WR": {
     "career": {
-     "price": 242,
-     "gain": -2.5,
+     "price": 241,
+     "gain": -0.1,
      "years": [
-      5.3,
-      -74.6,
-      14.4,
-      9.8,
-      32.4
+      5.5,
+      -62.9,
+      14.6,
+      9.6,
+      32.5
      ],
-     "backs": 213,
+     "backs": 215,
      "won": 0.42,
      "players": [
-      -54,
-      54
+      -51,
+      55
      ],
      "seasons": [
-      -41,
-      23
+      -34,
+      22
      ],
      "best3": [
       "CeeDee Lamb",
@@ -2940,17 +2940,17 @@
      ]
     },
     "season": {
-     "price": 242,
-     "gain": -19.7,
+     "price": 241,
+     "gain": -19.2,
      "years": [
-      -54.7,
-      -16.9,
-      -13.1,
-      -25.8,
-      12.2
+      -54.8,
+      -14.3,
+      -13.2,
+      -25.9,
+      12.3
      ],
-     "backs": 213,
-     "won": 0.41,
+     "backs": 215,
+     "won": 0.42,
      "players": [
       -40,
       2
@@ -2966,24 +2966,24 @@
      ]
     },
     "plain_points": {
-     "price": 242,
-     "gain": -22.8,
+     "price": 241,
+     "gain": -22.2,
      "years": [
-      -66.9,
-      -30.5,
+      -67.0,
+      -27.4,
       -3.8,
-      -42.3,
-      29.6
+      -42.4,
+      29.7
      ],
-     "backs": 213,
+     "backs": 215,
      "won": 0.42,
      "players": [
-      -43,
-      -4
+      -42,
+      -2
      ],
      "seasons": [
-      -50,
-      6
+      -49,
+      7
      ],
      "best3": [
       "Justin Jefferson",
@@ -2992,20 +2992,20 @@
      ]
     },
     "august": {
-     "price": 294,
+     "price": 295,
      "gain": -5.2,
      "years": [
-      -13.3,
-      18.3,
+      -13.2,
+      18.4,
       -104.1,
-      41.8,
-      31.4
+      41.7,
+      31.2
      ],
      "backs": 172,
      "won": 0.42,
      "players": [
-      -72,
-      61
+      -71,
+      64
      ],
      "seasons": [
       -57,
@@ -3018,40 +3018,40 @@
      ]
     },
     "without_best3": [
-     -53.2,
-     -125.8,
-     -14.3,
-     -9.5,
-     30.2
+     -53.1,
+     -111.0,
+     -14.1,
+     -9.7,
+     30.3
     ],
     "season_without_best3": [
-     -88.0,
-     -20.8,
+     -88.1,
+     -17.9,
      -11.2,
-     -35.9,
+     -36.0,
      7.0
     ]
    },
    "TE": {
     "career": {
      "price": 182,
-     "gain": 40.7,
+     "gain": 40.4,
      "years": [
       32.2,
-      -11.8,
-      66.3,
-      147.7,
-      -30.9
+      -11.7,
+      65.9,
+      147.0,
+      -31.3
      ],
      "backs": 52,
      "won": 0.48,
      "players": [
-      -66,
+      -69,
       180
      ],
      "seasons": [
       -11,
-      99
+      101
      ],
      "best3": [
       "Trey McBride",
@@ -3064,16 +3064,16 @@
      "gain": 20.4,
      "years": [
       25.5,
-      -35.1,
-      50.0,
-      85.2,
+      -35.2,
+      50.1,
+      85.4,
       -23.7
      ],
      "backs": 52,
      "won": 0.52,
      "players": [
-      -38,
-      81
+      -39,
+      78
      ],
      "seasons": [
       -18,
@@ -3090,20 +3090,20 @@
      "gain": 14.5,
      "years": [
       14.9,
-      -26.0,
-      30.1,
-      81.1,
+      -26.1,
+      30.2,
+      81.3,
       -27.8
      ],
      "backs": 52,
      "won": 0.46,
      "players": [
       -38,
-      69
+      70
      ],
      "seasons": [
       -19,
-      49
+      50
      ],
      "best3": [
       "Trey McBride",
@@ -3112,24 +3112,24 @@
      ]
     },
     "august": {
-     "price": 182,
-     "gain": 22.7,
+     "price": 179,
+     "gain": 20.7,
      "years": [
       27.3,
-      44.1,
-      149.1,
-      -120.4,
-      13.2
+      44.0,
+      140.4,
+      -121.2,
+      13.1
      ],
-     "backs": 56,
-     "won": 0.55,
+     "backs": 57,
+     "won": 0.56,
      "players": [
       -32,
-      91
+      85
      ],
      "seasons": [
       -61,
-      100
+      95
      ],
      "best3": [
       "Trey McBride",
@@ -3138,382 +3138,792 @@
      ]
     },
     "without_best3": [
-     51.9,
+     52.1,
      -2.6,
-     -71.9,
-     -145.6,
-     -46.2
+     -72.4,
+     -146.4,
+     -46.7
     ],
     "season_without_best3": [
      23.9,
-     -35.1,
-     -27.1,
-     -52.9,
+     -35.2,
+     -27.2,
+     -53.0,
      -17.3
     ]
    },
    "our_price": {
-    "price": 282,
-    "gain": 82.5,
+    "price": 289,
+    "gain": 89.6,
     "years": [
-     -51.2,
-     -81.3,
-     41.8,
-     47.4,
-     148.4,
-     193.3,
-     -6.8,
-     -162.6,
-     174.1,
-     188.1,
-     252.6,
-     221.7,
-     107.4
+     -55.9,
+     -98.3,
+     32.7,
+     4.4,
+     90.7,
+     182.2,
+     39.7,
+     -209.6,
+     113.2,
+     212.1,
+     368.1,
+     256.3,
+     228.6
     ],
-    "backs": 262,
-    "won": 0.42,
+    "backs": 254,
+    "won": 0.44,
     "players": [
-     -21,
-     205
+     -28,
+     221
     ],
     "seasons": [
-     13,
-     148
+     5,
+     170
     ],
     "first": 2012,
     "without_best3": [
-     -51.2,
-     -81.3,
-     41.8,
-     47.4,
-     56.7,
-     32.2,
-     -103.0,
-     -243.4,
-     -18.6,
-     76.0,
-     144.8,
-     124.3,
-     9.0
+     -55.9,
+     -98.3,
+     32.7,
+     4.4,
+     -15.1,
+     17.8,
+     -55.6,
+     -304.3,
+     -49.2,
+     55.2,
+     161.5,
+     134.5,
+     98.9
     ]
    }
   },
   "waiting": {
    "January 12": [
-    1.08,
-    1.21,
+    1.17,
     1.07,
-    1.04,
-    1.01
+    1.06,
+    1.07,
+    1.04
    ],
    "February 15": [
-    1.18,
-    1.31,
-    0.99,
-    1.05,
-    1.03
-   ],
-   "March 20": [
-    1.12,
-    1.24,
-    0.94,
+    1.32,
+    1.11,
+    0.98,
     1.1,
-    1.02
-   ],
-   "April 20": [
-    1.07,
-    1.3,
-    0.92,
-    1.1,
-    1.0
-   ],
-   "May 10": [
-    1.0,
-    1.2,
-    1.0,
-    1.15,
     1.06
    ],
+   "March 20": [
+    1.3,
+    1.02,
+    0.91,
+    1.14,
+    1.05
+   ],
+   "April 20": [
+    1.27,
+    1.08,
+    0.89,
+    1.16,
+    1.01
+   ],
+   "May 10": [
+    1.21,
+    1.04,
+    0.96,
+    1.2,
+    1.08
+   ],
    "July 1": [
-    1.05,
-    1.22,
-    1.06,
-    1.15,
-    1.09
+    1.26,
+    1.1,
+    1.0,
+    1.21,
+    1.1
    ],
    "August 1": [
-    1.01,
-    1.21,
-    1.12,
-    1.17,
-    1.11
+    1.25,
+    1.15,
+    1.05,
+    1.23,
+    1.12
    ],
    "August 28": [
-    1.08,
-    1.06,
-    1.15,
-    1.3,
-    1.14
+    1.32,
+    1.09,
+    1.07,
+    1.35,
+    1.18
    ]
+  },
+  "drift": {
+   "buy QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.07,
+     1
+    ],
+    "March 20": [
+     1.31,
+     0
+    ],
+    "April 20": [
+     1.25,
+     0
+    ],
+    "May 10": [
+     1.16,
+     1
+    ],
+    "July 1": [
+     1.07,
+     1
+    ],
+    "August 1": [
+     1.1,
+     0
+    ],
+    "August 28": [
+     1.01,
+     2
+    ]
+   },
+   "buy young QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.13,
+     1
+    ],
+    "March 20": [
+     1.1,
+     2
+    ],
+    "April 20": [
+     1.18,
+     2
+    ],
+    "May 10": [
+     1.1,
+     2
+    ],
+    "July 1": [
+     0.96,
+     2
+    ],
+    "August 1": [
+     0.91,
+     3
+    ],
+    "August 28": [
+     0.95,
+     2
+    ]
+   },
+   "buy RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.98,
+     3
+    ],
+    "March 20": [
+     0.98,
+     2
+    ],
+    "April 20": [
+     0.95,
+     4
+    ],
+    "May 10": [
+     0.92,
+     4
+    ],
+    "July 1": [
+     0.91,
+     4
+    ],
+    "August 1": [
+     0.93,
+     4
+    ],
+    "August 28": [
+     0.95,
+     3
+    ]
+   },
+   "buy late RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.98,
+     4
+    ],
+    "March 20": [
+     0.98,
+     4
+    ],
+    "April 20": [
+     0.95,
+     5
+    ],
+    "May 10": [
+     0.83,
+     5
+    ],
+    "July 1": [
+     0.81,
+     5
+    ],
+    "August 1": [
+     0.81,
+     5
+    ],
+    "August 28": [
+     0.82,
+     5
+    ]
+   },
+   "buy WR": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.01,
+     1
+    ],
+    "March 20": [
+     1.02,
+     1
+    ],
+    "April 20": [
+     1.0,
+     2
+    ],
+    "May 10": [
+     0.96,
+     4
+    ],
+    "July 1": [
+     0.97,
+     3
+    ],
+    "August 1": [
+     0.98,
+     4
+    ],
+    "August 28": [
+     0.98,
+     4
+    ]
+   },
+   "buy TE": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.01,
+     1
+    ],
+    "March 20": [
+     1.05,
+     0
+    ],
+    "April 20": [
+     1.05,
+     0
+    ],
+    "May 10": [
+     0.99,
+     4
+    ],
+    "July 1": [
+     0.97,
+     4
+    ],
+    "August 1": [
+     0.93,
+     5
+    ],
+    "August 28": [
+     0.89,
+     5
+    ]
+   },
+   "sell QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.01,
+     3
+    ],
+    "March 20": [
+     1.01,
+     4
+    ],
+    "April 20": [
+     0.99,
+     4
+    ],
+    "May 10": [
+     0.97,
+     4
+    ],
+    "July 1": [
+     0.94,
+     4
+    ],
+    "August 1": [
+     0.93,
+     4
+    ],
+    "August 28": [
+     0.88,
+     5
+    ]
+   },
+   "sell young QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.02,
+     2
+    ],
+    "March 20": [
+     1.03,
+     1
+    ],
+    "April 20": [
+     1.04,
+     1
+    ],
+    "May 10": [
+     1.01,
+     1
+    ],
+    "July 1": [
+     1.0,
+     2
+    ],
+    "August 1": [
+     0.98,
+     3
+    ],
+    "August 28": [
+     0.95,
+     4
+    ]
+   },
+   "sell RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.92,
+     5
+    ],
+    "March 20": [
+     0.91,
+     5
+    ],
+    "April 20": [
+     0.9,
+     5
+    ],
+    "May 10": [
+     0.86,
+     5
+    ],
+    "July 1": [
+     0.81,
+     5
+    ],
+    "August 1": [
+     0.81,
+     4
+    ],
+    "August 28": [
+     0.81,
+     4
+    ]
+   },
+   "sell late RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.94,
+     4
+    ],
+    "March 20": [
+     0.93,
+     4
+    ],
+    "April 20": [
+     0.88,
+     5
+    ],
+    "May 10": [
+     0.82,
+     5
+    ],
+    "July 1": [
+     0.78,
+     5
+    ],
+    "August 1": [
+     0.78,
+     5
+    ],
+    "August 28": [
+     0.79,
+     5
+    ]
+   },
+   "sell WR": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.96,
+     5
+    ],
+    "March 20": [
+     0.97,
+     4
+    ],
+    "April 20": [
+     0.95,
+     5
+    ],
+    "May 10": [
+     0.9,
+     5
+    ],
+    "July 1": [
+     0.84,
+     5
+    ],
+    "August 1": [
+     0.84,
+     5
+    ],
+    "August 28": [
+     0.81,
+     5
+    ]
+   },
+   "sell TE": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.97,
+     4
+    ],
+    "March 20": [
+     1.0,
+     3
+    ],
+    "April 20": [
+     0.97,
+     3
+    ],
+    "May 10": [
+     0.88,
+     5
+    ],
+    "July 1": [
+     0.81,
+     5
+    ],
+    "August 1": [
+     0.81,
+     5
+    ],
+    "August 28": [
+     0.79,
+     5
+    ]
+   }
   },
   "stress": {
    "cutoffs": {
     "1.15 0.1": [
-     274.7,
+     342.0,
      5
     ],
     "1.15 0.15": [
-     274.5,
+     340.5,
      5
     ],
     "1.15 0.2": [
-     272.9,
+     339.1,
      5
     ],
     "1.15 0.25": [
-     297.3,
+     336.7,
      5
     ],
     "1.2 0.1": [
-     254.7,
+     361.9,
      5
     ],
     "1.2 0.15": [
-     254.1,
+     358.6,
      5
     ],
     "1.2 0.2": [
-     259.7,
+     360.0,
      5
     ],
     "1.2 0.25": [
-     285.5,
+     363.3,
      5
     ],
     "1.25 0.1": [
-     205.8,
-     4
+     346.9,
+     5
     ],
     "1.25 0.15": [
-     209.9,
-     4
+     342.1,
+     5
     ],
     "1.25 0.2": [
-     242.6,
-     4
+     342.4,
+     5
     ],
     "1.25 0.25": [
-     274.2,
+     355.4,
      5
     ]
    },
    "power 1.6": {
     "buy QB": [
-     -0.091,
-     1,
-     -0.443
+     -0.018,
+     2,
+     -0.414
     ],
     "sell QB": [
-     -0.369,
-     5,
-     -0.309
+     -0.333,
+     4,
+     -0.264
     ],
     "buy young QB": [
-     -0.127,
+     -0.16,
      2,
-     -0.799
+     -0.531
     ],
     "sell young QB": [
-     -0.007,
+     -0.085,
      4,
-     0.227
+     0.142
     ],
     "buy RB": [
-     0.954,
+     0.883,
      5,
-     0.494
+     0.484
     ],
     "sell RB": [
-     -0.046,
-     3,
-     0.343
+     -0.494,
+     4,
+     -0.401
     ],
     "buy late RB": [
-     0.09,
+     0.143,
      3,
-     -0.251
+     -0.205
     ],
     "sell late RB": [
-     -0.247,
-     4,
-     -0.079
+     -0.314,
+     5,
+     -0.174
     ],
     "buy WR": [
-     0.309,
-     4,
-     -0.035
+     0.238,
+     5,
+     -0.003
     ],
     "sell WR": [
-     -0.415,
+     -0.447,
      5,
-     -0.385
+     -0.425
     ],
     "buy TE": [
-     0.074,
+     0.04,
      3,
-     -0.052
+     -0.121
     ],
     "sell TE": [
-     0.099,
-     2,
-     0.265
+     -0.232,
+     4,
+     -0.104
     ],
     "trade": [
-     264.4,
+     330.0,
      5
     ],
     "rounds": [
-     132.2,
+     132.6,
      5
     ]
    },
    "power 2.2": {
     "buy QB": [
-     -0.059,
-     1,
-     -0.518
+     0.045,
+     2,
+     -0.396
     ],
     "sell QB": [
-     -0.401,
+     -0.37,
      5,
-     -0.296
+     -0.244
     ],
     "buy young QB": [
-     0.096,
+     0.099,
      2,
-     -0.337
+     -0.347
     ],
     "sell young QB": [
-     -0.296,
+     -0.292,
      4,
-     -0.11
+     -0.103
     ],
     "buy RB": [
-     0.869,
-     4,
-     0.44
+     0.711,
+     5,
+     0.303
     ],
     "sell RB": [
-     0.192,
+     0.14,
      1,
-     0.454
+     0.388
     ],
     "buy late RB": [
-     0.494,
+     0.52,
      5,
-     -0.095
+     -0.077
     ],
     "sell late RB": [
-     0.123,
-     1,
-     0.593
+     -0.074,
+     3,
+     0.265
     ],
     "buy WR": [
-     -0.09,
+     -0.028,
      2,
-     -0.384
+     -0.309
     ],
     "sell WR": [
-     -0.287,
+     -0.348,
      5,
-     -0.238
+     -0.313
     ],
     "buy TE": [
-     0.149,
-     3,
-     0.0
+     0.249,
+     4,
+     0.026
     ],
     "sell TE": [
-     0.331,
-     2,
-     0.628
+     -0.025,
+     4,
+     0.263
     ],
     "trade": [
-     227.1,
+     243.4,
      5
     ],
     "rounds": [
-     157.7,
+     158.2,
      5
     ]
    },
    "rankings": {
     "buy QB": [
-     -0.108,
-     1,
-     -0.663
+     -0.476,
+     0,
+     -0.646
     ],
     "sell QB": [
-     -0.43,
+     -0.347,
      5,
-     -0.37
+     -0.253
     ],
     "buy young QB": [
-     0.442,
-     2,
-     -0.305
+     0.168,
+     1,
+     -0.44
     ],
     "sell young QB": [
-     -0.176,
+     -0.15,
      4,
-     0.029
+     0.079
     ],
     "buy RB": [
-     0.814,
-     5,
-     0.391
+     0.634,
+     4,
+     0.183
     ],
     "sell RB": [
-     0.223,
-     0,
-     0.436
+     0.384,
+     1,
+     0.699
     ],
     "buy late RB": [
-     0.496,
-     4,
-     -0.125
+     0.375,
+     5,
+     -0.147
     ],
     "sell late RB": [
-     -0.134,
-     3,
-     0.041
+     -0.218,
+     5,
+     -0.085
     ],
     "buy WR": [
-     0.319,
-     5,
-     -0.054
+     0.309,
+     4,
+     -0.015
     ],
     "sell WR": [
-     -0.395,
+     -0.39,
      5,
-     -0.356
+     -0.353
     ],
     "buy TE": [
-     0.291,
+     0.325,
      5,
      0.107
     ],
     "sell TE": [
-     0.046,
+     -0.129,
      3,
-     0.321
+     0.07
     ],
     "trade": [
-     231.2,
-     4
+     248.8,
+     5
     ],
     "rounds": [
-     104.3,
+     104.8,
      4
     ]
    }
@@ -3565,21 +3975,21 @@
    },
    "as_it_happened": {
     "trade": [
-     254.1,
+     358.6,
      5
     ],
     "any_back": [
-     127.4,
+     127.9,
      5
     ],
     "rounds": [
-     157.3,
+     153.5,
      5
     ]
    },
    "2015-19": {
     "trade": [
-     198.5,
+     299.7,
      5
     ],
     "any_back": [
@@ -3587,21 +3997,21 @@
      4
     ],
     "rounds": [
-     130.8,
+     131.2,
      5
     ]
    },
    "2015-16": {
     "trade": [
-     94.7,
+     169.9,
      4
     ],
     "any_back": [
-     -13.7,
+     -13.8,
      3
     ],
     "rounds": [
-     101.8,
+     102.0,
      5
     ]
    }
@@ -3610,346 +4020,346 @@
  "1qb": {
   "dates": {
    "week 2": {
-    "best": 0.61,
+    "best": 0.65,
     "0": {
-     "trades": 5.9,
+     "trades": 7.3,
      "ahead": "3/3",
-     "miss": 4.2
+     "miss": 6.7
     },
     "0.25": {
-     "trades": 9.6,
+     "trades": 8.1,
      "ahead": "3/3",
-     "miss": -0.6
+     "miss": 0.9
     },
     "0.5": {
-     "trades": 10.6,
+     "trades": 8.8,
      "ahead": "3/3",
-     "miss": -2.9
+     "miss": -2.2
     },
     "0.75": {
-     "trades": 9.4,
+     "trades": 7.6,
      "ahead": "3/3",
-     "miss": -2.7
+     "miss": -2.5
     }
    },
    "week 4": {
-    "best": 0.54,
+    "best": 0.63,
     "0": {
-     "trades": 5.7,
+     "trades": 6.6,
      "ahead": "3/4",
-     "miss": 1.3
+     "miss": 4.5
     },
     "0.25": {
-     "trades": 6.3,
+     "trades": 7.4,
      "ahead": "3/4",
-     "miss": -1.9
+     "miss": 0.0
     },
     "0.5": {
-     "trades": 6.5,
-     "ahead": "4/4",
-     "miss": -3.2
+     "trades": 8.1,
+     "ahead": "3/4",
+     "miss": -2.3
     },
     "0.75": {
-     "trades": 6.6,
+     "trades": 8.1,
      "ahead": "4/4",
-     "miss": -2.6
+     "miss": -2.3
     }
    },
    "week 6": {
-    "best": 0.52,
+    "best": 0.63,
     "0": {
-     "trades": 10.7,
-     "ahead": "5/5",
-     "miss": 0.6
+     "trades": 8.5,
+     "ahead": "4/5",
+     "miss": 5.0
     },
     "0.25": {
-     "trades": 10.7,
+     "trades": 9.4,
      "ahead": "5/5",
-     "miss": -2.5
+     "miss": 0.3
     },
     "0.5": {
-     "trades": 11.3,
+     "trades": 10.2,
      "ahead": "5/5",
-     "miss": -3.7
+     "miss": -2.2
     },
     "0.75": {
-     "trades": 9.3,
+     "trades": 8.4,
      "ahead": "5/5",
-     "miss": -2.8
+     "miss": -2.3
     }
    },
    "week 8": {
-    "best": 0.49,
+    "best": 0.57,
     "0": {
-     "trades": 10.7,
+     "trades": 8.8,
      "ahead": "5/5",
-     "miss": -0.2
+     "miss": 2.8
     },
     "0.25": {
-     "trades": 10.4,
-     "ahead": "4/5",
-     "miss": -3.2
+     "trades": 9.0,
+     "ahead": "5/5",
+     "miss": -1.5
     },
     "0.5": {
-     "trades": 11.6,
+     "trades": 9.2,
      "ahead": "5/5",
-     "miss": -4.2
+     "miss": -3.5
     },
     "0.75": {
-     "trades": 9.7,
+     "trades": 8.1,
      "ahead": "5/5",
-     "miss": -3.1
+     "miss": -3.0
     }
    },
    "week 10": {
-    "best": 0.57,
+    "best": 0.62,
     "0": {
-     "trades": 8.6,
+     "trades": 6.9,
      "ahead": "5/5",
-     "miss": 2.2
+     "miss": 4.6
     },
     "0.25": {
-     "trades": 10.6,
+     "trades": 8.4,
      "ahead": "5/5",
-     "miss": -1.4
+     "miss": -0.2
     },
     "0.5": {
-     "trades": 11.5,
+     "trades": 9.6,
      "ahead": "5/5",
-     "miss": -3.0
+     "miss": -2.6
     },
     "0.75": {
-     "trades": 9.0,
+     "trades": 8.5,
      "ahead": "5/5",
      "miss": -2.5
     }
    },
    "week 12": {
-    "best": 0.53,
+    "best": 0.57,
     "0": {
-     "trades": 8.8,
-     "ahead": "5/5",
-     "miss": 1.1
+     "trades": 6.4,
+     "ahead": "4/5",
+     "miss": 2.8
     },
     "0.25": {
-     "trades": 9.3,
-     "ahead": "5/5",
-     "miss": -2.2
+     "trades": 6.7,
+     "ahead": "4/5",
+     "miss": -1.4
     },
     "0.5": {
-     "trades": 9.6,
+     "trades": 8.5,
      "ahead": "5/5",
-     "miss": -3.5
+     "miss": -3.3
     },
     "0.75": {
-     "trades": 8.0,
+     "trades": 7.3,
      "ahead": "5/5",
      "miss": -2.8
     }
    },
    "week 15": {
-    "best": 0.58,
+    "best": 0.6,
     "0": {
-     "trades": 8.3,
-     "ahead": "5/5",
-     "miss": 2.5
+     "trades": 5.7,
+     "ahead": "3/5",
+     "miss": 3.7
     },
     "0.25": {
-     "trades": 9.1,
-     "ahead": "5/5",
-     "miss": -1.2
+     "trades": 6.8,
+     "ahead": "4/5",
+     "miss": -0.8
     },
     "0.5": {
-     "trades": 10.4,
+     "trades": 8.4,
      "ahead": "5/5",
      "miss": -2.9
     },
     "0.75": {
-     "trades": 8.4,
+     "trades": 5.9,
      "ahead": "5/5",
-     "miss": -2.5
+     "miss": -2.6
     }
    },
    "January 12": {
-    "best": 0.4,
+    "best": 0.45,
     "0": {
-     "trades": 14.2,
+     "trades": 12.6,
      "ahead": "5/5",
-     "miss": -3.0
+     "miss": -1.8
     },
     "0.25": {
-     "trades": 14.6,
+     "trades": 13.0,
      "ahead": "5/5",
-     "miss": -5.3
+     "miss": -4.7
     },
     "0.5": {
-     "trades": 14.8,
+     "trades": 12.7,
      "ahead": "5/5",
-     "miss": -5.5
+     "miss": -5.4
     },
     "0.75": {
-     "trades": 11.1,
+     "trades": 9.2,
      "ahead": "5/5",
-     "miss": -3.7
+     "miss": -3.8
     }
    },
    "February 15": {
-    "best": 0.35,
+    "best": 0.4,
     "0": {
-     "trades": 15.0,
+     "trades": 13.5,
      "ahead": "5/5",
-     "miss": -4.9
+     "miss": -3.7
     },
     "0.25": {
-     "trades": 15.8,
+     "trades": 13.6,
      "ahead": "5/5",
-     "miss": -6.8
+     "miss": -6.2
     },
     "0.5": {
-     "trades": 16.1,
+     "trades": 14.6,
      "ahead": "5/5",
-     "miss": -6.6
+     "miss": -6.4
     },
     "0.75": {
-     "trades": 11.2,
+     "trades": 10.3,
      "ahead": "5/5",
      "miss": -4.3
     }
    },
    "March 20": {
-    "best": 0.34,
+    "best": 0.39,
     "0": {
-     "trades": 15.8,
+     "trades": 14.2,
      "ahead": "5/5",
-     "miss": -5.4
+     "miss": -4.1
     },
     "0.25": {
-     "trades": 16.5,
+     "trades": 15.1,
      "ahead": "5/5",
-     "miss": -7.2
+     "miss": -6.7
     },
     "0.5": {
-     "trades": 17.2,
+     "trades": 15.5,
      "ahead": "5/5",
-     "miss": -6.9
+     "miss": -6.8
     },
     "0.75": {
-     "trades": 12.2,
+     "trades": 11.2,
      "ahead": "5/5",
-     "miss": -4.5
+     "miss": -4.6
     }
    },
    "April 20": {
-    "best": 0.32,
+    "best": 0.37,
     "0": {
-     "trades": 17.5,
+     "trades": 15.8,
      "ahead": "5/5",
-     "miss": -6.4
+     "miss": -5.1
     },
     "0.25": {
-     "trades": 17.9,
+     "trades": 16.4,
      "ahead": "5/5",
-     "miss": -8.1
+     "miss": -7.5
     },
     "0.5": {
-     "trades": 17.7,
+     "trades": 16.1,
      "ahead": "5/5",
-     "miss": -7.6
+     "miss": -7.4
     },
     "0.75": {
-     "trades": 13.2,
+     "trades": 12.1,
      "ahead": "5/5",
-     "miss": -4.8
+     "miss": -4.9
     }
    },
    "May 10": {
-    "best": 0.26,
+    "best": 0.31,
     "0": {
-     "trades": 17.7,
+     "trades": 16.8,
+     "ahead": "5/5",
+     "miss": -7.2
+    },
+    "0.25": {
+     "trades": 17.5,
+     "ahead": "5/5",
+     "miss": -9.1
+    },
+    "0.5": {
+     "trades": 17.0,
      "ahead": "5/5",
      "miss": -8.5
     },
-    "0.25": {
-     "trades": 19.0,
-     "ahead": "5/5",
-     "miss": -9.7
-    },
-    "0.5": {
-     "trades": 18.4,
-     "ahead": "5/5",
-     "miss": -8.7
-    },
     "0.75": {
-     "trades": 13.7,
+     "trades": 12.7,
      "ahead": "5/5",
      "miss": -5.4
     }
    },
    "July 1": {
-    "best": 0.28,
+    "best": 0.33,
     "0": {
-     "trades": 18.4,
+     "trades": 16.5,
      "ahead": "5/5",
-     "miss": -8.0
+     "miss": -6.7
     },
     "0.25": {
-     "trades": 18.4,
+     "trades": 16.7,
      "ahead": "5/5",
-     "miss": -9.6
+     "miss": -8.9
     },
     "0.5": {
-     "trades": 18.2,
+     "trades": 16.2,
      "ahead": "5/5",
-     "miss": -8.7
+     "miss": -8.5
     },
     "0.75": {
-     "trades": 14.5,
+     "trades": 13.0,
      "ahead": "5/5",
      "miss": -5.5
     }
    },
    "August 1": {
-    "best": 0.27,
+    "best": 0.32,
     "0": {
-     "trades": 19.1,
+     "trades": 17.5,
      "ahead": "5/5",
-     "miss": -9.1
+     "miss": -7.8
     },
     "0.25": {
-     "trades": 19.6,
+     "trades": 17.9,
      "ahead": "5/5",
-     "miss": -10.4
+     "miss": -9.8
     },
     "0.5": {
-     "trades": 19.6,
+     "trades": 17.8,
      "ahead": "5/5",
-     "miss": -9.4
+     "miss": -9.2
     },
     "0.75": {
-     "trades": 15.4,
+     "trades": 14.1,
      "ahead": "5/5",
-     "miss": -5.8
+     "miss": -5.9
     }
    },
    "August 28": {
-    "best": 0.26,
+    "best": 0.3,
     "0": {
-     "trades": 21.4,
+     "trades": 20.2,
+     "ahead": "5/5",
+     "miss": -8.7
+    },
+    "0.25": {
+     "trades": 19.9,
+     "ahead": "5/5",
+     "miss": -10.8
+    },
+    "0.5": {
+     "trades": 19.8,
      "ahead": "5/5",
      "miss": -10.0
     },
-    "0.25": {
-     "trades": 21.7,
-     "ahead": "5/5",
-     "miss": -11.4
-    },
-    "0.5": {
-     "trades": 21.0,
-     "ahead": "5/5",
-     "miss": -10.2
-    },
     "0.75": {
-     "trades": 16.9,
+     "trades": 15.0,
      "ahead": "5/5",
      "miss": -6.3
     }
@@ -3957,223 +4367,223 @@
   },
   "main": {
    "December": {
-    "players": 1394,
+    "players": 1370,
     "filled": 68,
     "position": {
-     "trades": 8.3,
-     "ahead": "5/5",
-     "miss": 2.5
+     "trades": 5.7,
+     "ahead": "3/5",
+     "miss": 3.7
     },
     "half": {
-     "trades": 10.4,
+     "trades": 8.4,
      "ahead": "5/5",
      "miss": -2.9
     },
     "theirs": {
-     "trades": -9.3,
+     "trades": -10.4,
      "ahead": "0/5",
-     "miss": 10.9
+     "miss": 11.3
     },
     "ranges": {
      "players": {
       "trades": [
-       6.7,
-       14.3
+       4.7,
+       12.1
       ],
       "miss": [
-       -8.4,
-       2.4
+       -8.7,
+       3.3
       ]
      },
      "seasons": {
       "trades": [
-       8.4,
-       12.4
+       4.7,
+       12.0
       ],
       "miss": [
-       -4.9,
-       -1.0
+       -5.5,
+       -0.1
       ]
      }
     },
     "groups": {
      "QB": {
-      "trades": 8.1,
-      "ahead": "4/5",
-      "miss": -2.9
+      "trades": 1.7,
+      "ahead": "2/5",
+      "miss": -2.8
      },
      "RB": {
-      "trades": 15.0,
+      "trades": 14.2,
       "ahead": "5/5",
-      "miss": -2.9
+      "miss": -3.3
      },
      "WR": {
-      "trades": 6.8,
-      "ahead": "4/5",
+      "trades": 6.4,
+      "ahead": "3/5",
       "miss": -0.1
      },
      "TE": {
-      "trades": 10.5,
+      "trades": 6.9,
       "ahead": "5/5",
-      "miss": -11.2
+      "miss": -10.1
      },
      "rookies": {
-      "trades": 6.5,
+      "trades": 6.8,
       "ahead": "4/5",
-      "miss": 2.0
+      "miss": 0.7
      },
      "years 2-3": {
-      "trades": 12.1,
+      "trades": 10.5,
       "ahead": "5/5",
-      "miss": 0.5
+      "miss": 0.7
      },
      "years 4-6": {
-      "trades": 13.6,
+      "trades": 10.6,
       "ahead": "5/5",
-      "miss": -10.3
+      "miss": -10.5
      },
      "year 7 on": {
-      "trades": 7.0,
-      "ahead": "5/5",
-      "miss": -3.8
+      "trades": 2.8,
+      "ahead": "4/5",
+      "miss": -2.3
      }
     },
     "without_five": {
-     "trades": 10.9,
+     "trades": 9.1,
      "ahead": "5/5",
-     "miss": -6.0
+     "miss": -5.9
     },
     "prizes_only": {
-     "trades": 8.9,
+     "trades": 7.4,
      "ahead": "5/5",
      "miss": -2.4
     },
     "ktc_closes": {
-     "trades": 10.5,
+     "trades": 8.6,
      "ahead": "5/5",
-     "miss": -3.6
+     "miss": -3.9
     },
     "rankings": {
-     "trades": 11.3,
+     "trades": 10.8,
      "ahead": "5/5",
-     "miss": -2.7
+     "miss": -3.0
     },
     "swaps": {
      "ours": [
-      122.9,
-      75.9,
-      45.9,
-      89.8,
-      68.4
+      138.1,
+      96.0,
+      44.7,
+      101.9,
+      66.4
      ],
      "position": [
-      109.1,
-      38.4,
-      58.3,
-      99.8,
-      80.9
+      109.2,
+      38.5,
+      57.7,
+      105.9,
+      80.0
      ],
      "half": [
-      123.7,
-      81.9,
-      65.6,
-      102.4,
-      78.6
+      135.4,
+      83.1,
+      62.3,
+      111.9,
+      77.2
      ]
     },
     "calls": {
      "buy QB": {
-      "n": 79,
-      "ktc": 103,
-      "ours": 193,
-      "returned": 151,
-      "change": 0.464,
+      "n": 60,
+      "ktc": 139,
+      "ours": 239,
+      "returned": 191,
+      "change": 0.376,
       "by_year": [
-       0.32,
-       0.91,
-       0.52,
-       0.21,
-       0.13
+       0.29,
+       0.94,
+       0.49,
+       -0.02,
+       -0.07
       ],
       "right": [
        true,
        true,
        true,
-       true,
-       true
+       false,
+       false
       ],
-      "each": 0.51,
-      "without_best3": 0.033,
+      "each": 0.48,
+      "without_best3": -0.103,
       "best3": [
-       "Jared Goff",
+       "Josh Allen",
        "Dak Prescott",
-       "Josh Allen"
+       "Jared Goff"
       ],
-      "without_worst3": 0.754,
+      "without_worst3": 0.642,
       "worst3": [
        "Jalen Hurts",
        "Deshaun Watson",
-       "Carson Wentz"
+       "Kyler Murray"
       ],
       "players": [
-       -0.05,
-       0.97
+       -0.14,
+       0.87
       ],
       "seasons": [
-       0.19,
-       0.75
+       0.01,
+       0.7
       ],
       "one_season": {
-       "value": 122,
-       "change": 0.176,
+       "value": 155,
+       "change": 0.115,
        "by_year": [
-        0.05,
-        0.29,
-        0.25,
-        0.08,
-        0.16
+        0.03,
+        0.37,
+        0.2,
+        -0.13,
+        -0.03
        ],
        "right": [
         true,
         true,
         true,
-        true,
-        true
+        false,
+        false
        ],
-       "without_best3": 0.043
+       "without_best3": -0.039
       },
       "one_season_plain_points": {
-       "value": 116,
-       "change": 0.125,
+       "value": 150,
+       "change": 0.081,
        "by_year": [
-        -0.09,
-        0.19,
-        0.04,
-        0.24,
-        0.1
+        -0.1,
+        0.27,
+        0.1,
+        -0.0,
+        -0.01
        ],
        "right": [
         false,
         true,
         true,
-        true,
-        true
+        false,
+        false
        ],
-       "without_best3": -0.089
+       "without_best3": -0.145
       }
      },
      "sell QB": {
-      "n": 14,
-      "ktc": 270,
-      "ours": 191,
-      "returned": 211,
-      "change": -0.218,
+      "n": 11,
+      "ktc": 234,
+      "ours": 162,
+      "returned": 170,
+      "change": -0.274,
       "by_year": [
        null,
        null,
        null,
-       -0.24,
-       -0.15
+       -0.35,
+       -0.14
       ],
       "right": [
        false,
@@ -4182,54 +4592,54 @@
        true,
        true
       ],
-      "each": 0.57,
-      "without_best3": 0.085,
+      "each": 0.64,
+      "without_best3": 0.217,
       "best3": [
        "Kyler Murray",
-       "Patrick Mahomes",
-       "Tua Tagovailoa"
+       "Tua Tagovailoa",
+       "Justin Herbert"
       ],
-      "without_worst3": -0.429,
+      "without_worst3": -0.54,
       "worst3": [
-       "Jordan Love",
        "Joe Burrow",
-       "Matthew Stafford"
+       "Matthew Stafford",
+       "Jordan Love"
       ],
       "players": [
-       -0.52,
-       0.12
+       -0.61,
+       0.15
       ],
       "seasons": [
-       -0.24,
-       -0.15
+       -0.35,
+       -0.14
       ],
       "one_season": {
-       "value": 271,
-       "change": 0.002,
+       "value": 206,
+       "change": -0.121,
        "by_year": [
         null,
         null,
         null,
-        0.02,
+        -0.17,
         -0.04
        ],
        "right": [
         false,
         false,
         false,
-        false,
+        true,
         true
        ],
-       "without_best3": 0.236
+       "without_best3": 0.044
       },
       "one_season_plain_points": {
-       "value": 257,
-       "change": -0.049,
+       "value": 190,
+       "change": -0.189,
        "by_year": [
         null,
         null,
         null,
-        -0.02,
+        -0.23,
         -0.13
        ],
        "right": [
@@ -4239,58 +4649,58 @@
         true,
         true
        ],
-       "without_best3": 0.217
+       "without_best3": 0.082
       }
      },
      "buy young QB": {
-      "n": 32,
-      "ktc": 153,
-      "ours": 238,
-      "returned": 229,
-      "change": 0.498,
+      "n": 35,
+      "ktc": 164,
+      "ours": 255,
+      "returned": 238,
+      "change": 0.445,
       "by_year": [
        2.19,
        -0.44,
-       0.11,
-       -0.35,
-       0.35
+       -0.0,
+       0.17,
+       0.34
       ],
       "right": [
        true,
        false,
-       true,
        false,
+       true,
        true
       ],
-      "each": 0.47,
-      "without_best3": 0.087,
+      "each": 0.46,
+      "without_best3": 0.004,
       "best3": [
        "Josh Allen",
-       "Jalen Hurts",
-       "Lamar Jackson"
+       "Brock Purdy",
+       "Jalen Hurts"
       ],
-      "without_worst3": 0.999,
+      "without_worst3": 0.939,
       "worst3": [
+       "Justin Herbert",
        "Kyler Murray",
-       "Jayden Daniels",
-       "Justin Herbert"
+       "Jayden Daniels"
       ],
       "players": [
-       -0.03,
-       1.17
+       -0.06,
+       1.12
       ],
       "seasons": [
-       -0.25,
-       1.59
+       -0.19,
+       1.37
       ],
       "one_season": {
-       "value": 176,
-       "change": 0.152,
+       "value": 184,
+       "change": 0.121,
        "by_year": [
         0.64,
         -0.06,
-        0.24,
-        -0.71,
+        0.21,
+        -0.42,
         0.05
        ],
        "right": [
@@ -4300,16 +4710,16 @@
         false,
         true
        ],
-       "without_best3": -0.065
+       "without_best3": -0.062
       },
       "one_season_plain_points": {
-       "value": 171,
-       "change": 0.116,
+       "value": 178,
+       "change": 0.082,
        "by_year": [
         0.68,
         -0.11,
-        0.2,
-        -0.74,
+        0.18,
+        -0.5,
         -0.04
        ],
        "right": [
@@ -4319,20 +4729,20 @@
         false,
         false
        ],
-       "without_best3": -0.125
+       "without_best3": -0.151
       }
      },
      "sell young QB": {
-      "n": 14,
-      "ktc": 207,
-      "ours": 124,
-      "returned": 81,
-      "change": -0.609,
+      "n": 13,
+      "ktc": 198,
+      "ours": 119,
+      "returned": 71,
+      "change": -0.641,
       "by_year": [
        -0.35,
        -0.57,
        -0.72,
-       -0.71,
+       -0.92,
        -0.35
       ],
       "right": [
@@ -4343,34 +4753,34 @@
        true
       ],
       "each": 1.0,
-      "without_best3": -0.46,
+      "without_best3": -0.484,
       "best3": [
        "Anthony Richardson",
        "Trey Lance",
        "Tua Tagovailoa"
       ],
-      "without_worst3": -0.636,
+      "without_worst3": -0.676,
       "worst3": [
        "Malik Willis",
        "Michael Penix Jr.",
        "J.J. McCarthy"
       ],
       "players": [
-       -0.79,
-       -0.44
+       -0.83,
+       -0.47
       ],
       "seasons": [
-       -0.7,
+       -0.81,
        -0.39
       ],
       "one_season": {
-       "value": 149,
-       "change": -0.282,
+       "value": 150,
+       "change": -0.24,
        "by_year": [
         -0.28,
         0.52,
         -0.3,
-        -0.59,
+        -0.57,
         -0.26
        ],
        "right": [
@@ -4380,16 +4790,16 @@
         true,
         true
        ],
-       "without_best3": -0.114
+       "without_best3": -0.05
       },
       "one_season_plain_points": {
-       "value": 142,
-       "change": -0.312,
+       "value": 144,
+       "change": -0.272,
        "by_year": [
         -0.36,
         0.69,
         -0.38,
-        -0.6,
+        -0.59,
         -0.34
        ],
        "right": [
@@ -4399,21 +4809,21 @@
         true,
         true
        ],
-       "without_best3": -0.16
+       "without_best3": -0.092
       }
      },
      "buy RB": {
-      "n": 52,
-      "ktc": 253,
-      "ours": 401,
-      "returned": 411,
-      "change": 0.626,
+      "n": 53,
+      "ktc": 276,
+      "ours": 436,
+      "returned": 493,
+      "change": 0.789,
       "by_year": [
-       0.56,
-       0.19,
-       0.2,
-       1.23,
-       0.57
+       0.35,
+       1.25,
+       0.28,
+       1.03,
+       1.1
       ],
       "right": [
        true,
@@ -4422,238 +4832,238 @@
        true,
        true
       ],
-      "each": 0.38,
-      "without_best3": 0.22,
+      "each": 0.47,
+      "without_best3": 0.442,
       "best3": [
        "Jahmyr Gibbs",
        "Bijan Robinson",
-       "Christian McCaffrey"
+       "Derrick Henry"
       ],
-      "without_worst3": 0.827,
+      "without_worst3": 0.954,
       "worst3": [
-       "Joe Mixon",
        "Najee Harris",
+       "Cam Akers",
        "Dalvin Cook"
       ],
       "players": [
-       0.09,
-       1.21
+       0.27,
+       1.33
       ],
       "seasons": [
-       0.26,
-       1.0
+       0.41,
+       1.11
       ],
       "one_season": {
-       "value": 339,
-       "change": 0.339,
+       "value": 371,
+       "change": 0.344,
        "by_year": [
-        0.72,
-        0.27,
-        0.05,
-        0.59,
-        0.2
+        0.57,
+        0.41,
+        -0.12,
+        0.52,
+        0.45
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         true,
         true
        ],
-       "without_best3": 0.204
+       "without_best3": 0.227
       },
       "one_season_plain_points": {
-       "value": 345,
-       "change": 0.365,
+       "value": 378,
+       "change": 0.37,
        "by_year": [
-        0.72,
-        0.43,
-        0.0,
-        0.59,
-        0.28
+        0.58,
+        0.54,
+        -0.15,
+        0.52,
+        0.53
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         true,
         true
        ],
-       "without_best3": 0.208
+       "without_best3": 0.238
       }
      },
      "sell RB": {
-      "n": 29,
-      "ktc": 423,
-      "ours": 294,
-      "returned": 480,
-      "change": 0.136,
+      "n": 28,
+      "ktc": 356,
+      "ours": 248,
+      "returned": 380,
+      "change": 0.066,
       "by_year": [
-       0.1,
-       -0.2,
-       0.29,
-       0.72,
-       1.0
+       -0.34,
+       -0.62,
+       0.01,
+       0.79,
+       2.09
       ],
       "right": [
-       false,
+       true,
        true,
        false,
        false,
        false
       ],
-      "each": 0.62,
+      "each": 0.71,
       "without_best3": 0.442,
       "best3": [
        "Nick Chubb",
        "J.K. Dobbins",
        "Dalvin Cook"
       ],
-      "without_worst3": -0.341,
+      "without_worst3": -0.507,
       "worst3": [
+       "Christian McCaffrey",
        "Derrick Henry",
-       "Jonathan Taylor",
-       "Christian McCaffrey"
+       "Jonathan Taylor"
       ],
       "players": [
-       -0.34,
-       0.6
+       -0.47,
+       0.67
       ],
       "seasons": [
-       -0.05,
-       0.53
+       -0.42,
+       1.05
       ],
       "one_season": {
-       "value": 356,
-       "change": -0.157,
+       "value": 290,
+       "change": -0.187,
        "by_year": [
-        -0.23,
-        -0.2,
-        -0.16,
-        0.12,
-        0.73
+        -0.27,
+        -0.38,
+        -0.44,
+        -0.28,
+        1.07
        ],
        "right": [
         true,
         true,
         true,
-        false,
+        true,
+        false
+       ],
+       "without_best3": -0.094
+      },
+      "one_season_plain_points": {
+       "value": 300,
+       "change": -0.157,
+       "by_year": [
+        -0.2,
+        -0.37,
+        -0.43,
+        -0.33,
+        1.17
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        true,
         false
        ],
        "without_best3": -0.068
-      },
-      "one_season_plain_points": {
-       "value": 381,
-       "change": -0.098,
-       "by_year": [
-        -0.17,
-        -0.15,
-        -0.11,
-        -0.03,
-        1.09
-       ],
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        false
-       ],
-       "without_best3": -0.001
       }
      },
      "buy late RB": {
-      "n": 89,
-      "ktc": 96,
-      "ours": 159,
-      "returned": 114,
-      "change": 0.196,
+      "n": 82,
+      "ktc": 106,
+      "ours": 181,
+      "returned": 139,
+      "change": 0.312,
       "by_year": [
-       -0.05,
-       1.16,
-       0.42,
-       0.38,
-       -0.53
+       0.27,
+       0.88,
+       0.45,
+       0.33,
+       -0.27
       ],
       "right": [
-       false,
+       true,
        true,
        true,
        true,
        false
       ],
-      "each": 0.26,
-      "without_best3": -0.318,
+      "each": 0.29,
+      "without_best3": -0.229,
       "best3": [
        "Chuba Hubbard",
        "James Conner",
        "Tony Pollard"
       ],
-      "without_worst3": 0.511,
+      "without_worst3": 0.661,
       "worst3": [
        "James Robinson",
        "Antonio Gibson",
-       "Austin Ekeler"
+       "Alvin Kamara"
       ],
       "players": [
-       -0.43,
-       1.15
+       -0.32,
+       1.31
       ],
       "seasons": [
-       -0.2,
-       0.6
+       -0.0,
+       0.62
       ],
       "one_season": {
-       "value": 105,
-       "change": 0.096,
+       "value": 122,
+       "change": 0.149,
        "by_year": [
-        0.35,
-        -0.13,
+        0.31,
+        0.14,
         0.12,
-        0.21,
-        -0.22
+        0.19,
+        -0.09
        ],
        "right": [
         true,
-        false,
+        true,
         true,
         true,
         false
        ],
-       "without_best3": -0.052
+       "without_best3": 0.011
       },
       "one_season_plain_points": {
-       "value": 104,
-       "change": 0.09,
+       "value": 120,
+       "change": 0.134,
        "by_year": [
-        0.23,
-        -0.29,
-        0.17,
-        0.32,
-        -0.18
+        0.19,
+        0.02,
+        0.19,
+        0.28,
+        -0.06
        ],
        "right": [
         true,
-        false,
+        true,
         true,
         true,
         false
        ],
-       "without_best3": -0.057
+       "without_best3": -0.004
       }
      },
      "sell late RB": {
-      "n": 58,
-      "ktc": 173,
-      "ours": 107,
-      "returned": 111,
-      "change": -0.355,
+      "n": 64,
+      "ktc": 163,
+      "ours": 99,
+      "returned": 101,
+      "change": -0.382,
       "by_year": [
-       -0.35,
-       -0.4,
-       -0.43,
-       -0.29,
-       -0.28
+       -0.28,
+       -0.46,
+       -0.41,
+       -0.26,
+       -0.5
       ],
       "right": [
        true,
@@ -4662,276 +5072,116 @@
        true,
        true
       ],
-      "each": 0.74,
-      "without_best3": -0.254,
+      "each": 0.78,
+      "without_best3": -0.291,
       "best3": [
        "Isiah Pacheco",
        "Elijah Mitchell",
        "Chris Carson"
       ],
-      "without_worst3": -0.548,
+      "without_worst3": -0.569,
       "worst3": [
        "Jaylen Warren",
        "Austin Ekeler",
        "Tony Pollard"
       ],
       "players": [
-       -0.61,
-       -0.08
+       -0.63,
+       -0.1
       ],
       "seasons": [
-       -0.4,
-       -0.3
+       -0.46,
+       -0.29
       ],
       "one_season": {
-       "value": 136,
-       "change": -0.212,
+       "value": 134,
+       "change": -0.177,
        "by_year": [
-        -0.35,
+        -0.29,
         -0.26,
-        0.01,
-        -0.2,
-        -0.18
+        0.0,
+        0.08,
+        -0.3
        ],
        "right": [
         true,
         true,
         false,
-        true,
+        false,
         true
        ],
-       "without_best3": -0.144
+       "without_best3": -0.102
       },
       "one_season_plain_points": {
-       "value": 140,
-       "change": -0.187,
+       "value": 138,
+       "change": -0.154,
        "by_year": [
-        -0.27,
-        -0.2,
-        -0.06,
-        -0.2,
-        -0.17
+        -0.23,
+        -0.18,
+        -0.07,
+        0.09,
+        -0.34
        ],
        "right": [
         true,
         true,
         true,
-        true,
+        false,
         true
        ],
-       "without_best3": -0.112
+       "without_best3": -0.077
       }
      },
      "buy WR": {
-      "n": 24,
-      "ktc": 363,
-      "ours": 502,
-      "returned": 388,
-      "change": 0.068,
+      "n": 30,
+      "ktc": 405,
+      "ours": 571,
+      "returned": 458,
+      "change": 0.131,
       "by_year": [
-       -0.77,
-       0.54,
-       -0.08,
-       0.08,
-       0.09
+       0.07,
+       1.48,
+       -0.29,
+       0.04,
+       0.21
       ],
       "right": [
-       false,
+       true,
        true,
        false,
        true,
        true
       ],
       "each": 0.33,
-      "without_best3": -0.336,
+      "without_best3": -0.236,
       "best3": [
        "Amon-Ra St. Brown",
-       "Jaxon Smith-Njigba",
-       "Puka Nacua"
+       "Puka Nacua",
+       "Jaxon Smith-Njigba"
       ],
-      "without_worst3": 0.346,
+      "without_worst3": 0.272,
       "worst3": [
-       "Cooper Kupp",
        "Jordan Addison",
-       "Brian Thomas Jr."
+       "Brian Thomas Jr.",
+       "Cooper Kupp"
       ],
       "players": [
-       -0.37,
-       0.62
-      ],
-      "seasons": [
-       -0.2,
-       0.27
-      ],
-      "one_season": {
-       "value": 438,
-       "change": 0.207,
-       "by_year": [
-        0.09,
-        0.7,
-        0.08,
-        0.25,
-        0.09
-       ],
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": 0.046
-      },
-      "one_season_plain_points": {
-       "value": 460,
-       "change": 0.267,
-       "by_year": [
-        0.25,
-        0.78,
-        0.13,
-        0.29,
-        0.14
-       ],
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": 0.113
-      }
-     },
-     "sell WR": {
-      "n": 273,
-      "ktc": 202,
-      "ours": 108,
-      "returned": 113,
-      "change": -0.443,
-      "by_year": [
-       -0.49,
-       -0.51,
-       -0.46,
-       -0.32,
-       -0.43
-      ],
-      "right": [
-       true,
-       true,
-       true,
-       true,
-       true
-      ],
-      "each": 0.84,
-      "without_best3": -0.412,
-      "best3": [
-       "DK Metcalf",
-       "DeAndre Hopkins",
-       "Brandon Aiyuk"
-      ],
-      "without_worst3": -0.515,
-      "worst3": [
-       "Jaxon Smith-Njigba",
-       "George Pickens",
-       "Mike Evans"
-      ],
-      "players": [
-       -0.58,
-       -0.31
-      ],
-      "seasons": [
-       -0.49,
-       -0.37
-      ],
-      "one_season": {
-       "value": 166,
-       "change": -0.181,
-       "by_year": [
-        -0.23,
-        -0.2,
-        -0.23,
-        -0.07,
-        -0.17
-       ],
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": -0.161
-      },
-      "one_season_plain_points": {
-       "value": 174,
-       "change": -0.14,
-       "by_year": [
-        -0.18,
-        -0.15,
-        -0.16,
-        -0.05,
-        -0.16
-       ],
-       "right": [
-        true,
-        true,
-        true,
-        true,
-        true
-       ],
-       "without_best3": -0.12
-      }
-     },
-     "buy TE": {
-      "n": 61,
-      "ktc": 92,
-      "ours": 144,
-      "returned": 98,
-      "change": 0.067,
-      "by_year": [
-       0.2,
-       0.05,
-       0.19,
-       -0.28,
-       0.23
-      ],
-      "right": [
-       true,
-       true,
-       true,
-       false,
-       true
-      ],
-      "each": 0.48,
-      "without_best3": -0.114,
-      "best3": [
-       "Hunter Henry",
-       "Dalton Schultz",
-       "T.J. Hockenson"
-      ],
-      "without_worst3": 0.223,
-      "worst3": [
-       "Sam LaPorta",
-       "Noah Fant",
-       "Mike Gesicki"
-      ],
-      "players": [
-       -0.19,
-       0.38
+       -0.27,
+       0.51
       ],
       "seasons": [
        -0.13,
-       0.21
+       0.47
       ],
       "one_season": {
-       "value": 104,
-       "change": 0.125,
+       "value": 485,
+       "change": 0.197,
        "by_year": [
-        0.1,
-        0.1,
-        0.11,
-        0.11,
-        0.2
+        0.34,
+        1.05,
+        0.03,
+        0.22,
+        0.13
        ],
        "right": [
         true,
@@ -4940,97 +5190,257 @@
         true,
         true
        ],
-       "without_best3": -0.008
+       "without_best3": 0.054
       },
       "one_season_plain_points": {
-       "value": 86,
-       "change": -0.063,
+       "value": 502,
+       "change": 0.241,
        "by_year": [
-        -0.16,
-        -0.09,
+        0.49,
+        1.02,
+        0.09,
+        0.25,
+        0.15
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "without_best3": 0.107
+      }
+     },
+     "sell WR": {
+      "n": 275,
+      "ktc": 201,
+      "ours": 101,
+      "returned": 100,
+      "change": -0.501,
+      "by_year": [
+       -0.56,
+       -0.49,
+       -0.49,
+       -0.51,
+       -0.44
+      ],
+      "right": [
+       true,
+       true,
+       true,
+       true,
+       true
+      ],
+      "each": 0.86,
+      "without_best3": -0.483,
+      "best3": [
+       "DK Metcalf",
+       "DeAndre Hopkins",
+       "Tyreek Hill"
+      ],
+      "without_worst3": -0.564,
+      "worst3": [
+       "Tee Higgins",
+       "Christian Watson",
+       "Nico Collins"
+      ],
+      "players": [
+       -0.63,
+       -0.38
+      ],
+      "seasons": [
+       -0.54,
+       -0.46
+      ],
+      "one_season": {
+       "value": 163,
+       "change": -0.189,
+       "by_year": [
+        -0.28,
+        -0.2,
+        -0.15,
+        -0.14,
+        -0.15
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "without_best3": -0.169
+      },
+      "one_season_plain_points": {
+       "value": 173,
+       "change": -0.137,
+       "by_year": [
+        -0.21,
+        -0.15,
         -0.06,
-        -0.05,
-        0.07
+        -0.11,
+        -0.13
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "without_best3": -0.117
+      }
+     },
+     "buy TE": {
+      "n": 64,
+      "ktc": 106,
+      "ours": 164,
+      "returned": 109,
+      "change": 0.021,
+      "by_year": [
+       0.25,
+       -0.11,
+       0.1,
+       -0.27,
+       0.1
+      ],
+      "right": [
+       true,
+       false,
+       true,
+       false,
+       true
+      ],
+      "each": 0.45,
+      "without_best3": -0.109,
+      "best3": [
+       "Dalton Schultz",
+       "George Kittle",
+       "T.J. Hockenson"
+      ],
+      "without_worst3": 0.167,
+      "worst3": [
+       "Sam LaPorta",
+       "Pat Freiermuth",
+       "Noah Fant"
+      ],
+      "players": [
+       -0.19,
+       0.3
+      ],
+      "seasons": [
+       -0.14,
+       0.16
+      ],
+      "one_season": {
+       "value": 121,
+       "change": 0.135,
+       "by_year": [
+        0.15,
+        0.13,
+        0.22,
+        0.11,
+        0.11
+       ],
+       "right": [
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "without_best3": 0.008
+      },
+      "one_season_plain_points": {
+       "value": 104,
+       "change": -0.017,
+       "by_year": [
+        -0.12,
+        -0.02,
+        0.07,
+        -0.09,
+        0.06
        ],
        "right": [
         false,
         false,
-        false,
+        true,
         false,
         true
        ],
-       "without_best3": -0.158
+       "without_best3": -0.123
       }
      },
      "sell TE": {
-      "n": 35,
-      "ktc": 206,
-      "ours": 134,
-      "returned": 244,
-      "change": 0.184,
+      "n": 33,
+      "ktc": 207,
+      "ours": 130,
+      "returned": 188,
+      "change": -0.094,
       "by_year": [
-       0.49,
-       0.18,
-       0.21,
-       0.05,
-       0.11
+       0.23,
+       0.17,
+       -0.27,
+       -0.44,
+       0.22
       ],
       "right": [
        false,
        false,
-       false,
-       false,
+       true,
+       true,
        false
       ],
-      "each": 0.63,
-      "without_best3": 0.51,
+      "each": 0.7,
+      "without_best3": 0.241,
       "best3": [
+       "Darren Waller",
        "Mark Andrews",
-       "Dalton Kincaid",
-       "Darren Waller"
+       "T.J. Hockenson"
       ],
-      "without_worst3": -0.35,
+      "without_worst3": -0.436,
       "worst3": [
        "George Kittle",
        "Isaiah Likely",
-       "Trey McBride"
+       "Travis Kelce"
       ],
       "players": [
-       -0.34,
-       0.69
+       -0.5,
+       0.37
       ],
       "seasons": [
-       0.09,
-       0.34
+       -0.32,
+       0.21
       ],
       "one_season": {
-       "value": 178,
-       "change": -0.137,
+       "value": 177,
+       "change": -0.144,
        "by_year": [
-        -0.19,
-        -0.22,
-        -0.01,
-        -0.23,
-        -0.07
+        -0.09,
+        -0.33,
+        0.06,
+        -0.35,
+        -0.06
        ],
        "right": [
         true,
         true,
-        true,
+        false,
         true,
         true
        ],
-       "without_best3": -0.053
+       "without_best3": -0.075
       },
       "one_season_plain_points": {
-       "value": 148,
-       "change": -0.283,
+       "value": 150,
+       "change": -0.274,
        "by_year": [
-        -0.21,
-        -0.44,
-        -0.24,
-        -0.32,
-        -0.2
+        -0.12,
+        -0.55,
+        -0.13,
+        -0.42,
+        -0.19
        ],
        "right": [
         true,
@@ -5039,7 +5449,7 @@
         true,
         true
        ],
-       "without_best3": -0.215
+       "without_best3": -0.223
       }
      }
     },
@@ -5054,7 +5464,7 @@
       ],
       "13-36": [
        0.89,
-       1.01,
+       1.0,
        1.07,
        1.01,
        1.18
@@ -5074,8 +5484,8 @@
        0.69
       ]
      },
-     "star": 876,
-     "pair": 682,
+     "star": 877,
+     "pair": 683,
      "ahead": 5
     },
     "shares": {
@@ -5088,16 +5498,16 @@
        13.8
       ],
       "ours": [
-       17.0,
-       18.5,
-       16.7,
-       16.2,
-       16.9
+       16.6,
+       17.8,
+       16.4,
+       16.4,
+       16.7
       ],
       "returned": [
        19.9,
        18.3,
-       16.3,
+       16.2,
        13.4,
        14.7
       ]
@@ -5111,11 +5521,11 @@
        28.5
       ],
       "ours": [
-       39.2,
-       36.1,
+       39.9,
+       36.9,
+       36.4,
        35.6,
-       35.0,
-       34.6
+       33.8
       ],
       "returned": [
        38.8,
@@ -5134,18 +5544,18 @@
        46.5
       ],
       "ours": [
-       32.1,
-       32.4,
-       35.7,
-       35.9,
-       36.2
+       32.0,
+       32.2,
+       35.1,
+       35.3,
+       37.1
       ],
       "returned": [
        28.7,
        33.1,
-       32.6,
+       32.7,
        33.4,
-       33.8
+       33.9
       ]
      },
      "TE": {
@@ -5158,10 +5568,10 @@
       ],
       "ours": [
        11.6,
-       13.0,
-       12.0,
-       12.9,
-       12.3
+       13.1,
+       12.1,
+       12.7,
+       12.4
       ],
       "returned": [
        12.7,
@@ -5174,143 +5584,143 @@
     }
    },
    "August": {
-    "players": 1377,
+    "players": 1346,
     "filled": 42,
     "position": {
-     "trades": 21.4,
+     "trades": 20.2,
+     "ahead": "5/5",
+     "miss": -8.7
+    },
+    "half": {
+     "trades": 19.8,
      "ahead": "5/5",
      "miss": -10.0
     },
-    "half": {
-     "trades": 21.0,
-     "ahead": "5/5",
-     "miss": -10.2
-    },
     "theirs": {
-     "trades": -9.8,
+     "trades": -10.8,
      "ahead": "0/5",
-     "miss": 10.6
+     "miss": 11.1
     },
     "ranges": {
      "players": {
       "trades": [
-       16.5,
-       25.8
+       15.2,
+       24.6
       ],
       "miss": [
-       -15.8,
-       -4.3
+       -16.3,
+       -3.4
       ]
      },
      "seasons": {
       "trades": [
-       18.9,
-       23.9
+       16.7,
+       22.5
       ],
       "miss": [
-       -14.5,
-       -6.8
+       -12.9,
+       -7.2
       ]
      }
     },
     "groups": {
      "QB": {
-      "trades": 27.9,
+      "trades": 24.0,
       "ahead": "5/5",
       "miss": -15.9
      },
      "RB": {
-      "trades": 26.4,
+      "trades": 26.2,
       "ahead": "5/5",
-      "miss": -13.4
+      "miss": -13.6
      },
      "WR": {
-      "trades": 15.1,
+      "trades": 15.6,
       "ahead": "5/5",
-      "miss": -5.4
+      "miss": -5.2
      },
      "TE": {
-      "trades": 16.6,
+      "trades": 13.6,
       "ahead": "5/5",
-      "miss": -8.3
+      "miss": -6.8
      },
      "rookies": {
-      "trades": 21.2,
+      "trades": 18.7,
       "ahead": "5/5",
-      "miss": -6.3
+      "miss": -6.9
      },
      "years 2-3": {
-      "trades": 20.9,
+      "trades": 22.1,
       "ahead": "5/5",
-      "miss": -7.5
+      "miss": -7.0
      },
      "years 4-6": {
-      "trades": 22.9,
+      "trades": 20.5,
       "ahead": "5/5",
-      "miss": -16.5
+      "miss": -16.7
      },
      "year 7 on": {
-      "trades": 17.3,
+      "trades": 14.3,
       "ahead": "5/5",
-      "miss": -10.3
+      "miss": -9.0
      }
     },
     "without_five": {
-     "trades": 20.5,
+     "trades": 19.5,
      "ahead": "5/5",
-     "miss": -11.0
+     "miss": -10.7
     },
     "prizes_only": {
-     "trades": 17.5,
+     "trades": 16.7,
      "ahead": "5/5",
-     "miss": -8.0
+     "miss": -7.8
     },
     "ktc_closes": {
-     "trades": 21.2,
+     "trades": 19.9,
      "ahead": "5/5",
      "miss": -10.8
     },
     "rankings": {
-     "trades": 20.3,
+     "trades": 19.1,
      "ahead": "5/5",
-     "miss": -9.8
+     "miss": -9.6
     },
     "swaps": {
      "ours": [
-      27.1,
-      33.5,
-      47.9,
-      72.8,
-      59.6
+      55.3,
+      59.6,
+      27.2,
+      72.0,
+      60.4
      ],
      "position": [
-      114.4,
-      51.5,
-      89.9,
-      89.6,
-      79.9
+      115.0,
+      53.3,
+      85.6,
+      88.3,
+      76.9
      ],
      "half": [
-      81.1,
-      56.2,
-      75.9,
-      86.6,
-      76.8
+      89.6,
+      66.4,
+      66.2,
+      85.7,
+      81.4
      ]
     },
     "calls": {
      "buy QB": {
-      "n": 70,
-      "ktc": 94,
-      "ours": 185,
-      "returned": 126,
-      "change": 0.335,
+      "n": 53,
+      "ktc": 131,
+      "ours": 233,
+      "returned": 158,
+      "change": 0.202,
       "by_year": [
-       0.32,
-       0.67,
-       0.69,
-       0.02,
-       -0.31
+       0.55,
+       0.52,
+       0.31,
+       0.06,
+       -0.34
       ],
       "right": [
        true,
@@ -5319,40 +5729,40 @@
        true,
        false
       ],
-      "each": 0.44,
-      "without_best3": -0.021,
+      "each": 0.43,
+      "without_best3": -0.095,
       "best3": [
-       "Jared Goff",
        "Dak Prescott",
-       "Lamar Jackson"
+       "Jared Goff",
+       "Kirk Cousins"
       ],
-      "without_worst3": 0.6,
+      "without_worst3": 0.449,
       "worst3": [
        "Jalen Hurts",
        "Deshaun Watson",
-       "Ryan Tannehill"
+       "Russell Wilson"
       ],
       "players": [
-       -0.11,
-       0.86
+       -0.16,
+       0.71
       ],
       "seasons": [
-       -0.02,
-       0.62
+       -0.15,
+       0.5
       ]
      },
      "sell QB": {
-      "n": 16,
-      "ktc": 319,
-      "ours": 214,
-      "returned": 298,
-      "change": -0.065,
+      "n": 19,
+      "ktc": 274,
+      "ours": 187,
+      "returned": 282,
+      "change": 0.028,
       "by_year": [
        0.12,
        null,
-       0.39,
-       -0.22,
-       -0.08
+       0.71,
+       -0.09,
+       -0.15
       ],
       "right": [
        false,
@@ -5361,82 +5771,82 @@
        true,
        true
       ],
-      "each": 0.44,
-      "without_best3": 0.182,
+      "each": 0.42,
+      "without_best3": 0.26,
       "best3": [
        "Kyler Murray",
        "Patrick Mahomes",
        "Jordan Love"
       ],
-      "without_worst3": -0.29,
+      "without_worst3": -0.199,
       "worst3": [
+       "Jared Goff",
        "Lamar Jackson",
-       "Joe Burrow",
-       "Matthew Stafford"
+       "Joe Burrow"
       ],
       "players": [
-       -0.35,
-       0.18
+       -0.22,
+       0.32
       ],
       "seasons": [
-       -0.19,
-       0.23
+       -0.11,
+       0.42
       ]
      },
      "buy young QB": {
-      "n": 20,
-      "ktc": 81,
+      "n": 25,
+      "ktc": 89,
       "ours": 179,
-      "returned": 122,
-      "change": 0.501,
+      "returned": 127,
+      "change": 0.42,
       "by_year": [
        1.09,
-       -0.35,
+       -0.36,
        0.16,
-       -0.56,
-       1.13
+       0.07,
+       0.81
       ],
       "right": [
        true,
        false,
        true,
-       false,
+       true,
        true
       ],
-      "each": 0.5,
-      "without_best3": -0.052,
+      "each": 0.52,
+      "without_best3": 0.045,
       "best3": [
        "Brock Purdy",
        "Lamar Jackson",
        "Sam Darnold"
       ],
-      "without_worst3": 1.104,
+      "without_worst3": 0.758,
       "worst3": [
        "Kyler Murray",
-       "Anthony Richardson",
-       "Mac Jones"
+       "Zach Wilson",
+       "Anthony Richardson"
       ],
       "players": [
-       -0.14,
-       1.35
+       -0.08,
+       0.97
       ],
       "seasons": [
-       -0.36,
-       1.08
+       -0.27,
+       0.96
       ]
      },
      "sell young QB": {
-      "n": 22,
-      "ktc": 260,
-      "ours": 144,
-      "returned": 288,
-      "change": 0.106,
+      "n": 20,
+      "ktc": 231,
+      "ours": 119,
+      "returned": 236,
+      "change": 0.023,
       "by_year": [
-       1.52,
+       1.61,
        0.3,
-       -0.24,
+       -0.14,
        -0.92,
-       -0.11
+       -0.12
       ],
       "right": [
        false,
@@ -5445,81 +5855,81 @@
        true,
        true
       ],
-      "each": 0.59,
-      "without_best3": 0.455,
+      "each": 0.6,
+      "without_best3": 0.458,
       "best3": [
        "Anthony Richardson",
        "Justin Fields",
        "Trevor Lawrence"
       ],
-      "without_worst3": -0.37,
+      "without_worst3": -0.474,
       "worst3": [
        "Jalen Hurts",
-       "Josh Allen",
-       "Brock Purdy"
+       "Brock Purdy",
+       "Joe Burrow"
       ],
       "players": [
-       -0.42,
-       0.74
+       -0.49,
+       0.72
       ],
       "seasons": [
-       -0.35,
-       0.85
+       -0.36,
+       0.48
       ]
      },
      "buy RB": {
       "n": 51,
-      "ktc": 202,
-      "ours": 360,
-      "returned": 299,
-      "change": 0.481,
+      "ktc": 254,
+      "ours": 426,
+      "returned": 380,
+      "change": 0.497,
       "by_year": [
-       0.41,
-       0.21,
-       0.14,
+       0.5,
+       -0.09,
+       0.18,
        0.7,
-       0.61
+       0.83
       ],
       "right": [
        true,
-       true,
+       false,
        true,
        true,
        true
       ],
-      "each": 0.43,
-      "without_best3": 0.009,
+      "each": 0.45,
+      "without_best3": 0.129,
       "best3": [
        "Jahmyr Gibbs",
-       "Josh Jacobs",
-       "D'Andre Swift"
+       "Bijan Robinson",
+       "Josh Jacobs"
       ],
-      "without_worst3": 0.622,
+      "without_worst3": 0.676,
       "worst3": [
-       "Joe Mixon",
        "Najee Harris",
-       "Clyde Edwards-Helaire"
+       "Dalvin Cook",
+       "Ronald Jones"
       ],
       "players": [
-       -0.04,
-       0.88
+       0.01,
+       0.87
       ],
       "seasons": [
-       0.2,
-       0.64
+       0.15,
+       0.74
       ]
      },
      "sell RB": {
-      "n": 33,
-      "ktc": 475,
-      "ours": 335,
-      "returned": 611,
-      "change": 0.287,
+      "n": 30,
+      "ktc": 442,
+      "ours": 318,
+      "returned": 574,
+      "change": 0.299,
       "by_year": [
-       0.26,
-       -0.01,
-       0.08,
-       0.45,
+       0.07,
+       -0.28,
+       0.43,
+       0.82,
        1.72
       ],
       "right": [
@@ -5529,166 +5939,166 @@
        false,
        false
       ],
-      "each": 0.52,
-      "without_best3": 0.607,
+      "each": 0.53,
+      "without_best3": 0.655,
       "best3": [
        "Nick Chubb",
        "J.K. Dobbins",
        "Dalvin Cook"
       ],
-      "without_worst3": -0.243,
+      "without_worst3": -0.365,
       "worst3": [
-       "Derrick Henry",
        "Christian McCaffrey",
-       "Jonathan Taylor"
+       "Jonathan Taylor",
+       "James Cook"
       ],
       "players": [
-       -0.26,
-       0.82
+       -0.39,
+       0.81
       ],
       "seasons": [
-       0.08,
-       0.72
+       -0.03,
+       0.91
       ]
      },
      "buy late RB": {
-      "n": 98,
-      "ktc": 74,
-      "ours": 156,
-      "returned": 121,
-      "change": 0.633,
+      "n": 92,
+      "ktc": 90,
+      "ours": 182,
+      "returned": 126,
+      "change": 0.398,
       "by_year": [
-       0.24,
-       0.64,
-       2.25,
+       0.27,
        0.35,
-       0.14
+       1.12,
+       0.39,
+       -0.0
       ],
       "right": [
        true,
        true,
        true,
        true,
-       true
+       false
       ],
-      "each": 0.34,
-      "without_best3": -0.161,
+      "each": 0.32,
+      "without_best3": -0.234,
       "best3": [
        "Chuba Hubbard",
-       "James Conner",
-       "Kyren Williams"
+       "Kyren Williams",
+       "James Conner"
       ],
-      "without_worst3": 0.943,
+      "without_worst3": 0.725,
       "worst3": [
        "James Robinson",
-       "Antonio Gibson",
-       "Brian Robinson"
+       "Austin Ekeler",
+       "Antonio Gibson"
       ],
       "players": [
-       -0.19,
-       1.85
+       -0.28,
+       1.47
       ],
       "seasons": [
-       0.22,
-       1.34
+       0.11,
+       0.81
       ]
      },
      "sell late RB": {
-      "n": 52,
-      "ktc": 193,
-      "ours": 110,
-      "returned": 169,
-      "change": -0.122,
+      "n": 58,
+      "ktc": 184,
+      "ours": 111,
+      "returned": 156,
+      "change": -0.152,
       "by_year": [
-       0.13,
-       -0.28,
-       -0.38,
-       0.0,
-       -0.12
+       0.09,
+       -0.13,
+       -0.4,
+       -0.14,
+       -0.21
       ],
       "right": [
        false,
        true,
        true,
-       false,
+       true,
        true
       ],
-      "each": 0.67,
-      "without_best3": 0.007,
+      "each": 0.72,
+      "without_best3": -0.037,
       "best3": [
        "Isiah Pacheco",
        "Chris Carson",
        "Elijah Mitchell"
       ],
-      "without_worst3": -0.369,
+      "without_worst3": -0.387,
       "worst3": [
        "Chase Brown",
        "Tony Pollard",
        "Jaylen Warren"
       ],
       "players": [
-       -0.44,
-       0.17
+       -0.46,
+       0.12
       ],
       "seasons": [
-       -0.3,
-       0.04
+       -0.29,
+       -0.01
       ]
      },
      "buy WR": {
-      "n": 33,
-      "ktc": 191,
-      "ours": 280,
-      "returned": 174,
-      "change": -0.087,
+      "n": 40,
+      "ktc": 255,
+      "ours": 365,
+      "returned": 238,
+      "change": -0.065,
       "by_year": [
        -0.83,
-       -0.38,
-       0.04,
-       -0.47,
-       0.29
+       -0.19,
+       -0.31,
+       -0.46,
+       0.3
       ],
       "right": [
        false,
        false,
-       true,
+       false,
        false,
        true
       ],
-      "each": 0.27,
-      "without_best3": -0.323,
+      "each": 0.28,
+      "without_best3": -0.319,
       "best3": [
+       "Jaxon Smith-Njigba",
        "Puka Nacua",
-       "Zay Flowers",
-       "Amon-Ra St. Brown"
+       "Zay Flowers"
       ],
-      "without_worst3": 0.068,
+      "without_worst3": 0.061,
       "worst3": [
+       "Malik Nabers",
        "Jayden Reed",
-       "Jordan Addison",
-       "Rondale Moore"
+       "Tank Dell"
       ],
       "players": [
-       -0.42,
-       0.2
+       -0.38,
+       0.29
       ],
       "seasons": [
-       -0.55,
+       -0.5,
        0.21
       ]
      },
      "sell WR": {
-      "n": 210,
-      "ktc": 277,
-      "ours": 156,
-      "returned": 198,
-      "change": -0.284,
+      "n": 229,
+      "ktc": 270,
+      "ours": 151,
+      "returned": 183,
+      "change": -0.324,
       "by_year": [
+       -0.3,
        -0.28,
-       -0.22,
-       -0.26,
-       -0.36,
-       -0.33
+       -0.29,
+       -0.39,
+       -0.37
       ],
       "right": [
        true,
@@ -5697,40 +6107,40 @@
        true,
        true
       ],
-      "each": 0.77,
-      "without_best3": -0.24,
+      "each": 0.79,
+      "without_best3": -0.284,
       "best3": [
        "DK Metcalf",
-       "Calvin Ridley",
-       "Brandon Aiyuk"
+       "Jerry Jeudy",
+       "Calvin Ridley"
       ],
-      "without_worst3": -0.375,
+      "without_worst3": -0.428,
       "worst3": [
-       "CeeDee Lamb",
        "Amon-Ra St. Brown",
+       "CeeDee Lamb",
        "Tee Higgins"
       ],
       "players": [
-       -0.43,
-       -0.14
+       -0.48,
+       -0.17
       ],
       "seasons": [
-       -0.33,
-       -0.25
+       -0.37,
+       -0.29
       ]
      },
      "buy TE": {
-      "n": 62,
-      "ktc": 70,
-      "ours": 129,
-      "returned": 93,
-      "change": 0.328,
+      "n": 63,
+      "ktc": 88,
+      "ours": 150,
+      "returned": 103,
+      "change": 0.168,
       "by_year": [
        0.69,
-       -0.14,
-       2.18,
-       -0.26,
-       -0.07
+       -0.05,
+       1.16,
+       -0.29,
+       -0.12
       ],
       "right": [
        true,
@@ -5739,68 +6149,68 @@
        false,
        false
       ],
-      "each": 0.47,
-      "without_best3": -0.066,
+      "each": 0.44,
+      "without_best3": -0.11,
       "best3": [
        "Trey McBride",
-       "Hunter Henry",
-       "Isaiah Likely"
+       "Isaiah Likely",
+       "Dalton Schultz"
       ],
-      "without_worst3": 0.62,
+      "without_worst3": 0.444,
       "worst3": [
-       "Sam LaPorta",
        "Pat Freiermuth",
+       "Sam LaPorta",
        "David Njoku"
       ],
       "players": [
-       -0.16,
-       1.02
+       -0.2,
+       0.78
       ],
       "seasons": [
        -0.2,
-       1.33
+       0.79
       ]
      },
      "sell TE": {
-      "n": 36,
-      "ktc": 253,
-      "ours": 157,
-      "returned": 239,
-      "change": -0.056,
+      "n": 37,
+      "ktc": 248,
+      "ours": 151,
+      "returned": 216,
+      "change": -0.129,
       "by_year": [
-       0.06,
+       -0.19,
        -0.49,
-       -0.14,
-       -0.01,
-       0.39
+       -0.16,
+       -0.03,
+       0.34
       ],
       "right": [
-       false,
+       true,
        true,
        true,
        true,
        false
       ],
-      "each": 0.67,
-      "without_best3": 0.32,
+      "each": 0.73,
+      "without_best3": 0.224,
       "best3": [
        "Kyle Pitts",
        "Darren Waller",
        "Mark Andrews"
       ],
-      "without_worst3": -0.426,
+      "without_worst3": -0.517,
       "worst3": [
        "George Kittle",
        "Trey McBride",
        "Isaiah Likely"
       ],
       "players": [
-       -0.44,
-       0.45
+       -0.52,
+       0.38
       ],
       "seasons": [
        -0.31,
-       0.18
+       0.09
       ]
      }
     },
@@ -5835,8 +6245,8 @@
        0.93
       ]
      },
-     "star": 912,
-     "pair": 763,
+     "star": 913,
+     "pair": 764,
      "ahead": 5
     },
     "shares": {
@@ -5849,16 +6259,16 @@
        15.7
       ],
       "ours": [
-       17.0,
-       18.5,
-       16.7,
-       16.2,
-       16.9
+       16.6,
+       17.8,
+       16.4,
+       16.4,
+       16.7
       ],
       "returned": [
        19.9,
        18.3,
-       16.3,
+       16.2,
        13.4,
        14.7
       ]
@@ -5872,11 +6282,11 @@
        27.3
       ],
       "ours": [
-       39.2,
-       36.1,
+       39.9,
+       36.9,
+       36.4,
        35.6,
-       35.0,
-       34.6
+       33.8
       ],
       "returned": [
        38.8,
@@ -5895,18 +6305,18 @@
        45.9
       ],
       "ours": [
-       32.1,
-       32.4,
-       35.7,
-       35.9,
-       36.2
+       32.0,
+       32.2,
+       35.1,
+       35.3,
+       37.1
       ],
       "returned": [
        28.7,
        33.1,
-       32.6,
+       32.7,
        33.4,
-       33.8
+       33.9
       ]
      },
      "TE": {
@@ -5919,10 +6329,10 @@
       ],
       "ours": [
        11.6,
-       13.0,
-       12.0,
-       12.9,
-       12.3
+       13.1,
+       12.1,
+       12.7,
+       12.4
       ],
       "returned": [
        12.7,
@@ -5938,90 +6348,90 @@
   "status": {
    "buy QB": "mixed",
    "sell QB": "few",
-   "buy young QB": "mixed",
+   "buy young QB": "trust",
    "sell young QB": "few",
    "buy RB": "trust",
-   "sell RB": "ktc",
+   "sell RB": "even",
    "buy late RB": "mixed",
-   "sell late RB": "mixed",
-   "buy WR": "even",
+   "sell late RB": "trust",
+   "buy WR": "mixed",
    "sell WR": "trust",
    "buy TE": "even",
-   "sell TE": "ktc"
+   "sell TE": "even"
   },
   "trade": {
    "WR": {
     "career": {
-     "price": 265,
-     "gain": 248.8,
+     "price": 295,
+     "gain": 383.4,
      "years": [
-      245.1,
-      129.4,
-      4.1,
-      619.5,
-      245.7
+      203.8,
+      484.8,
+      198.3,
+      649.8,
+      380.4
      ],
-     "backs": 43,
-     "won": 0.65,
+     "backs": 46,
+     "won": 0.74,
      "players": [
-      114,
-      405
+      195,
+      602
      ],
      "seasons": [
-      100,
-      447
+      237,
+      530
      ],
      "best3": [
       "Jahmyr Gibbs",
-      "Bijan Robinson",
-      "Jonathan Taylor"
+      "Derrick Henry",
+      "James Cook"
      ]
     },
     "season": {
-     "price": 265,
-     "gain": 111.6,
+     "price": 295,
+     "gain": 140.5,
      "years": [
-      205.0,
-      80.4,
-      -16.6,
-      214.5,
-      74.9
+      180.4,
+      132.1,
+      -23.3,
+      282.5,
+      130.7
      ],
-     "backs": 43,
-     "won": 0.65,
+     "backs": 46,
+     "won": 0.67,
      "players": [
-      51,
-      188
+      74,
+      216
      ],
      "seasons": [
-      39,
-      185
+      48,
+      232
      ],
      "best3": [
       "Jahmyr Gibbs",
       "Jonathan Taylor",
-      "Derrick Henry"
+      "James Cook"
      ]
     },
     "plain_points": {
-     "price": 265,
-     "gain": 110.9,
+     "price": 295,
+     "gain": 140.3,
      "years": [
-      205.3,
-      108.0,
-      -61.6,
-      205.3,
-      97.3
+      179.2,
+      163.7,
+      -68.8,
+      271.0,
+      156.2
      ],
-     "backs": 43,
-     "won": 0.65,
+     "backs": 46,
+     "won": 0.67,
      "players": [
-      39,
-      201
+      64,
+      228
      ],
      "seasons": [
-      24,
-      186
+      27,
+      230
      ],
      "best3": [
       "Jahmyr Gibbs",
@@ -6030,60 +6440,60 @@
      ]
     },
     "august": {
-     "price": 256,
-     "gain": 226.0,
+     "price": 303,
+     "gain": 285.5,
      "years": [
-      155.7,
-      223.4,
-      107.1,
-      364.7,
-      278.9
+      285.4,
+      113.2,
+      185.7,
+      434.9,
+      408.4
      ],
-     "backs": 38,
-     "won": 0.68,
+     "backs": 41,
+     "won": 0.63,
      "players": [
-      82,
-      385
+      118,
+      468
      ],
      "seasons": [
-      150,
-      306
+      177,
+      394
      ],
      "best3": [
       "Jahmyr Gibbs",
-      "Josh Jacobs",
-      "D'Andre Swift"
+      "Bijan Robinson",
+      "Josh Jacobs"
      ]
     },
     "without_best3": [
-     102.3,
-     129.4,
-     4.1,
-     299.4,
-     132.7
+     203.8,
+     484.8,
+     124.6,
+     372.8,
+     209.1
     ],
     "season_without_best3": [
-     96.7,
-     80.4,
-     -16.6,
-     131.6,
-     30.9
+     82.5,
+     132.1,
+     -23.3,
+     223.6,
+     70.2
     ],
     "any_early": {
-     "price": 357,
-     "gain": 224.6,
+     "price": 358,
+     "gain": 224.8,
      "years": [
-      137.0,
+      137.1,
       23.0,
-      171.4,
-      425.7,
-      365.7
+      171.7,
+      426.1,
+      366.0
      ],
      "backs": 110,
      "won": 0.55,
      "players": [
-      75,
-      395
+      82,
+      392
      ],
      "seasons": [
       98,
@@ -6096,24 +6506,24 @@
      ]
     },
     "any_early_season": {
-     "price": 357,
+     "price": 358,
      "gain": 30.0,
      "years": [
-      53.8,
-      -74.2,
-      -69.0,
-      108.3,
-      130.9
+      53.9,
+      -74.3,
+      -69.1,
+      108.5,
+      131.2
      ],
      "backs": 110,
      "won": 0.44,
      "players": [
-      -15,
-      76
+      -17,
+      75
      ],
      "seasons": [
-      -47,
-      102
+      -46,
+      107
      ],
      "best3": [
       "Christian McCaffrey",
@@ -6129,13 +6539,13 @@
       42.9,
       105.4,
       72.6,
-      55.5
+      55.4
      ],
      "backs": 157,
      "won": 0.49,
      "players": [
-      14,
-      144
+      12,
+      143
      ],
      "seasons": [
       54,
@@ -6152,20 +6562,20 @@
      "gain": 19.7,
      "years": [
       51.2,
-      -19.8,
-      44.6,
-      31.8,
+      -19.9,
+      44.7,
+      31.9,
       -9.2
      ],
      "backs": 157,
      "won": 0.41,
      "players": [
-      -5,
-      45
+      -6,
+      47
      ],
      "seasons": [
       -5,
-      43
+      45
      ],
      "best3": [
       "Kyren Williams",
@@ -6178,24 +6588,24 @@
   "rounds": {
    "RB": {
     "career": {
-     "price": 289,
-     "gain": 142.7,
+     "price": 290,
+     "gain": 143.2,
      "years": [
-      95.3,
-      221.0,
-      55.4,
-      172.2,
-      169.8
+      95.6,
+      221.2,
+      55.6,
+      173.0,
+      170.6
      ],
      "backs": 91,
      "won": 0.48,
      "players": [
-      3,
-      302
+      2,
+      298
      ],
      "seasons": [
-      89,
-      191
+      87,
+      192
      ],
      "best3": [
       "Christian McCaffrey",
@@ -6204,14 +6614,14 @@
      ]
     },
     "season": {
-     "price": 289,
-     "gain": 28.1,
+     "price": 290,
+     "gain": 28.2,
      "years": [
       5.5,
-      89.5,
-      -65.0,
-      32.6,
-      77.8
+      89.7,
+      -65.1,
+      32.7,
+      78.0
      ],
      "backs": 91,
      "won": 0.44,
@@ -6220,8 +6630,8 @@
       81
      ],
      "seasons": [
-      -22,
-      73
+      -23,
+      74
      ],
      "best3": [
       "Derrick Henry",
@@ -6230,23 +6640,23 @@
      ]
     },
     "plain_points": {
-     "price": 289,
-     "gain": 32.7,
+     "price": 290,
+     "gain": 32.8,
      "years": [
       11.2,
-      104.3,
-      -82.3,
-      32.0,
-      98.5
+      104.4,
+      -82.5,
+      32.1,
+      98.7
      ],
      "backs": 91,
      "won": 0.45,
      "players": [
-      -21,
+      -23,
       87
      ],
      "seasons": [
-      -27,
+      -28,
       88
      ],
      "best3": [
@@ -6256,24 +6666,24 @@
      ]
     },
     "august": {
-     "price": 328,
-     "gain": 156.7,
+     "price": 329,
+     "gain": 157.2,
      "years": [
-      113.2,
-      30.2,
-      254.0,
-      250.4,
-      135.5
+      113.5,
+      30.3,
+      254.6,
+      251.3,
+      136.3
      ],
      "backs": 86,
      "won": 0.53,
      "players": [
-      29,
-      291
+      32,
+      297
      ],
      "seasons": [
-      84,
-      229
+      85,
+      230
      ],
      "best3": [
       "Derrick Henry",
@@ -6282,40 +6692,40 @@
      ]
     },
     "without_best3": [
-     21.1,
-     74.4,
-     -64.5,
-     34.9,
-     48.2
+     21.3,
+     74.5,
+     -64.6,
+     35.5,
+     48.7
     ],
     "season_without_best3": [
      -35.3,
      63.9,
-     -66.6,
-     -1.7,
+     -66.7,
+     -1.8,
      2.4
     ]
    },
    "WR": {
     "career": {
-     "price": 241,
-     "gain": -6.0,
+     "price": 242,
+     "gain": -5.9,
      "years": [
-      -2.6,
+      -2.4,
       -88.9,
-      21.5,
-      13.3,
+      21.7,
+      13.1,
       26.9
      ],
      "backs": 215,
      "won": 0.4,
      "players": [
-      -55,
-      47
+      -56,
+      45
      ],
      "seasons": [
       -48,
-      22
+      21
      ],
      "best3": [
       "Davante Adams",
@@ -6324,23 +6734,23 @@
      ]
     },
     "season": {
-     "price": 241,
+     "price": 242,
      "gain": -22.7,
      "years": [
       -88.2,
       -12.3,
       -6.5,
       -25.9,
-      19.5
+      19.6
      ],
      "backs": 215,
      "won": 0.44,
      "players": [
       -45,
-      -1
+      -2
      ],
      "seasons": [
-      -57,
+      -59,
       4
      ],
      "best3": [
@@ -6350,20 +6760,20 @@
      ]
     },
     "plain_points": {
-     "price": 241,
+     "price": 242,
      "gain": -31.4,
      "years": [
-      -115.0,
+      -115.1,
       -25.2,
       -2.3,
-      -46.0,
-      31.5
+      -46.1,
+      31.6
      ],
      "backs": 215,
      "won": 0.45,
      "players": [
       -55,
-      -9
+      -8
      ],
      "seasons": [
       -79,
@@ -6376,24 +6786,24 @@
      ]
     },
     "august": {
-     "price": 305,
+     "price": 306,
      "gain": 18.3,
      "years": [
-      15.6,
-      26.0,
+      15.7,
+      26.1,
       -107.7,
-      92.0,
+      92.1,
       65.5
      ],
      "backs": 183,
      "won": 0.45,
      "players": [
-      -48,
-      89
+      -46,
+      87
      ],
      "seasons": [
       -48,
-      71
+      68
      ],
      "best3": [
       "Jaxon Smith-Njigba",
@@ -6402,40 +6812,40 @@
      ]
     },
     "without_best3": [
-     -71.2,
-     -119.9,
-     -5.0,
-     -6.8,
+     -71.1,
+     -120.0,
+     -4.8,
+     -7.1,
      25.2
     ],
     "season_without_best3": [
      -110.8,
      -16.8,
      -25.0,
-     -32.3,
-     19.4
+     -32.4,
+     19.5
     ]
    },
    "TE": {
     "career": {
-     "price": 185,
-     "gain": 9.9,
+     "price": 186,
+     "gain": 9.7,
      "years": [
-      -16.7,
-      94.8,
-      1.2,
-      20.7,
-      -50.7
+      -16.8,
+      95.0,
+      0.6,
+      20.8,
+      -51.2
      ],
      "backs": 38,
      "won": 0.55,
      "players": [
-      -61,
-      85
+      -63,
+      88
      ],
      "seasons": [
       -30,
-      57
+      58
      ],
      "best3": [
       "Trey McBride",
@@ -6444,20 +6854,20 @@
      ]
     },
     "season": {
-     "price": 185,
+     "price": 186,
      "gain": 6.8,
      "years": [
       -1.6,
-      37.4,
+      37.5,
       28.8,
       7.3,
-      -37.9
+      -38.0
      ],
      "backs": 38,
      "won": 0.42,
      "players": [
-      -25,
-      38
+      -26,
+      37
      ],
      "seasons": [
       -17,
@@ -6470,24 +6880,24 @@
      ]
     },
     "plain_points": {
-     "price": 185,
-     "gain": -6.0,
+     "price": 186,
+     "gain": -5.9,
      "years": [
       -28.2,
-      31.2,
-      14.4,
+      31.3,
+      14.5,
       8.6,
-      -55.8
+      -55.9
      ],
      "backs": 38,
      "won": 0.39,
      "players": [
-      -32,
+      -34,
       17
      ],
      "seasons": [
       -36,
-      19
+      20
      ],
      "best3": [
       "Trey McBride",
@@ -6496,23 +6906,23 @@
      ]
     },
     "august": {
-     "price": 193,
-     "gain": -17.7,
+     "price": 194,
+     "gain": -18.1,
      "years": [
-      107.3,
-      2.4,
-      21.4,
-      -209.3,
-      -10.5
+      107.4,
+      2.3,
+      20.8,
+      -210.3,
+      -10.7
      ],
      "backs": 44,
      "won": 0.55,
      "players": [
-      -84,
+      -85,
       47
      ],
      "seasons": [
-      -121,
+      -122,
       65
      ],
      "best3": [
@@ -6522,382 +6932,792 @@
      ]
     },
     "without_best3": [
-     9.3,
-     94.8,
-     -208.0,
-     -3.5,
-     -105.4
+     9.5,
+     95.0,
+     -208.7,
+     -3.6,
+     -106.1
     ],
     "season_without_best3": [
      -6.6,
-     37.4,
-     -55.3,
-     -30.2,
-     -31.4
+     37.5,
+     -55.4,
+     -30.3,
+     -31.5
     ]
    },
    "our_price": {
-    "price": 281,
-    "gain": 97.1,
+    "price": 295,
+    "gain": 112.7,
     "years": [
-     -64.0,
-     -57.3,
-     58.5,
-     34.0,
-     181.3,
-     200.2,
-     100.2,
-     -90.6,
-     171.5,
-     193.4,
-     272.8,
-     193.0,
-     69.1
+     -71.5,
+     -57.8,
+     48.2,
+     21.9,
+     187.7,
+     184.1,
+     118.0,
+     -160.8,
+     125.2,
+     238.6,
+     355.6,
+     270.1,
+     205.3
     ],
-    "backs": 254,
-    "won": 0.45,
+    "backs": 250,
+    "won": 0.47,
     "players": [
-     -17,
-     226
+     -10,
+     248
     ],
     "seasons": [
-     37,
-     156
+     34,
+     188
     ],
     "first": 2012,
     "without_best3": [
-     -85.1,
-     -100.0,
-     27.2,
-     -9.7,
-     46.4,
-     31.9,
-     -2.1,
-     -198.0,
-     42.5,
-     61.6,
-     229.7,
-     146.0,
-     -17.0
+     -87.9,
+     -100.5,
+     16.4,
+     -20.1,
+     51.9,
+     8.4,
+     4.3,
+     -284.0,
+     38.8,
+     65.5,
+     222.1,
+     191.9,
+     93.3
     ]
    }
   },
   "waiting": {
    "January 12": [
-    1.22,
-    1.2,
-    1.06,
-    1.05,
-    1.0
+    1.24,
+    1.11,
+    1.04,
+    1.04,
+    1.02
    ],
    "February 15": [
-    1.47,
-    1.26,
-    1.02,
-    1.09,
-    1.01
+    1.53,
+    1.17,
+    1.01,
+    1.07,
+    1.04
    ],
    "March 20": [
-    1.48,
-    1.13,
-    0.93,
-    1.13,
-    1.0
+    1.58,
+    1.04,
+    0.92,
+    1.11,
+    1.03
    ],
    "April 20": [
-    1.45,
-    1.23,
-    0.96,
-    1.17,
-    0.98
+    1.57,
+    1.12,
+    0.95,
+    1.15,
+    1.0
    ],
    "May 10": [
-    1.45,
-    1.16,
-    1.03,
-    1.2,
-    1.04
+    1.56,
+    1.1,
+    1.01,
+    1.19,
+    1.08
    ],
    "July 1": [
-    1.5,
-    1.24,
-    1.09,
-    1.22,
-    1.04
+    1.6,
+    1.17,
+    1.06,
+    1.21,
+    1.09
    ],
    "August 1": [
-    1.5,
-    1.22,
-    1.12,
-    1.25,
-    1.05
+    1.31,
+    1.18,
+    1.08,
+    1.23,
+    1.1
    ],
    "August 28": [
-    1.52,
-    1.06,
-    1.13,
-    1.31,
-    1.07
+    1.36,
+    1.1,
+    1.09,
+    1.28,
+    1.15
    ]
+  },
+  "drift": {
+   "buy QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.01,
+     3
+    ],
+    "March 20": [
+     1.08,
+     0
+    ],
+    "April 20": [
+     1.06,
+     1
+    ],
+    "May 10": [
+     1.07,
+     1
+    ],
+    "July 1": [
+     1.02,
+     2
+    ],
+    "August 1": [
+     1.02,
+     2
+    ],
+    "August 28": [
+     0.99,
+     2
+    ]
+   },
+   "buy young QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.02,
+     2
+    ],
+    "March 20": [
+     1.03,
+     2
+    ],
+    "April 20": [
+     1.06,
+     1
+    ],
+    "May 10": [
+     1.08,
+     1
+    ],
+    "July 1": [
+     1.08,
+     1
+    ],
+    "August 1": [
+     1.08,
+     1
+    ],
+    "August 28": [
+     1.08,
+     2
+    ]
+   },
+   "buy RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.02,
+     3
+    ],
+    "March 20": [
+     1.02,
+     2
+    ],
+    "April 20": [
+     1.02,
+     3
+    ],
+    "May 10": [
+     1.0,
+     3
+    ],
+    "July 1": [
+     0.99,
+     3
+    ],
+    "August 1": [
+     0.97,
+     4
+    ],
+    "August 28": [
+     0.98,
+     4
+    ]
+   },
+   "buy late RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.0,
+     2
+    ],
+    "March 20": [
+     1.01,
+     1
+    ],
+    "April 20": [
+     0.98,
+     4
+    ],
+    "May 10": [
+     0.87,
+     5
+    ],
+    "July 1": [
+     0.88,
+     5
+    ],
+    "August 1": [
+     0.88,
+     5
+    ],
+    "August 28": [
+     0.91,
+     4
+    ]
+   },
+   "buy WR": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.04,
+     1
+    ],
+    "March 20": [
+     1.05,
+     1
+    ],
+    "April 20": [
+     1.03,
+     2
+    ],
+    "May 10": [
+     1.01,
+     3
+    ],
+    "July 1": [
+     1.01,
+     3
+    ],
+    "August 1": [
+     1.03,
+     3
+    ],
+    "August 28": [
+     1.02,
+     3
+    ]
+   },
+   "buy TE": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.03,
+     1
+    ],
+    "March 20": [
+     1.09,
+     0
+    ],
+    "April 20": [
+     1.09,
+     0
+    ],
+    "May 10": [
+     1.03,
+     1
+    ],
+    "July 1": [
+     1.01,
+     2
+    ],
+    "August 1": [
+     0.99,
+     3
+    ],
+    "August 28": [
+     0.95,
+     4
+    ]
+   },
+   "sell QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.99,
+     1
+    ],
+    "March 20": [
+     1.01,
+     0
+    ],
+    "April 20": [
+     1.02,
+     0
+    ],
+    "May 10": [
+     1.0,
+     1
+    ],
+    "July 1": [
+     0.95,
+     2
+    ],
+    "August 1": [
+     0.94,
+     2
+    ],
+    "August 28": [
+     0.88,
+     2
+    ]
+   },
+   "sell young QB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     1.0,
+     3
+    ],
+    "March 20": [
+     1.04,
+     2
+    ],
+    "April 20": [
+     1.08,
+     1
+    ],
+    "May 10": [
+     1.04,
+     2
+    ],
+    "July 1": [
+     1.04,
+     2
+    ],
+    "August 1": [
+     1.05,
+     2
+    ],
+    "August 28": [
+     1.03,
+     1
+    ]
+   },
+   "sell RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.96,
+     4
+    ],
+    "March 20": [
+     0.97,
+     3
+    ],
+    "April 20": [
+     0.96,
+     3
+    ],
+    "May 10": [
+     0.92,
+     5
+    ],
+    "July 1": [
+     0.9,
+     5
+    ],
+    "August 1": [
+     0.88,
+     4
+    ],
+    "August 28": [
+     0.88,
+     4
+    ]
+   },
+   "sell late RB": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.95,
+     5
+    ],
+    "March 20": [
+     0.96,
+     4
+    ],
+    "April 20": [
+     0.92,
+     4
+    ],
+    "May 10": [
+     0.84,
+     5
+    ],
+    "July 1": [
+     0.82,
+     5
+    ],
+    "August 1": [
+     0.83,
+     5
+    ],
+    "August 28": [
+     0.84,
+     5
+    ]
+   },
+   "sell WR": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.97,
+     5
+    ],
+    "March 20": [
+     0.99,
+     3
+    ],
+    "April 20": [
+     0.98,
+     5
+    ],
+    "May 10": [
+     0.92,
+     5
+    ],
+    "July 1": [
+     0.89,
+     5
+    ],
+    "August 1": [
+     0.89,
+     5
+    ],
+    "August 28": [
+     0.87,
+     5
+    ]
+   },
+   "sell TE": {
+    "January 12": [
+     1.0,
+     0
+    ],
+    "February 15": [
+     0.99,
+     3
+    ],
+    "March 20": [
+     1.02,
+     1
+    ],
+    "April 20": [
+     1.01,
+     3
+    ],
+    "May 10": [
+     0.98,
+     4
+    ],
+    "July 1": [
+     0.96,
+     3
+    ],
+    "August 1": [
+     0.97,
+     3
+    ],
+    "August 28": [
+     0.94,
+     4
+    ]
+   }
   },
   "stress": {
    "cutoffs": {
     "1.15 0.1": [
-     222.2,
+     288.7,
      5
     ],
     "1.15 0.15": [
-     278.5,
+     313.5,
      5
     ],
     "1.15 0.2": [
-     299.5,
+     330.0,
      5
     ],
     "1.15 0.25": [
-     300.9,
+     327.6,
      5
     ],
     "1.2 0.1": [
-     226.6,
+     354.6,
      5
     ],
     "1.2 0.15": [
-     248.8,
+     383.4,
      5
     ],
     "1.2 0.2": [
-     264.1,
+     402.4,
      5
     ],
     "1.2 0.25": [
-     298.1,
+     403.2,
      5
     ],
     "1.25 0.1": [
-     264.2,
+     283.2,
      5
     ],
     "1.25 0.15": [
-     281.4,
+     319.6,
      5
     ],
     "1.25 0.2": [
-     296.4,
+     334.7,
      5
     ],
     "1.25 0.25": [
-     334.7,
+     341.0,
      5
     ]
    },
    "power 1.6": {
     "buy QB": [
-     0.331,
-     4,
-     -0.122
+     0.385,
+     5,
+     -0.076
     ],
     "sell QB": [
-     -0.189,
+     -0.187,
      2,
-     0.282
+     0.433
     ],
     "buy young QB": [
-     0.347,
-     3,
-     -0.061
+     0.359,
+     4,
+     -0.106
     ],
     "sell young QB": [
-     -0.654,
+     -0.701,
      5,
-     -0.526
+     -0.584
     ],
     "buy RB": [
-     0.798,
+     0.823,
      5,
-     0.299
+     0.38
     ],
     "sell RB": [
-     0.097,
-     2,
-     0.738
+     0.032,
+     3,
+     0.476
     ],
     "buy late RB": [
-     -0.028,
+     0.031,
      2,
-     -0.454
+     -0.348
     ],
     "sell late RB": [
-     -0.342,
-     4,
-     -0.238
+     -0.399,
+     5,
+     -0.314
     ],
     "buy WR": [
-     0.32,
-     5,
-     -0.037
+     0.269,
+     4,
+     -0.015
     ],
     "sell WR": [
-     -0.509,
+     -0.544,
      5,
-     -0.486
+     -0.524
     ],
     "buy TE": [
-     0.055,
+     0.078,
      3,
-     -0.11
+     -0.072
     ],
     "sell TE": [
-     0.073,
+     -0.146,
      2,
-     0.327
+     0.053
     ],
     "trade": [
-     280.3,
+     395.6,
      5
     ],
     "rounds": [
-     144.8,
+     145.2,
      5
     ]
    },
    "power 2.2": {
     "buy QB": [
-     0.553,
+     0.484,
      5,
-     0.105
+     0.071
     ],
     "sell QB": [
-     -0.254,
+     -0.238,
      2,
-     -0.05
+     -0.03
     ],
     "buy young QB": [
-     0.834,
+     0.782,
      5,
-     0.151
+     0.286
     ],
     "sell young QB": [
-     -0.595,
+     -0.619,
      5,
-     -0.474
+     -0.445
     ],
     "buy RB": [
-     0.752,
+     0.616,
      5,
-     0.376
+     0.199
     ],
     "sell RB": [
-     0.037,
-     1,
-     0.252
+     0.152,
+     2,
+     0.382
     ],
     "buy late RB": [
-     0.582,
+     0.491,
      4,
-     -0.112
+     -0.148
     ],
     "sell late RB": [
-     -0.313,
+     -0.367,
      5,
-     -0.189
+     -0.274
     ],
     "buy WR": [
-     -0.095,
+     -0.185,
      2,
-     -0.562
+     -0.583
     ],
     "sell WR": [
-     -0.357,
+     -0.395,
      5,
-     -0.328
+     -0.365
     ],
     "buy TE": [
-     0.164,
-     4,
-     -0.059
+     0.079,
+     3,
+     -0.072
     ],
     "sell TE": [
-     0.204,
-     1,
-     0.562
+     -0.114,
+     2,
+     0.279
     ],
     "trade": [
-     287.8,
-     4
+     274.7,
+     5
     ],
     "rounds": [
-     152.0,
+     152.4,
      5
     ]
    },
    "rankings": {
     "buy QB": [
-     0.542,
+     0.555,
      5,
-     0.092
+     0.14
     ],
     "sell QB": [
-     0.081,
+     -0.122,
      1,
-     0.598
+     0.329
     ],
     "buy young QB": [
-     0.958,
+     0.862,
      5,
-     0.416
+     0.334
     ],
     "sell young QB": [
-     -0.435,
-     5,
-     -0.205
+     -0.489,
+     3,
+     -0.161
     ],
     "buy RB": [
-     0.507,
-     5,
-     -0.108
+     0.596,
+     4,
+     0.064
     ],
     "sell RB": [
-     0.311,
+     0.257,
      1,
-     0.656
+     0.534
     ],
     "buy late RB": [
-     0.422,
-     4,
-     -0.216
+     0.403,
+     5,
+     -0.297
     ],
     "sell late RB": [
-     -0.288,
+     -0.397,
      5,
-     -0.202
+     -0.328
     ],
     "buy WR": [
-     0.295,
-     5,
-     -0.049
+     0.207,
+     4,
+     -0.085
     ],
     "sell WR": [
-     -0.494,
+     -0.506,
      5,
-     -0.464
+     -0.475
     ],
     "buy TE": [
-     0.152,
+     0.219,
      3,
-     -0.011
+     0.039
     ],
     "sell TE": [
-     -0.015,
-     3,
-     0.269
+     -0.221,
+     4,
+     0.035
     ],
     "trade": [
-     289.1,
+     325.2,
      5
     ],
     "rounds": [
-     138.2,
+     138.7,
      5
     ]
    }
@@ -6949,43 +7769,43 @@
    },
    "as_it_happened": {
     "trade": [
-     248.8,
+     383.4,
      5
     ],
     "any_back": [
-     129.0,
+     129.1,
      5
     ],
     "rounds": [
-     142.7,
+     143.2,
      5
     ]
    },
    "2015-19": {
     "trade": [
-     215.0,
-     4
+     341.3,
+     5
     ],
     "any_back": [
-     101.5,
+     101.6,
      5
     ],
     "rounds": [
-     129.7,
+     130.1,
      5
     ]
    },
    "2015-16": {
     "trade": [
-     102.7,
-     4
+     201.3,
+     5
     ],
     "any_back": [
-     -5.1,
+     -5.2,
      3
     ],
     "rounds": [
-     102.3,
+     102.6,
      5
     ]
    }

@@ -75,11 +75,12 @@ SMALL = {
     '1qb': dict(QB=.5633178276076585, RB=0., WR=-.5579098991434196, TE=0.),
 }
 # A longer scoring window raises the sum of the forecasts but adds no prize
-# money. Calibrated once to preserve each Week 15 annual pool after blending,
-# before any QB list. Fixed by horizon, so a new roster cannot reprice a peer.
+# money, and the cuts in team_signs.py take some out. Calibrated once to preserve
+# each Week 15 annual pool after blending and those cuts, before any QB list.
+# Fixed by horizon, so a new roster cannot reprice a peer.
 NFL_SCALE = {
-    'sf': (0.9618096711179832, 0.9620546815835928, 0.9635020561726537, 0.9665043151599961, 0.9707698557822921),
-    '1qb': (0.9620016038717342, 0.9621489279831432, 0.9632313739394303, 0.9662363939026377, 0.9708711782631415),
+    'sf': (1.0041, 1.0507, 1.0394, 1.0262, 1.0159),
+    '1qb': (1.0087, 1.0556, 1.0432, 1.0279, 1.0168),
 }
 
 
@@ -425,6 +426,13 @@ def main():
     update(previous, board, YEARS, league, NOW, week, raw=RAW)
     apply(O, YEARS, league, k, O.career_factor, adjustments(RAW, NOW, week))
     update(O, board, YEARS, league, NOW, week, raw=RAW)
+    # A player his own team has moved on from, after the blend because the test marked down the whole price (team_signs.py).
+    import team_signs
+    signs = team_signs.read(RAW, O.player_id, O.pos, NOW, week)
+    keep = team_signs.keep(signs, league)
+    for frame in (previous, O):
+        frame[YEARS] = frame[YEARS].to_numpy() * keep
+    O = O.join(signs[['first_team', 'team', 'moved', 'rival', 'extended']].reset_index(drop=True)).assign(keep_next=keep[:, 0], keep_later=keep[:, 1])
     changed = has & (previous[YEARS] != O[YEARS]).any(axis=1)
     assert O.pos[changed].eq("RB").all()
     shadow = previous[changed].set_index("player_id")[YEARS]

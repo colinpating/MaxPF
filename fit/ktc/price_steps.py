@@ -4,8 +4,8 @@ pick, catches, games and this season against last, one at a time. The Desk draws
 Every step is the live forecast (one_method.py) asked about a player with some inputs swapped, so each one shows what the
 model gives him for being unlike the typical player. Typical is the middle value among the 60 player-seasons at his position
 since 2015 that scored closest to him. Then come the parts one_method.py adds after the forecast: a young quarterback's
-starting job, a young back's rushing profile, the draft estimate and the cut for a quarterback who won't start next season
-(next_starters.py). The last step has to be the published price.
+starting job, a young back's rushing profile, the draft estimate, the cut when his own team has moved on from him (team_signs.py)
+and the one for a quarterback who won't start next season (next_starters.py). The last step has to be the published price.
 
 Changes no price. Runs after one_method.py has written both files.
 
@@ -87,7 +87,9 @@ def build(league, folder, raw, week, jobs, moves):
     final = csv.set_index("player_id").loc[ids]
     price = 37 * (final[om.YEARS].to_numpy() @ W)
     listed = "before_" + om.YEARS[0] in final                  # what he was worth before the starters list
-    draft = 37 * (final[["before_" + y for y in om.YEARS]].to_numpy() @ W) if listed else price
+    before = final[["before_" + y if listed else y for y in om.YEARS]].to_numpy()
+    team = 37 * (before @ W)
+    draft = 37 * (before / final[["keep_next"] + ["keep_later"] * 4].to_numpy() @ W)          # and before his team moved on
     settled = final.prior_weight.isna().to_numpy()
     if not np.allclose(role[settled], draft[settled], atol=0.5):
         raise ValueError(f"{league}: the last step isn't the published price")
@@ -96,10 +98,14 @@ def build(league, folder, raw, week, jobs, moves):
         row = dict(s=[round(float(v)) for v in path[i]], i=[round(float(p[c]), 1) for c in ("ppg", "age", "pick", "rec", "g", "prev", "now", "last")],
                    u=[round(float(usual[c][i]), 1) for c in ("age", "pick", "rec")])
         at = path[i, -1]
-        for name, value in (("job", job[i]), ("role", role[i]), ("draft", draft[i]), ("out", price[i])):
+        for name, value in (("job", job[i]), ("role", role[i]), ("draft", draft[i]), ("team", team[i]), ("out", price[i])):
             if abs(value - at) >= 0.5 or (name == "draft" and not settled[i]):
                 row[name] = round(float(value))
             at = value
+        if "team" in row:
+            him = final.loc[p.player_id]
+            row["why"] = [him.first_team if him.moved else None, him.team if isinstance(him.rival, str) else None,
+                          him.rival if isinstance(him.rival, str) else None]
         out[p.player_id] = row
     return out
 
