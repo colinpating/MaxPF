@@ -180,16 +180,6 @@
        "n": 837,
        "returned": 1.08
       }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 1054,
-       "returned": 1.02
-      }
      ]
     },
     "TE": {
@@ -201,16 +191,6 @@
       {
        "n": 589,
        "returned": 1.06
-      }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 768,
-       "returned": 0.99
       }
      ]
     }
@@ -416,7 +396,7 @@
     ],
     "positions": {
      "QB": {
-      "gain": 13.5,
+      "gain": 13.4,
       "ahead": 8
      },
      "RB": {
@@ -488,16 +468,6 @@
        "n": 739,
        "returned": 1.11
       }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 1054,
-       "returned": 1.02
-      }
      ]
     },
     "TE": {
@@ -509,16 +479,6 @@
       {
        "n": 523,
        "returned": 1.12
-      }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 768,
-       "returned": 0.99
       }
      ]
     }
@@ -774,7 +734,7 @@
     "without_best2": 4.7
    },
    "week 12": {
-    "gain": 5.5,
+    "gain": 5.4,
     "years": [
      8.9,
      10.1,
@@ -1074,16 +1034,6 @@
        "n": 752,
        "returned": 1.1
       }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 925,
-       "returned": 1.03
-      }
      ]
     },
     "TE": {
@@ -1095,16 +1045,6 @@
       {
        "n": 505,
        "returned": 1.13
-      }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 648,
-       "returned": 1.06
       }
      ]
     }
@@ -1131,7 +1071,7 @@
       "name": "Saquon Barkley",
       "pos": "RB",
       "year": 2025,
-      "price": 681.0,
+      "price": 680.0,
       "cut": 454.0,
       "returned": 340.0
      },
@@ -1382,16 +1322,6 @@
        "n": 670,
        "returned": 1.12
       }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 925,
-       "returned": 1.03
-      }
      ]
     },
     "TE": {
@@ -1403,16 +1333,6 @@
       {
        "n": 453,
        "returned": 1.19
-      }
-     ],
-     "rival": [
-      {
-       "n": 0,
-       "returned": NaN
-      },
-      {
-       "n": 648,
-       "returned": 1.06
       }
      ]
     }

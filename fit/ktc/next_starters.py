@@ -21,7 +21,7 @@ sys.path.insert(0, str(K))
 from one_method import NOW, YEARS
 
 LIST = K / "qb_starters.csv"
-KEEP = {"sf": (.29, .40), "1qb": (.30, .39)}      # fit/versus_ktc/fixes.json, end_of_season, cut
+KEEP = {"sf": (.31, .41), "1qb": (.30, .38)}      # fit/versus_ktc/fixes.json, end_of_season, cut
 FILES = {"sf": "dynasty_title.csv", "1qb": "dynasty_title_1qb.csv"}
 BEFORE = ["before_" + y for y in YEARS]           # his prices without the list, kept beside the ones that use it
 COLUMNS, ANSWERS = ["season", "player_id", "name", "week1", "note"], ("yes", "open", "no", "")

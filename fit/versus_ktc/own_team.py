@@ -173,7 +173,8 @@ def main():
         for (_, size), when in zip(boards, ("season_end", "week_1")):
             a, b = priced(d, keep(d, size, cuts, ["moved"])), priced(d, keep(d, size, cuts))
             res[when] = dict(moved=graded(d, a), rival=graded(d, b, a), both=graded(d, b),
-                             returned={q: {s: [per(d, some & (d.pos == q) & (size[s] > 0)), per(d, some & (d.pos == q) & (size[s] == 0))] for s in SIGNS}
+                             returned={q: {s: [per(d, some & (d.pos == q) & (size[s] > 0)), per(d, some & (d.pos == q) & (size[s] == 0))] for s in SIGNS
+                                           if s == "moved" or q in S.POS}
                                        for q in V.POS}, examples=examples(d, b, size))
         off = boards[0][1].moved > 0
         res["moved_by_season"] = {int(t) + 1: [per(d, some & (d.t == t) & k)["returned"] for k in (off, ~off)] for t in sorted(d.t.unique())}
