@@ -93,7 +93,7 @@ def test_the_desk_file_comes_from_the_results(vk, key):
     assert res["status"] == {c: vk.status(c, december, august) for c in december}
     assert json.loads((HERE / f"site-{key}.json").read_text()) == json.loads(json.dumps(vk.page(key, res)))
     trust = {c for c, s in res["status"].items() if s == "trust"}
-    assert trust == {"buy RB", "sell WR", "sell QB" if key == "sf" else "buy young QB"}       # RESULTS.md and the card's headline
+    assert trust == {"buy RB", "sell WR", *(["sell QB"] if key == "sf" else ["buy young QB", "sell late RB"])}      # RESULTS.md and the card's headline
     # The card's advice on two backs, and the warning not to sell an early-round one on our price.
     look = res["rounds"]["RB"]
     assert all(min(look[k]["years"]) > 0 for k in ("career", "august")) and np.mean(look["without_best3"]) > 0

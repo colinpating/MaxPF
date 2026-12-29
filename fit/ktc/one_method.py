@@ -79,8 +79,8 @@ SMALL = {
 # each Week 15 annual pool after blending and those cuts, before any QB list.
 # Fixed by horizon, so a new roster cannot reprice a peer.
 NFL_SCALE = {
-    'sf': (1.0032, 1.0557, 1.0441, 1.0302, 1.0187),
-    '1qb': (1.0071, 1.0618, 1.0490, 1.0328, 1.0200),
+    'sf': (1.0046, 1.0507, 1.0394, 1.0262, 1.0159),
+    '1qb': (1.0093, 1.0561, 1.0436, 1.0283, 1.0170),
 }
 
 
@@ -432,7 +432,7 @@ def main():
     keep = team_signs.keep(signs, league)
     for frame in (previous, O):
         frame[YEARS] = frame[YEARS].to_numpy() * keep
-    O = O.join(signs[['first_team', 'team', 'moved', 'rival']].reset_index(drop=True)).assign(keep_next=keep[:, 0], keep_later=keep[:, 1])
+    O = O.join(signs[['first_team', 'team', 'moved', 'rival', 'extended']].reset_index(drop=True)).assign(keep_next=keep[:, 0], keep_later=keep[:, 1])
     changed = has & (previous[YEARS] != O[YEARS]).any(axis=1)
     assert O.pos[changed].eq("RB").all()
     shadow = previous[changed].set_index("player_id")[YEARS]

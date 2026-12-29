@@ -1,27 +1,27 @@
 Trade check rebuilt Dec 28: NFL through week 15, rosters as of Dec 22, KTC as of Dec 24.
 Super Dynasty:
   2029 generic class · 60 rights, 3 held by another team. You hold 5 worth $645.00.
-  your players, 2027-31 value moves of 1+ point: Chris Olave 10.3 -> 8.8; Ashton Jeanty 23.8 -> 24.8
-  biggest moves in the league: Kenneth Walker III 15.7 -> 11.9; Christian McCaffrey 12.0 -> 9.3; Javonte Williams 10.7 -> 8.1; George Pickens 9.3 -> 7.1; Isaiah Likely 8.8 -> 6.6
+  your players, 2027-31 value moves of 1+ point: Ashton Jeanty 23.8 -> 24.8
+  biggest moves in the league: Kenneth Walker III 15.7 -> 11.8; Christian McCaffrey 12.0 -> 9.3; Javonte Williams 10.7 -> 8.1; Isaiah Likely 8.8 -> 6.5; George Pickens 9.3 -> 7.1
 Die Nasty 🤮:
   2029 generic class · 60 rights, 2 held by another team. You hold 5 worth $568.40.
-  your players, 2027-31 value moves of 1+ point: Chris Olave 9.5 -> 8.0; Tetairoa McMillan 15.3 -> 16.4
-  biggest moves in the league: Kenneth Walker III 15.9 -> 11.8; Christian McCaffrey 11.7 -> 8.8; Javonte Williams 10.5 -> 7.9; George Pickens 8.6 -> 6.4; Jaxon Smith-Njigba 25.4 -> 27.3
+  your players, 2027-31 value moves of 1+ point: Tetairoa McMillan 15.3 -> 16.3
+  biggest moves in the league: Kenneth Walker III 15.9 -> 11.8; Christian McCaffrey 11.7 -> 8.8; Javonte Williams 10.5 -> 7.9; George Pickens 8.6 -> 6.4; D'Andre Swift 7.6 -> 5.7
 
 Calendar guard · discounted dollars · news / clock / release
 sf: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Christian McCaffrey  +0.00 / +0.00 / -101.36  -> $344.10
-  Javonte Williams  +0.00 / +0.00 / -93.39  -> $300.86
-  George Pickens  +0.00 / +0.00 / -84.20  -> $261.40
-  Isaiah Likely  -0.00 / +0.00 / -81.36  -> $242.69
-  Kenneth Walker III  +0.00 / +0.00 / -140.71  -> $438.53
+  Christian McCaffrey  +0.00 / +0.00 / -101.93  -> $343.53
+  Javonte Williams  +0.00 / +0.00 / -93.94  -> $300.31
+  George Pickens  +0.00 / +0.00 / -84.72  -> $260.88
+  Isaiah Likely  -0.00 / +0.00 / -81.87  -> $242.18
+  Kenneth Walker III  +0.00 / +0.00 / -141.57  -> $437.67
 1qb: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Christian McCaffrey  +0.00 / +0.00 / -104.22  -> $327.22
-  Javonte Williams  +0.00 / +0.00 / -97.01  -> $290.96
-  George Pickens  +0.00 / +0.00 / -81.05  -> $236.02
-  Kenneth Walker III  +0.00 / +0.00 / -150.70  -> $436.23
-  Jaxon Smith-Njigba  +0.00 / +0.00 / +67.47  -> $1008.38
-Separate model release aa842bf6fd6c7d04534ca8329e5a71bfdf8412a9e7af05a64d3dd0ea5fad3ed1 to e1298777f5901f844b9773a20a91e11a5421b070ff38f52af056c85de6df0ee9
+  Christian McCaffrey  +0.00 / +0.00 / -104.73  -> $326.71
+  D'Andre Swift  +0.00 / +0.00 / -67.64  -> $211.92
+  Javonte Williams  +0.00 / +0.00 / -97.52  -> $290.45
+  George Pickens  +0.00 / +0.00 / -81.50  -> $235.57
+  Kenneth Walker III  +0.00 / +0.00 / -151.53  -> $435.40
+Separate model release aa842bf6fd6c7d04534ca8329e5a71bfdf8412a9e7af05a64d3dd0ea5fad3ed1 to 3ca4718ea75ed37f1ab2c74c2b4507627d960990a0e6b536fed35b23f00a75ce
 Previous pricing in shadow. Review if annual dollar MSE exceeds the previous method by over 5% across eight settled weeks.
 sf · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).
 1qb · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).

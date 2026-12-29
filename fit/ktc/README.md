@@ -909,29 +909,31 @@ of the two, but two dates are too few to adopt one. Tested next: a quarterback's
 
 ## His own team moved on
 
-[team_signs.py](team_signs.py) marks a player down for two things our forecast can't see, at every position and all year. It reads NFL rosters and
-the draft, so there's no list to keep.
+[team_signs.py](team_signs.py) marks a player down for two things our forecast can't see, at every position and all year. It reads NFL rosters, the
+draft and OverTheCap's contracts, so there's no list to keep.
 
 - **He isn't with the team he started with.** He keeps 86% / 85% of next season and 63% / 61% of the four after it (Super Dynasty / Die Nasty).
-- **His team has drafted his position in rounds 1–2 since he came into the league** and still has that player. He keeps 84% / 82% and
-  69% / 67% on draft day. The cut fades evenly over the new player's first four seasons, so it never ends on a date.
+- **His team has drafted his position in rounds 1–2 since he came into the league** and still has that player. He keeps 74% / 69% and
+  63% / 60% on draft day. The cut fades evenly over the new player's first four seasons, so it never ends on a date. It doesn't count once the
+  team has extended his own contract, in the year of the pick or later (Chris Olave, extended three months after the Saints drafted Jordyn Tyson).
 
-`one_method.py` applies both after the draft blend and writes `first_team`, `team`, `moved`, `rival`, `keep_next` and `keep_later`. `reprice.py` does
+`one_method.py` applies both after the draft blend and writes `first_team`, `team`, `moved`, `rival`, `extended`, `keep_next` and `keep_later`. `reprice.py` does
 the same for the calendar check, `price_steps.py` adds the step to his chart, and the prize test and the hub's resale season scale both
 parts of his price by it. `NFL_SCALE` gives everyone back what the two take out, fixed once, so the total hasn't changed and one player's
-trade never moves another's price. The weekly summary names whoever has a new team or a new rival at $20 or more.
+trade never moves another's price. The weekly summary names whoever has a new team, a new rival or an extension that cancels one, at $20 or more.
 
 A new team shows up when nflverse's player file does, so a trade or signing reaches prices at the next refresh, in the offseason too. A free
-agent keeps his last team until he signs. A rookie's draft team stands in until his first weekly roster.
+agent keeps his last team until he signs. A rookie's draft team stands in until his first weekly roster. Contracts give a year and no date, so an
+extension signed earlier in the year of the pick counts too. A raise or a new deal at free agency doesn't.
 
-Held out on every end-of-season price since 2012, the two made close trades $4.30 / $5.10 better, nine of nine seasons in both leagues, and $8.90 / $9.40 once
-the next Week 1's teams are known. The first sign does most of it. [The study](../versus_ktc/RESULTS.md#his-own-team-moved-on) has the misses (McCaffrey, Adams), what didn't work, and the same blind spot in KTC's prices.
+Held out on every end-of-season price since 2012, the two made close trades $4.90 / $5.50 better, nine and eight of nine seasons, and $10.00 / $11.00 once
+the next Week 1's teams are known. At the end of a season the first sign does most of it. [The study](../versus_ktc/RESULTS.md#his-own-team-moved-on) has the misses (McCaffrey, Adams), what didn't work, and the same blind spot in KTC's prices.
 
 ## A quarterback's own job
 
 **How the list works since December 27.** Our price can't see a job change until he plays again, so a list tells it.
 [next_starters.py](next_starters.py) runs right after `one_method.py`. A quarterback who won't start next season keeps a bit over a third of his
-price: 30% of that season and 40% / 39% of the four after it. Nobody else moves, and without a list nothing changes.
+price: 29% / 30% of that season and 40% / 39% of the four after it. Nobody else moves, and without a list nothing changes.
 
 1. After free agency and the draft, print the quarterbacks at $20 or more: `python3 fit/ktc/next_starters.py fit/ktc/current --sheet`.
 2. Fill in `week1` from the news and put the reason in `note`. `no` is for a clear backup, a released player or a retirement. Everyone
@@ -945,8 +947,8 @@ price: 30% of that season and 40% / 39% of the four after it. Nobody else moves,
 The list stops counting by itself when prices roll past its season. A wrong name, id or answer stops the refresh.
 
 Tested on every end-of-season price since 2012 with each year's cut learned only from what had happened by then ([fixes.py](../versus_ktc/fixes.py)):
-close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues, and $4 / $2 without the two
-quarterbacks who helped most. One in eight of the players it cuts went on to beat our old price. The test knows who started each team's
+close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues, and $4 / $3 without the two
+quarterbacks who helped most. One in ten of the players it cuts went on to beat our old price. The test knows who started each team's
 first game, so the gain is a best case and the list needs another look in late August. A gentler cut for quarterbacks in years one to three came out even, and one for
 first-rounders among them worse, so everyone gets the same cut. Raising the ones who won a job or got it back added $2 / $1, all of
 it from Joe Burrow and Dak Prescott returning from injuries, so a `yes` doesn't move a price.

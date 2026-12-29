@@ -4,6 +4,7 @@ Two signs our forecast can't see, both read from NFL rosters and the draft:
   moved   he isn't with the team he started with.
   rival   his team drafted a player at his position in the first two rounds after he came into the league, and still has him.
           Full on draft day, then it fades evenly over that player's first four seasons, so it never ends on a date.
+          It doesn't count once his team has extended his own contract, in the year of the pick or later.
 He keeps KEEP of his price for each sign, the first number for next season and the second for the four after it. The numbers and
 their test are in fit/versus_ktc/own_team.py. NFL_SCALE in one_method.py gives every player back what the signs take out in total,
 fixed, so one player's trade never moves another's price.
@@ -17,11 +18,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-KEEP = {"sf": dict(moved=(.86, .63), rival=(.84, .69)), "1qb": dict(moved=(.85, .61), rival=(.82, .67))}      # own_team.json, factors
+KEEP = {"sf": dict(moved=(.86, .63), rival=(.74, .63)), "1qb": dict(moved=(.85, .61), rival=(.69, .60))}      # own_team.json, factors
 EARLY, FADE, HORIZON, FLOOR = 64, 4, 5, 20      # last pick that counts, seasons it lasts, seasons in a price, dollars to list
 POS = ("QB", "RB", "WR", "TE")
 CODES = {"OAK": "LV", "SD": "LAC", "STL": "LA", "SL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS", "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE",
          "HST": "HOU"}
+NAMES = dict(zip("Cardinals Falcons Ravens Bills Panthers Bears Bengals Browns Cowboys Broncos Lions Packers Texans Colts Jaguars Chiefs Raiders Chargers "
+                 "Rams Dolphins Vikings Patriots Saints Giants Jets Eagles Steelers 49ers Seahawks Buccaneers Titans Commanders Redskins Washington".split(),
+                 "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LV LAC LA MIA MIN NE NO NYG NYJ PHI PIT SF SEA TB TEN WAS WAS WAS".split()))
 
 
 def rosters(raw, last):
@@ -37,6 +41,25 @@ def rosters(raw, last):
 def people(raw):
     p = pd.read_parquet(Path(raw) / "players.parquet").dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id")
     return p.assign(position=p.position.replace("FB", "RB"))
+
+
+def extensions(raw):
+    """The team and year of every contract extension, by player id. OverTheCap gives the year, not the date."""
+    c = pd.read_parquet(Path(raw) / "contracts.parquet", columns=["gsis_id", "contract_history"]).dropna().drop_duplicates("gsis_id")
+    out = {}
+    for i, deals in zip(c.gsis_id, c.contract_history):
+        seen = set()
+        for x in deals:
+            deal = x["year_signed"], x["total"]
+            if x["contract_type"] == "Extension" and pd.notna(x["year_signed"]) and deal not in seen:       # a trade repeats the deal under the new team
+                out.setdefault(i, []).append((NAMES[x["team"]], int(x["year_signed"])))
+            seen.add(deal)
+    return out
+
+
+def extended(ids, now, drafted, deals, season):
+    """Whether each player's team has extended him since it made that pick, from the same year to this season."""
+    return np.array([any(team == now.get(i) and since <= year <= season for team, year in deals.get(i, ())) for i, since in zip(ids, drafted)], bool)
 
 
 def rivals(ids, positions, entered, now, first, players, season):
@@ -72,7 +95,9 @@ def read(raw, ids, positions, season, week):
     d.insert(0, "first_team", [first.get(i) for i in ids])
     d.insert(1, "team", [last.get(i) for i in ids])
     d["moved"] = d.first_team.notna() & d.team.notna() & (d.first_team != d.team)
-    d["left"] = left(d.drafted, season, week)
+    size = left(d.drafted, season, week)
+    d["extended"] = extended(ids, last, d.drafted, extensions(raw), season + 1) & (size > 0)          # the pick would count without it
+    d["left"] = np.where(d.extended, 0, size)
     d["rival"] = d.rival.map(p.display_name).where(d.left > 0)
     return d
 
@@ -92,13 +117,13 @@ def why(row):
 
 
 def changes(new, old, dollars):
-    """Everyone worth FLOOR or more who has a new team or a new rival since the published prices."""
-    was = old.set_index("player_id")[["team", "rival"]].fillna("").reindex(new.player_id).to_numpy()
-    now = new[["team", "rival"]].fillna("").to_numpy()
-    fresh = (now[:, 0] != was[:, 0]) | ((now[:, 1] != was[:, 1]) & (now[:, 1] != ""))
+    """Everyone worth FLOOR or more who has a new team, a new rival or an extension that cancels one since the published prices."""
+    was, now = old.set_index("player_id").reindex(new.player_id), new.set_index("player_id")
+    team, rival = ((now[c].fillna("") != was[c].fillna("")).to_numpy() for c in ("team", "rival"))
+    paid = (now.extended & ~was.extended.eq(True)).to_numpy()
     known = new.player_id.isin(old.player_id).to_numpy()
-    rows = new.rename(columns={"name": "who"})[fresh & known & (dollars(new) >= FLOOR)]
-    return [f"{r.who} ({why(r) or f'back with {r.team}'})" for r in rows.itertuples()]
+    rows = new.rename(columns={"name": "who"}).assign(paid=paid)[(team | paid | rival & now.rival.notna().to_numpy()) & known & (dollars(new) >= FLOOR)]
+    return [f"{r.who} ({why(r) or (f'{r.team} extended him' if r.paid else f'back with {r.team}')})" for r in rows.itertuples()]
 
 
 def main():

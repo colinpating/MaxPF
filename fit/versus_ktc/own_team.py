@@ -1,7 +1,8 @@
 """Has his own team moved on from him? Two signs our price can't see, tested on every end-of-season board 2012-24. Research only.
 
 Players no longer with the team they started with have returned less than our price at every position. So have players whose team
-then drafted another one at their position early. fit/ktc/team_signs.py defines both signs and holds the cut each one gets.
+then drafted another one at their position early and hasn't extended them since. fit/ktc/team_signs.py defines both signs and holds
+the cut each one gets.
 
 Each sign has one cut for every position: one factor for next season and one for the four after it. They're fitted on two copies of
 each board, one with the teams at the end of the season and one with the teams in the next Week 1, so one set of factors serves all
@@ -25,7 +26,7 @@ import versus as V
 import team_signs as S          # versus.py puts fit/ktc on the path
 
 HERE, SIGNS = Path(__file__).resolve().parent, ("moved", "rival")
-PEOPLE, ROSTERS = S.people(F.RAW), S.rosters(F.RAW, V.om.NOW)
+PEOPLE, ROSTERS, DEALS = S.people(F.RAW), S.rosters(F.RAW, V.om.NOW), S.extensions(F.RAW)
 FIRST = ROSTERS.groupby("gsis_id").team.first().to_dict()
 NAME = PEOPLE.display_name
 
@@ -50,7 +51,7 @@ def signed(d, week, ahead=False):
             now = {**now, **spring}
         r = S.rivals(k.gid, k.pos, k.t - k.exp, now, FIRST, PEOPLE[PEOPLE.index.isin(here)], t + ahead)
         out.loc[k.index, "moved"] = [float(i in now and i in FIRST and now[i] != FIRST[i]) for i in k.gid]
-        out.loc[k.index, "rival"] = S.left(r.drafted, t, week)
+        out.loc[k.index, "rival"] = np.where(S.extended(k.gid, now, r.drafted, DEALS, t + ahead), 0, S.left(r.drafted, t, week))
     return out
 
 

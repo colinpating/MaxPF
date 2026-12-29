@@ -38,6 +38,23 @@ def test_a_rival_is_an_early_pick_his_own_team_made_after_he_arrived():
     assert rival(newer, dict(now, flo="OHI"), dict(first, flo="OHI"), season=2027).rival == "flo"
 
 
+def deals(tmp_path, **by):
+    """A contracts file: for each player, (team, type, year, total) in order."""
+    rows = [(i, [dict(team=team, contract_type=kind, year_signed=year, total=total) for team, kind, year, total in x]) for i, x in by.items()]
+    pd.DataFrame(rows, columns=["gsis_id", "contract_history"]).to_parquet(tmp_path / "contracts.parquet")
+
+
+def test_an_extension_from_his_own_team_cancels_the_pick(tmp_path):
+    deals(tmp_path, al=[("Steelers", "Drafted", 2021.0, 9.0), ("Steelers", "Extension", 2025.0, 80.0), ("Cowboys", "Extension", 2025.0, 80.0)],
+          bo=[("Cowboys", "Extension", 2027.0, 40.0)], cy=[("Cowboys", "UFA", 2026.0, 40.0), ("Cowboys", "Other", 2027.0, 50.0)], old=[("Redskins", "Extension", 2012.0, 9.0)])
+    d = ts.extensions(tmp_path)
+    assert d == dict(al=[("PIT", 2025)], bo=[("DAL", 2027)], old=[("WAS", 2012)])          # a trade doesn't make it Dallas's extension
+    who, dallas = ["al", "bo", "cy"], dict(al="DAL", bo="DAL", cy="DAL")
+    assert ts.extended(who, dallas, [2025, 2025, 2025], d, 2027).tolist() == [False, True, False]
+    assert ts.extended(["bo"] * 4, dallas, [2027, 2028, np.nan, 2025], d, 2027).tolist() == [True, False, False, True]
+    assert not ts.extended(["bo"], dallas, [2025], d, 2026)[0]                             # not before he signed it
+
+
 def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
     who = lambda t, w, **teams: [dict(season=t, week=w, game_type="REG", gsis_id=i, team=team, status="ACT") for i, team in teams.items()]
     for t in range(2008, 2027):
@@ -47,6 +64,7 @@ def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
     players = [("vet", "Vet", "WR", 2005, 2005, 100, "OAK", "LV", "ACT", 2026), ("al", "Al", "RB", 2025, 2025, 90, "PIT", "DAL", "ACT", 2026),
                ("out", "Out", "RB", 2026, 2026, 9, "DAL", "DAL", "CUT", 2026)]                          # an early pick Dallas has already cut
     pd.DataFrame(players, columns=columns).to_parquet(tmp_path / "players.parquet")
+    deals(tmp_path, al=[("Cowboys", "Extension", 2026.0, 30.0)])                                              # the year before the pick below
     d = ts.read(tmp_path, ["vet", "al"], ["WR", "RB"], 2026, 15)
     assert d.moved.tolist() == [False, True] and d.rival.isna().all()              # a franchise that moved cities isn't a new team
     # Next spring the draft is in and there are no weekly rosters yet. The rookie's draft team counts from day one.
@@ -55,7 +73,11 @@ def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
     for season, week in ((2026, 17), (2027, 0)):
         d = ts.read(tmp_path, ["vet", "al", "flo"], ["WR", "RB", "RB"], season, week)
         assert d.moved.tolist() == [False, True, False]
-        assert d.rival.fillna("").tolist() == ["", "Flo", ""] and d.left.tolist() == [0, 1, 0]
+        assert d.rival.fillna("").tolist() == ["", "Flo", ""] and d.left.tolist() == [0, 1, 0] and not d.extended.any()
+    # Dallas extends him that summer, and the pick no longer counts.
+    deals(tmp_path, al=[("Cowboys", "Extension", 2027.0, 60.0)])
+    d = ts.read(tmp_path, ["vet", "al", "flo"], ["WR", "RB", "RB"], 2027, 0)
+    assert d.rival.isna().all() and (d.left == 0).all() and d.extended.tolist() == [False, True, False] and d.moved.tolist() == [False, True, False]
     # Two years later he's out of the league, whatever his old status still says.
     pd.DataFrame(who(2028, 1, al="DAL", vet="LV")).to_parquet(tmp_path / "roster_weekly_2027.parquet")
     pd.DataFrame(who(2028, 1, al="DAL", vet="LV")).to_parquet(tmp_path / "roster_weekly_2028.parquet")
@@ -88,9 +110,11 @@ def test_the_cuts_are_the_ones_the_study_fitted():
 
 
 def test_the_summary_names_who_is_new():
-    old = pd.DataFrame(dict(player_id=list("abcde"), team=["PIT", "NYJ", "SF", "LV", "PIT"], rival=[None, None, "Old Pick", None, None]))
-    new = pd.DataFrame(dict(player_id=list("abcdef"), name=["Al", "Bo", "Cy", "Di", "Ed", "Flo"], first_team=["PIT", "NYJ", "CAR", "KC", "PIT", "SF"],
-                            team=["DAL", "NYJ", "SF", "KC", "DAL", "SF"], moved=[True, False, True, False, True, False],
-                            rival=[None, "New Pick", None, None, None, None], usd=[90, 90, 90, 90, 5, 90]))
+    old = pd.DataFrame(dict(player_id=list("abcdegh"), team=["PIT", "NYJ", "SF", "LV", "PIT", "NO", "MIN"], rival=[None, None, "Old Pick", None, None, "Rookie", None],
+                            extended=[False] * 6 + [True]))
+    new = pd.DataFrame(dict(player_id=list("abcdefgh"), name=["Al", "Bo", "Cy", "Di", "Ed", "Flo", "Gus", "Hal"], first_team=["PIT", "NYJ", "CAR", "KC", "PIT", "SF", "NO", "MIN"],
+                            team=["DAL", "NYJ", "SF", "KC", "DAL", "SF", "NO", "MIN"], moved=[True, False, True, False, True, False, False, False],
+                            rival=[None, "New Pick", *[None] * 6], extended=[False] * 6 + [True] * 2, usd=[90, 90, 90, 90, 5, 90, 90, 90]))
     text = ts.changes(new, old, lambda d: d.usd.to_numpy())
-    assert text == ["Al (PIT → DAL)", "Bo (NYJ drafted New Pick)", "Di (back with KC)"]          # Cy's rival left, Ed is too cheap, Flo is new
+    # Cy's rival left, Ed is too cheap, Flo is new and Hal's extension is old news.
+    assert text == ["Al (PIT → DAL)", "Bo (NYJ drafted New Pick)", "Di (back with KC)", "Gus (NO extended him)"]
