@@ -1,10 +1,12 @@
-"""Mark a player down when his own team has moved on from him. Every position, all year, with no list to keep.
+"""Mark a player down when his own team has moved on from him. All year, with no list to keep.
 
 Two signs our forecast can't see, both read from NFL rosters and the draft:
   moved   he isn't with the team he started with.
-  rival   his team drafted a player at his position in the first two rounds after he came into the league, and still has him.
-          Full on draft day, then it fades evenly over that player's first four seasons, so it never ends on a date.
-          It doesn't count once his team has extended his own contract, in the year of the pick or later.
+  rival   for backs and quarterbacks, his team drafted another one early after he came into the league, and still has him. It did
+          nothing at tight end, and at receiver it hung on where the line between picks was drawn. Full for a first-rounder, then
+          less with every pick, down to nothing at pick 96. It holds for two seasons, since the players it hits kept returning less
+          than our price even once they had a season together in their stats, and is gone by the end of the fourth.
+          With two such picks the bigger cut counts, and an extension from his own team since the pick cancels it.
 He keeps KEEP of his price for each sign, the first number for next season and the second for the four after it. The numbers and
 their test are in fit/versus_ktc/own_team.py. NFL_SCALE in one_method.py gives every player back what the signs take out in total,
 fixed, so one player's trade never moves another's price.
@@ -18,9 +20,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-KEEP = {"sf": dict(moved=(.86, .63), rival=(.75, .63)), "1qb": dict(moved=(.85, .61), rival=(.70, .61))}      # own_team.json, factors
-EARLY, FADE, HORIZON, FLOOR = 64, 4, 5, 20      # last pick that counts, seasons it lasts, seasons in a price, dollars to list
-POS = ("QB", "RB", "WR", "TE")
+KEEP = {"sf": dict(moved=(.86, .63), rival=(.69, .41)), "1qb": dict(moved=(.85, .61), rival=(.58, .38))}      # own_team.json, factors
+FULL, GONE = 32, 96                       # the last pick with the whole cut and the first with none
+HOLD, FADE = 2, 4                         # seasons it holds and seasons it lasts
+HORIZON, FLOOR = 5, 20                    # seasons in a price, dollars to list
+POS = ("QB", "RB")                        # where a rival counts
 CODES = {"OAK": "LV", "SD": "LAC", "STL": "LA", "SL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS", "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE",
          "HST": "HOU"}
 NAMES = dict(zip("Cardinals Falcons Ravens Bills Panthers Bears Bengals Browns Cowboys Broncos Lions Packers Texans Colts Jaguars Chiefs Raiders Chargers "
@@ -57,31 +61,33 @@ def extensions(raw):
     return out
 
 
-def extended(ids, now, drafted, deals, season):
-    """Whether each player's team has extended him since it made that pick, from the same year to this season."""
-    return np.array([any(team == now.get(i) and since <= year <= season for team, year in deals.get(i, ())) for i, since in zip(ids, drafted)], bool)
+def left(drafted, pick, season, week):
+    """How much of the second sign a pick is worth: 1 for a first-rounder in his first HOLD seasons, 0 from pick GONE on or once he
+    has been in the league for FADE."""
+    time = np.clip((FADE - (season - np.asarray(drafted, float) + min(week, 17) / 17)) / (FADE - HOLD), 0, 1)
+    return np.nan_to_num(time * np.clip((GONE - np.asarray(pick, float)) / (GONE - FULL), 0, 1))
 
 
-def rivals(ids, positions, entered, now, first, players, season):
-    """The newest first- or second-round pick at each player's position who his team drafted after he arrived and still has.
+def rivals(ids, positions, entered, now, first, players, season, clock, deals):
+    """The early pick at each player's position who counts most against him: drafted by his team after he arrived, and still there.
 
-    entered is each player's first season. now and first are everyone's team today and the first one he was with, by id.
-    Returns two columns, id and draft year."""
-    p = players[(players.draft_pick <= EARLY) & (players.draft_year <= season) & players.position.isin(POS)]
-    p = p[p.index.map(now).to_numpy() == p.index.map(first).to_numpy()].sort_values("draft_year")
+    entered is each player's first season. now and first are everyone's team today and the first one he was with, by id. season is the
+    last draft and contract year to count, clock the (season, week) for left(), and deals comes from extensions().
+    Returns his id and draft year, how much of the sign is left, and whether an extension has cancelled one."""
+    p = players[(players.draft_pick < GONE) & (players.draft_year <= season) & players.position.isin(POS)]
+    p = p[p.index.map(now).to_numpy() == p.index.map(first).to_numpy()]
     theirs = {}
-    for i, year, pos in zip(p.index, p.draft_year, p.position):
-        theirs.setdefault((now[i], pos), []).append((int(year), i))
+    for i, year, pos, size in zip(p.index, p.draft_year, p.position, left(p.draft_year, p.draft_pick, *clock)):
+        if size > 0:
+            theirs.setdefault((now[i], pos), []).append((size, int(year), i))
     out = []
     for i, pos, came in zip(ids, positions, entered):
-        newer = [x for x in theirs.get((now.get(i), pos), []) if x[1] != i and pd.notna(came) and x[0] > came]
-        out.append(newer[-1][::-1] if newer else (None, np.nan))
-    return pd.DataFrame(out, columns=["rival", "drafted"], index=pd.Index(ids))
-
-
-def left(drafted, season, week):
-    """How much of the second sign is left, from 1 on draft day to 0 once that player has been in the league for FADE seasons."""
-    return np.nan_to_num(np.clip(1 - (season - np.asarray(drafted, float) + min(week, 17) / 17) / FADE, 0, 1))
+        team = now.get(i)
+        newer = [x for x in theirs.get((team, pos), []) if x[2] != i and pd.notna(came) and x[1] > came]
+        still = [x for x in newer if not any(t == team and x[1] <= year <= season for t, year in deals.get(i, ()))]
+        size, year, who = max(still, default=(0., np.nan, None))
+        out.append((who, year, size, len(still) < len(newer)))
+    return pd.DataFrame(out, columns=["rival", "drafted", "left", "extended"], index=pd.Index(ids))
 
 
 def read(raw, ids, positions, season, week):
@@ -91,14 +97,11 @@ def read(raw, ids, positions, season, week):
     first = {**p.draft_team.replace(CODES).dropna().to_dict(), **r.groupby("gsis_id").team.first().to_dict()}
     last = {**r.groupby("gsis_id").team.last().to_dict(), **p.latest_team.replace(CODES).dropna().to_dict()}
     gone = p.status.isin(["CUT", "RET"]) | (p.last_season < season - (week == 0))          # released, retired or out of the league
-    d = rivals(ids, positions, p.rookie_season.reindex(ids), last, first, p[~gone], season + 1)
+    d = rivals(ids, positions, p.rookie_season.reindex(ids), last, first, p[~gone], season + 1, (season, week), extensions(raw))
     d.insert(0, "first_team", [first.get(i) for i in ids])
     d.insert(1, "team", [last.get(i) for i in ids])
     d["moved"] = d.first_team.notna() & d.team.notna() & (d.first_team != d.team)
-    size = left(d.drafted, season, week)
-    d["extended"] = extended(ids, last, d.drafted, extensions(raw), season + 1) & (size > 0)          # the pick would count without it
-    d["left"] = np.where(d.extended, 0, size)
-    d["rival"] = d.rival.map(p.display_name).where(d.left > 0)
+    d["rival"] = d.rival.map(p.display_name)
     return d
 
 
