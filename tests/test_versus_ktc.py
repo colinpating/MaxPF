@@ -115,11 +115,34 @@ def test_what_the_timing_card_says(vk, key):
         assert all(left[part][p][0] < left[part][p][1] - .1 and left[part][p][2] >= 4 for p in ("RB", "WR", "TE"))
 
 
-def test_midseason_prices_use_the_cuts_from_the_season_before():
+@pytest.mark.parametrize("key", ["sf", "1qb"])
+def test_what_is_left_leaves_the_team_signs_out(vk, key):
+    """Otherwise the signs would be graded partly with their own prices."""
+    current = HERE.parent / "ktc/current"
+    book = next(x for x in json.loads((current / "roster_titles.json").read_text())["leagues"] if x["key"] == key)
+    d = pd.read_csv(current / f"dynasty_title{'' if key == 'sf' else '_1qb'}.csv").set_index("player_id")
+    ours = pd.Series(vk.left(key, book)[0])
+    price = pd.Series(37 * d.filter(regex=r"^t20\d\d$").to_numpy() @ 1.08 ** -np.arange(5), d.index)[ours.index]
+    keep, some = d.keep_later[ours.index], price > 5
+    assert ours.sum() == pytest.approx(price.sum(), rel=1e-3)
+    assert (ours / price)[some & (keep < .9)].min() > 1 > (ours / price)[some & (keep == 1)].max()
+
+
+@pytest.fixture(scope="module")
+def own():
     try:
-        own = pytest.importorskip("own_team")
+        return pytest.importorskip("own_team")
     except FileNotFoundError:
         pytest.skip("needs the roster files")
+
+
+def test_an_extension_during_a_season_counts_once_it_was_signed(own):
+    for (i, year), week in own.LATE.items():
+        signed = lambda season, w: any(y == year for _, y in own.deals(season, w)[i])
+        assert not signed(year, week - 1) and signed(year, week) and signed(year + 1, 0)
+
+
+def test_midseason_prices_use_the_cuts_from_the_season_before(own):
     d, size = pd.DataFrame(dict(t=[2020, 2021])), pd.DataFrame(dict(moved=[1.0, 1], rival=[0.0, 0]))
     cuts = {t: ((k, k), (1, 1)) for t, k in {2019: .9, 2020: .8, 2021: .7}.items()}
     assert own.keep(d, size, cuts, week=15)[:, 0] == pytest.approx([.9, .8])                    # this season's prizes aren't in yet
@@ -162,8 +185,10 @@ def test_what_is_left_covers_players_nobody_rosters(vk):
     book = next(x for x in json.loads((vk.ROOT / "fit/ktc/current/roster_titles.json").read_text())["leagues"] if x["key"] == "sf")
     ours, theirs = vk.left("sf", book)
     held = {(p["n"], p["p"]): (37 * sum(p["t"]), p.get("k")) for p in book["players"] if p["p"] != "PICK" and p.get("t")}
-    seen = d[[x in held for x in zip(d.name, d.pos)]]
-    assert len(seen) > 200 and max(abs(ours[g] - held[n, p][0]) for g, n, p in zip(seen.player_id, seen.name, seen.pos)) < 1       # rounding only
+    seen = d[d.keep_later == 1]
+    seen = seen[[x in held and held[x][0] >= 20 for x in zip(seen.name, seen.pos)]]
+    off = [ours[g] / held[n, p][0] for g, n, p in zip(seen.player_id, seen.name, seen.pos)]
+    assert len(seen) > 100 and .92 < min(off) and max(off) < 1       # his published price, less the raise that pays for the team signs
     assert sum(ours[g] >= 20 for g, x in zip(d.player_id, zip(d.name, d.pos)) if g in ours and x not in held) > 5
     assert set(ours) == set(theirs) and min(theirs.values()) == 0
 

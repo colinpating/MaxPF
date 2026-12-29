@@ -29,6 +29,14 @@ HERE, SIGNS = Path(__file__).resolve().parent, ("moved", "rival")
 PEOPLE, ROSTERS, DEALS = S.people(F.RAW), S.rosters(F.RAW, V.om.NOW), S.extensions(F.RAW)
 FIRST = ROSTERS.groupby("gsis_id").team.first().to_dict()
 NAME = PEOPLE.display_name
+# The contracts file gives an extension's year, not its date. These came after Week 1, with the last week played by then, from the news.
+# They're everyone at $20 or more whose mark a same-season extension would cancel. The others had signed by Week 1.
+DURING = {("Michael Crabtree", 2015): 13, ("Alshon Jeffery", 2017): 12, ("Willie Snead", 2019): 8, ("Robert Woods", 2020): 1, ("Adam Shaheen", 2020): 7,
+          ("Tim Patrick", 2021): 10, ("Courtland Sutton", 2021): 11, ("David Montgomery", 2024): 7, ("Chuba Hubbard", 2024): 9,
+          ("Christian Watson", 2025): 1, ("Jeremy Ruckert", 2025): 15}
+LATE = {(i, year): week for (name, year), week in DURING.items() for i in PEOPLE.index[NAME == name] if any(y == year for _, y in DEALS.get(i, []))}
+if len(LATE) != len(DURING):
+    raise ValueError("DURING needs one extension for each name")
 
 
 def teams(season, week, ahead=False):
@@ -38,6 +46,11 @@ def teams(season, week, ahead=False):
     last = r.groupby("gsis_id")[["team", "status"]].last()
     here = last[~last.status.isin(["CUT", "RET", "UFA"])].team.to_dict()
     return here if ahead else last.team.to_dict(), here
+
+
+def deals(season, week):
+    """The extensions known after that week of a season, 0 for Week 1 itself."""
+    return {i: [x for x in all if x[1] < season or LATE.get((i, x[1]), 0) <= week] for i, all in DEALS.items()}
 
 
 def signed(d, week, ahead=False):
@@ -51,7 +64,7 @@ def signed(d, week, ahead=False):
             now = {**now, **spring}
         r = S.rivals(k.gid, k.pos, k.t - k.exp, now, FIRST, PEOPLE[PEOPLE.index.isin(here)], t + ahead)
         out.loc[k.index, "moved"] = [float(i in now and i in FIRST and now[i] != FIRST[i]) for i in k.gid]
-        out.loc[k.index, "rival"] = np.where(S.extended(k.gid, now, r.drafted, DEALS, t + ahead), 0, S.left(r.drafted, t, week))
+        out.loc[k.index, "rival"] = np.where(S.extended(k.gid, now, r.drafted, deals(t + ahead, 0 if ahead else week), t + ahead), 0, S.left(r.drafted, t, week))
     return out
 
 

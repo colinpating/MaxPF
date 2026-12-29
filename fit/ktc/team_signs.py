@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-KEEP = {"sf": dict(moved=(.86, .63), rival=(.74, .63)), "1qb": dict(moved=(.85, .61), rival=(.69, .60))}      # own_team.json, factors
+KEEP = {"sf": dict(moved=(.86, .63), rival=(.75, .63)), "1qb": dict(moved=(.85, .61), rival=(.70, .61))}      # own_team.json, factors
 EARLY, FADE, HORIZON, FLOOR = 64, 4, 5, 20      # last pick that counts, seasons it lasts, seasons in a price, dollars to list
 POS = ("QB", "RB", "WR", "TE")
 CODES = {"OAK": "LV", "SD": "LAC", "STL": "LA", "SL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS", "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE",

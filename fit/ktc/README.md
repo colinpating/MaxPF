@@ -913,8 +913,8 @@ of the two, but two dates are too few to adopt one. Tested next: a quarterback's
 draft and OverTheCap's contracts, so there's no list to keep.
 
 - **He isn't with the team he started with.** He keeps 86% / 85% of next season and 63% / 61% of the four after it (Super Dynasty / Die Nasty).
-- **His team has drafted his position in rounds 1–2 since he came into the league** and still has that player. He keeps 74% / 69% and
-  63% / 60% on draft day. The cut fades evenly over the new player's first four seasons, so it never ends on a date. It doesn't count once the
+- **His team has drafted his position in rounds 1–2 since he came into the league** and still has that player. He keeps 75% / 70% and
+  63% / 61% on draft day. The cut fades evenly over the new player's first four seasons, so it never ends on a date. It doesn't count once the
   team has extended his own contract, in the year of the pick or later (Chris Olave, extended three months after the Saints drafted Jordyn Tyson).
 
 `one_method.py` applies both after the draft blend and writes `first_team`, `team`, `moved`, `rival`, `extended`, `keep_next` and `keep_later`. `reprice.py` does
@@ -926,7 +926,7 @@ A new team shows up when nflverse's player file does, so a trade or signing reac
 agent keeps his last team until he signs. A rookie's draft team stands in until his first weekly roster. Contracts give a year and no date, so an
 extension signed earlier in the year of the pick counts too. A raise or a new deal at free agency doesn't.
 
-Held out on every end-of-season price since 2012, the two made close trades $4.90 / $5.50 better, nine and eight of nine seasons, and $10.00 / $11.00 once
+Held out on every end-of-season price since 2012, the two made close trades $4.60 / $5.30 better, nine and eight of nine seasons, and $9.20 / $10.30 once
 the next Week 1's teams are known. At the end of a season the first sign does most of it. [The study](../versus_ktc/RESULTS.md#his-own-team-moved-on) has the misses (McCaffrey, Adams), what didn't work, and the same blind spot in KTC's prices.
 
 ## A quarterback's own job
@@ -947,7 +947,7 @@ price: 29% / 30% of that season and 40% / 39% of the four after it. Nobody else 
 The list stops counting by itself when prices roll past its season. A wrong name, id or answer stops the refresh.
 
 Tested on every end-of-season price since 2012 with each year's cut learned only from what had happened by then ([fixes.py](../versus_ktc/fixes.py)):
-close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues, and $4 / $3 without the two
+close quarterback trades came out $7 / $4 better, ahead in eight of nine seasons in both leagues, and $4.10 / $2.50 without the two
 quarterbacks who helped most. One in ten of the players it cuts went on to beat our old price. The test knows who started each team's
 first game, so the gain is a best case and the list needs another look in late August. A gentler cut for quarterbacks in years one to three came out even, and one for
 first-rounders among them worse, so everyone gets the same cut. Raising the ones who won a job or got it back added $2 / $1, all of

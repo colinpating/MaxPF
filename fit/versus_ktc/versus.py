@@ -59,10 +59,15 @@ RNG = np.random.default_rng(1226)
 
 def left(lg, book):
     """Today's dollars for every NFL player, ours and KTC's. The price book holds only players on a roster in the league, and an old
-    call shouldn't lose what is left because nobody there holds him today."""
+    call shouldn't lose what is left because nobody there holds him today. Ours leaves the team signs out, on the same total, so the
+    test of those signs isn't graded with them."""
     d = pd.read_csv(ROOT / f"fit/ktc/current/dynasty_title{'' if lg == 'sf' else '_1qb'}.csv").set_index("player_id")
     d = d[(d.g + d.g_prev >= 4) | d.prior_weight.notna()]                 # the site prices nobody else
-    ours = 37 * d.filter(regex=r"^t20\d\d$").to_numpy() @ 1.08 ** -np.arange(5)
+    t = d.filter(regex=r"^t20\d\d$").to_numpy()
+    if "keep_next" in d:
+        whole = t / d[["keep_next"] + ["keep_later"] * 4].to_numpy()
+        t = whole * t.sum(0) / whole.sum(0)
+    ours = 37 * t @ 1.08 ** -np.arange(5)
     quoted = [p for p in book["players"] if p.get("t") and (p.get("k") or 0) > 0]
     rate = sum(map(rookies.lifetime, quoted)) / sum(p["k"] ** POWER for p in quoted)
     k = load_ktc(lg).drop_duplicates(["key", "pos"], keep=False).set_index(["key", "pos"]).ktc

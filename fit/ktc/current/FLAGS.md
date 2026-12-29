@@ -44,27 +44,27 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | above 1 | Parker Washington | +$243 | plausible market disagreement | WR, veteran, under 25, contract year | 89 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 2 | Caleb Williams | +$215 | plausible market disagreement | QB, years 2–3, recent starter | 11 starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security. |
 | above 3 | Justin Jefferson | +$178 | plausible market disagreement | WR, veteran | 129 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 4 | Garrett Wilson | +$172 | plausible market disagreement | WR, veteran | 103 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 4 | Garrett Wilson | +$171 | plausible market disagreement | WR, veteran | 103 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 5 | Lamar Jackson | +$169 | missing information | QB, veteran, few games, availability, IR only | On reserve after 5 games. Check his return plan. |
 | above 6 | Jaxson Dart | +$160 | missing information | QB, years 2–3, few games, under 25, availability, games drop, IR only | On reserve after 2 games. Check his return plan. |
-| above 7 | Fernando Mendoza | +$147 | plausible market disagreement | QB, rookie, few games, under 25, recent starter, short starting record | 5 starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security. |
+| above 7 | Fernando Mendoza | +$148 | plausible market disagreement | QB, rookie, few games, under 25, recent starter, short starting record | 5 starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security. |
 | above 8 | Nico Collins | +$146 | plausible market disagreement | WR, veteran | 91 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 9 | Jordyn Tyson | +$146 | plausible market disagreement | WR, rookie, under 25, draft weight | 39 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above 10 | Josh Downs | +$138 | plausible market disagreement | WR, veteran, team change, contract year | 88 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 11 | Jalen Coker | +$131 | plausible market disagreement | WR, years 2–3 | 85 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above 12 | De'Von Achane | +$128 | missing information | RB, veteran, few games, draft weight, availability, IR only | On reserve after 3 games. Check his return plan. |
 | above 13 | Trevor Lawrence | +$125 | missing information | QB, veteran, availability | Reported out. Confirm when he can return. |
-| above 14 | DeVonta Smith | +$120 | plausible market disagreement | WR, veteran, contract year, availability | 86 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 14 | DeVonta Smith | +$119 | plausible market disagreement | WR, veteran, contract year, availability | 86 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 15 | De'Zhaun Stribling | +$110 | missing information | WR, rookie, few games, under 25, draft weight, availability, thin evidence | Games with three targets or more since last season: 0. Check his role. |
 | above 16 | Ladd McConkey | +$107 | plausible market disagreement | WR, years 2–3 | 58 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
-| above 17 | Rashee Rice | +$107 | plausible market disagreement | WR, veteran, contract year | 64 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 18 | Zach Charbonnet | +$107 | missing information | RB, veteran, draft weight, contract year, availability | Reported out. Confirm when he can return. |
+| above 17 | Rashee Rice | +$106 | plausible market disagreement | WR, veteran, contract year | 64 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 18 | Zach Charbonnet | +$106 | missing information | RB, veteran, draft weight, contract year, availability | Reported out. Confirm when he can return. |
 | above 19 | Michael Wilson | +$102 | missing information | WR, veteran, availability, IR only | On reserve after 9 games. Check his return plan. |
-| above 20 | Mike Evans | +$102 | missing information | WR, veteran, aging, team change, availability | Reported out. Confirm when he can return. |
-| above 21 | Christian Watson | +$102 | plausible market disagreement | WR, veteran | 112 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 22 | DJ Moore | +$100 | plausible market disagreement | WR, veteran, aging, team change | 75 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 23 | Alec Pierce | +$100 | missing information | WR, veteran, few games, availability, IR only | On reserve after 2 games. Check his return plan. |
-| above 24 | Denzel Boston | +$99 | plausible market disagreement | WR, rookie, under 25, draft weight | 70 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
+| above 20 | Christian Watson | +$102 | plausible market disagreement | WR, veteran | 112 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 21 | Mike Evans | +$102 | missing information | WR, veteran, aging, team change, availability | Reported out. Confirm when he can return. |
+| above 22 | Alec Pierce | +$100 | missing information | WR, veteran, few games, availability, IR only | On reserve after 2 games. Check his return plan. |
+| above 23 | DJ Moore | +$100 | plausible market disagreement | WR, veteran, aging, team change | 75 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 24 | Denzel Boston | +$100 | plausible market disagreement | WR, rookie, under 25, draft weight | 70 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above 25 | Omar Cooper Jr. | +$98 | plausible market disagreement | WR, rookie, few games, under 25, draft weight | 30 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above watch | Terrance Ferguson | +$94 | missing information | TE, years 2–3, few games, under 25, draft weight, availability, thin targets, IR only | On reserve after 3 games. Check his return plan. |
 | above watch | A.J. Brown | +$87 | missing information | WR, veteran, few games, aging, team change, contract year, availability, IR only | On reserve after 4 games. Check his return plan. |
@@ -109,7 +109,7 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | above watch | Skyler Bell | +$35 | missing information | WR, rookie, few games, under 25, draft weight, availability | Reported out. Confirm when he can return. |
 | above watch | Jalon Daniels | +$35 | missing information | QB, rookie, few games, under 25, games drop, thin evidence | Starts since last season: 3. Check the depth chart. |
 | above watch | Zachariah Branch | +$34 | missing information | WR, rookie, under 25, draft weight, thin evidence | Games with three targets or more since last season: 3. Check his role. |
-| above watch | Kenneth Walker III | +$33 | plausible market disagreement | RB, veteran, team change | 269 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
+| above watch | Kenneth Walker III | +$34 | plausible market disagreement | RB, veteran, team change | 269 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
 | above watch | Elijah Sarratt | +$33 | missing information | WR, rookie, few games, under 25, draft weight, thin evidence | Games with three targets or more since last season: 0. Check his role. |
 | above watch | Dallas Goedert | +$32 | missing information | TE, veteran, aging, contract year, availability | Reported out. Confirm when he can return. |
 | above watch | Darren Waller | +$30 | missing information | TE, veteran, aging, team change, contract year, availability | Reported out. Confirm when he can return. |
@@ -147,11 +147,11 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | below 2 | Jeremiyah Love | −$323 | missing information | RB, rookie, few games, under 25, draft weight, availability, IR only | On reserve after 6 games. Check his return plan. |
 | below 3 | Bucky Irving | −$319 | missing information | RB, years 2–3, under 25, draft weight, availability | Reported out. Confirm when he can return. |
 | below 4 | Puka Nacua | −$288 | missing information | WR, veteran, contract year, availability, IR only | On reserve after 7 games. Check his return plan. |
-| below 5 | Chuba Hubbard | −$280 | plausible market disagreement | RB, veteran, aging | 328 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
-| below 6 | Trey McBride | −$240 | plausible market disagreement | TE, veteran | 137 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
+| below 5 | Chuba Hubbard | −$279 | plausible market disagreement | RB, veteran, aging | 328 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
+| below 6 | Trey McBride | −$239 | plausible market disagreement | TE, veteran | 137 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
 | below 7 | Harold Fannin Jr. | −$215 | plausible market disagreement | TE, years 2–3, under 25 | 92 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
 | below 8 | Tetairoa McMillan | −$207 | plausible market disagreement | WR, years 2–3, under 25 | 115 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
-| below 9 | Carnell Tate | −$197 | missing information | WR, rookie, under 25, draft weight, availability | Reported out. Confirm when he can return. |
+| below 9 | Carnell Tate | −$196 | missing information | WR, rookie, under 25, draft weight, availability | Reported out. Confirm when he can return. |
 | below 10 | Dak Prescott | −$187 | plausible market disagreement | QB, veteran, aging | At 33, the market may discount resale. A steeper late-career cut did not improve close calls in both leagues. |
 | below 11 | Brock Bowers | −$143 | plausible market disagreement | TE, years 2–3, under 25 | 88 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
 | below 12 | Jonathan Taylor | −$130 | plausible market disagreement | RB, veteran, aging | 309 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
@@ -171,7 +171,7 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | below watch | Nate Boerkircher | −$56 | suspected model flaw | TE, rookie, draft weight, thin targets, light college receiving | Drafted early despite a small college receiving role (best season 198 yards). Our prices have run high on tight ends like this. |
 | below watch | Javonte Williams | −$53 | plausible market disagreement | RB, veteran | 287 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
 | below watch | Christian McCaffrey | −$45 | plausible market disagreement | RB, veteran, aging | 263 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
-| below watch | Mason Taylor | −$40 | suspected model flaw | TE, years 2–3, under 25, light college receiving | Drafted early despite a small college receiving role (best season 506 yards). Our prices have run high on tight ends like this. |
+| below watch | Mason Taylor | −$41 | suspected model flaw | TE, years 2–3, under 25, light college receiving | Drafted early despite a small college receiving role (best season 506 yards). Our prices have run high on tight ends like this. |
 | below watch | Jalen Hurts | −$37 | missing information | QB, veteran, few games, availability, IR only | On reserve after 5 games. Check his return plan. |
 | below watch | Marlin Klein | −$35 | missing information | TE, rookie, few games, under 25, draft weight, availability, thin targets | Reported out. Confirm when he can return. |
 | below watch | Sam Roush | −$34 | missing information | TE, rookie, under 25, draft weight, thin targets, thin evidence | Games with three targets or more since last season: 3. Check his role. |
@@ -240,17 +240,17 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | Side | Player | KTC $ minus ours | Review | Signals | Reason |
 |---|---|---:|---|---|---|
 | above 1 | Parker Washington | +$211 | plausible market disagreement | WR, veteran, under 25, contract year | 89 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 2 | Garrett Wilson | +$152 | plausible market disagreement | WR, veteran | 103 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 2 | Garrett Wilson | +$151 | plausible market disagreement | WR, veteran | 103 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 3 | Josh Downs | +$142 | plausible market disagreement | WR, veteran, team change, contract year | 88 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 4 | Jalen Coker | +$138 | plausible market disagreement | WR, years 2–3 | 85 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above 5 | Jordyn Tyson | +$138 | plausible market disagreement | WR, rookie, under 25, draft weight | 39 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
-| above 6 | Nico Collins | +$133 | plausible market disagreement | WR, veteran | 91 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 6 | Nico Collins | +$131 | plausible market disagreement | WR, veteran | 91 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 7 | Rashee Rice | +$124 | plausible market disagreement | WR, veteran, contract year | 64 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 8 | DeVonta Smith | +$123 | plausible market disagreement | WR, veteran, contract year, availability | 86 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
-| above 9 | DJ Moore | +$121 | plausible market disagreement | WR, veteran, aging, team change | 75 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 8 | DJ Moore | +$121 | plausible market disagreement | WR, veteran, aging, team change | 75 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 9 | DeVonta Smith | +$121 | plausible market disagreement | WR, veteran, contract year, availability | 86 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 10 | Michael Wilson | +$121 | missing information | WR, veteran, availability, IR only | On reserve after 9 games. Check his return plan. |
-| above 11 | Ladd McConkey | +$118 | plausible market disagreement | WR, years 2–3 | 58 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
-| above 12 | De'Zhaun Stribling | +$118 | missing information | WR, rookie, few games, under 25, draft weight, availability, thin evidence | Games with three targets or more since last season: 0. Check his role. |
+| above 11 | De'Zhaun Stribling | +$118 | missing information | WR, rookie, few games, under 25, draft weight, availability, thin evidence | Games with three targets or more since last season: 0. Check his role. |
+| above 12 | Ladd McConkey | +$117 | plausible market disagreement | WR, years 2–3 | 58 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above 13 | Mike Evans | +$116 | missing information | WR, veteran, aging, team change, availability | Reported out. Confirm when he can return. |
 | above 14 | Alec Pierce | +$114 | missing information | WR, veteran, few games, availability, IR only | On reserve after 2 games. Check his return plan. |
 | above 15 | Denzel Boston | +$113 | plausible market disagreement | WR, rookie, under 25, draft weight | 70 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
@@ -258,10 +258,10 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | above 17 | Jaylen Waddle | +$102 | plausible market disagreement | WR, veteran, team change, contract year | 83 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 18 | Davante Adams | +$101 | missing information | WR, veteran, few games, aging, contract year, availability, IR only | On reserve after 6 games. Check his return plan. |
 | above 19 | A.J. Brown | +$101 | missing information | WR, veteran, few games, aging, team change, contract year, availability, IR only | On reserve after 4 games. Check his return plan. |
-| above 20 | Zach Charbonnet | +$101 | missing information | RB, veteran, draft weight, contract year, availability | Reported out. Confirm when he can return. |
-| above 21 | Adonai Mitchell | +$100 | plausible market disagreement | WR, years 2–3, under 25 | 57 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
-| above 22 | Rome Odunze | +$100 | plausible market disagreement | WR, years 2–3, under 25 | 83 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
-| above 23 | Justin Jefferson | +$94 | plausible market disagreement | WR, veteran | 129 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| above 20 | Adonai Mitchell | +$100 | plausible market disagreement | WR, years 2–3, under 25 | 57 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
+| above 21 | Zach Charbonnet | +$99 | missing information | RB, veteran, draft weight, contract year, availability | Reported out. Confirm when he can return. |
+| above 22 | Rome Odunze | +$99 | plausible market disagreement | WR, years 2–3, under 25 | 83 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
+| above 23 | Justin Jefferson | +$95 | plausible market disagreement | WR, veteran | 129 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | above 24 | Ja'Kobi Lane | +$90 | plausible market disagreement | WR, rookie, under 25, draft weight | 36 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | above 25 | Jayden Higgins | +$90 | missing information | WR, years 2–3, few games, under 25, availability, IR only | On reserve after 0 games. Check his return plan. |
 | above watch | Jordan Addison | +$88 | plausible market disagreement | WR, veteran, under 25, contract year | 55 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
@@ -281,7 +281,7 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | above watch | Chimere Dike | +$66 | missing information | WR, years 2–3, availability, IR only | On reserve after 11 games. Check his return plan. |
 | above watch | Tucker Kraft | +$65 | missing information | TE, veteran, draft weight, availability, IR only | On reserve after 13 games. Check his return plan. |
 | above watch | Jack Bech | +$61 | missing information | WR, years 2–3, under 25, availability | Reported out. Confirm when he can return. |
-| above watch | Kayshon Boutte | +$59 | missing information | WR, veteran, under 25, team change, contract year, availability | Reported out. Confirm when he can return. |
+| above watch | Kayshon Boutte | +$58 | missing information | WR, veteran, under 25, team change, contract year, availability | Reported out. Confirm when he can return. |
 | above watch | David Montgomery | +$56 | missing information | RB, veteran, aging, team change, availability, IR only | On reserve after 8 games. Check his return plan. |
 | above watch | Ty Simpson | +$54 | missing information | QB, rookie, few games, under 25, availability, games drop | Reported out. Confirm when he can return. |
 | above watch | Emmett Johnson | +$54 | plausible market disagreement | RB, rookie, under 25, draft weight, watchlist candidate | 129 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
@@ -309,8 +309,8 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | above watch | Trevor Lawrence | +$26 | missing information | QB, veteran, availability | Reported out. Confirm when he can return. |
 | above watch | Demond Claiborne | +$25 | missing information | RB, rookie, few games, under 25, draft weight, availability, thin evidence | Games with three carries or targets or more since last season: 2. Check his role. |
 | above watch | CJ Daniels | +$25 | missing information | WR, rookie, few games, under 25, draft weight, thin evidence | Games with three targets or more since last season: 1. Check his role. |
+| above watch | Colston Loveland | +$25 | missing information | TE, years 2–3, under 25, availability | Reported out. Confirm when he can return. |
 | above watch | Tyjae Spears | +$24 | missing information | RB, veteran, draft weight, contract year, availability, IR only | On reserve after 7 games. Check his return plan. |
-| above watch | Colston Loveland | +$24 | missing information | TE, years 2–3, under 25, availability | Reported out. Confirm when he can return. |
 | above watch | Isiah Pacheco | +$24 | missing information | RB, veteran, few games, aging, team change, contract year, availability | Reported out. Confirm when he can return. |
 | above watch | Deion Burks | +$24 | missing information | WR, rookie, under 25, draft weight, thin evidence | Games with three targets or more since last season: 1. Check his role. |
 | above watch | Xavier Legette | +$23 | missing information | WR, years 2–3, few games, availability, IR only | On reserve after 3 games. Check his return plan. |
@@ -335,20 +335,20 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | above watch | Jordan James | +$1 | missing information | RB, years 2–3, under 25, draft weight, thin evidence | Games with three carries or targets or more since last season: 3. Check his role. |
 | below 1 | Ashton Jeanty | −$626 | plausible market disagreement | RB, years 2–3, under 25, draft weight | 263 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
 | below 2 | Jeremiyah Love | −$425 | missing information | RB, rookie, few games, under 25, draft weight, availability, IR only | On reserve after 6 games. Check his return plan. |
-| below 3 | Puka Nacua | −$410 | missing information | WR, veteran, contract year, availability, IR only | On reserve after 7 games. Check his return plan. |
+| below 3 | Puka Nacua | −$409 | missing information | WR, veteran, contract year, availability, IR only | On reserve after 7 games. Check his return plan. |
 | below 4 | Chuba Hubbard | −$321 | plausible market disagreement | RB, veteran, aging | 328 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
 | below 5 | Bijan Robinson | −$307 | plausible market disagreement | RB, veteran, under 25, draft weight, availability | 323 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
-| below 6 | Bucky Irving | −$302 | missing information | RB, years 2–3, under 25, draft weight, availability | Reported out. Confirm when he can return. |
-| below 7 | Jaxon Smith-Njigba | −$300 | plausible market disagreement | WR, veteran, under 25 | 137 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| below 6 | Bucky Irving | −$301 | missing information | RB, years 2–3, under 25, draft weight, availability | Reported out. Confirm when he can return. |
+| below 7 | Jaxon Smith-Njigba | −$299 | plausible market disagreement | WR, veteran, under 25 | 137 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | below 8 | Jahmyr Gibbs | −$285 | plausible market disagreement | RB, veteran, under 25, draft weight | 358 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
 | below 9 | Tetairoa McMillan | −$277 | plausible market disagreement | WR, years 2–3, under 25 | 115 targets. Raising young WR prices lost $4.63 SF and $3.55 in 1QB per close decision. |
 | below 10 | Carnell Tate | −$249 | missing information | WR, rookie, under 25, draft weight, availability | Reported out. Confirm when he can return. |
 | below 11 | James Cook III | −$196 | plausible market disagreement | RB, veteran, aging | 317 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
-| below 12 | Brock Bowers | −$185 | plausible market disagreement | TE, years 2–3, under 25 | 88 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
+| below 12 | Brock Bowers | −$184 | plausible market disagreement | TE, years 2–3, under 25 | 88 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
 | below 13 | Trey McBride | −$178 | plausible market disagreement | TE, veteran | 137 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
-| below 14 | Jonathan Taylor | −$170 | plausible market disagreement | RB, veteran, aging | 309 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
+| below 14 | Jonathan Taylor | −$169 | plausible market disagreement | RB, veteran, aging | 309 carries and targets. Giving the draft less weight cost money in close trades in both leagues. Check next year's competition for carries. |
 | below 15 | Harold Fannin Jr. | −$162 | plausible market disagreement | TE, years 2–3, under 25 | 92 targets. An across-the-board TE cut failed in testing. Check his receiving role separately from blocking snaps. |
-| below 16 | Ja'Marr Chase | −$148 | plausible market disagreement | WR, veteran | 148 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
+| below 16 | Ja'Marr Chase | −$147 | plausible market disagreement | WR, veteran | 148 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | below 17 | Dak Prescott | −$133 | plausible market disagreement | QB, veteran, aging | At 33, the market may discount resale. A steeper late-career cut did not improve close calls in both leagues. |
 | below 18 | CeeDee Lamb | −$131 | plausible market disagreement | WR, veteran | 156 targets. Managers pay for resale. In our preliminary study, receivers ranked 13th or lower trailed similar-price alternatives. Top-12 stars were outside that test. |
 | below 19 | Brock Purdy | −$128 | plausible market disagreement | QB, veteran | 13 games this season. Managers may price job security differently from expected starts. |
@@ -375,8 +375,8 @@ Week 15 · KTC 2026-12-24. Above means KTC $, with its star premium, exceeds our
 | below watch | Jack Endries | −$5 | missing information | TE, rookie, under 25, draft weight, thin targets, thin evidence | Games with three targets or more since last season: 2. Check his role. |
 | below watch | Matt Hibner | −$5 | missing information | TE, rookie, under 25, draft weight, thin targets, thin evidence | Games with three targets or more since last season: 2. Check his role. |
 | below watch | Caleb Williams | −$3 | plausible market disagreement | QB, years 2–3, recent starter | 11 starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security. |
-| below watch | Dillon Gabriel | −$2 | plausible market disagreement | QB, years 2–3, few games, games drop | 0 starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security. |
 | below watch | Mason Taylor | −$2 | suspected model flaw | TE, years 2–3, under 25, light college receiving | Drafted early despite a small college receiving role (best season 506 yards). Our prices have run high on tight ends like this. |
+| below watch | Dillon Gabriel | −$2 | plausible market disagreement | QB, years 2–3, few games, games drop | 0 starts this season. The provisional forecast rewards sustained starts. Managers may put a different price on job security. |
 | below watch | Trey Benson | −$1 | missing information | RB, years 2–3, few games, under 25, draft weight, availability, IR only | On reserve after 0 games. Check his return plan. |
 | below watch | Patrick Mahomes | −$0 | plausible market disagreement | QB, veteran | 14 games this season. Managers may price job security differently from expected starts. |
 | unranked watch | Brandon Aiyuk | — | missing information | WR, veteran, few games, contract year, availability, thin evidence | Games with three targets or more since last season: 0. Check his role. |
