@@ -1,13 +1,13 @@
 # MaxPF handoff
 
-## December 28 · draft, team signs and trade timing
+## December 28 · team signs and trade timing, live
 
-Branch `claude/moved-teams` pairs with the hub branch of the same name. The weekly fix under it (#93 and hub #83) landed on December 28. **Don't merge before Colin says yes.** It carries its own prices, rebuilt on the published Week 15 inputs, December 22 rosters and December 24 KTC list, so only the rule moves anyone. Then:
+[What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Published on the Week 15 inputs, December 22 rosters and December 24 KTC list, so only the rule moved anyone. The archive has the release, so the next refresh runs without `REDUX_PRIOR_ROOT`. Two refreshes in a row on the same data moved nobody the second time.
 
-1. If no refresh has landed on `master` since December 28, merge this branch, then the hub's.
-2. If one has, take `master`'s `fit/ktc/current/` and `archive/`, run `REDUX_PRIOR_ROOT=<checkout of master> bash fit/ktc/refresh.sh`, then `python3 -I tools/copy_redux.py <hub>` and the hub's `tools/check_desk.py`, and merge in the same order. Every move has to land under release, with nothing under news or calendar beyond the week's games.
-
-[What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Rehearsed on Week 15 data twice in a row: the first run files every move under release and the second finds nothing. If prices are rebuilt with a new method, recheck `NFL_SCALE` against the pool with the signs in.
+- **First refresh on new data: December 30.** The summary should name anyone with a new team, a new rival or an extension that cancels one. Check those against the news.
+- **Extensions.** They come from OverTheCap's contracts through nflverse, by year. A raise without new years (Nico Collins, May 2026) doesn't count. A year after an extension the few past players did no better than the rest, so look again once there are more.
+- **Grading.** `versus.py` takes the signs out of today's prices before valuing what's left of a career. Keep that if the rule changes. In-season extensions are dated by hand in `own_team.py`.
+- If prices are rebuilt with a new method, recheck `NFL_SCALE` against the pool with the signs in.
 
 ## December 28 · Dynasty Desk trades
 
