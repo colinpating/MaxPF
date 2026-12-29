@@ -5,6 +5,7 @@
 [What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Published on the Week 15 inputs, December 22 rosters and December 24 KTC list, so only the rule moved anyone. The archive has the release, so the next refresh runs without `REDUX_PRIOR_ROOT`. Two refreshes in a row on the same data moved nobody the second time.
 
 - **First refresh on new data: December 30.** The summary should name anyone with a new team, a new rival or an extension that cancels one. Check those against the news.
+- **The drafted-over sign** covers backs and quarterbacks only, and fades out between picks 32 and 96. It lost money on the last two boards, so retest it once 2026 is graded. The extension tests in the study used the first version.
 - **Extensions.** They come from OverTheCap's contracts through nflverse, by year. A raise without new years (Nico Collins, May 2026) doesn't count. A year after an extension the few past players did no better than the rest, so look again once there are more.
 - **Grading.** `versus.py` takes the signs out of today's prices before valuing what's left of a career. Keep that if the rule changes. In-season extensions are dated by hand in `own_team.py`.
 - If prices are rebuilt with a new method, recheck `NFL_SCALE` against the pool with the signs in.

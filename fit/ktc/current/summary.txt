@@ -1,27 +1,29 @@
 Trade check rebuilt Dec 28: NFL through week 15, rosters as of Dec 22, KTC as of Dec 24.
 Super Dynasty:
   2029 generic class · 60 rights, 3 held by another team. You hold 5 worth $645.00.
-  your players, 2027-31 value moves of 1+ point: Ashton Jeanty 23.8 -> 24.8
-  biggest moves in the league: Kenneth Walker III 15.7 -> 11.8; Christian McCaffrey 12.0 -> 9.3; Javonte Williams 10.7 -> 8.1; George Pickens 9.3 -> 7.0; Isaiah Likely 8.8 -> 6.5
+  your players, 2027-31 value moves of 1+ point: none moved that much
+  biggest moves in the league: Mason Taylor 3.8 -> 5.1; DeVonta Smith 3.8 -> 5.1; Garrett Wilson 3.7 -> 4.9; Rome Odunze 5.4 -> 6.5; Rhamondre Stevenson 3.1 -> 2.1
 Die Nasty 🤮:
   2029 generic class · 60 rights, 2 held by another team. You hold 5 worth $568.40.
-  your players, 2027-31 value moves of 1+ point: Tetairoa McMillan 15.3 -> 16.3
-  biggest moves in the league: Kenneth Walker III 15.9 -> 11.8; Christian McCaffrey 11.7 -> 8.8; Javonte Williams 10.5 -> 7.8; George Pickens 8.6 -> 6.4; D'Andre Swift 7.6 -> 5.7
+  your players, 2027-31 value moves of 1+ point: none moved that much
+  biggest moves in the league: DeVonta Smith 3.1 -> 4.2; Garrett Wilson 3.0 -> 4.1; Rome Odunze 4.2 -> 5.2; Rhamondre Stevenson 2.8 -> 1.8; Mason Taylor 2.2 -> 3.1
+## New teams and rivals
+Christian McCaffrey (CAR → SF, SF drafted Kaelon Black), Kyren Williams (LA extended him), Tony Pollard (DAL → TEN, TEN drafted Tyjae Spears), Josh Jacobs (LV → GB, GB drafted MarShawn Lloyd), Sam Darnold (NYJ → SEA, SEA drafted Jalen Milroe), Deshaun Watson (HOU → CLE, CLE drafted Dillon Gabriel), Jordan James (SF drafted Kaelon Black)
 
 Calendar guard · discounted dollars · news / clock / release
 sf: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Christian McCaffrey  +0.00 / +0.00 / -102.01  -> $343.45
-  Javonte Williams  +0.00 / +0.00 / -94.01  -> $300.24
-  George Pickens  +0.00 / +0.00 / -84.77  -> $260.83
-  Isaiah Likely  -0.00 / +0.00 / -81.92  -> $242.13
-  Kenneth Walker III  +0.00 / +0.00 / -141.66  -> $437.58
+  Rhamondre Stevenson  +0.00 / +0.00 / -35.55  -> $79.29
+  DeVonta Smith  +0.00 / +0.00 / +45.68  -> $187.42
+  Garrett Wilson  +0.00 / +0.00 / +44.53  -> $181.55
+  Rome Odunze  +0.00 / +0.00 / +41.03  -> $239.87
+  Mason Taylor  +0.00 / +0.00 / +49.55  -> $190.46
 1qb: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Christian McCaffrey  +0.00 / +0.00 / -104.89  -> $326.55
-  D'Andre Swift  +0.00 / +0.00 / -67.75  -> $211.82
-  Javonte Williams  +0.00 / +0.00 / -97.66  -> $290.31
-  George Pickens  +0.00 / +0.00 / -81.62  -> $235.46
-  Kenneth Walker III  +0.00 / +0.00 / -151.75  -> $435.19
-Separate model release aa842bf6fd6c7d04534ca8329e5a71bfdf8412a9e7af05a64d3dd0ea5fad3ed1 to 2f3939496a34270f7601d3e13b1b40e3b5cd5c7b186df33c7915d670e4b2cd86
+  Rhamondre Stevenson  +0.00 / +0.00 / -37.76  -> $65.63
+  DeVonta Smith  +0.00 / +0.00 / +42.04  -> $156.99
+  Garrett Wilson  +0.00 / +0.00 / +41.00  -> $151.91
+  Zach Charbonnet  +0.00 / +0.00 / -32.79  -> $58.69
+  Rome Odunze  +0.00 / +0.00 / +36.16  -> $193.07
+Separate model release 2f3939496a34270f7601d3e13b1b40e3b5cd5c7b186df33c7915d670e4b2cd86 to 3e9922c9cbeb157791c6a24eb8d501c7032d1eafd6dfbedbc6437ac4bd3d477d
 Previous pricing in shadow. Review if annual dollar MSE exceeds the previous method by over 5% across eight settled weeks.
 sf · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).
 1qb · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).

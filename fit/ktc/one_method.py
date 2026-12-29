@@ -79,8 +79,8 @@ SMALL = {
 # each Week 15 annual pool after blending and those cuts, before any QB list.
 # Fixed by horizon, so a new roster cannot reprice a peer.
 NFL_SCALE = {
-    'sf': (1.0041, 1.0507, 1.0394, 1.0262, 1.0159),
-    '1qb': (1.0087, 1.0556, 1.0432, 1.0279, 1.0168),
+    'sf': (0.9976, 1.0430, 1.0321, 1.0197, 1.0104),
+    '1qb': (1.0034, 1.0493, 1.0371, 1.0223, 1.0118),
 }
 
 

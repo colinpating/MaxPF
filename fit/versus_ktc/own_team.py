@@ -1,7 +1,7 @@
 """Has his own team moved on from him? Two signs our price can't see, tested on every end-of-season board 2012-24. Research only.
 
 Players no longer with the team they started with have returned less than our price at every position. So have players whose team
-then drafted another one at their position early and hasn't extended them since. fit/ktc/team_signs.py defines both signs and holds
+then drafted another one at their position early and hasn't extended them since, except at receiver. fit/ktc/team_signs.py defines both signs and holds
 the cut each one gets.
 
 Each sign has one cut for every position: one factor for next season and one for the four after it. They're fitted on two copies of
@@ -62,9 +62,9 @@ def signed(d, week, ahead=False):
         if ahead:
             spring, here = teams(t, week, True)
             now = {**now, **spring}
-        r = S.rivals(k.gid, k.pos, k.t - k.exp, now, FIRST, PEOPLE[PEOPLE.index.isin(here)], t + ahead)
+        r = S.rivals(k.gid, k.pos, k.t - k.exp, now, FIRST, PEOPLE[PEOPLE.index.isin(here)], t + ahead, (t, week), deals(t + ahead, 0 if ahead else week))
         out.loc[k.index, "moved"] = [float(i in now and i in FIRST and now[i] != FIRST[i]) for i in k.gid]
-        out.loc[k.index, "rival"] = np.where(S.extended(k.gid, now, r.drafted, deals(t + ahead, 0 if ahead else week), t + ahead), 0, S.left(r.drafted, t, week))
+        out.loc[k.index, "rival"] = r.left.to_numpy()
     return out
 
 
@@ -173,7 +173,8 @@ def main():
         for (_, size), when in zip(boards, ("season_end", "week_1")):
             a, b = priced(d, keep(d, size, cuts, ["moved"])), priced(d, keep(d, size, cuts))
             res[when] = dict(moved=graded(d, a), rival=graded(d, b, a), both=graded(d, b),
-                             returned={q: {s: [per(d, some & (d.pos == q) & (size[s] > 0)), per(d, some & (d.pos == q) & (size[s] == 0))] for s in SIGNS}
+                             returned={q: {s: [per(d, some & (d.pos == q) & (size[s] > 0)), per(d, some & (d.pos == q) & (size[s] == 0))] for s in SIGNS
+                                           if s == "moved" or q in S.POS}
                                        for q in V.POS}, examples=examples(d, b, size))
         off = boards[0][1].moved > 0
         res["moved_by_season"] = {int(t) + 1: [per(d, some & (d.t == t) & k)["returned"] for k in (off, ~off)] for t in sorted(d.t.unique())}

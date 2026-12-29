@@ -21,8 +21,8 @@ def league():
     return p, first
 
 
-def rival(p, now, first, season=2026, who="al"):
-    return ts.rivals([who], ["RB"], [p.rookie_season[who]], now, first, p, season).iloc[0]
+def rival(p, now, first, season=2026, who="al", pos="RB", deals={}):
+    return ts.rivals([who], [pos], [p.rookie_season[who]], now, first, p, season, (season, 0), deals).iloc[0]
 
 
 def test_a_rival_is_an_early_pick_his_own_team_made_after_he_arrived():
@@ -38,21 +38,40 @@ def test_a_rival_is_an_early_pick_his_own_team_made_after_he_arrived():
     assert rival(newer, dict(now, flo="OHI"), dict(first, flo="OHI"), season=2027).rival == "flo"
 
 
+def test_the_pick_that_costs_him_most_counts_and_only_at_back_and_quarterback():
+    p, first = league()
+    p.loc["cy", "draft_pick"] = 90                                          # newer than Bo, and worth less than what's left of him
+    r = rival(p, first, first)
+    assert r.rival == "bo" and r.left == pytest.approx((96 - 50) / 64)
+    p.loc["cy", "draft_pick"] = 20
+    assert rival(p, first, first).rival == "cy"
+    for pos in ("WR", "TE"):
+        assert rival(p.assign(position=pos), first, first, pos=pos).rival is None
+
+
+def test_an_extension_cancels_only_the_picks_before_it():
+    p, first = league()
+    p.loc["cy", "draft_pick"] = 20
+    signed = lambda team, year: rival(p, first, first, deals=dict(al=[(team, year)]))
+    r = signed("OHI", 2024)
+    assert r.rival == "cy" and r.extended                                    # Bo's pick is cancelled, Cy came later
+    r = signed("OHI", 2025)
+    assert r.rival is None and r.left == 0 and r.extended
+    for team, year in (("TEX", 2025), ("OHI", 2023), ("OHI", 2027)):
+        assert rival(p, first, first, deals=dict(al=[(team, year)])).rival == "cy" and not signed(team, year).extended
+
+
 def deals(tmp_path, **by):
     """A contracts file: for each player, (team, type, year, total) in order."""
     rows = [(i, [dict(team=team, contract_type=kind, year_signed=year, total=total) for team, kind, year, total in x]) for i, x in by.items()]
     pd.DataFrame(rows, columns=["gsis_id", "contract_history"]).to_parquet(tmp_path / "contracts.parquet")
 
 
-def test_an_extension_from_his_own_team_cancels_the_pick(tmp_path):
+def test_reading_extensions(tmp_path):
     deals(tmp_path, al=[("Steelers", "Drafted", 2021.0, 9.0), ("Steelers", "Extension", 2025.0, 80.0), ("Cowboys", "Extension", 2025.0, 80.0)],
           bo=[("Cowboys", "Extension", 2027.0, 40.0)], cy=[("Cowboys", "UFA", 2026.0, 40.0), ("Cowboys", "Other", 2027.0, 50.0)], old=[("Redskins", "Extension", 2012.0, 9.0)])
     d = ts.extensions(tmp_path)
     assert d == dict(al=[("PIT", 2025)], bo=[("DAL", 2027)], old=[("WAS", 2012)])          # a trade doesn't make it Dallas's extension
-    who, dallas = ["al", "bo", "cy"], dict(al="DAL", bo="DAL", cy="DAL")
-    assert ts.extended(who, dallas, [2025, 2025, 2025], d, 2027).tolist() == [False, True, False]
-    assert ts.extended(["bo"] * 4, dallas, [2027, 2028, np.nan, 2025], d, 2027).tolist() == [True, False, False, True]
-    assert not ts.extended(["bo"], dallas, [2025], d, 2026)[0]                             # not before he signed it
 
 
 def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
@@ -86,11 +105,13 @@ def test_reading_the_files_in_season_and_after_the_draft(tmp_path):
 
 
 def test_the_second_sign_fades_without_a_jump():
-    path = np.array([ts.left([2024], t, w)[0] for t in range(2023, 2029) for w in (WEEKS if t > 2023 else [17])])
+    path = np.array([ts.left([2024], [10], t, w)[0] for t in range(2023, 2029) for w in (WEEKS if t > 2023 else [17])])
     assert path[0] == 1 and path[-1] == 0                                    # full once he's drafted, still before the season
-    assert (np.diff(path) <= 0).all() and np.diff(path).min() > -.02         # a week never takes more than a sliver
-    assert ts.left([2024], 2025, 17) == ts.left([2024], 2026, 0)             # and the new season starts where the old one ended
-    assert ts.left([np.nan], 2026, 5) == 0
+    assert (np.diff(path) <= 0).all() and np.diff(path).min() > -.03         # a week never takes more than a sliver
+    assert ts.left([2024], [10], 2026, 17) == ts.left([2024], [10], 2027, 0)           # and the new season starts where the old one ended
+    assert ts.left([np.nan, 2026], [5, np.nan], 2026, 5).tolist() == [0, 0]
+    picks = ts.left(np.full(262, 2026), np.arange(1, 263), 2026, 0)          # and no pick is much worse than the one after it
+    assert (picks[:32] == 1).all() and picks[63] == .5 and (picks[95:] == 0).all() and np.diff(picks).min() > -.02
 
 
 def test_what_he_keeps():

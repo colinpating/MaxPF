@@ -909,13 +909,15 @@ of the two, but two dates are too few to adopt one. Tested next: a quarterback's
 
 ## His own team moved on
 
-[team_signs.py](team_signs.py) marks a player down for two things our forecast can't see, at every position and all year. It reads NFL rosters, the
+[team_signs.py](team_signs.py) marks a player down for two things our forecast can't see, all year. It reads NFL rosters, the
 draft and OverTheCap's contracts, so there's no list to keep.
 
-- **He isn't with the team he started with.** He keeps 86% / 85% of next season and 63% / 61% of the four after it (Super Dynasty / Die Nasty).
-- **His team has drafted his position in rounds 1–2 since he came into the league** and still has that player. He keeps 75% / 70% and
-  63% / 61% on draft day. The cut fades evenly over the new player's first four seasons, so it never ends on a date. It doesn't count once the
-  team has extended his own contract, in the year of the pick or later (Chris Olave, extended three months after the Saints drafted Jordyn Tyson).
+- **He isn't with the team he started with.** Every position. He keeps 86% / 85% of next season and 63% / 61% of the four after it (Super Dynasty / Die Nasty).
+- **His team has drafted another back or quarterback early since he came into the league** and still has that player. After a first-rounder he
+  keeps 69% / 58% of next season and 41% / 38% of the four after it. The cut shrinks with every later pick, to half at pick 64 and nothing from
+  pick 96. It holds for the new player's first two seasons and is gone by the end of his fourth, so it never ends on a date. It doesn't count
+  once the team has extended his own contract, in the year of the pick or later. Receivers and tight ends don't get it. The study couldn't
+  find a cost there that held up.
 
 `one_method.py` applies both after the draft blend and writes `first_team`, `team`, `moved`, `rival`, `extended`, `keep_next` and `keep_later`. `reprice.py` does
 the same for the calendar check, `price_steps.py` adds the step to his chart, and the prize test and the hub's resale season scale both
@@ -926,14 +928,14 @@ A new team shows up when nflverse's player file does, so a trade or signing reac
 agent keeps his last team until he signs. A rookie's draft team stands in until his first weekly roster. Contracts give a year and no date, so an
 extension signed earlier in the year of the pick counts too. A raise or a new deal at free agency doesn't.
 
-Held out on every end-of-season price since 2012, the two made close trades $4.60 / $5.30 better, nine and eight of nine seasons, and $9.20 / $10.30 once
+Held out on every end-of-season price since 2012, the two made close trades $5.20 / $5.50 better, nine of nine seasons, and $8.10 / $8.10 once
 the next Week 1's teams are known. At the end of a season the first sign does most of it. [The study](../versus_ktc/RESULTS.md#his-own-team-moved-on) has the misses (McCaffrey, Adams), what didn't work, and the same blind spot in KTC's prices.
 
 ## A quarterback's own job
 
 **How the list works since December 27.** Our price can't see a job change until he plays again, so a list tells it.
 [next_starters.py](next_starters.py) runs right after `one_method.py`. A quarterback who won't start next season keeps a bit over a third of his
-price: 29% / 30% of that season and 40% / 39% of the four after it. Nobody else moves, and without a list nothing changes.
+price: 31% / 30% of that season and 41% / 38% of the four after it. Nobody else moves, and without a list nothing changes.
 
 1. After free agency and the draft, print the quarterbacks at $20 or more: `python3 fit/ktc/next_starters.py fit/ktc/current --sheet`.
 2. Fill in `week1` from the news and put the reason in `note`. `no` is for a clear backup, a released player or a retirement. Everyone

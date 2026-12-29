@@ -2,9 +2,11 @@
 
 When we and KTC disagree on an NFL player, who has been right? Research only. No price changes.
 
-**Answer.** Most of the edge is in running backs the NFL drafted in the first two rounds. Trust us on those to buy and on receivers to sell in both leagues, and on veteran quarterbacks to sell in Super Dynasty. Send a receiver we'd sell for one of those backs at the same KTC price and the back returned $359 more on about $277 in Super Dynasty and $383 more on about $295 in Die Nasty, ahead every year. Backs drafted later aren't proven.
+**Answer.** Most of the edge is in running backs the NFL drafted in the first two rounds. Trust us on those to buy and on receivers to sell in both leagues, and on veteran quarterbacks to sell in Super Dynasty. Send a receiver we'd sell for one of those backs at the same KTC price and the back returned $372 more on about $288 in Super Dynasty and $406 more on about $313 in Die Nasty, ahead every year. Backs drafted later aren't proven.
 
-Rerun December 28 on the schedule-adjusted prices, with the [two team signs](#his-own-team-moved-on) in. They took KTC's better record away on early-round backs we'd sell and on tight ends we'd sell in Die Nasty. Only veteran quarterbacks we'd buy in Super Dynasty still go KTC's way.
+Rerun December 28 on the schedule-adjusted prices, with the [two team signs](#his-own-team-moved-on) in. KTC has the better record on one call, early-round backs we'd sell in Die Nasty.
+
+The answer, the table of calls and the team-sign sections use the narrower second sign from later that day. The ranges, the two tables of trades, the tries to break it and the two fixes below are from the run just before it. The rerun is in `results.json` and `fixes.json`. It moved most of those by a few dollars and turned none of the three calls above.
 
 ## How it works
 
@@ -20,18 +22,18 @@ KTC $ → returned, December boards. Years is how many of the five we were right
 
 | | Super Dynasty | Years | August | Die Nasty | Years | August |
 |---|---|---|---|---|---|---|
-| Buy RB, rounds 1–2 | $257 → $480 | 5 | +76% | $276 → $493 | 5 | +50% |
-| Sell WR | $200 → $115 | 5 | −26% | $201 → $100 | 5 | −32% |
-| Sell veteran QB | $340 → $228 | 5 | −22% | $234 → $170, 11 players | 2 | +3% |
-| Buy RB, drafted later | $106 → $131 | 4 | +38% | $106 → $139 | 4 | +40% |
-| Sell RB, rounds 1–2 | $359 → $311 | 3 | +41% | $356 → $380 | 2 | +30% |
-| Sell RB, drafted later | $140 → $110 | 4 | +4% | $163 → $101 | 5 | −15% |
-| Buy veteran QB | $160 → $123 | 1 | −44% | $139 → $191 | 3 | +21% |
+| Buy RB, rounds 1–2 | $263 → $501 | 5 | +80% | $283 → $508 | 5 | +53% |
+| Sell WR | $202 → $117 | 5 | −28% | $194 → $94 | 5 | −34% |
+| Sell veteran QB | $341 → $227 | 5 | −23% | $233 → $204, 15 players | 3 | +3% |
+| Buy RB, drafted later | $108 → $137 | 4 | +44% | $110 → $145 | 4 | +45% |
+| Sell RB, rounds 1–2 | $338 → $371 | 3 | +52% | $343 → $417 | 2 | +48% |
+| Sell RB, drafted later | $147 → $108 | 4 | +4% | $163 → $103 | 5 | −15% |
+| Buy veteran QB | $159 → $120, 18 players | 1 | −35% | $140 → $195 | 3 | +24% |
 | Sell QB, years 1–3 | $416 → $379 | 4 | −23% | $198 → $71, 13 players | 5 | +2% |
-| Buy QB, years 1–3 | $141 → $152, 14 players | 2 | −16% | $164 → $238 | 3 | +43% |
-| Buy WR | $275 → $283 | 2 | −18% | $405 → $458 | 4 | −7% |
-| Buy TE | $119 → $124 | 3 | +34% | $106 → $109 | 3 | +17% |
-| Sell TE | $180 → $164 | 4 | −1% | $207 → $188 | 2 | −13% |
+| Buy QB, years 1–3 | $141 → $152, 14 players | 2 | −16% | $164 → $238 | 3 | +23% |
+| Buy WR | $262 → $268 | 2 | −29% | $402 → $450 | 4 | −15% |
+| Buy TE | $118 → $125 | 3 | +37% | $102 → $104 | 3 | +14% |
+| Sell TE | $184 → $169 | 4 | +1% | $211 → $197 | 2 | −12% |
 
 We trust a call that moved our way by 10% or more in at least three seasons and still did without its three best players, from both December and August. KTC gets the credit when it was right by the same 10% and we won two seasons at most.
 
@@ -43,7 +45,7 @@ We trust a call that moved our way by 10% or more in at least three seasons and 
 | Sell WR | −55% to −30%, −49% to −36% | −63% to −38%, −54% to −46% |
 | Sell veteran QB | −54% to −10%, −47% to −24% | too few |
 
-Without their three best (Gibbs, Robinson, and Cook or Henry) the early-round backs still made 54% / 44%. Only 46% / 47% of them beat their KTC price. The quarterback call is the thinnest. From August it is down to −10% without Mahomes, Jackson and Murray. Two calls in Die Nasty now pass the same line and count as new: young quarterbacks to buy, on 35 players, and later-round backs to sell, on 64. The backs barely make it from August.
+Without their three best (Gibbs, Robinson, and Cook or Henry) the early-round backs still made 54% / 44%. Only 46% / 47% of them beat their KTC price. The quarterback call is the thinnest. From August it is down to −10% without Mahomes, Jackson and Murray. One call in Die Nasty also passes: later-round backs to sell. Young quarterbacks to buy passed before the second sign was narrowed and no longer do.
 
 **The misses are a few stars.** Of the early-round backs we'd have sold, 86% / 71% did lose value. Taylor, McCaffrey and Henry took back most of the gain in Super Dynasty and all of it in Die Nasty. Without those three the sells return 53% / 51% less than KTC's price. Nobody could have named the stars in advance, so hold an early-round back even when KTC pays a little more than we would.
 
@@ -132,34 +134,41 @@ Starters who missed the opener hurt or suspended are left alone, because the lis
 
 ## His own team moved on
 
-Two signs our forecast can't see, at every position and with nothing to keep up by hand. [own_team.py](own_team.py) tests them on every end-of-season board since 2012.
+Two signs our forecast can't see, with nothing to keep up by hand. [own_team.py](own_team.py) tests them on every end-of-season board since 2012.
 
-- **He isn't with the team he started with.** These players returned less than our price at all four positions, at every stage of a career, and in 12 of 13 seasons in both leagues.
-- **His team has drafted his position early since.** In rounds 1–2, after he came into the league, and that player is still there. The cut is full on draft day and fades evenly over the new player's first four seasons, so it never ends on a date. It doesn't count once the team has extended the older player, in the year of the pick or later.
+- **He isn't with the team he started with.** These players returned less than our price at all four positions, at every stage of a career, and in 12 of 13 seasons in both leagues. Against players of the same position, stage and price still on their first team they returned $0.67 / $0.66 per $1, about the same without the two best or the two worst.
+- **His team has drafted another back or quarterback early since**, after he came into the league, and that player is still there. Full for a first-rounder, half at pick 64, nothing from pick 96. It holds for two seasons and is gone by the end of the fourth. It doesn't count once the team has extended the older player, in the year of the pick or later.
 
-Returned per $1 of our price, players at $20 or more, with teams as of the end of the season:
+A player off his first team keeps 86% / 85% of next season and 63% / 61% of the four after it. Behind a new first-rounder he keeps 69% / 58% and 41% / 38%, fitted on what the first cut left. Each season below is graded with cuts learned from earlier prices only.
 
-| | Not with his first team | Everyone else | Early pick since | Everyone else |
-|---|---|---|---|---|
-| QB | $0.69 / $0.64 | $1.10 / $1.09 | $0.58 / $0.57 | $1.06 / $1.05 |
-| RB | $0.69 / $0.66 | $1.03 / $1.01 | $0.57 / $0.52 | $1.03 / $1.01 |
-| WR | $0.59 / $0.60 | $1.08 / $1.10 | $0.82 / $0.85 | $1.07 / $1.08 |
-| TE | $0.70 / $0.72 | $1.06 / $1.13 | $1.01 / $0.98 | $0.99 / $1.07 |
-
-One cut serves all four positions. A player off his first team keeps 86% / 85% of next season and 63% / 61% of the four after it. With a new early pick he keeps 75% / 70% and 63% / 61%, fitted on what the first cut left. Each season below is graded with cuts learned from earlier prices only.
-
-| Gain per close trade, 2016–24 | Super Dynasty | Ahead | Without the best two | Die Nasty | Ahead | Without the best two |
+| Gain per close trade, 2016–24 | Super Dynasty | Ahead of 9 | Without the best two | Die Nasty | Ahead of 9 | Without the best two |
 |---|---|---|---|---|---|---|
-| Teams at the end of the season: first sign | $3.20 | 9 of 9 | $2.50 | $3.90 | 9 of 9 | $3.20 |
-| second sign on top | $1.80 | 6 | $0.80 | $1.70 | 6 | $0.50 |
-| both | $4.60 | 9 | $3.70 | $5.30 | 8 | $4.00 |
+| Teams at the end of the season: first sign | $3.20 | 9 | $2.50 | $3.90 | 9 | $3.20 |
+| second sign on top | $2.00 | 7 | $1.30 | $1.80 | 7 | $1.30 |
+| both | $5.20 | 9 | $4.40 | $5.50 | 9 | $4.70 |
 | Teams known in Week 1: first sign | $6.20 | 9 | $5.40 | $6.00 | 9 | $5.00 |
-| second sign on top | $4.30 | 8 | $3.40 | $5.80 | 9 | $4.40 |
-| both | $9.20 | 9 | $8.10 | $10.30 | 9 | $8.70 |
+| second sign on top | $3.20 | 6 | $2.30 | $3.80 | 6 | $2.80 |
+| both | $8.10 | 8 | $7.10 | $8.10 | 7 | $6.70 |
 
-The Week 1 rows are a best case, because they know that spring's moves on the day of the trade. At the end of a season the first sign does most of the work. By Week 1 the second one matters about as much. During the season, on 2020–24 boards at Weeks 2 to 12, both made $5 to $8 / $4 to $7 and were ahead in at least four of five years. Contracts give a year and no date, so the eleven extensions that matter and came during a season are dated by hand (`DURING`). Newer boards show smaller gains. More of their return is still an estimate. The estimate uses today's price with both signs taken out, so the rule isn't graded with its own prices. Reruns before that fix made these gains look $0.10 to $0.30 bigger.
+The Week 1 rows are a best case, because they know that spring's moves on the day of the trade. During the season, on 2020–24 boards at Weeks 2 to 12, both made $5 to $7 / $3 to $6 and were ahead in at least three of five years. Contracts give a year and no date, so the eleven extensions that matter and came during a season are dated by hand (`DURING`). Newer boards show smaller gains, and the second sign lost money on the last two. More of their return is still an estimate. The estimate uses today's price with both signs taken out, so the rule isn't graded with its own prices.
 
-**An extension settles it.** Colin asked on December 28 why Chris Olave went down when he hadn't changed teams. The Saints took Jordyn Tyson eighth in April 2026 and gave Olave four more years in July. When a team drafts a position early and extends the older player anyway, he has done better than the ones it didn't extend:
+**Why receivers and tight ends don't get the second sign.** For a few hours on December 28 it covered all four positions at full size to pick 64. Colin pointed out that some of the picks were late and that many teams draft a receiver every year. Three in four teams have spent a top-64 pick on one in their last four drafts, against 45% for backs. Returned per $1 of what similar players without a new pick returned, players still on their first team:
+
+| New player's pick | WR | RB |
+|---|---|---|
+| 1–16 | $1.21 / $1.26 | $0.24 / $0.19 |
+| 17–32 | $1.01 / $0.93 | $0.51 / $0.46 |
+| 33–48 | $0.51 / $0.50 | $0.15 / $0.16 |
+| 49–64 | $0.48 / $0.45 | $0.80 / $0.76 |
+| 65–105 | $0.99 / $1.03 | $0.71 / $0.74 |
+
+First-rounders should hurt a receiver most and did nothing. A receiver cut on its own made money only with the line at exactly pick 64: at 32, 48 and 105 it was $0 or worse. At tight end it added $0, and it would have marked down Colston Loveland for a third-round pick. The old version made $9.20 / $10.30 on Week 1 teams, more than this one, and that extra came from the line at 64.
+
+**Is it counted twice once they've shared a season?** No sign of it. Backs returned $0.53 / $0.47 of what similar ones did after one season with the new back and $0.62 / $0.58 after two. Players on a new team returned $0.62 / $0.61 after one season there and $0.60 / $0.57 after two. A cut for the first season only gave up half the gain or more. An even four-year fade scored the same as holding for two and cut much deeper on draft day.
+
+**The shape.** Seven ways to shrink the cut with the pick were tried against a flat one to pick 64. This one and three others beat it in both leagues at both dates, with tight ends still in. All of them were tried on the same history, so expect less than the table says.
+
+**An extension settles it.** Colin asked on December 28 why Chris Olave went down when he hadn't changed teams. The Saints took Jordyn Tyson eighth in April 2026 and gave Olave four more years in July. When a team drafts a position early and extends the older player anyway, he has done better than the ones it didn't extend. This and the six tries below used the first version, all four positions to pick 64:
 
 | Returned per $1, early pick since he arrived | Super Dynasty | Die Nasty |
 |---|---|---|
@@ -181,9 +190,9 @@ Without the exemption both signs made $4.20 / $5.00 at the end of a season and $
 - **Only extensions above 3% of the cap a year.** $0.30 to $0.40 better, but a 4% floor was worse than none, so there isn't one.
 - **A cut of its own for the extended.** It came out above our price for the next season and 8% / 14% under it after that, on few players, so they get none.
 
-**What it gets wrong.** McCaffrey in 2023 ($812 → $542, returned $1,766), Zach Ertz in 2018 ($524 → $322, $743), Davante Adams in 2022 ($539 → $362, $676), Amari Cooper in 2020 ($362 → $180, $477) and, in Die Nasty, Amon-Ra St. Brown in 2023 ($617 → $458, $1,358), a year before the Lions extended him. **What it gets right.** Fournette in 2020 ($746 → $440, returned $348), Kareem Hunt in 2019 ($682 → $389, $314), Odell Beckham in 2017 ($768 → $528, $145) and, in Die Nasty, Barkley in 2025 ($681 → $454, $340).
+**What it gets wrong.** McCaffrey in 2023 ($812 → $527, returned $1,766), Kenneth Walker III in 2023 ($464 → $266, $947), Aaron Jones in 2020 ($488 → $307, $863), Davante Adams in 2022 ($539 → $362, $676). **What it gets right.** Todd Gurley in 2019 ($970 → $679, returned $276), James Robinson in 2021 ($675 → $211, $59), Aaron Rodgers in 2022 ($472 → $167, $90) and, in Die Nasty, Kareem Hunt in 2019 ($762 → $135, $236).
 
-**Tried and dropped.** A cut for each position (worse in both leagues). Sparing players off their first team who got paid or were traded for. Years since the move and contract years left. Any younger early pick on the roster, including castoffs, which blamed Jonathan Mingo for CeeDee Lamb. Only the picks made that spring (smaller gain). A flat three-year window, which fit about as well but needs an end date. A cut for players on no roster in Week 1 adds $1.50 to $1.80 in eight of nine seasons. It would need someone to say who is still a real free agent in May, so it isn't in.
+**Tried and dropped with the first version.** A cut for each position (worse in both leagues). Sparing players off their first team who got paid or were traded for. Years since the move and contract years left. Any younger early pick on the roster, including castoffs, which blamed Jonathan Mingo for CeeDee Lamb. Only the picks made that spring (smaller gain). A flat three-year window, which fit about as well but needs an end date. A cut for players on no roster in Week 1 adds $1.50 to $1.80 in eight of nine seasons. It would need someone to say who is still a real free agent in May, so it isn't in.
 
 **KTC misses the first sign too, except at quarterback.** Bought at KTC's December price, held for one season and sold a year later at KTC's price, 2020–24, with no say for our price:
 
