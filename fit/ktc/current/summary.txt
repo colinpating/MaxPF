@@ -1,29 +1,28 @@
-Trade check rebuilt Dec 28: NFL through week 15, rosters as of Dec 22, KTC as of Dec 24.
+Trade check rebuilt Dec 30: NFL through week 16, rosters as of Dec 29, KTC as of Dec 30.
 Super Dynasty:
   2029 generic class · 60 rights, 3 held by another team. You hold 5 worth $645.00.
   your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: Mason Taylor 3.8 -> 5.1; DeVonta Smith 3.8 -> 5.1; Garrett Wilson 3.7 -> 4.9; Rome Odunze 5.4 -> 6.5; Rhamondre Stevenson 3.1 -> 2.1
+  biggest moves in the league: Brock Purdy 17.2 -> 15.0; Caleb Douglas 3.2 -> 5.1; Trey McBride 23.0 -> 21.5; Pat Bryant 3.0 -> 4.4; Emeka Egbuka 5.7 -> 7.0
 Die Nasty 🤮:
   2029 generic class · 60 rights, 2 held by another team. You hold 5 worth $568.40.
   your players, 2027-31 value moves of 1+ point: none moved that much
-  biggest moves in the league: DeVonta Smith 3.1 -> 4.2; Garrett Wilson 3.0 -> 4.1; Rome Odunze 4.2 -> 5.2; Rhamondre Stevenson 2.8 -> 1.8; Mason Taylor 2.2 -> 3.1
-## New teams and rivals
-Christian McCaffrey (CAR → SF, SF drafted Kaelon Black), Kyren Williams (LA extended him), Tony Pollard (DAL → TEN, TEN drafted Tyjae Spears), Josh Jacobs (LV → GB, GB drafted MarShawn Lloyd), Sam Darnold (NYJ → SEA, SEA drafted Jalen Milroe), Deshaun Watson (HOU → CLE, CLE drafted Dillon Gabriel), Jordan James (SF drafted Kaelon Black)
+  biggest moves in the league: Caleb Douglas 2.4 -> 4.0; Brock Purdy 10.5 -> 9.1; Emeka Egbuka 4.5 -> 5.7; Pat Bryant 2.1 -> 3.3; Trey McBride 15.3 -> 14.2
 
 Calendar guard · discounted dollars · news / clock / release
-sf: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Rhamondre Stevenson  +0.00 / +0.00 / -35.55  -> $79.29
-  DeVonta Smith  +0.00 / +0.00 / +45.68  -> $187.42
-  Garrett Wilson  +0.00 / +0.00 / +44.53  -> $181.55
-  Rome Odunze  +0.00 / +0.00 / +41.03  -> $239.87
-  Mason Taylor  +0.00 / +0.00 / +49.55  -> $190.46
-1qb: 889 matched, 0 entering or leaving. Largest total changes and all exceptions
-  Rhamondre Stevenson  +0.00 / +0.00 / -37.76  -> $65.63
-  DeVonta Smith  +0.00 / +0.00 / +42.04  -> $156.99
-  Garrett Wilson  +0.00 / +0.00 / +41.00  -> $151.91
-  Zach Charbonnet  +0.00 / +0.00 / -32.79  -> $58.69
-  Rome Odunze  +0.00 / +0.00 / +36.16  -> $193.07
-Separate model release 2f3939496a34270f7601d3e13b1b40e3b5cd5c7b186df33c7915d670e4b2cd86 to 3e9922c9cbeb157791c6a24eb8d501c7032d1eafd6dfbedbc6437ac4bd3d477d
+sf: 889 matched, 2 entering or leaving. Largest total changes and all exceptions
+  Trey McBride  -38.35 / -16.56 / +0.00  -> $795.20
+  Brock Purdy  -61.37 / -20.27 / +0.00  -> $554.59
+  Pat Bryant  +67.64 / -13.58 / +0.00  -> $163.75
+  Makai Lemon  +18.57 / -25.29 / +0.00  -> $195.84
+  reviews {"after": 195.84, "before": 221.13, "end": 16, "id": "00-0040867", "lg": "sf", "model_hash": "3e9922c9cbeb157791c6a24eb8d501c7032d1eafd6dfbedbc6437ac4bd3d477d", "previous": "2026-12-29T05:06:35.052945Z", "reason": "Approved December 30, 2026. Normal late-season drift, 29 cents over the $25 limit. His price moves from $202.56 to $195.84 once Week 16 news is included, and no other player crossed the limit in either league.", "reviewer": "Colin", "season": 2026, "start": 15}
+  Antonio Williams  +71.30 / -22.76 / +0.00  -> $203.25
+  Caleb Douglas  +89.05 / -18.32 / +0.00  -> $187.49
+1qb: 889 matched, 2 entering or leaving. Largest total changes and all exceptions
+  Trey McBride  -28.76 / -13.21 / +0.00  -> $524.00
+  Brock Purdy  -36.81 / -12.78 / +0.00  -> $337.40
+  Emeka Egbuka  +60.59 / -17.24 / +0.00  -> $210.11
+  Pat Bryant  +55.65 / -11.57 / +0.00  -> $121.04
+  Caleb Douglas  +77.19 / -16.72 / +0.00  -> $148.90
 Previous pricing in shadow. Review if annual dollar MSE exceeds the previous method by over 5% across eight settled weeks.
-sf · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).
-1qb · 62 changed. Pending (0 settled of 8 required, 1 awaiting payouts).
+sf · 62 changed. Pending (0 settled of 8 required, 2 awaiting payouts).
+1qb · 62 changed. Pending (0 settled of 8 required, 2 awaiting payouts).

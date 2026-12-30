@@ -1,1 +1,15 @@
-[]
+[
+ {
+  "previous": "2026-12-29T05:06:35.052945Z",
+  "season": 2026,
+  "lg": "sf",
+  "id": "00-0040867",
+  "start": 15,
+  "end": 16,
+  "model_hash": "3e9922c9cbeb157791c6a24eb8d501c7032d1eafd6dfbedbc6437ac4bd3d477d",
+  "before": 221.13,
+  "after": 195.84,
+  "reviewer": "Colin",
+  "reason": "Approved December 30, 2026. Normal late-season drift, 29 cents over the $25 limit. His price moves from $202.56 to $195.84 once Week 16 news is included, and no other player crossed the limit in either league."
+ }
+]
