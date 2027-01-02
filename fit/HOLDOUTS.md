@@ -1,5 +1,7 @@
 # Which seasons have we already seen?
 
+January 2, 2027 · [Scoring follow-up](ROSTER_REPLAY.md#why-super-dynasty-ran-low) reused those four league seasons, including individual fantasy Weeks 1–14 in 2026, for roster attribution, scoring adjustments and starter decisions. The 2018–25 synthetic superflex check refits player projections on earlier seasons but shares simulation parameters through 2025. These are development results. No further 2026 outcomes or frozen grades opened.
+
 January 2, 2027 · [Rosters](ROSTER_REPLAY.md) used 2023–25 end-of-season inputs and 2024–25 Die Nasty results, plus the already visible fantasy Weeks 1–14 of 2026 in both leagues. A first pass also included the two fifth-place results for slots 7–8. The final tables exclude all 2026 playoff finishes. These team observations have now informed revisions. The completed NFL season, frozen forecasts and January 6 grading remain separate. [Rookie draft orders](draft_order/README.md) used 2014–20 fits, 2021–23 weight selection and four 2024–26 league drafts. The April board check followed inspection of the November results.
 
 December 24 · [Opportunity and release replay](ev/RESULTS.md). Reused 2016–24 decisions, mature 2016–19 sensitivity and 2021–24 intersection for four ingredients. Opportunity labels through 2025, with inner training restricted to targets before the origin. 2026 only for quotes and fixed-input checks. Keep all 2026 outcomes sealed.

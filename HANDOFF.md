@@ -2,7 +2,7 @@
 
 ## January 2, 2027 · next season, draft
 
-[Evidence and reproduction](fit/ROSTER_REPLAY.md). Both branches use `codex/roster-forecast`. The hub reader can go first. Keep the simulation in draft while checking how many playable replacements managers actually add and why the forecast compresses the spread of scores in Super Dynasty. Separate the WR eligibility fix and starter export if shipping those first. Rebuild both leagues together after approval. Check the bank, lineup points, board, rookie effects, sale scenarios, price sync and history on the same run.
+[Evidence and reproduction](fit/ROSTER_REPLAY.md#why-super-dynasty-ran-low). Both branches use `codex/roster-forecast`. The hub reader can go first. Separate the WR eligibility fix, starter export and optional `learn_starters` from cuts and opponent rankings if shipping those first. Hold off on extra waivers, RB boosts and higher availability. Check the spread of team scores on additional real superflex seasons before adopting league-specific changes. Rebuild both leagues together after approval. Check the bank, lineup points, board, rookie effects, sale scenarios, price sync and history on the same run.
 
 No roster or pricing files changed. The Travis Hunter fix brings the Week 14 MaxPF gaps of 1.70 and 5.90 to zero. Use [the holdout ledger](fit/HOLDOUTS.md) before grading further outcomes.
 

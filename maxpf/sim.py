@@ -71,6 +71,7 @@ class Season:
     swing_sd: float = 0.0             # season-wide swing in scoring: each simulated season multiplies every QB, RB, WR
                                       # and TE's level by one lognormal factor with this sd (model.season_swing)
     roster_limits: Limits = None
+    learn_starters: bool = False     # next-season replay only
 
 
 @dataclass
@@ -210,6 +211,27 @@ def _play_bracket(entries, rounds, pts, wk_index):
     return top
 
 
+def weekly_expectations(players, base, scores, active):
+    """Update lineup decisions using only earlier games of the simulated season.
+
+    A waiver column represents interchangeable pickups. Do not credit the next
+    pickup with a previous one's performance. Retain the K and DEF priors.
+    """
+    prior = model.params()['inseason_no_x']
+    k = np.array([prior[p.pos]['Kr' if p.draws is not None or p.nfl_team == 'ROOKIE' else 'K1']
+                  if p.pos in model.CORE and p.nfl_team != 'WAIVER' else 0.
+                  for p in players], dtype=np.float32)
+    result = np.empty_like(scores)
+    points = base * k
+    games = np.broadcast_to(k, base.shape).copy()
+    for week in range(scores.shape[1]):
+        result[:, week] = np.where(k > 0, points / np.maximum(1., games), base) * active[:, week]
+        played = active[:, week] & (k > 0)
+        points += scores[:, week] * played
+        games += played
+    return result
+
+
 def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=None, chunk=500, *, capture=None, participation=None):
     rng = np.random.default_rng(seed)
     T, W = len(teams), len(season.weeks)
@@ -249,7 +271,10 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored
             scores[:, k, i] = v
-        expected = base[:, None, :] * WM[None] * act
+        if season.learn_starters:
+            expected = weekly_expectations(players, base, scores, act) * WM[None]
+        else:
+            expected = base[:, None, :] * WM[None] * act
         for t in range(T):
             c = team_cols[t]
             if not len(c):
