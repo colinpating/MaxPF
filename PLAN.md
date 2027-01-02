@@ -122,8 +122,8 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   cover Die Nasty too.
 - Nov 30 2026 (late night): the trade check refreshes every week (Colin: "add a regular refresh with the rest"):
   `fit/ktc/refresh.sh` rebuilds it from nothing in about four minutes (latest games, rosters, prospect values, pick
-  odds, KTC), the NFL week now read from the data (`nflweek.py`); a scheduled task runs it Wednesday mornings through
-  January 20, 2027, publishes the page, commits `fit/ktc/current/` and sends Colin what moved. Before 2027: rebase the
+  odds, KTC), the NFL week now read from the data (`nflweek.py`); a scheduled task runs it every Wednesday morning
+  (no end date as of December 27), publishes the page, commits `fit/ktc/current/` and sends Colin what moved. Before 2027: rebase the
   projections on the 2027 season (the class drafted, a new five-season horizon).
 
 - Dec 1 2026 (Colin: "Can we learn anything from our trade model that's worth incorporating into our max pf model?"):

@@ -24,7 +24,7 @@ Run [refresh.sh](fit/ktc/refresh.sh) with the prospect checkout available throug
 
 ## After free agency and the draft · fill in next season's starters
 
-`python3 fit/ktc/next_starters.py fit/ktc/current --sheet` prints the quarterbacks to judge. [README](fit/ktc/README.md#a-quarterbacks-own-job) has the steps. Show Colin who moves before the list goes in. The weekly refresh stops after January 20, so this also needs someone to run it in the offseason. Dynasty Desk already has the extra line for these players (hub #69).
+`python3 fit/ktc/next_starters.py fit/ktc/current --sheet` prints the quarterbacks to judge. [README](fit/ktc/README.md#a-quarterbacks-own-job) has the steps. Show Colin who moves before the list goes in. The first refresh with a new list is a release, so run it by hand (step 4). The Wednesday task has no end date and carries the list from then on. Dynasty Desk already has the extra line for these players (hub #69).
 
 ## December 25 · Late rookies and light college receiving, published
 
