@@ -2,7 +2,7 @@
 
 ## January 2, 2027 · next season, draft
 
-[Lineups and draft impact](fit/ROOKIE_LIFT.md) on both `codex/roster-forecast` branches. The hub reader can land first. Weekly starter decisions now default on for next season. Both reports show the net change from adding picks. Keep the existing waiver options and consensus draft order. Restrict cuts and adjusted rankings to [research](fit/ROSTER_REPLAY.md). The replay still compresses differences between teams. Test movement of returning players across teams before changing scoring. Rebuild both leagues together after approval and verify the bank, lineup points, board, rookie effects, sale scenarios, price sync and history.
+[Lineups and draft impact](fit/ROOKIE_LIFT.md) on both `codex/roster-forecast` branches. The hub reader can land first. Weekly starter decisions now default on for next season. Both reports show the net change from adding picks. Keep the existing waiver options and consensus draft order. Restrict cuts and adjusted rankings to [research](fit/ROSTER_REPLAY.md). The [trade and waiver replay](fit/MOVEMENT.md) widened the spread but missed which teams would improve. Keep it in research. Revisit team-specific movement once there is new evidence about likely buyers and sellers. Rebuild both leagues together after approval and verify the bank, lineup points, board, rookie effects, sale scenarios, price sync and history.
 
 No roster or pricing files changed. The Travis Hunter fix brings the Week 14 MaxPF gaps of 1.70 and 5.90 to zero. Use [the holdout ledger](fit/HOLDOUTS.md) before grading further outcomes.
 
