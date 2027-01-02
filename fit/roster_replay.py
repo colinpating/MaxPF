@@ -22,8 +22,9 @@ def paired_players(L, slots, board, inputs, seed, me=None, own=None):
     Reuse the union of the two supports, setting absent positions to zero.
     """
     out = []
-    for b in (board.drop(columns='nfl_slot'), board):
-        players, _, _ = ns.build(L, slots, b, seed=seed, inputs=inputs, me=me, own=own)
+    for adjust in (False, True):
+        league = replace(L, adjust_opponents=adjust)
+        players, _, _ = ns.build(league, slots, board, seed=seed, inputs=inputs, me=me, own=own)
         out.append({p.pid: p for p in players})
     union = out[0] | out[1]
     return [[ps[k] if k in ps else replace(p, draws=np.zeros_like(p.draws))
@@ -44,7 +45,7 @@ def forecasts(L, finish, board, inputs, sims, seed, **kwargs):
             # no streaming K or DEF. These positions have dedicated slots.
             ps = [replace(p, level=0.) if p.nfl_team == 'WAIVER' and p.pos in ('K', 'DEF') else p
                   for p in ps]
-        yield label, ns.simulate_next(replace(L, roster_limits=limits), ps, sims, seed=seed)
+        yield label, ns.simulate_next(replace(L, roster_limits=limits), ps, sims, seed=seed, learn_starters=False)
 
 
 def evaluate(res, outcomes):

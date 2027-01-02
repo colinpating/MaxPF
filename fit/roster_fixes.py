@@ -93,7 +93,7 @@ def winter_audit(cache, L, old, new, n, seed):
         return [replace(p, level=0.) if p.nfl_team == 'WAIVER' else p for p in players]
 
     def average(league, players, winter=False):
-        return ns.simulate_next(league, players, n, seed, without_rookies=winter).maxpf.mean()
+        return ns.simulate_next(league, players, n, seed, without_rookies=winter, learn_starters=False).maxpf.mean()
 
     # Reuse the simulation's read-only capture hook just for this diagnostic.
     captured = []

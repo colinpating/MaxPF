@@ -49,6 +49,9 @@ class LeagueInputs:
                                                     # rebuilt from Sleeper's player points (Sleeper reports only totals)
     roster_limits: Limits = None
     live_week: int = None                       # the week under way, if some of its games are final (they count as scored)
+    # Roster limits and adjusted rankings are opt-in. The regular forecast keeps the waiver floor
+    # and the public consensus order used by the published pick report.
+    adjust_opponents: bool = False
 
 
 def _f(x, default=0.0):
@@ -655,7 +658,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                         pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
                         draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt,
                         fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv, week_maxpf=week_maxpf,
-                        live_week=live_week, roster_limits=Limits.from_league(league, slots))
+                        live_week=live_week)
 
 
 def live_lineups(players, mups, kick, done, week, rid_index, db, M):

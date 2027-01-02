@@ -103,6 +103,7 @@ class TestRookieDraft(TestCase):
         seen = []
 
         def capture(ps, teams, slots, season, n_sims, seed):
+            self.assertTrue(season.learn_starters)
             seen.append((season.byes, season.schedule))
             raise StopIteration
 
@@ -112,3 +113,22 @@ class TestRookieDraft(TestCase):
                     ns.simulate_next(L, players, 80, without_rookies=without)
         self.assertEqual(seen[0], seen[1])
         self.assertGreater(len(set.union(*(seen[0][0][key] for key in keys))), 1)
+
+
+def test_summary_and_export_pair_rounded_endpoints_and_keep_negative_starter_gains():
+    from tools.publish import rows_next
+    L = league()
+    scores = lambda x: np.full((2, 4), x)
+    full = NS(maxpf=scores(102.06), pf=scores(99.04), slot=scores(1), place=scores(2),
+              slot_probs=lambda: np.full((4, 4), .25), playoffs=scores(.5))
+    base = NS(maxpf=scores(100.04), pf=scores(99.16))
+    rows, _ = rows_next(L, full, base, base)
+    summary = ns.summary_next(L, full, base, base).iloc[0]
+    assert rows[0]['rookies'] == summary['From rookies'] == 2.1
+    assert rows[0]['rookie_starter_pf'] == summary['Starter PF from rookies'] == -.2
+    assert rows[0]['starter_pf_no_rookies'] == summary['Starter PF without picks'] == 99.2
+    assert rows[0]['maxpf_no_rookies'] == summary['MaxPF without picks'] == 100.0
+    single, _ = rows_next(L, full, base, None)
+    assert single[0]['starter_pf'] == 99 and single[0]['proj'] == 102.1
+    assert all(single[0][k] is None for k in ('rookies', 'rookie_starter_pf', 'starter_pf_no_rookies', 'maxpf_no_rookies'))
+    assert 'From rookies' not in ns.summary_next(L, full, base)

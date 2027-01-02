@@ -67,6 +67,7 @@ def audit(cache, fmt, year):
     records = []
     cumulative = np.zeros((len(ids), len(GROUPS)))
     started = np.zeros(len(ids))
+    without_draft = np.zeros(len(ids))
     for week, games in weeks.items():
         stats = cache.get(f'stats/nfl/regular/{year}/{week}') if delta else {}
         if sorted(game['roster_id'] for game in games) != list(ids):
@@ -96,6 +97,7 @@ def audit(cache, fmt, year):
                 players.append(dict(group=group, pos=pos, points=raw + adj, move=move,
                                     held=1, week1=int(week == 1), positive=int(raw + adj > 0),
                                     starts=int(start), starter_pf=raw + adj if start else 0., maxpf=0.))
+            without_draft[ids[team]] += sum(r['points'] for r in best([r for r in players if r['group'] != 1]))
             for j in range(len(GROUPS)):
                 selected = best([r for r in players if r['group'] <= j])
                 cumulative[ids[team], j] += sum(r['points'] for r in selected)
@@ -119,7 +121,10 @@ def audit(cache, fmt, year):
     by_pos = frame.groupby('pos').sum(numeric_only=True) / len(ids)
     additions = frame[frame.origin.isin(GROUPS[2:])].groupby('pos').sum(numeric_only=True) / len(ids)
     transfers = frame.groupby('move').sum(numeric_only=True) / len(ids)
-    return {'Pool': by_group, 'Winter players by team at each matchup': transfers,
+    draft_last = pd.DataFrame([dict(actual_base=without_draft.mean(),
+                                    actual_draft=(target - without_draft).mean(),
+                                    draft_starts=by_group.loc['Draft', 'starter_pf'])])
+    return {'Draft added last': draft_last, 'Pool': by_group, 'Winter players by team at each matchup': transfers,
             'All positions': by_pos, 'Other additions by position': additions}
 
 

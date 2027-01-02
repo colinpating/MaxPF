@@ -52,15 +52,16 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   Dec 13 2026, as the preseason level is.
 - Retirement and attrition: chance a player is gone next season and his games otherwise, from his own availability,
   draft slot and NFL years mixed with boosted models (by position, tier and age for players nflverse doesn't have).
-- Rookies follow the simulated draft order and pick ownership. The draft branch adjusts opponents' public consensus
-  [for independent NFL projections](fit/draft_order/README.md) before shuffling. The pick report and next season use the same highest remaining [career-adjusted payout
+- Rookies follow the simulated draft order and pick ownership. Opponents follow shuffled public consensus.
+  The [adjustment for independent NFL projections](fit/draft_order/README.md) remains experimental. The pick report and next season use the same highest remaining [career-adjusted payout
   price](fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft) for your picks. The rookie's first-year level comes from his position and projected NFL draft slot
   (`colinpating/NFL-prospect-model`).
 - Free agents' landing spots are unknown in November, so their ranges widen rather than guessing. Rerun after free
   agency, the NFL draft, the rookie draft and the schedule release.
 - The [roster experiment](fit/ROSTER_REPLAY.md) applies cuts, taxi eligibility and waiver limits before scoring.
-  Verify the scoring level in superflex before replacing the published model.
-- Output includes starter PF, MaxPF ranges and each team's odds for every slot in the following draft.
+  Keep the four existing waiver options until the experiment improves on the published rules.
+- [Weekly lineup decisions](fit/ROOKIE_LIFT.md) use earlier simulated games. Export starter PF and MaxPF with
+  and without drafted rookies, the signed differences, MaxPF ranges and each team's odds for every draft slot.
 
 ## How we know it works
 - Player model: held-out seasons, one at a time; an input stays only if it beats the simpler baseline.

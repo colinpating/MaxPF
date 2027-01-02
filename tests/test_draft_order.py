@@ -39,7 +39,8 @@ def test_unknown_and_rank_derived_slots_do_not_change_order():
 def test_capital_moves_opponents_only_and_preserves_consensus_and_random_draws():
     b = example()
     own = b.assign(title_tep_sf=np.arange(20))
-    league = SimpleNamespace(draft_rounds=5, season=2026, format={'superflex': True, 'tep': True}, picks={})
+    league = SimpleNamespace(draft_rounds=5, season=2026, format={'superflex': True, 'tep': True}, picks={},
+                             adjust_opponents=True)
     slot = np.tile([2, 1, 3, 4], (256, 1))
     rng = np.random.default_rng
     draft = RookieDraft(league, slot, b.iloc[::-1], own, 1, rng(19))
@@ -47,6 +48,11 @@ def test_capital_moves_opponents_only_and_preserves_consensus_and_random_draws()
     assert draft.preference[0] == 19
     rank = opponent_ranks(b, league.format)
     np.testing.assert_allclose(draft.noisy, rank + rng(19).standard_normal((256, 20)) * (1.5 + .2 * rank))
+    league.adjust_opponents = False
+    normal = RookieDraft(league, slot, b, own, 1, rng(19))
+    assert not normal.nfl_adjusted
+    public = np.arange(1, 21)
+    np.testing.assert_allclose(normal.noisy, public + rng(19).standard_normal((256, 20)) * (1.5 + .2 * public))
     chosen = np.stack([who for _, _, _, who, _ in draft.picks()])
     assert (chosen[0] == 19).all()
     assert (np.sort(chosen, axis=0) == np.arange(20)[:, None]).all()

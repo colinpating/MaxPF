@@ -1,6 +1,6 @@
 # MaxPF project status
 
-**January 2, 2027 · draft · [Next-season roster replay](fit/ROSTER_REPLAY.md).** The branch fixes eligibility, reports starter PF, caps rosters and adjusts simulated opponents for NFL draft projections. [Sleeper peers](fit/PEER_REPLAY.md) also ran low under the revision in all 19 tested 2026 leagues. Updating starter choices helped 27 of 29 comparable active seasons. It is off by default. Keep public scores and prices unchanged. The paired hub branch reads both formats.
+**January 2, 2027 · draft · [Lineups and rookie picks](fit/ROOKIE_LIFT.md).** Next season now updates starters weekly and reports both starter points and MaxPF with and without the rookie draft. Kept the published roster rules, opponent order and scoring scale. Cuts and alternative draft order remain experiments. Corrected WR eligibility. The [hub reader](https://github.com/colinpating/vibe-projects-hub/pull/110) can land first. No published forecasts or prices changed.
 
 **January 2, 2027 · draft · [Rookie refresh and Dynasty Desk](tools/ROOKIE_SYNC.md).** The weekly job, pick pricing and archive use the same prospect checkout with either folder spelling or an explicit `PROSPECT_ROOT`. The guide pairs both draft boards with pick prices before the hub release. No forecast, simulation or published data changed.
 

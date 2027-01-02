@@ -52,7 +52,7 @@ or opponent gains in a real deal. It does not justify a tank recommendation.
 | `maxpf/report.py` | Tables: pick odds, chance of each pick, MaxPF by week by team (`weekly_table`), standings and playoff scenarios (`standings`, `playoff_scenarios`) |
 | `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
-| `maxpf/nextseason.py` | Next season, including veterans, rookies, cuts, promotions and waivers. [Roster and draft replay](fit/ROSTER_REPLAY.md) |
+| `maxpf/nextseason.py` | Next season, including weekly lineup updates and the [net change from rookie picks](fit/ROOKIE_LIFT.md). [Roster experiments](fit/ROSTER_REPLAY.md) |
 | `maxpf/nextmodel.py` | Next season's levels and availability (`maxpf/next_params.json`, `next_trees.json.gz`, fitted by `fit/fit_next.py`): MaxPF's form with touchdowns at usage mixed with boosted models, from nflverse data |
 | `maxpf/tank.py` | Tank sell list: each of your players sold on his own and a ladder selling them together, re-simulated on the same draws; pick value from KTC Redux's spot values (`fit/ktc/current/pick_values.json`) |
 | `maxpf/board.py` | Who's likely there at your picks: the consensus rookie board played out on each simulated draft order, you taking the prospect model's best |

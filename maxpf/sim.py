@@ -71,7 +71,7 @@ class Season:
     swing_sd: float = 0.0             # season-wide swing in scoring: each simulated season multiplies every QB, RB, WR
                                       # and TE's level by one lognormal factor with this sd (model.season_swing)
     roster_limits: Limits = None
-    learn_starters: bool = False     # next-season replay only
+    learn_starters: bool = False     # enabled by simulate_next, never for banked or live weeks
 
 
 @dataclass

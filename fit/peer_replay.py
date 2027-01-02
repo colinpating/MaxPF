@@ -113,7 +113,7 @@ def origin(src, tpl):
     return L, inputs, slots.astype(int), winter, prior
 
 
-def actual(target, L, winter):
+def actual(target, L, winter, *, drafted=None):
     """Check the native scoreboard, then separately re-optimize under Super Dynasty rules."""
     year, i = int(target['season']), target['league_id']
     if year != L.season + 1:
@@ -123,6 +123,9 @@ def actual(target, L, winter):
     pos = positions()
     actuals = stats(year)
     fixed, moved, started, bank, points = np.zeros((5, 12))
+    if drafted is not None:
+        base, draft_starts, retained, reshuffled = np.zeros((4, 12))
+        winter_ids = {p for m in winter for p in m['players']}
 
     def best(choose, pool):
         return sum(r['points'] for r in choose(pool))
@@ -143,7 +146,10 @@ def actual(target, L, winter):
                 raw = scoring.league_points(line, L.scoring)
             return dict(pos=q, points=raw)
 
-        for t, m in enumerate(week(i, w)):
+        games = week(i, w)
+        if drafted is not None:
+            rostered = {p for m in games for p in m['players']}
+        for t, m in enumerate(games):
             roster = m.get('players') or []
             scores = m.get('players_points') or {}
             if not roster or any(p not in scores for p in roster):
@@ -153,12 +159,24 @@ def actual(target, L, winter):
             matched = {pid: v for pid in roster if (v := player(pid))}
             moved[t] += best(common, matched.values())
             started[t] += sum(matched[p]['points'] for p in m.get('starters') or [] if p in matched)
+            if drafted is not None:
+                # Separate leaving the league, changing teams and other arrivals.
+                # A transfer may be a drop and claim. Snapshot data cannot tell.
+                retained[t] += best(common, [v for p in winter[t]['players']
+                                             if p in rostered and (v := player(p))])
+                reshuffled[t] += best(common, [v for p, v in matched.items() if p in winter_ids])
+                base[t] += best(common, [v for pid, v in matched.items() if pid not in drafted])
+                draft_starts[t] += sum(matched[p]['points'] for p in m.get('starters') or []
+                                       if p in matched and p in drafted)
             fixed[t] += best(common, [v for pid in winter[t]['players'] if (v := player(pid))])
     rows = rosters(i)
     checks = {}
     for vec, col in [(bank, 'ppts'), (points, 'fpts')]:
         official = [r['settings'][col] + r['settings'][col + '_decimal'] / 100 for r in rows]
         checks[col + '_gap'] = np.round(vec - official, 3)
+    if drafted is not None:
+        checks.update(actual_base=base, actual_draft=moved - base, draft_starts=draft_starts,
+                      retained=retained, reshuffled=reshuffled)
     return dict(winter=fixed, actual=moved, starter=started, **checks)
 
 

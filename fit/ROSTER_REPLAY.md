@@ -2,7 +2,7 @@
 
 January 2, 2027 · Draft. [Replay](roster_replay.py) · [League inputs](roster_history.py) · [Rookie order test](draft_order/README.md)
 
-**Keep the published forecast for now.** Cuts and fewer waiver options reduce the advantage of accumulating picks. They also pull Super Dynasty further below the scoring we saw. [The follow-up](#why-super-dynasty-ran-low) traces most of the winter miss to running backs. [Other active leagues](PEER_REPLAY.md) also ran low in 2026. Updating starter choices during the season helps independently of the scoring level.
+**Keep the published roster rules.** See [weekly starter decisions and rookie effects](ROOKIE_LIFT.md) for the selected settings. Cuts and fewer waiver options reduce the advantage of accumulating picks. They also pull Super Dynasty further below the scoring we saw. [The follow-up](#why-super-dynasty-ran-low) traces most of the winter miss to running backs. [Other active leagues](PEER_REPLAY.md) also ran low in 2026. Updating starter choices during the season helps independently of the scoring level.
 
 ## Four league seasons
 
@@ -83,9 +83,9 @@ The top 36 returning RBs by preseason projected points had 420.44 raw points per
 
 The combination helped in 2018, 2020, 2024 and 2025 and hurt in the other four years. We chose these tests after seeing 2026. There is only one real Super Dynasty season here. Keep the scoring level and test future seasons before adding a league adjustment.
 
-**Let managers react to earlier games.** The optional `learn_starters` switch updates expectations from prior active games using the existing position and rookie weights. Absences and byes are skipped, active zeros count and streamed players keep their original projection. MaxPF matched exactly in every draw. Starter RMSE fell in all four real league seasons at both seeds. With seed 41 overall starter RMSE moved from 233.2 to 226.6 and playoff Brier from .2229 to .2176. At seed 17 the original-slot error moved only from 2.39 to 2.38, first-pick Brier from .0312 to .0313 and top-three Brier from .1109 to .1097. Coverage stayed at 77%. Avoid inferring a draft-order advantage.
+**Let managers react to earlier games.** The `learn_starters` switch, now enabled for next season, updates expectations from prior active games using the existing position and rookie weights. Absences and byes are skipped, active zeros count and streamed players keep their original projection. MaxPF matched exactly in every draw. Starter RMSE fell in all four real league seasons at both seeds. With seed 41 overall starter RMSE moved from 233.2 to 226.6 and playoff Brier from .2229 to .2176. At seed 17 the original-slot error moved only from 2.39 to 2.38, first-pick Brier from .0312 to .0313 and top-three Brier from .1109 to .1097. Coverage stayed at 77%. Avoid inferring a draft-order advantage.
 
-The effect survives **keeping the original roster rules**. Starter RMSE fell in each league season on both seeds, from 239.1 to 229.9 overall at seed 17 and 239.3 to 230.2 at seed 41. Overall playoff Brier moved from .2156 to .2131 and .2242 to .2212 respectively. The playoff improvement varies by league. Test this change separately from the cuts.
+The effect survives **keeping the original roster rules**. Starter RMSE fell in each league season on both seeds, from 239.1 to 229.9 overall at seed 17 and 239.3 to 230.2 at seed 41. Overall playoff Brier moved from .2156 to .2131 and .2242 to .2212 respectively. The playoff improvement varies by league. The [separate peer test](ROOKIE_LIFT.md) keeps the original roster rules.
 
 In the 2027 reconstruction above, this switch alone keeps cpdodger sixth in MaxPF at 1,868.5. His starter projection goes from 1,472 to 1,514 and playoff odds from 44.0% to 47.7%. This illustration uses the personal board and has no effect on the public forecast.
 

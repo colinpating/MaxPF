@@ -234,7 +234,7 @@ for Y in YEARS:
             Mp = {q: float(pm[(Y, q)]) for q in model.CORE}       # the pool averages the levels are on (the scatter tables read level / M)
             Lg = types.SimpleNamespace(teams=[Team(t, f'T{t}') for t in range(NT)], slots=SLOTS, reg_end=REG, playoff_teams=NP,
                                        sim=types.SimpleNamespace(playoff_rounds=PO), M=Mp, M_now=Mp)
-            res[ver] = ns.simulate_next(Lg, players, N_SIMS, seed=1000 * Y + rep)
+            res[ver] = ns.simulate_next(Lg, players, N_SIMS, seed=1000 * Y + rep, learn_starters=False)
         if os.environ.get('BNF_DEBUG'):
             for v, rr in res.items():
                 print(v, rr.maxpf.shape, int(np.isnan(rr.maxpf).sum()), np.round(rr.maxpf[:2, :4], 1), 'act', np.round(maxN[:4], 1))

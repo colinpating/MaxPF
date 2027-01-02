@@ -169,7 +169,7 @@ def run(raw, out, reps=10, sims=1000, oracle=0, seed_offset=0):
                             yield str(mask), [q if mask & g else p for g, p, q in zip(group, ps, fixed)]
 
                 for name, players in versions():
-                    rr = ns.simulate_next(lg, players, sims, seed=1000 * year + rep + seed_offset)
+                    rr = ns.simulate_next(lg, players, sims, seed=1000 * year + rep + seed_offset, learn_starters=False)
                     if name == "7":
                         assert np.max(abs(rr.maxpf - truth)) < 0.01
                     lo, hi = np.percentile(rr.maxpf, [10, 90], axis=0)

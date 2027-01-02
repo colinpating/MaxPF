@@ -17,6 +17,7 @@ import requests
 
 from maxpf import league, schedule, sleeper, usage
 from maxpf.desk_names import LEAGUES
+from maxpf.roster import Limits
 
 CASES = [('1qb', 2024), ('1qb', 2025), ('1qb', 2026), ('sf', 2026)]
 ROSTERS = 'https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_{}.csv'
@@ -177,6 +178,7 @@ def _base(cache, history, year):
         raise ValueError('Unexpected season cutoff or draft structure')
     _check(L.check, year - 1, {11: cache.get(path + '/matchups/11')}, rosters, L.slots, db)
     L.sim.fifth_winner_first = True
+    L.roster_limits = Limits.from_league(source, L.slots)
     return L, slots.astype(int)
 
 

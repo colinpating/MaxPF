@@ -59,7 +59,7 @@ def run(league_id, n_sims, seed, fifth_winner_first=True):
         board = pd.read_csv(path) if os.path.exists(path) else None
         players, info, note = ns.build(L, res.slot, board, seed=seed)
         res_next = ns.simulate_next(L, players, n_sims, seed=seed)
-        res_norook = ns.simulate_next(L, players, n_sims, seed=seed, without_rookies=True) if board is not None else None
+        res_norook = ns.simulate_next(L, players, n_sims, seed=seed, without_rookies=True) if board is not None and len(board) else None
         nxt = {'res': res_next, 'norook': res_norook, 'info': info,
                'note': note or f'No {L.season + 1} rookie board in data/, so rookies are left out.',
                'board_source': ns.board_label(board)}
@@ -267,9 +267,12 @@ with tab_next:
         st.warning(f"Next season couldn't be projected: {(nxt or {}).get('error', 'unknown error')}")
     else:
         rn = nxt['res']
-        st.caption(f'Rosters as they stand now (no trades or pickups), a year older; this season\u2019s finish sets the '
-                   f'{L.season + 1} rookie draft in each simulation. {nxt["note"]} Next season\u2019s schedule and byes are '
-                   f'random. A year out the order is very uncertain: read these as leans.')
+        st.caption(f'Each simulation ages the roster one year and uses this season’s finish to set the '
+                   f'{L.season + 1} rookie draft. {nxt["note"]} Managers adjust their starting lineups after '
+                   'each week. The schedule and byes are random.')
+        if nxt['norook'] is not None:
+            st.caption('Without picks keeps the same waiver options. From rookies shows the net change '
+                       'after replacing other players in the lineup. MaxPF uses hindsight.')
         SN = ns.summary_next(L, rn, res, nxt['norook'])
         st.markdown('**Pick odds a year out**')
         st.dataframe(SN, hide_index=True, width='stretch', height=H, column_config={
@@ -277,7 +280,8 @@ with tab_next:
             'Exp pick': st.column_config.NumberColumn('Exp pick', format='%.1f'),
             'Change vs league': st.column_config.NumberColumn(format='%+.0f', help='Change from this season\u2019s projected MaxPF, '
                                                                'relative to the league\u2019s average change'),
-            'From rookies': st.column_config.NumberColumn(format='%+.0f', help='Next season\u2019s MaxPF with the rookies minus without')})
+            'Starter PF from rookies': st.column_config.NumberColumn(format='%+.1f'),
+            'From rookies': st.column_config.NumberColumn('MaxPF from rookies', format='%+.1f', help='Next season\u2019s MaxPF with the rookies minus without')})
         st.markdown('**Chance of each pick**')
         pick_grid(rn.slot_probs(), [t.name for t in L.teams], rn.slot.mean(0))
         with st.expander('Players next season'):

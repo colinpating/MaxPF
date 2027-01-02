@@ -132,7 +132,7 @@ and the draft order.
   Picks go down a consensus of published dynasty rookie rankings and mock drafts for this league's format: Draft
   Sharks, Dynasty Nerds, RotoBaller and KeepTradeCut, superflex and 1QB lists (superflex leagues use the superflex
   order, TE premium or not). A player's consensus is his average spot across that format's lists; a list too short to
-  reach him counts him just past its end. In the [draft revision](../fit/draft_order/README.md), opponents also use
+  reach him counts him just past its end. In an [optional experiment](../fit/draft_order/README.md), opponents also use
   the NFL projection for that position and format. Slots inferred from the same fantasy ranks get no extra vote.
   Each simulation shuffles the order a little, because managers rank
   differently: roughly as much as those lists disagree with each other. A rookie's year-one level comes from his
@@ -157,11 +157,16 @@ and the draft order.
   his position and projected NFL draft range, so players in the same range tie. Draft dollars estimate discounted lifetime earnings
   on an average roster. Rookie and veteran forecasts have separate conversion rates. The next-season simulation estimates
   the change in championship probability for your roster separately.
-- In the [roster revision](../fit/ROSTER_REPLAY.md), teams cut down to league limits. Taxi players count in MaxPF
-  and can start after promotion. Waiver additions use free spots, temporary reserve room after consecutive absences,
-  or a bench swap to cover a missing starter. The published baseline gives each team four extra waiver options.
-- **Starter PF** uses the lineup chosen before each game. **MaxPF** uses the highest-scoring legal lineup after
-  the games. Both totals cover the same regular-season weeks. Only starter points decide matchups.
+- Teams keep one waiver option at each of QB, RB, WR and TE. Cuts, taxi promotions and limited waivers remain
+  [separate experiments](../fit/ROSTER_REPLAY.md).
+- **Starter PF** counts the lineup chosen before games. In each simulated season a manager starts with preseason
+  expectations and updates them using prior active games, including scoreless appearances. Missed games add no
+  evidence. Rookies and veterans use separate weights. Waiver slots, kickers and defenses retain their priors.
+  **MaxPF** uses the highest-scoring legal lineup in hindsight. Only starter points decide matchups.
+- **Draft impact** repeats each regular season with every rookie pick scoring zero. Waivers, schedule, byes
+  and random draws stay fixed. The difference in each total is the net contribution of picks a team owns.
+  A rookie can displace a higher scorer in a submitted lineup, so the starter difference can be negative.
+  The [historical replay](../fit/ROOKIE_LIFT.md) checks lineup decisions and rookie contributions separately.
 - Next season's schedule and byes aren't out yet, so they're random.
 
 Earlier version. On simulated leagues projected from the end of each of 2016–2023, the next season's real MaxPF fell

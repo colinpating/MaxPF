@@ -2,7 +2,7 @@
 
 ## January 2, 2027 · next season, draft
 
-[Local replay](fit/ROSTER_REPLAY.md#why-super-dynasty-ran-low) and [peer evidence](fit/PEER_REPLAY.md). Both branches use `codex/roster-forecast`. The hub reader can go first. Separate the WR eligibility fix, starter export and optional `learn_starters` from cuts and opponent rankings if shipping those first. Keep the public scoring scale. Next isolate how trades, cuts and waiver depth affect the spread between teams. In 2026 peers the frozen spread matched closely, then the forecast compressed it. Rebuild both leagues together after approval. Check the bank, lineup points, board, rookie effects, sale scenarios, price sync and history on the same run.
+[Lineups and draft impact](fit/ROOKIE_LIFT.md) on both `codex/roster-forecast` branches. The hub reader can land first. Weekly starter decisions now default on for next season. Both reports show the net change from adding picks. Keep the existing waiver options and consensus draft order. Restrict cuts and adjusted rankings to [research](fit/ROSTER_REPLAY.md). The replay still compresses differences between teams. Test movement of returning players across teams before changing scoring. Rebuild both leagues together after approval and verify the bank, lineup points, board, rookie effects, sale scenarios, price sync and history.
 
 No roster or pricing files changed. The Travis Hunter fix brings the Week 14 MaxPF gaps of 1.70 and 5.90 to zero. Use [the holdout ledger](fit/HOLDOUTS.md) before grading further outcomes.
 
