@@ -114,7 +114,7 @@ def origin(src, tpl):
 
 
 def actual(target, L, winter, *, drafted=None):
-    """Check the native scoreboard, then separately re-optimize under Super Dynasty rules."""
+    """Check the native scoreboard, then re-optimize under the reference league’s rules."""
     year, i = int(target['season']), target['league_id']
     if year != L.season + 1:
         raise ValueError('Mismatched target year')
@@ -135,7 +135,7 @@ def actual(target, L, winter, *, drafted=None):
             q = pos.get(pid)
             if raw is not None and year == 2024 and w == 11 and pid == '4381':
                 q = 'QB'
-            if q not in lineup.CORE:
+            if q not in lineup.CORE + lineup.SOLO:
                 if raw or (actuals[w].get(pid) or {}).get('pts_ppr'):
                     raise ValueError('Unmapped scorer')
                 return None

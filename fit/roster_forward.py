@@ -16,7 +16,7 @@ from fit.roster_history import Cache
 from maxpf import lineup, model, sim
 
 
-def vintage(rows, year):
+def vintage(rows, year, *, all_players=False):
     """Use the same forms and tree settings as fit_next with fixed equal-weight blends."""
     import lightgbm as lgb
     from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -24,7 +24,7 @@ def vintage(rows, year):
     N = fit.N
     x = rows.loc[rows.season <= year].copy()
     training = x.season < year
-    target = ~training & x.roster
+    target = ~training if all_players else ~training & x.roster
     for pos in fit.POS:
         ix = x.position == pos
         for name, td in [('lvl', False), ('td', True)]:
@@ -57,6 +57,8 @@ def vintage(rows, year):
     classifier.fit(x.loc[train, N.FEATS], x.loc[train, 'gy'] == 0)
     cols = ['season', 'position', 'player_id', 'M', 'td', 'dur', 'gy', 'pts_y', 'exit',
             'p1', 'p2', 'p3', 'g1', 'g2', 'g3', 'age', 'yrs', 'team1']
+    if all_players:
+        cols += ['pick', 'roster', 'targets1', 'carries1', 'attempts1']
     result = x.loc[target, cols].copy()
     result['p_lost'] = .5 * (result['exit'] + classifier.predict_proba(x.loc[target, N.FEATS])[:, 1])
     result['level'] = .5 * result.M * (result.td + np.maximum(0., level))
@@ -66,7 +68,7 @@ def vintage(rows, year):
     return result
 
 
-def forward(raw, cache):
+def forward(raw, cache, *, all_players=False):
     path = cache / 'rows_full.parquet'
     if not path.exists():
         cuts = fit.N.CUT
@@ -78,7 +80,7 @@ def forward(raw, cache):
     rows = fit.N.prep(pd.read_parquet(path).sort_values(['season', 'player_id']).reset_index(drop=True))
     frames = []
     for year in range(2018, 2026):
-        predictions = vintage(rows, year)
+        predictions = vintage(rows, year, all_players=all_players)
         actual = pd.read_parquet(raw / f'stats_player_week_{year}.parquet')
         games = actual[(actual.season_type == 'REG') & (actual.week <= 14) & actual.position.isin(fit.POS)].copy()
         games['points'] = (games.fantasy_points + games.fantasy_points_ppr) / 2
