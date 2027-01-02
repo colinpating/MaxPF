@@ -632,12 +632,12 @@ and TEs down (Kenyon Sadiq 7.6 to 4.3, KC Concepcion Jr. 7.2 to 4.9, Emeka Egbuk
 ## Weekly refresh (Nov 30, night; Colin: "add a regular refresh with the rest")
 
 `bash fit/ktc/refresh.sh` downloads NFL data with `--skip-ep`, reads rosters and draft-slot odds from the hub's
-`latest.json` and keeps the last good KTC list if the scrape fails or is over four days old. Set `PROSPECT_ROOT`
-to the prospect checkout if it differs from the sibling `nfl-prospect-model` directory. The four latest draft classes supply priors.
+`latest.json` and keeps the last good KTC list if the scrape fails or is over four days old. The four latest draft classes supply priors.
+The [rookie refresh guide](../../tools/ROOKIE_SYNC.md) covers sibling discovery, `PROSPECT_ROOT` and the paired release.
 
 `nflweek.evidence_week` uses the latest week through Week 17 with at least half its games final. Week 18 only contributes
 after all games and player stats are in. The fantasy scoring window still ends in Week 17. The job rebuilds prices,
-picks, KTC curves, reviews, [trade reports](page/README.md#shared-trade-finder) and HTML. `refresh_summary.py`
+picks, KTC curves, reviews and [trade reports](page/README.md#shared-trade-finder). `refresh_summary.py`
 checks coverage and totals before publication and reports the data dates, price moves and roster changes.
 
 The [calendar guard](../inseason/ARCHIVE.md#weekly-mover-attribution--schema-2)
@@ -647,13 +647,12 @@ of $25 and 10% at fixed information stops publication. For a changed
 pricing hash supply the trusted prior checkout via REDUX_PRIOR_ROOT.
 
 The [release archive](archive/README.md) holds the manifest and the unrounded
-annual vectors together. Wednesday runs need to stage both paths with
-`git add -- fit/ktc/current/ fit/ktc/archive/`. The previous task stages
-only current/ and loses the archive when the workspace is discarded.
+annual vectors together. Stage the three reviewed [rookie inputs](../../README.md#layout)
+alongside any matching changes in `fit/ktc/current/` and `fit/ktc/archive/`.
 Leave the archive out of the public page copy.
 Prices changed between refreshes need [their own record](archive/README.md) in the same commit.
 
-The weekly refresh writes prices, roster_titles.json, calendar information, the review and Desk reports to current/. Keep Tuesday's MaxPF and Wednesday's prospect and trade refreshes in order. Publish the matching data through tools/copy_redux.py in the same session. The static redirect remains unchanged. A new season requires an updated horizon and draft class.
+The weekly refresh writes prices, roster_titles.json, calendar information, the review and Desk reports to current/. Keep Tuesday's MaxPF and Wednesday's prospect and trade refreshes in order. Prepare the matching prospect boards in the hub before copying the Desk reports. The static redirect remains unchanged. A new season requires an updated horizon and draft class.
 
 ## Earlier KTC TE+ comparison (superseded December 18)
 
@@ -1254,7 +1253,8 @@ subtracting replacement for every statistical game. These cautions leave prices 
 `refresh.sh` needs Node 18 or newer. After the usual checks it generates eight
 small JSON files under `current/desk/`. The Desk and report generator
 share `page/lineup.cjs`. For an already fitted build use the exact MaxPF
-snapshot that supplied the rosters. Run from the repository root.
+snapshot that supplied the rosters. Run from the repository root with the
+[matching public prospect files](../../tools/ROOKIE_SYNC.md) already in the hub.
 
 ```sh
 hub=../vibe-projects-hub

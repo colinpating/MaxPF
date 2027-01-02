@@ -6,10 +6,10 @@ import pandas as pd
 import numpy as np
 from trial import B, RAW, HERE, features, credit, mask, RULE, W
 
-sys.path[:0] = [
-    str(HERE.parents[1]),
-    str(HERE.parents[2] / "nfl-prospect-model/explore/payout"),
-]
+sys.path.insert(0, str(HERE.parents[1]))
+from tools.prospect_path import source_dir
+
+sys.path.insert(1, str(source_dir() / "explore/payout"))
 import pos_history as ph
 from fit.young_qb.starter import forecast, exposure
 from te_evidence import fade, evidence

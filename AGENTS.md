@@ -20,7 +20,7 @@ Read [Colin’s football principles](PRINCIPLES.md) first.
 
 - Run `python -m pytest tests` for engine changes. For a quick lineup check use `python -I tests/test_lineup.py`. See [README.md](README.md) for mock leagues and [fit/README.md](fit/README.md) for backtests. Record unavailable inputs and skipped runs.
 - If the change affects a hub page or its numbers, prepare the matching update in `vibe-projects-hub` in the same session per the README. Link related PRs and say which should land first. A scheduled run uses the merged engine. Check the generated data before calling the page current.
-- For rookie lists, edit the source in the prospect model. Run the README's export and consensus steps here, then compare both formats with the prospect model's `tools/check_maxpf_board.py` when available. Keep only intended public exports here.
+- For rookie lists, edit the source in the prospect model. Follow the [rookie refresh guide](tools/ROOKIE_SYNC.md) to update and verify both formats and pick prices together. Keep only intended public exports here.
 
 ## Code Review Rules
 

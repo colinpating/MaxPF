@@ -10,6 +10,9 @@ K = Path(__file__).resolve().parents[1] / "ktc"
 sys.path.insert(0, str(K))
 import one_method as om
 
+# one_method prepends fit/ktc, which also has a reprice.py. Prefer this study's modules.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 POS = om.POS
 W = 1.08 ** -np.arange(15)
 LG = ["sf", "1qb"]

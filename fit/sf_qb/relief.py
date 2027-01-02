@@ -10,10 +10,10 @@ from trial import B, RAW, HERE, LG, book, mask, panel, decisions, means, W
 from check import evaluate
 from pricing import om, state, extend, Y
 
-sys.path[:0] = [
-    str(HERE.parents[1]),
-    str(HERE.parents[2] / "nfl-prospect-model/explore/payout"),
-]
+sys.path.insert(0, str(HERE.parents[1]))
+from tools.prospect_path import source_dir
+
+sys.path.insert(1, str(source_dir() / "explore/payout"))
 from fit.young_qb.starter import exposure, retention
 
 LOCK = HERE / "refit.json"

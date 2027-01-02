@@ -10,7 +10,7 @@ Run `nice -n 10 bash fit/ktc/refresh.sh` in the usual working layout. It downloa
 
 1. Read new patterns and the largest cases in both directions. Check against prior weeks, lineup needs and plausible offers. Find a dated explanation for an injury or depth chart change. A new club can imply a new scheme, but the feed cannot verify a coordinator's plan, return timetable, fifth-year option or a demotion.
 2. Verify identity, data cut, role, availability, unit conversions, career curve and market comparison before changing a price. Reproduce any coding error and add a regression check. For a shared forecasting error use early selection then matched lifetime trades and both paired ranges on held-out classes. Keep [the January seal](../HOLDOUTS.md). Do this without waiting for a manager to identify a bad recommendation.
-3. Use `python3 -I tools/copy_redux.py ../vibe-projects-hub` and the hub's check_desk.py. The public files have player IDs, league keys and explanations. No private prospect rows, medical histories or other leagues' managers belong in the review. Show Colin material changes before publishing.
+3. Follow the [paired release procedure](../../tools/ROOKIE_SYNC.md#check-and-release-together) to copy and verify the reports against the matching boards. The public files have player IDs, league keys and explanations. No private prospect rows, medical histories or other leagues' managers belong in the review. Show Colin material changes before publishing.
 
 ## What counts
 

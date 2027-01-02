@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,19 +13,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import consensus_board
+from tools.prospect_path import source_dir
 
 YEAR = 2027
 FILES = (f'prospect_model_{YEAR}.csv', f'rookies_{YEAR}.csv', f'rookies_{YEAR}_consensus_sources.csv')
-
-
-def source_dir():
-    override = os.environ.get('PROSPECT_ROOT')
-    if override:
-        return Path(override).expanduser().resolve()
-    # Support both checkout names on case-sensitive file systems.
-    default = ROOT.parent / 'nfl-prospect-model'
-    alternate = ROOT.parent / 'NFL-prospect-model'
-    return alternate if not default.exists() and alternate.exists() else default
 
 
 def order(board, key):
@@ -54,7 +44,7 @@ def sync(source, *, write=False, data=ROOT / 'data'):
             if write:
                 shutil.copyfile(rebuilt, current)
             elif not current.exists() or current.read_bytes() != rebuilt.read_bytes():
-                raise ValueError(f'Stale {name}. Run tools/rookie_sync.py with --write and rebuild pick prices.')
+                raise ValueError(f'Stale {name}. Follow tools/ROOKIE_SYNC.md to rebuild inputs and pick prices together.')
 
 
 def digest(payload):
@@ -88,9 +78,19 @@ def draft_sync(data, key, board, slots):
     return digest([YEAR, actual, sequence, [round(v * 100) for v in slots]])
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('source', type=Path)
-    parser.add_argument('--write', action='store_true')
-    args = parser.parse_args()
-    sync(args.source.resolve(), write=args.write)
+    parser.add_argument('source', type=Path, nargs='?', help='prospect checkout (default: PROSPECT_ROOT or sibling)')
+    parser.add_argument('--write', action='store_true', help='replace CSV inputs using an explicit source')
+    args = parser.parse_args(argv)
+    if args.write and args.source is None:
+        parser.error('--write requires an explicit source checkout')
+    try:
+        source = args.source.expanduser().resolve() if args.source is not None else source_dir()
+    except ValueError as exc:
+        parser.error(str(exc))
+    sync(source, write=args.write)
+
+
+if __name__ == '__main__':
+    main()

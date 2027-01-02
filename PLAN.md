@@ -243,9 +243,7 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   league-seasons less low), slot log score the same within noise.
 
 ## Next
-1. Refresh the consensus rookie board as new rankings and mocks come out (add them to the prospect model's
-   `boards/dynasty_mocks_2027.json`, run `tools/export_rookies.py` and `tools/consensus_board.py` here and
-   `tools/export_mocks.py` there; since Nov 30, 2026 both projects read that one list with the same rule). After the NFL draft (late April): real
+1. Follow the [rookie refresh guide](tools/ROOKIE_SYNC.md) as new rankings and mocks come out. After the NFL draft (late April), real
    draft slots replace projected ones, and post-draft rankings replace these. After the rookie draft, the rookies are on
    rosters and the board is no longer needed.
 2. From the league replay (fit/replay/README.md, "Next"): in season after week 6 MaxPF still leans low (−12 a team in

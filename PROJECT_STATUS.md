@@ -1,5 +1,7 @@
 # MaxPF project status
 
+**January 2, 2027 · draft · [Rookie refresh and Dynasty Desk](tools/ROOKIE_SYNC.md).** The weekly job, pick pricing and archive use the same prospect checkout with either folder spelling or an explicit `PROSPECT_ROOT`. The guide pairs both draft boards with pick prices before the hub release. No forecast, simulation or published data changed.
+
 **December 28 · live · [His own team moved on](fit/ktc/README.md#his-own-team-moved-on).** Players who left their first NFL team get marked down at every position. So do backs and quarterbacks whose team has since drafted another one early without extending them, less for later picks. Close trades came out $5.20 / $5.50 better, nine of nine seasons. It took Kenneth Walker III from $579 to $435 and Christian McCaffrey from $445 to $327 in Super Dynasty, and added about 6% to everyone without a sign. The Saints extended Chris Olave after drafting Jordyn Tyson, so he went from $382 to $407. The league total stays the same. The hub has the chart step and a "When to trade" card with a fold on players who changed teams.
 
 **December 28 · The weekly refresh rebuilds what the prize test needs.** On the current prospect board the Wednesday run stopped at the Desk reports, because the draft multipliers behind the [prize test](fit/prize_trades/README.md) were saved by hand for an older board. `refresh.sh` now makes them with the prices, and `tools/copy_redux.py` finishes the hub copy (next season's play and the page stamp). No price changes. Merge with the hub branch of the same name.

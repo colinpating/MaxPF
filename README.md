@@ -31,13 +31,10 @@ or opponent gains in a real deal. It does not justify a tank recommendation.
 
 - **App:** `streamlit run app.py` (or `Launch MaxPF.bat`); deployed on Streamlit Cloud from `master`.
 - **Command line:** `python main.py --league-id <id>` or `python main.py --username <name>`; add `--next` for next season.
-- **Rookie board:** the draft order is a consensus of published dynasty rookie rankings and mocks. The lists live in
-  the NFL prospect model's `boards/dynasty_mocks_2027.json`, shared with its 2027 class tab, whose consensus uses the
-  same rule, so the two orders match (since Nov 30, 2026). Add new lists there, then run
-  `python -I tools/export_rookies.py <NFL-prospect-model clone> 2027 data/prospect_model_2027.csv`, which copies the
-  model's board (NFL draft slots, values, payout prices in fields historically named for title odds) and the lists (`data/rookies_2027_consensus_sources.csv`, one row
-  per player per list), and `python -I tools/consensus_board.py 2027`. Rerun both after the NFL draft, when real picks
-  replace projected ones.
+- **Rookie board:** edit the public rankings, mocks and aliases in the prospect model's
+  `boards/dynasty_mocks_2027.json`. Follow the [rookie refresh guide](tools/ROOKIE_SYNC.md)
+  to rebuild the two consensus orders, pick values and matching Dynasty Desk release together.
+  Updating only the CSVs leaves the pick prices stale.
 - **Method:** [docs/how_it_works.md](docs/how_it_works.md); design and next steps: [PLAN.md](PLAN.md).
 - **Hub page:** a weekly GitHub Action in `colinpating/vibe-projects-hub` runs `tools/publish.py` for the leagues in its
   `maxpf/config.json` and commits the numbers the page at colinpating.github.io/vibe-projects-hub/maxpf/ shows.
@@ -77,12 +74,15 @@ python -I tests/run_mock_next.py /path/to/mock mock_sf /path/to/downloads   # ne
 
 ## Dynasty Desk
 
+The 2027 source-by-source rankings from public lists and the five annual rookie price
+contributions per league in `data/` are approved public MaxPF inputs. The hub ships
+aggregate consensus and payout prices and leaves those source rows and annual fields here.
+
 The hub pins two approved league IDs in `maxpf/desk.json` beside the existing config. Its presence enables the Desk and bypasses discovery. The original config and workflow stay unchanged.
 The standard publish command writes `maxpf/data/desk-{sf,1qb}.json` beside
 latest and history. It stages validated files outside the job's commit directory.
 Check `tools/desk.py`, `fit/ktc/page/desk.cjs`, the hub companion file and the hub release check together at rollover. Past display names survive only in snapshots already published for that league.
 
-After the weekly Redux refresh run
-`python3 -I tools/copy_redux.py ../vibe-projects-hub` from this checkout.
-Stage the two new `ktc-redux/basis-*.json` files with the values files in the hub.
-See [the copy and checks](fit/ktc/README.md#dynasty-desk-reports).
+For current rookie and trade prices use [Dynasty Desk](https://colinpating.github.io/vibe-projects-hub/dynasty/).
+The saved simulation keeps the board it used when it ran. Wednesday's
+[combined release](tools/ROOKIE_SYNC.md) can update draft prices before the next simulation.
