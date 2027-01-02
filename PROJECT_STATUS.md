@@ -1,6 +1,6 @@
 # MaxPF project status
 
-**January 2, 2027 · draft · [Next-season roster replay](fit/ROSTER_REPLAY.md).** The branch fixes dual-position eligibility, reports starter PF, caps rosters and adjusts simulated opponents for NFL draft projections. MaxPF error went from 199 to 197 points overall but from 237 to 247 in Super Dynasty. [The follow-up](fit/ROSTER_REPLAY.md#why-super-dynasty-ran-low) found a veteran miss. Updating starter choices helped all four league seasons, with or without cuts. It is off by default. Keep public scores and prices unchanged. The paired hub branch reads both formats.
+**January 2, 2027 · draft · [Next-season roster replay](fit/ROSTER_REPLAY.md).** The branch fixes eligibility, reports starter PF, caps rosters and adjusts simulated opponents for NFL draft projections. [Sleeper peers](fit/PEER_REPLAY.md) also ran low under the revision in all 19 tested 2026 leagues. Updating starter choices helped 27 of 29 comparable active seasons. It is off by default. Keep public scores and prices unchanged. The paired hub branch reads both formats.
 
 **January 2, 2027 · draft · [Rookie refresh and Dynasty Desk](tools/ROOKIE_SYNC.md).** The weekly job, pick pricing and archive use the same prospect checkout with either folder spelling or an explicit `PROSPECT_ROOT`. The guide pairs both draft boards with pick prices before the hub release. No forecast, simulation or published data changed.
 

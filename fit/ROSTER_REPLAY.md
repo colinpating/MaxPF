@@ -2,7 +2,7 @@
 
 January 2, 2027 · Draft. [Replay](roster_replay.py) · [League inputs](roster_history.py) · [Rookie order test](draft_order/README.md)
 
-**Keep the published forecast for now.** Cuts and fewer waiver options reduce the advantage of accumulating picks. They also pull Super Dynasty further below the scoring we saw. [The follow-up](#why-super-dynasty-ran-low) traces most of the winter miss to running backs. Updating starter choices during the season helps independently of the scoring level.
+**Keep the published forecast for now.** Cuts and fewer waiver options reduce the advantage of accumulating picks. They also pull Super Dynasty further below the scoring we saw. [The follow-up](#why-super-dynasty-ran-low) traces most of the winter miss to running backs. [Other active leagues](PEER_REPLAY.md) also ran low in 2026. Updating starter choices during the season helps independently of the scoring level.
 
 ## Four league seasons
 
