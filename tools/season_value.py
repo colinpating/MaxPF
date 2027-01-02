@@ -217,13 +217,7 @@ def _swaps(slots, pos, owners, starters, expected, scores, candidates, locked, u
 def _week(L, client, db, w, games, players, ids, draws, history=None, statuses=None, scoring=None, production=None):
     """One row for a played week, one per MaxPF draw otherwise."""
     def position(pid):
-        # A starter listed primarily at DB can occupy a WR or flex spot.
-        # Bank his real score even though he has no MaxPF WR forecast.
-        primary = league.player_info(pid, db)[0]
-        if primary in CORE:
-            return primary
-        eligible = db.get(pid, {}).get('fantasy_positions') or []
-        return next((p for p in eligible if p in CORE), primary)
+        return league.player_info(pid, db)[0]
 
     index = {p.pid: i for i, p in enumerate(players)}
     owners = {p.pid: p.owner for p in players}

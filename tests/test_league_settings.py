@@ -142,3 +142,32 @@ def test_public_desk_uses_sleeper_names_in_approved_league_only():
         league = lg.load(client, lid, fetch_csv=offline, fetch_bytes=offline, public_owner='1')
         assert [t.name for t in league.teams][:5] == [
             'Owner0', 'cpdodger', 'Owner2', 'Owner3', 'Running room (Owner4)']
+
+
+def test_secondary_fantasy_position_counts_for_history_and_next_season():
+    client = FakeSleeper({})
+    client.db['WR0'].update(position='DB', fantasy_positions=['DB', 'WR'])
+    client.db['RB0'].update(position='FB', fantasy_positions=['RB'])
+    league = lg.load(client, 'fake', fetch_csv=offline, fetch_bytes=offline)
+    for rows in ([(p.pid, p.pos) for p in league.players],
+                 [(r['pid'], r['pos']) for r in league.raw]):
+        assert [p for pid, p in rows if pid == 'WR0'] == ['WR']
+        assert [p for pid, p in rows if pid == 'RB0'] == ['RB']
+    # A receiver cannot fill both WR and flex. A pure DB cannot be started.
+    client.db['D'] = dict(position='DB', fantasy_positions=['DB'])
+    game = dict(roster_id=1, players=['WR0', 'RB0', 'D'],
+                players_points={'WR0': 12.5, 'RB0': 4.75, 'D': 31})
+    rosters = [dict(settings=dict(ppts=17, ppts_decimal=25))]
+    check, weeks = lg.rebuild_check(rosters, ['A'], {1: [game]}, client.db,
+                                    lg.parse_slots(['RB', 'WR', 'FLEX']), 14, {1: 0})
+    assert weeks[1] == [17.25] and check.Gap.tolist() == [0]
+
+
+def test_fantasy_position_fallback_preserves_supported_primary_and_defense():
+    db = {'a': dict(position='TE', fantasy_positions=['WR', 'TE']),
+          'b': dict(fantasy_positions=['DB', 'WR']),
+          'c': dict(position='DB', fantasy_positions=['DB'])}
+    assert lg.player_info('a', db)[0] == 'TE'
+    assert lg.player_info('b', db)[0] == 'WR'
+    assert lg.player_info('c', db)[0] == 'DB'
+    assert lg.player_info('KC', db)[0] == 'DEF'

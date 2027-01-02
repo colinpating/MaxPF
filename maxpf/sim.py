@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import model
+from .roster import Limits, roster_masks
 from .lineup import Slots, count_vectors, best_and_started
 
 
@@ -35,6 +36,7 @@ class Player:
     miss_n: float = None     # games' worth behind his miss rate: each simulated season draws his own rate around it
                              # (model.miss_spread; None: the fitted prior's worth, e.g. own_miss's with his record
                              # added; 0: a fixed rate, e.g. next season's, which nextmodel fits to a share of games)
+    taxi_eligible: bool = False
 
 
 @dataclass
@@ -68,6 +70,7 @@ class Season:
                                       # at his level / average (model.scatter_table); None: by tier
     swing_sd: float = 0.0             # season-wide swing in scoring: each simulated season multiplies every QB, RB, WR
                                       # and TE's level by one lognormal factor with this sd (model.season_swing)
+    roster_limits: Limits = None
 
 
 @dataclass
@@ -116,7 +119,7 @@ def _true_levels(players, base, rng):
     return base * np.exp(sig[None, :] * z - sig[None, :] ** 2 / 2)
 
 
-def _availability(players, season, rng, n):
+def _availability(players, season, rng, n, *, return_lost=False):
     """(n, n_weeks, n_players) bool: plays that week."""
     nw, npl = len(season.weeks), len(players)
     act = np.zeros((n, nw, npl), bool)
@@ -145,7 +148,7 @@ def _availability(players, season, rng, n):
         act[:, t, :] = plays
         run = np.where(game[None, :], np.where(plays, 0, run + 1), run)
         first = first & ~game[None, :]
-    return act
+    return (act, lost) if return_lost else act
 
 
 def _miss_draws(players, h, rng, n):
@@ -239,7 +242,10 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
             sw = season.swing_sd
             f = np.exp(sw * rng.standard_normal(n) - sw * sw / 2).astype(np.float32)
             true[:, CORE_COLS] *= f[:, None]
-        act = _availability(players, season, rng, n)
+        if season.roster_limits:
+            act, lost = _availability(players, season, rng, n, return_lost=True)
+        else:
+            act = _availability(players, season, rng, n)
         scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored
             scores[:, k, i] = v
@@ -248,7 +254,15 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
             c = team_cols[t]
             if not len(c):
                 continue
-            mx, st = best_and_started(scores[..., c], expected[..., c], team_pos[t], slots, team_combos[t])
+            sc, ex = scores[..., c], expected[..., c]
+            starts = None
+            if season.roster_limits:
+                held, taxi, claims = roster_masks([players[j] for j in c], slots, season,
+                                                   base[:, c], lost[:, c], act[..., c])
+                sc *= held | claims
+                ex *= (held & ~taxi) | claims
+                starts = sc * ~taxi
+            mx, st = best_and_started(sc, ex, team_pos[t], slots, team_combos[t], starter_scores=starts)
             MAX[s0:s0 + n, :, t] = mx
             ACT[s0:s0 + n, :, t] = st
         for k, (done, todo) in live.items():     # a week under way: the lineups as set, final games as scored

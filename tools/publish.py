@@ -73,6 +73,7 @@ def rows_next(L, rn, res, nr):
         out.append({'i': i, 'team': t.name, 'exp_pick': r3(rn.slot[:, i].mean()), 'p1': r3(sp[i, 0]), 'top3': r3(sp[i, :3].sum()),
                     'playoffs': r3(rn.playoffs[:, i].mean()), 'title': r3((rn.place[:, i] == 1).mean()), 'proj': round(float(mp.mean()), 1),
                     'lo': round(float(np.percentile(mp, 10)), 1), 'hi': round(float(np.percentile(mp, 90)), 1),
+                    'starter_pf': round(float(rn.pf[:, i].mean()), 1),
                     'vs_league': round(float(mp.mean() - res.maxpf[:, i].mean() - change), 1),
                     'rookies': round(float(mp.mean() - nr.maxpf[:, i].mean()), 1) if nr is not None else None,
                     'owner_1st': L.teams[owner].name if owner is not None else None})
@@ -227,7 +228,7 @@ def project_next(L, res, out, me, sims, seed, require_payout=False):
     if me is not None:
         try:
             tk = sell_list(L, players, me, lambda q: ns.simulate_next(L, q, sims, seed=seed), L.season + 2,
-                           waiver_ids={f'waiver.{me}.{p}' for p in ('QB', 'RB', 'WR', 'TE')})
+                           waiver_ids={p.pid for p in players if p.owner == me and p.nfl_team == 'WAIVER'})
             out['next']['tank'] = with_ktc(tk, L.name, me)
         except Exception as e:
             out['next']['tank_error'] = f'{type(e).__name__}: {e}'

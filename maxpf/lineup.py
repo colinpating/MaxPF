@@ -102,12 +102,16 @@ def prefix(x):
     return np.concatenate([np.zeros(x.shape[:-1] + (1,), x.dtype), np.cumsum(s, axis=-1)], axis=-1)
 
 
-def best_and_started(scores, expected, pos_idx, slots, combos):
+def best_and_started(scores, expected, pos_idx, slots, combos, *, starter_scores=None):
     """scores, expected: (..., n_players) actual points and what a manager expects (0 when out).
     pos_idx: dict position -> array of player columns. Returns (max_total, started_total) with shape (...).
 
     max_total: best lineup in hindsight (MaxPF). started_total: the lineup that is best on expected points.
     """
+    # In short-handed lineups even a zero-expectation player can be picked.
+    # Taxi-only players count for MaxPF, but cannot score in those empty slots.
+    if starter_scores is None:
+        starter_scores = scores
     lead = scores.shape[:-1]
     best = np.zeros(lead, scores.dtype)
     started = np.zeros(lead, scores.dtype)
@@ -119,7 +123,7 @@ def best_and_started(scores, expected, pos_idx, slots, combos):
             k = min(k, len(cols))
             best += prefix(scores[..., cols])[..., k]
             order = np.argsort(-expected[..., cols], axis=-1, kind='stable')
-            started += np.take_along_axis(scores[..., cols], order[..., :k], axis=-1).sum(-1)
+            started += np.take_along_axis(starter_scores[..., cols], order[..., :k], axis=-1).sum(-1)
     if not len(combos):
         return best, started
     pre_best, pre_exp, pre_act = {}, {}, {}
@@ -129,7 +133,7 @@ def best_and_started(scores, expected, pos_idx, slots, combos):
             pre_best[p] = prefix(scores[..., cols])
             order = np.argsort(-expected[..., cols], axis=-1, kind='stable')
             ex = np.take_along_axis(expected[..., cols], order, axis=-1)
-            ac = np.take_along_axis(scores[..., cols], order, axis=-1)
+            ac = np.take_along_axis(starter_scores[..., cols], order, axis=-1)
             z = np.zeros(lead + (1,), scores.dtype)
             pre_exp[p] = np.concatenate([z, np.cumsum(ex, -1)], -1)
             pre_act[p] = np.concatenate([z, np.cumsum(ac, -1)], -1)

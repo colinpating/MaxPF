@@ -132,7 +132,9 @@ and the draft order.
   Picks go down a consensus of published dynasty rookie rankings and mock drafts for this league's format: Draft
   Sharks, Dynasty Nerds, RotoBaller and KeepTradeCut, superflex and 1QB lists (superflex leagues use the superflex
   order, TE premium or not). A player's consensus is his average spot across that format's lists; a list too short to
-  reach him counts him just past its end. Each simulation shuffles the order a little, because managers rank
+  reach him counts him just past its end. In the [draft revision](../fit/draft_order/README.md), opponents also use
+  the NFL projection for that position and format. Slots inferred from the same fantasy ranks get no extra vote.
+  Each simulation shuffles the order a little, because managers rank
   differently: roughly as much as those lists disagree with each other. A rookie's year-one level comes from his
   projected NFL draft slot (the NFL prospect model's consensus big-board rank; for the few players it doesn't have,
   estimated from his place at his position in the dynasty consensus). For example, a running back taken in the top 10
@@ -141,11 +143,11 @@ and the draft order.
   picks, take the highest remaining [career-adjusted payout price](../fit/ktc/README.md#one-price-for-trades-and-the-rookie-draft)
   in your league format. The price uses the same money-weighted replacement levels as veteran prices. It counts five
   seasons with one adjustment for years 6–10 and divides each later season by another 1.08. Ties go in consensus order. Unrated prospects follow rated ones. Without a usable
-  personal board everyone follows the shuffled consensus. The original slot determines the order, including the
+  personal board everyone follows the same opponent rule. The original slot determines the order, including the
   reversal of even rounds in a snake draft. Until NFL destinations are known each pick gets a separate random
   bye per simulated schedule. Two picks can still draw the same week.
 - **Trade back** asks what happens if the most frequent target is still there and you sell this pick. Keep every
-  pick already made, then let the buyer and the intervening managers follow the same shuffled consensus. For a move
+  pick already made, then let the buyer and the intervening managers follow the same opponent rule. For a move
   from 1.05 to 1.07 the player must get past both 1.05 and 1.06. Only count drafts where the player got to 1.05
   and the destination exists. The sample size can differ for two and four picks back. These are estimates before
   the draft. They do not know the actual picks made on draft night or value the compensation offered.
@@ -155,10 +157,14 @@ and the draft order.
   his position and projected NFL draft range, so players in the same range tie. Draft dollars estimate discounted lifetime earnings
   on an average roster. Rookie and veteran forecasts have separate conversion rates. The next-season simulation estimates
   the change in championship probability for your roster separately.
-- Each team can always add a waiver-level player at any position.
+- In the [roster revision](../fit/ROSTER_REPLAY.md), teams cut down to league limits. Taxi players count in MaxPF
+  and can start after promotion. Waiver additions use free spots, temporary reserve room after consecutive absences,
+  or a bench swap to cover a missing starter. The published baseline gives each team four extra waiver options.
+- **Starter PF** uses the lineup chosen before each game. **MaxPF** uses the highest-scoring legal lineup after
+  the games. Both totals cover the same regular-season weeks. Only starter points decide matchups.
 - Next season's schedule and byes aren't out yet, so they're random.
 
-How well it works: on simulated leagues projected from the end of each of 2016–2023, the next season's real MaxPF fell
+Earlier version. On simulated leagues projected from the end of each of 2016–2023, the next season's real MaxPF fell
 inside the 80% range 81% of the time. The typical miss was 215 points, against 244 for "same as this season" and 296
 for ignoring aging and retirements, and the ranking matched better (0.34 against 0.25). A year out, the pick order is
 very uncertain: the chance of a top-3 pick scored 0.17, against 0.19 for a blind guess. The December 2026 version

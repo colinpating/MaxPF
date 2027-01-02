@@ -1,5 +1,11 @@
 # MaxPF handoff
 
+## January 2, 2027 · next season, draft
+
+[Evidence and reproduction](fit/ROSTER_REPLAY.md). Both branches use `codex/roster-forecast`. The hub reader can go first. Keep the simulation in draft while checking how many playable replacements managers actually add and why the forecast compresses the spread of scores in Super Dynasty. Separate the WR eligibility fix and starter export if shipping those first. Rebuild both leagues together after approval. Check the bank, lineup points, board, rookie effects, sale scenarios, price sync and history on the same run.
+
+No roster or pricing files changed. The Travis Hunter fix brings the Week 14 MaxPF gaps of 1.70 and 5.90 to zero. Use [the holdout ledger](fit/HOLDOUTS.md) before grading further outcomes.
+
 ## December 28 · team signs and trade timing, live
 
 [What it does](fit/ktc/README.md#his-own-team-moved-on). [Study](fit/versus_ktc/RESULTS.md#his-own-team-moved-on). Published on the Week 15 inputs, December 22 rosters and December 24 KTC list, so only the rule moved anyone. The archive has the release, so the next refresh runs without `REDUX_PRIOR_ROOT`. Two refreshes in a row on the same data moved nobody the second time.

@@ -9,12 +9,11 @@ each team's picks become; then the whole season, playoffs included, for the draf
   and the chance of no games by position, tier and age (fitted on 2015-2025).
 - Rookies: in each simulated season this year's finish sets next year's rookie-draft order; picks go down a consensus
   of published dynasty rookie rankings and mocks for this league's format (superflex or 1QB; see
-  tools/consensus_board.py), with some shuffle, since managers rank differently: roughly as much as those sources
-  disagree with each other. A rookie's year-one level comes from his projected NFL draft slot. Given a manager's
+  tools/consensus_board.py). Adjust opponents' ranks for independent NFL draft projections before adding noise.
+  A rookie's year-one level comes from his projected NFL draft slot. Given a manager's
   own board (build's me and own), his picks go down that board instead; rookie_adds says what each top rookie would add
   to his next season.
-- Waiver floor: each team can always add the kind of player that's left on waivers, so a hole at a position costs
-  at most down to that level.
+- Make cuts before kickoff. Taxi players count for MaxPF until promoted. Waivers use an opening or a bench swap.
 - Next season's schedule and byes aren't out: each batch of simulations gets a random schedule and random byes.
 """
 import numpy as np
@@ -22,6 +21,7 @@ import pandas as pd
 
 from . import model
 from . import nextmodel
+from .draft_order import opponent_ranks
 from .sim import Player, Team, Season, Result, simulate
 
 CORE = ('QB', 'RB', 'WR', 'TE')
@@ -137,7 +137,8 @@ class RookieDraft:
                       .sort_values('v', ascending=False, kind='stable').reset_index(drop=True))
         K = len(self.board)
         self.rounds = max(0, min(L.draft_rounds, K // T))
-        rank = np.arange(1, K + 1)
+        rank = opponent_ranks(self.board, L.format)
+        self.nfl_adjusted = not np.array_equal(rank, np.arange(1, K + 1))
         self.noisy = rank + rng.standard_normal((n, K)) * (1.5 + 0.2 * rank)
         self.titles = None
         if me is not None and own is not None and len(own):
@@ -176,15 +177,16 @@ class RookieDraft:
                     taken[rows, who] = True
 
 
-def build(L, slot_now, board, seed=1, me=None, own=None):
+def build(L, slot_now, board, seed=1, me=None, own=None, *, inputs=None):
     """Players for next season. slot_now: (n_sims, T) this season's draft slots from the in-season simulation. With me (a
-    team index) and own (that manager's board), team me drafts by its own board and the others by the consensus, each
-    taking the best left at its pick. Only the consensus order is shuffled."""
+    team index) and own (that manager's board), team me drafts by its own board and the others by the shuffled,
+    NFL-adjusted consensus. Each takes the best left at its pick."""
     rng = np.random.default_rng(seed)
     n, T = slot_now.shape
     S1 = L.season + 1
     players, info = [], []
-    proj, proj_notes = next_inputs(L)
+    proj, proj_notes = next_inputs(L) if inputs is None else inputs
+    limits = getattr(L, 'roster_limits', None)
     for r in L.raw:
         pos = r['pos']
         age = r['age'] + 1 if r['age'] is not None and np.isfinite(r['age']) else np.nan
@@ -204,7 +206,8 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
         if share is None and pos in CORE:
             share = model.season_share(pos, tier, model.availability(pos, tier)['miss_after_play'])
         players.append(Player(r['pid'], r['name'], pos, r['team'] or 'FA', r['owner'], float(lvl), float(sd), tier,
-                              model.first_game(None, pos, tier)[0], 0, float(lost), miss=miss))
+                              model.first_game(None, pos, tier)[0], 0, float(lost), miss=miss,
+                              taxi_eligible=bool(limits and limits.carry(r))))
         info.append({'Team': L.teams[r['owner']].name, 'Player': r['name'], 'Pos': pos, 'Age next': round(age, 1) if np.isfinite(age) else None,
                      'Level now': round(next((p.level for p in L.players if p.pid == r['pid']), lvl), 1),
                      'Level next': round(lvl, 1), 'Gone next season': round(lost, 2),
@@ -236,14 +239,18 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
                     tier = model.tier_of(pos, typical, L.M_now.get(pos, L.M[pos]))
                     players.append(Player(f'pick{S1}.{rd}.{o}.{pos}', f"{S1} round {rd} pick ({L.teams[o].name}) as {pos}",
                                           pos, f'ROOKIE.{rd}.{o}', owner, typical, float(model.params()['rookie'][pos]['rel_sd']), tier,
-                                          model.first_game(None, pos, tier)[0], 0, 0.0, draws=d))
-        picks_note = (f'{rounds} rookie rounds, in the order of consensus dynasty rookie rankings and mocks ({K} prospects).'
+                                          model.first_game(None, pos, tier)[0], 0, 0.0, draws=d, taxi_eligible=True))
+        picks_note = (f'{rounds} rookie rounds from consensus dynasty rookie rankings and mocks ({K} prospects).'
                       if is_consensus(board) else f'{rounds} rookie rounds from the prospect model board ({K} prospects).')
+        if draft.nfl_adjusted:
+            picks_note += ' Opponent rankings blend consensus with NFL draft position, then shuffle.'
         if draft.titles is not None:
             basis = "career-adjusted payout" if payout_board(own, L.format) else "five-year title"
-            picks_note = picks_note[:-1] + f'; {L.teams[me].name} takes the highest remaining {basis} value for this league. Other teams follow shuffled consensus.'
+            picks_note += f' {L.teams[me].name} takes the highest remaining {basis} value for this league.'
+            if not draft.nfl_adjusted:
+                picks_note += ' Other teams follow shuffled consensus.'
         L._rookie_board = b                                           # for rookie_adds
-    # waiver floor: the best twelve unrostered players a position, on the same next-season levels as the rostered ones
+    # waiver candidates: the best twelve unrostered players a position, on the same next-season levels as the rostered ones
     waiver = dict(L.waiver_next)
     fa = getattr(L, 'fa_raw', None) or []
     for pos in CORE:
@@ -257,6 +264,18 @@ def build(L, slot_now, board, seed=1, me=None, own=None):
             tier = model.tier_of(pos, lv, L.M_now.get(pos, L.M[pos]))
             players.append(Player(f'waiver.{t}.{pos}', f'Waiver {pos}', pos, 'WAIVER', t, float(lv), 0.3, tier,
                                   model.first_game(None, pos, tier)[0], 0, 0.0))
+    if limits:
+        # A streaming option, only for a missing dedicated K or DEF.
+        for t in range(T):
+            for pos in model.SOLO:
+                if L.slots.dedicated.get(pos):
+                    level = L.M_now.get(pos, L.M[pos])
+                    players.append(Player(f'waiver.{t}.{pos}', f'Waiver {pos}', pos, 'WAIVER', t,
+                                          level, 0., 0, 1., miss=0.))
+        picks_note = (picks_note or f'No {S1} rookie board, so rookies are left out.') + (
+            f' Each team keeps up to {limits.active} starters and bench players plus {limits.taxi} eligible taxi players.'
+            ' Taxi scores count for MaxPF. Promotions and waiver swaps can cover missing starters.'
+            + (f' Up to {limits.reserve} reserve spots open after consecutive missed games.' if limits.reserve else ''))
     if proj_notes:
         picks_note = ' '.join([picks_note or f'No {S1} rookie board, so rookies are left out.'] + proj_notes)
     return players, pd.DataFrame(info), picks_note
@@ -292,7 +311,8 @@ def simulate_next(L, players, n_sims, seed=1, batches=5, without_rookies=False):
                         playoff_rounds=po, median_win=getattr(L.sim, 'median_win', False),
                         division=getattr(L.sim, 'division', None),          # same divisions next season
                         fifth_winner_first=getattr(L.sim, 'fifth_winner_first', True),
-                        pool={q: L.M_now.get(q, L.M[q]) for q in CORE},          # next season's levels are on M_now
+                        pool={**L.M, **L.M_now},          # next season's levels are on M_now
+                        roster_limits=getattr(L, 'roster_limits', None),
                         swing_sd=model.season_swing(0))                          # a whole season's swing in scoring
         parts.append(simulate(ps, [Team(t.rid, t.name) for t in L.teams], L.slots, season, n_sims=b1 - b0, seed=seed * 7919 + b))
     cat = lambda f: np.concatenate([getattr(r, f) for r in parts], 0)
@@ -313,6 +333,7 @@ def summary_next(L, res_next, res_now, res_norook=None):
              'Pick 1': round(float(sp[i, 0]), 3),
              'Top 3': round(float(sp[i, :3].sum()), 3),
              'Playoffs': round(float(res_next.playoffs[:, i].mean()), 3),
+             'Starter PF': round(float(res_next.pf[:, i].mean()), 1),
              'Proj MaxPF': round(float(mp.mean()), 1),
              'Range (10-90%)': f"{np.percentile(mp, 10):,.0f}-{np.percentile(mp, 90):,.0f}",
              'Change vs league': round(float((mp.mean() - res_now.maxpf[:, i].mean()) - league_change), 1)}
@@ -350,7 +371,7 @@ def rookie_adds(L, players, me, n_sims=1500, seed=1, top=30, own=None):
         lvl, nog = rookie_level(x.pos, x.proj_pick, M)
         tier = model.tier_of(x.pos, lvl, M)
         c = Player('cand', x.player, x.pos, 'ROOKIE', me, float(lvl), float(model.params()['rookie'][x.pos]['rel_sd']), tier,
-                   model.first_game(None, x.pos, tier)[0], 0, float(nog))
+                   model.first_game(None, x.pos, tier)[0], 0, float(nog), taxi_eligible=True)
         r = simulate_next(L, base + [c], n_sims, seed=seed)
         out.append({'player': x.player, 'pos': x.pos, 'board': int(i) + 1, 'nfl_pick': float(x.proj_pick),
                     'title': round(float((r.place[:, me] == 1).mean() - t0), 4), 'maxpf': round(float(r.maxpf[:, me].mean() - m0), 1),
