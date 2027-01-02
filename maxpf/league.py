@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+from .roster import Limits
 from . import model
 from . import schedule as nfl_schedule
 from . import scoring as sc
@@ -46,7 +47,11 @@ class LeagueInputs:
     fetch_csv: object = None
     week_maxpf: dict = field(default_factory=dict)  # completed regular-season week -> each team's MaxPF that week,
                                                     # rebuilt from Sleeper's player points (Sleeper reports only totals)
+    roster_limits: Limits = None
     live_week: int = None                       # the week under way, if some of its games are final (they count as scored)
+    # Only next season applies cutdown. This year's actual roster and bank stay intact.
+    # Opponents use the same public consensus order as the pick report.
+    adjust_opponents: bool = False
 
 
 def _f(x, default=0.0):
@@ -78,9 +83,19 @@ def playoff_rounds(start, n_teams, round_type):
     return rounds
 
 
+def fantasy_position(p):
+    """Use a single scoring position. Sleeper may list a WR as DB or an RB as FB."""
+    primary = p.get('position')
+    if primary in model.SUPPORTED:
+        return primary
+    eligible = p.get('fantasy_positions') or []
+    return next((pos for pos in eligible if pos in model.SUPPORTED),
+                primary or (eligible[0] if eligible else None))
+
+
 def player_info(pid, db):
     p = db.get(pid) or {}
-    pos = p.get('position') or (p.get('fantasy_positions') or [None])[0]
+    pos = fantasy_position(p)
     if not p and pid.isalpha() and len(pid) <= 4:
         pos = 'DEF'
     team = (p.get('team') or (pid if pos == 'DEF' else '')) or ''
@@ -241,7 +256,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
     past = {j: client.season_stats(S - j, final=True) for j in (1, 2, 3)}
     # Games count as the player model counts them, with a stat line: Sleeper counts a special-teams snap as a game
     # played, which would put a deep-bench player's points per game and games played on another footing than the fit's
-    core_ids = {pid for pid, p in db.items() if p.get('position') in CORE}
+    core_ids = {pid for pid, p in db.items() if fantasy_position(p) in CORE}
     past_lines = {j: line_games(client, S - j, past[j], core_ids) for j in (1, 2, 3)}
 
     def past_games(j, pid, pos, x):
@@ -643,7 +658,7 @@ def load(client, league_id, include_ir=None, fetch_csv=None, progress=lambda msg
                         pd.DataFrame(prow), check, picks, notes, raw=raw, M=M, M_now=M_now, waiver_next=waiver_next,
                         draft_rounds=int(st.get('draft_rounds') or 4), draft_type=draft_type, scoring=scoring, format=fmt,
                         fa_raw=fa_raw, fetch=fetch_bytes, fetch_csv=fetch_csv, week_maxpf=week_maxpf,
-                        live_week=live_week)
+                        live_week=live_week, roster_limits=Limits.from_league(league, slots))
 
 
 def live_lineups(players, mups, kick, done, week, rid_index, db, M):

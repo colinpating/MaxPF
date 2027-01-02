@@ -104,7 +104,7 @@ for Y in range(2016, 2024):
     Mp = {q: float(pm[(Y, q)]) for q in model.CORE}             # the pool averages the levels are on (the scatter tables read level / M)
     L = types.SimpleNamespace(teams=[Team(t, f'T{t}') for t in range(NT)], slots=SLOTS, reg_end=REG, playoff_teams=NP,
                               sim=types.SimpleNamespace(playoff_rounds=PO), M=Mp, M_now=Mp)
-    res = ns.simulate_next(L, players, N_SIMS, seed=Y)
+    res = ns.simulate_next(L, players, N_SIMS, seed=Y, learn_starters=False)
     lo, hi = np.percentile(res.maxpf, [10, 90], axis=0)
     sp = res.slot_probs()
     # "no aging" baseline: this season's points per game as next season's level, everyone available
@@ -116,7 +116,7 @@ for Y in range(2016, 2024):
             q.level = float(S_IDX.loc[key].ppg) if key in S_IDX.index else 0.0
             q.p_lost = 0.0
         naive.append(q)
-    res_nv = ns.simulate_next(L, naive, max(N_SIMS // 2, 500), seed=Y)
+    res_nv = ns.simulate_next(L, naive, max(N_SIMS // 2, 500), seed=Y, learn_starters=False)
     for t in range(NT):
         rows.append({'Y': Y, 'team': t, 'act': maxN[t], 'proj': res.maxpf[:, t].mean(), 'lo': lo[t], 'hi': hi[t],
                      'naive': res_nv.maxpf[:, t].mean(), 'thisY': maxY[t], 'slot': slotN[t],

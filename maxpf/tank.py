@@ -2,8 +2,8 @@
 tank").
 
 MaxPF is the best lineup in hindsight, so benching players doesn't lower it: only a roster without them does. For each
-of the manager's players, the season is simulated again with him gone (no games; next season the waiver floor fills
-in as usual), on the same random draws as the roster as it stands, so the two runs differ only by him. What changes:
+of the manager's players, the season is simulated again with him gone (no games, same next-season waiver rules),
+on the same random draws as the roster as it stands, so the two runs differ only by him. What changes:
 
 - MaxPF, and the points the lineups he'd really start score (points for): a player who rarely starts can still post
   the bench weeks MaxPF counts, so selling him lowers MaxPF while the real lineup barely changes;
@@ -70,7 +70,8 @@ def owned_value(L, slot, me, season, vals):
 
 def gone(p):
     """The same player with no games (the column stays, so everyone else's random draws stay put)."""
-    return Player(**{**p.__dict__, 'level': 0.0, 'p_lost': 1.0, 'draws': None if p.draws is None else np.zeros_like(p.draws)})
+    return Player(**{**p.__dict__, 'level': 0.0, 'p_lost': 1.0, 'draft_level': None,
+                     'draws': None if p.draws is None else np.zeros_like(p.draws)})
 
 
 PRIZES = (0, 3700, 1250, 500)
@@ -128,7 +129,7 @@ def _diff(m, m0):
 
 def sell_list(L, players, me, run, season, pick_values=PICK_VALUES, ladder=24, waiver_ids=()):
     """The sell list and the ladder for team `me`. run(players) -> sim.Result for the season (the same seed every call);
-    season: the draft whose picks it moves. waiver_ids: the team's waiver-floor players (next season), tried as one more
+    season: the draft whose picks it moves. waiver_ids: the team's waiver options (next season), tried as one more
     lever: not making those pickups. Title odds in percentage points, pick value in $37 units."""
     if me is None:
         return {}

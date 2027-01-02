@@ -71,10 +71,10 @@ def rows_next(L, rn, res, nr):
         mp = rn.maxpf[:, i]
         owner = L.picks.get((L.season + 2, 1, i))
         out.append({'i': i, 'team': t.name, 'exp_pick': r3(rn.slot[:, i].mean()), 'p1': r3(sp[i, 0]), 'top3': r3(sp[i, :3].sum()),
-                    'playoffs': r3(rn.playoffs[:, i].mean()), 'title': r3((rn.place[:, i] == 1).mean()), 'proj': round(float(mp.mean()), 1),
+                    'playoffs': r3(rn.playoffs[:, i].mean()), 'title': r3((rn.place[:, i] == 1).mean()),
                     'lo': round(float(np.percentile(mp, 10)), 1), 'hi': round(float(np.percentile(mp, 90)), 1),
+                    **ns.scoring_split(rn, nr, i),
                     'vs_league': round(float(mp.mean() - res.maxpf[:, i].mean() - change), 1),
-                    'rookies': round(float(mp.mean() - nr.maxpf[:, i].mean()), 1) if nr is not None else None,
                     'owner_1st': L.teams[owner].name if owner is not None else None})
     return out, [[r3(v) for v in row] for row in sp]
 
@@ -213,9 +213,12 @@ def project_next(L, res, out, me, sims, seed, require_payout=False):
             traceback.print_exc()
         players, info, note = ns.build(L, res.slot, board, seed=seed, me=me, own=own)
         rn = ns.simulate_next(L, players, sims, seed=seed)
-        nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None else None
+        nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None and len(board) else None
         rows, probs = rows_next(L, rn, res, nr)
+        limits = getattr(L, 'roster_limits', None)
         out['next'] = {'rows': rows, 'probs': probs, 'mine': my_picks(L, rn.slot, L.season + 2, me),
+                       'roster_limits': {k: getattr(limits, k) for k in ('active', 'taxi', 'reserve')} if limits else None,
+                       'learn_starters': True,
                        'note': note or f'No {L.season + 1} rookie board, so rookies are left out.',
                        'board': ns.board_label(board) or None,
                        'for_me': ns.rookie_adds(L, players, me, n_sims=min(sims, 2000), seed=seed, own=own) if me is not None else {}}
@@ -227,7 +230,7 @@ def project_next(L, res, out, me, sims, seed, require_payout=False):
     if me is not None:
         try:
             tk = sell_list(L, players, me, lambda q: ns.simulate_next(L, q, sims, seed=seed), L.season + 2,
-                           waiver_ids={f'waiver.{me}.{p}' for p in ('QB', 'RB', 'WR', 'TE')})
+                           waiver_ids={p.pid for p in players if p.owner == me and p.nfl_team == 'WAIVER'})
             out['next']['tank'] = with_ktc(tk, L.name, me)
         except Exception as e:
             out['next']['tank_error'] = f'{type(e).__name__}: {e}'

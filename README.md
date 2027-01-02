@@ -52,13 +52,13 @@ or opponent gains in a real deal. It does not justify a tank recommendation.
 | `maxpf/report.py` | Tables: pick odds, chance of each pick, MaxPF by week by team (`weekly_table`), standings and playoff scenarios (`standings`, `playoff_scenarios`) |
 | `maxpf/sim.py` | Season simulator: weeks → standings → playoff bracket → draft order |
 | `maxpf/schedule.py` | NFL bye weeks (nflverse schedule) |
-| `maxpf/nextseason.py` | Next season: aging, chance of no games, rookies from picks, waiver floor, full season |
+| `maxpf/nextseason.py` | Next season, including weekly lineup updates and the [net change from rookie picks](fit/ROOKIE_LIFT.md). [Roster limits, taxi and waivers](fit/ROSTER_POLICY.md) |
 | `maxpf/nextmodel.py` | Next season's levels and availability (`maxpf/next_params.json`, `next_trees.json.gz`, fitted by `fit/fit_next.py`): MaxPF's form with touchdowns at usage mixed with boosted models, from nflverse data |
 | `maxpf/tank.py` | Tank sell list: each of your players sold on his own and a ladder selling them together, re-simulated on the same draws; pick value from KTC Redux's spot values (`fit/ktc/current/pick_values.json`) |
 | `maxpf/board.py` | Who's likely there at your picks: the consensus rookie board played out on each simulated draft order, you taking the prospect model's best |
 | `data/rookies_<year>.csv` | Rookie board: consensus draft order by format, with NFL draft slots (`tools/consensus_board.py`) |
 | `data/rookies_<year>_consensus_sources.csv` | The published rankings and mocks behind it, one row per player per list, copied from the prospect model's `boards/dynasty_mocks_<year>.json` (`tools/export_rookies.py`) |
-| `data/prospect_model_<year>.csv` | NFL draft slots, annual points and career-adjusted payout prices for the manager’s draft. In the public formats `price_unit=payout37` identifies the price in units of $3,700. Other managers follow shuffled consensus. |
+| `data/prospect_model_<year>.csv` | NFL draft slots, annual points and career-adjusted payout prices for the manager’s draft. In the public formats `price_unit=payout37` identifies the price in units of $3,700. Other managers use [consensus and NFL position](fit/draft_order/README.md). |
 | `fit/` | Fits `maxpf/params.json` on 2012–2025 NFL data and checks the whole engine ([fit/README.md](fit/README.md)) |
 | `tests/` | Lineup math vs an exact solver; playoff scenarios on made-up simulations; mock leagues built from real NFL data for end-to-end runs |
 

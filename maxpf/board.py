@@ -4,8 +4,8 @@ for figuring out who to draft").
 Each simulated season's draft order (this season's simulation) is played out pick by pick: every other team takes the
 best player left in the consensus of published rookie rankings and mocks for the league's format, with the same shuffle
 the next-season projection uses (managers rank differently, roughly as much as those sources disagree: rank plus a
-normal draw with sd 1.5 + 0.2 x rank), and the manager takes the best player left on the NFL prospect model's board for
-the league (its value over a player's first five seasons, each after the first counting 8% less). So at each of
+normal draw with sd 1.5 + 0.2 x rank). The manager takes the highest remaining career-adjusted payout value on
+the prospect model's board for the league. So at each of
 the manager's picks: how often each player is still there, how often the model's board would take him, and where the
 consensus usually takes him, which is what says whether there's room to trade back or a reason to trade up.
 """
@@ -86,4 +86,4 @@ def at_my_picks(L, slot, board, own, me, seed=1, top=8, min_avail=0.05):
                     'fav': b.player[fav], 'fav_pos': b.pos[fav], 'fav_share': round(float(took[fav]), 3), 'fav_later': later,
                     'fav_if_available': conditional, 'rows': rows_out})
     out.sort(key=lambda z: z['exp'])
-    return {'season': S1, 'picks': out, 'n': n}
+    return {'season': S1, 'picks': out, 'n': n, 'nfl_adjusted': draft.nfl_adjusted}
