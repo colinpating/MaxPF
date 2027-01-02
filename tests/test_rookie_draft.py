@@ -132,3 +132,37 @@ def test_summary_and_export_pair_rounded_endpoints_and_keep_negative_starter_gai
     assert single[0]['starter_pf'] == 99 and single[0]['proj'] == 102.1
     assert all(single[0][k] is None for k in ('rookies', 'rookie_starter_pf', 'starter_pf_no_rookies', 'maxpf_no_rookies'))
     assert 'From rookies' not in ns.summary_next(L, full, base)
+
+
+def test_selected_rookie_without_games_costs_a_spot_only_in_the_draft_run():
+    from maxpf import lineup, sim
+    from maxpf.roster import Limits
+
+    L = league(rounds=1)
+    L.slots = lineup.parse_slots(['WR', 'BN'])
+    L.roster_limits = Limits(2, 0, 0)
+    board, _ = boards()
+    slot = np.tile(np.arange(1, 5), (25, 1))
+    with patch.object(ns, 'rookie_level', return_value=(3., 1.)):
+        picks, _, _ = ns.build(L, slot, board, inputs=({}, []))
+    for t in range(len(L.teams)):
+        selected = [p for p in picks if p.owner == t and p.draft_level is not None]
+        np.testing.assert_array_equal(sum(p.draft_level > 0 for p in selected), np.ones(25))
+        assert all(not p.draws.any() for p in selected)
+    # Every veteran plays. The selected first-round pick displaces one
+    # backup at camp, including in batches where his position changes.
+    ps = [sim.Player(pid, pid, 'WR', 'FA', 0, level, 0., 0, p_first=1., miss=0.)
+          for pid, level in [('starter', 15.), ('backup', 7.)]] + picks
+    original = sim.roster_masks
+    checks = []
+
+    def inspect(players, *args, **kwargs):
+        held, taxi, claims = original(players, *args, **kwargs)
+        if players[0].owner == 0:
+            checks.extend(held[:, 0, 1].tolist())
+        return held, taxi, claims
+
+    with patch.object(sim, 'roster_masks', inspect):
+        for without in (False, True):
+            ns.simulate_next(L, ps, 25, batches=3, without_rookies=without)
+    assert checks == [False] * 25 + [True] * 25

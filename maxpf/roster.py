@@ -19,6 +19,7 @@ class Limits:
     allow_vets: bool = False
     free_waivers: bool = False       # historical ablation only
     promotions: bool = True          # disable only to measure the effect of promotion
+    wait_for_repeat: bool = True     # avoid burning a taxi spot for a one-week edge
 
     @classmethod
     def from_league(cls, league, slots):
@@ -149,6 +150,7 @@ def roster_masks(players, slots, season, base, lost, available, *, expected=None
     eligible_wire = np.array([bool(slots.dedicated.get(q) or any(q in f for f in slots.flex))
                               for q in pos[candidates]])
     value = base[:, candidates] / np.maximum(.01, scale[candidates])
+    prior_start = np.zeros_like(active)
     for t in range(available.shape[1]):
         line = _starters(expected[:, t] * (active | taxi), roles)
         ir = _top(priority * (active & extended[:, t]), limits.reserve)
@@ -165,6 +167,15 @@ def roster_masks(players, slots, season, base, lost, available, *, expected=None
         # A promotion using IR may require a cut when the injured player returns.
         bench = active & ~(line | protected | early | ir)
         want = taxi & line
+        if limits.wait_for_repeat:
+            # A small one-week edge is rarely worth losing a taxi spot
+            # for the season. Act immediately for an uncovered position.
+            repeated = want & prior_start
+            if want.any():
+                for idx, k in dedicated:
+                    coverage = playing[:, t, idx] & (active[:, idx] | waiver[idx])
+                    repeated[:, idx] |= want[:, idx] & (coverage.sum(1) < k)[:, None]
+            prior_start, want = want, repeated
         if limits.promotions and want.any():
             # If a permanent cut is necessary, avoid trading stronger bench
             # depth for a weaker one-week fill-in.

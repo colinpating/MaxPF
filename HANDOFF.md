@@ -4,7 +4,7 @@
 
 [Lineups and draft impact](fit/ROOKIE_LIFT.md) on both `codex/roster-forecast` branches. The hub reader can land first. Weekly starter decisions now default on for next season. Both reports show the net change from adding picks. Use [league limits](fit/ROSTER_POLICY.md) at cutdown and before weekly scores in both the full and no-draft runs. Keep consensus draft order. Adjusted opponent rankings remain experimental. The [trade and waiver replay](fit/MOVEMENT.md) widened the spread but missed which teams would improve. Keep it in research. Revisit team-specific movement once there is new evidence about likely buyers and sellers. Rebuild both leagues together after approval and verify the bank, lineup points, board, rookie effects, sale scenarios, price sync and history.
 
-No roster or pricing files changed. The Travis Hunter fix brings the Week 14 MaxPF gaps of 1.70 and 5.90 to zero. Use [the holdout ledger](fit/HOLDOUTS.md) before grading further outcomes.
+The 2027 checks put cpdodger sixth in Super Dynasty MaxPF, essentially tied with Zack. The [scoring sensitivity](fit/ROSTER_POLICY.md#does-calibration-help) helped both later peer years but cannot explain the missing points. Keep the common factor out of the default. Next, verify veteran weekly rates and availability, and distinguish true NFL exits from injury stashes. No roster or pricing files changed. The Travis Hunter fix brings the Week 14 MaxPF gaps of 1.70 and 5.90 to zero. Use [the holdout ledger](fit/HOLDOUTS.md) before grading further outcomes.
 
 ## December 28 · team signs and trade timing, live
 

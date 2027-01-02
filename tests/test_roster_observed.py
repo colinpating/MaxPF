@@ -36,3 +36,13 @@ def test_churn_and_retention_are_separate(monkeypatch, tmp_path):
     assert sum(p['same14'] for p in rows) == 57
     assert sum(p['snapshot_taxi'] for p in rows) == 12
     assert sum(p['ever_started'] for p in rows) == 12
+
+
+def test_pick_inventory_stays_with_the_winter_owner(monkeypatch, tmp_path):
+    monkeypatch.setenv('C', str(tmp_path / 'external'))
+    monkeypatch.setenv('S', str(tmp_path / 'base'))
+    from fit.roster_policy import pick_counts
+
+    rights = [dict(season='2026', round=r, roster_id=12, owner_id=1) for r in (1, 2, 5)]
+    rights.append(dict(season='2027', round=1, roster_id=1, owner_id=2))
+    assert pick_counts(rights, 2026, 5).tolist() == [8] + [5]*10 + [2]

@@ -157,10 +157,11 @@ def test_one_qb_protects_flex_starter_ahead_of_third_qb():
 def test_taxi_promotion_covers_superflex_and_never_returns_to_taxi():
     ps = [player('qb', 'QB', 20), player('qb2', 'QB', 16), player('reserve', level=5),
           player('qb3', 'QB', 14, taxi_eligible=True)]
-    weeks = [[1]*4, [1, 0, 1, 1], [1]*4]
+    # Use the WR for one week. Promote QB3 if the opening persists.
+    weeks = [[1]*4, [1, 0, 1, 1], [1, 0, 1, 1], [1]*4]
     held, parked, _ = masks(ps, Limits(3, 1, 0), weeks, slots=('QB', 'SUPER_FLEX'))
-    assert parked[0, :, 3].tolist() == [True, False, False]
-    assert held[0, :, 2].tolist() == [True, False, False]
+    assert parked[0, :, 3].tolist() == [True, True, False, False]
+    assert held[0, :, 2].tolist() == [True, True, False, False]
 
 
 def test_no_sacrificing_better_depth_for_a_bye_and_ir_room_expires_on_return():

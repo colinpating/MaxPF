@@ -1,6 +1,6 @@
 # MaxPF project status
 
-**January 2, 2027 · draft · [Next season](fit/ROSTER_POLICY.md).** Enforce league limits after the draft. Taxi counts toward MaxPF. A manager needs space to promote or claim a player. [Weekly starters and net rookie gains](fit/ROOKIE_LIFT.md) remain in both reports. The [hub reader](https://github.com/colinpating/vibe-projects-hub/pull/110) can land first. No changes to the published data, prices or sealed forecasts.
+**January 2, 2027 · draft · [Next season](fit/ROSTER_POLICY.md).** Enforce league limits after the draft. Taxi counts toward MaxPF. A manager needs space to promote or claim a player. Local MaxPF error fell from 199 to 197, peer error rose from 211 to 215. Super Dynasty still runs 86 low per team. [Weekly starters and net rookie gains](fit/ROOKIE_LIFT.md) remain in both reports. The [hub reader](https://github.com/colinpating/vibe-projects-hub/pull/110) can land first. No changes to the published data, prices or sealed forecasts.
 
 **January 2, 2027 · draft · [Rookie refresh and Dynasty Desk](tools/ROOKIE_SYNC.md).** The weekly job, pick pricing and archive use the same prospect checkout with either folder spelling or an explicit `PROSPECT_ROOT`. The guide pairs both draft boards with pick prices before the hub release. No forecast, simulation or published data changed.
 

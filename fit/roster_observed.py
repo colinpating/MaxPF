@@ -5,9 +5,13 @@ the regular and five-round panels. Uses realized outcomes for diagnosis only.
 Weekly Sleeper matchups include taxi and IR without designations. Only the
 archived roster snapshot identifies them, so promotion dates are unknown.
 """
+import argparse
+from dataclasses import replace
 import gzip
 import json
+from unittest.mock import patch
 
+import numpy as np
 import pandas as pd
 
 from fit.peer_drafts import draft_audit
@@ -90,6 +94,52 @@ def audit(a, own):
     return counts, selection
 
 
+def trace(L, players, n, seed):
+    """Audit decisions in the same production run, before examining outcomes."""
+    from maxpf import nextseason, sim
+    original = sim.roster_masks
+    rows = []
+
+    def inspect(players, slots, season, *args, **kwargs):
+        held, taxi, claims = original(players, slots, season, *args, **kwargs)
+        roster = held | claims
+        last = len(season.reg_weeks) - 1
+        end = kwargs['offset'] + len(held)
+        chosen = np.zeros_like(held[:, 0])
+        for j, player in enumerate(players):
+            if player.draft_level is not None:
+                chosen[:, j] = player.draft_level[kwargs['offset']:end] > 0
+        if (taxi.sum(2) > L.roster_limits.taxi).any() or (claims & held).any():
+            raise ValueError('Invalid roster assignments')
+        rows.append(dict(n=len(held), taxi1=taxi[:, 0].sum(), taxi14=taxi[:, last].sum(),
+                         total1=roster[:, 0].sum(), total14=roster[:, last].sum(),
+                         waiver=claims[:, :last+1].sum() / (last+1),
+                         drafted=chosen.sum(), kept=(chosen & held[:, 0]).sum()))
+        return held, taxi, claims
+
+    with patch.object(sim, 'roster_masks', inspect):
+        nextseason.simulate_next(L, players, n, seed=seed)
+    counts = pd.DataFrame(rows).sum()
+    if counts['n'] != n * len(L.teams):
+        raise ValueError('Incomplete roster trace')
+    return (counts.drop('n') / counts['n']).round(3).to_dict()
+
+
+def policies(n, seed):
+    from fit.draft_order import replay
+    from fit.move_replay import local_inputs
+    from maxpf import nextseason
+    fp, mdd, _ = replay.download(api.S)
+    for fmt, year in CASES:
+        L, order, _, inputs = local_inputs(fmt, year)
+        slots = np.broadcast_to(order, (n, len(L.teams)))
+        players, _, _ = nextseason.build(L, slots, replay.board(fp, mdd, year), seed=seed, inputs=inputs)
+        for wait in (False, True):
+            limits = replace(L.roster_limits, wait_for_repeat=wait)
+            print(fmt, year, 'repeat' if wait else 'immediate',
+                  trace(replace(L, roster_limits=limits), players, n, seed), flush=True)
+
+
 def main():
     totals, selections = [], []
     for tag, a, own in cases():
@@ -109,4 +159,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--policies', action='store_true', help='Compare promotion behavior on the local replay')
+    if parser.parse_args().policies:
+        policies(400, 17)
+    else:
+        main()

@@ -14,7 +14,7 @@ from fit.draft_order import replay
 from fit.move_replay import local_inputs
 from fit.peer_drafts import draft_audit
 from fit.peer_inputs import template
-from fit.peer_sample import api, history, skill
+from fit.peer_sample import api, cached, history, skill
 from fit.roster_replay import evaluate, summarize
 from maxpf import nextseason as ns
 from maxpf.tank import gone
@@ -32,7 +32,8 @@ def trial(L, order, inputs, board, n, seed, *, local=False, repeat=False):
     if local and not repeat:
         none = [gone(p) if p.nfl_team == 'WAIVER' else p for p in players]
         cases += [('cutdown', replace(L.roster_limits, promotions=False), none),
-                  ('promote', L.roster_limits, none)]
+                  ('promote', L.roster_limits, none),
+                  ('immediate', replace(L.roster_limits, wait_for_repeat=False), players)]
     cases.append(('limited', L.roster_limits, players))
     for label, limits, ps in cases:
         league = replace(L, roster_limits=limits)
@@ -52,7 +53,7 @@ def trial(L, order, inputs, board, n, seed, *, local=False, repeat=False):
 def run(panel, n, seed, repeat=False):
     fp, mdd, _ = replay.download(api.S)
     cache = roster_history.Cache(api.S)
-    out = api.C / f'policy-{panel}-{seed}-{n}{"-repeat" if repeat else ""}'
+    out = api.C / f'roster-{panel}-{seed}-{n}{"-repeat" if repeat else ""}'
     out.mkdir(mode=0o700, exist_ok=True)
     local = panel == 'local'
     cases = roster_history.CASES if local else api.recall('peer_panel' if panel == 'main' else 'peer_five')
@@ -100,13 +101,35 @@ def run(panel, n, seed, repeat=False):
         frame.to_csv(tmp, index=False)
         tmp.replace(path)
         print(panel, j + 1, year, 'done', flush=True)
-    data = pd.concat([pd.read_csv(p) for p in files], ignore_index=True)
+    pieces = []
+    for j, path in enumerate(files):
+        frame = pd.read_csv(path)
+        if not local:
+            # Keep a pick-heavy cohort fixed across both policies, even if
+            # different teams have the highest projected rookie contribution.
+            prev = d[cases[j]]['previous_league_id']
+            rights = cached(prev, 'traded_picks')
+            count = pick_counts(rights, int(d[cases[j]]['season']), d[prev]['settings']['draft_rounds'])
+            if not frame.groupby('variant').size().eq(12).all():
+                raise ValueError('Missing team in roster replay')
+            frame['picks'] = count[frame.groupby('variant').cumcount().to_numpy()]
+        pieces.append(frame)
+    data = pd.concat(pieces, ignore_index=True)
     if local:
         for case, frame in data.groupby('case'):
             print(case, summarize(frame).to_string())
         print('All', summarize(data).to_string())
     else:
         report(data)
+
+
+def pick_counts(rights, year, rounds):
+    """Winter pick inventory from the source league, including later rounds."""
+    owner = {(p['round'], p['roster_id']): p['owner_id'] for p in rights if int(p['season']) == year}
+    held = [owner.get((r, t), t) for r in range(1, rounds + 1) for t in range(1, 13)]
+    if any(t not in range(1, 13) for t in held):
+        raise ValueError('Unknown pick owner')
+    return np.bincount(held, minlength=13)[1:]
 
 
 def report(data):
@@ -127,9 +150,9 @@ def report(data):
     for tab in [annual, annual.groupby(level=1).mean()]:
         print(tab.assign(rmse=tab.mse**.5, starter_rmse=tab.started_mse**.5).round(4).to_string())
     if 'pred_draft' in x:
-        leaders = x.loc[group.pred_draft.idxmax()]
-        print('Largest projected rookie gain per league')
-        print(leaders.groupby(['season','variant'])[['pred_draft','actual_draft']].mean().round(2))
+        print('Eight or more picks in the source winter')
+        many = x[x.picks >= 8].groupby(['season', 'variant'])
+        print(many[['pred_draft', 'actual_draft']].mean().assign(teams=many.size()).round(2))
 
 
 if __name__ == '__main__':
