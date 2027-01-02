@@ -70,6 +70,12 @@ def load(settings):
     return lg.load(FakeSleeper(settings), 'fake', fetch_csv=offline, fetch_bytes=offline)
 
 
+def test_load_enforces_next_season_limits_without_recutting_the_current_roster():
+    L = load(dict(taxi_slots=5, taxi_years=1, reserve_slots=2, reserve_allow_out=1))
+    assert L.roster_limits == lg.Limits(6, 5, 2, 1)
+    assert L.sim.roster_limits is None
+
+
 def test_divisions_median_and_rounds_survive_the_projection_loop():
     L = load({'divisions': 2, 'league_average_match': 1, 'draft_rounds': 5})
     assert L.sim.division == [1 + t % 2 for t in range(12)]

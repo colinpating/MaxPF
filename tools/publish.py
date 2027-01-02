@@ -215,7 +215,9 @@ def project_next(L, res, out, me, sims, seed, require_payout=False):
         rn = ns.simulate_next(L, players, sims, seed=seed)
         nr = ns.simulate_next(L, players, sims, seed=seed, without_rookies=True) if board is not None and len(board) else None
         rows, probs = rows_next(L, rn, res, nr)
+        limits = getattr(L, 'roster_limits', None)
         out['next'] = {'rows': rows, 'probs': probs, 'mine': my_picks(L, rn.slot, L.season + 2, me),
+                       'roster_limits': {k: getattr(limits, k) for k in ('active', 'taxi', 'reserve')} if limits else None,
                        'learn_starters': True,
                        'note': note or f'No {L.season + 1} rookie board, so rookies are left out.',
                        'board': ns.board_label(board) or None,

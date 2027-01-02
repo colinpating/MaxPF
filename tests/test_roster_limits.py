@@ -102,14 +102,14 @@ def test_full_roster_streams_for_a_hole_without_adding_a_free_player():
           player('backup', 'TE', 5, 'WAIVER'), player('other', 'QB', 14, 'WAIVER')]
     weeks = [[1, 1, 1, 1, 1], [0, 1, 1, 1, 1], [1, 1, 1, 1, 1]]
     held, _, claims = masks(ps, Limits(3, 0, 0), weeks, slots=('WR', 'TE'))
-    assert claims[0, :, 3].tolist() == [False, True, False]
+    assert claims[0, :, 3].tolist() == [False, True, True]
     assert not claims[..., 4].any()
-    assert held[0, :, 2].tolist() == [True, False, True]
+    assert held[0, :, 2].tolist() == [True, False, False]
     assert ((held | claims).sum(axis=2) == 3).all()
 
 
 def test_promotion_fills_an_opening_no_demotion_or_lookahead():
-    ps = [player('a', level=15), player('b', 'RB', 12), player('backup', 'RB', 11),
+    ps = [player('a', level=15), player('b', 'RB', 12), player('backup', 'RB', 6),
           player('rookie', level=8, taxi_eligible=True)]
     weeks = [[1, 1, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]]
     limits = Limits(3, 1, 0)
@@ -131,4 +131,81 @@ def test_solo_backups_do_not_crowd_out_flex_players_and_byes_are_covered():
     held, _, claims = masks(ps, Limits(5, 0, 0), weeks, slots=('K', 'DEF', 'FLEX'))
     assert held[0, 0].tolist() == [True, True, False, False, True, True, True, False]
     assert claims[0, :, 7].tolist() == [False, True, False]
-    assert ((held | claims).sum(2) == 5).all()
+    # No other waiver players in this fixture. The cut WR stays off the roster.
+    assert (held | claims).sum(2).tolist() == [[5, 5, 4]]
+    assert not held[0, 2, 6]
+
+
+def test_first_round_stash_takes_one_spot_even_when_he_scores_zero():
+    ps = [player('starter', level=14), player('depth', level=8), player('old stash', level=6, taxi_eligible=True)]
+    pick = dict(level=0., taxi_eligible=True, draws=np.zeros(1), rookie_round=1)
+    ps += [player('pick as TE', 'TE', draft_level=np.array([0.]), **pick),
+           player('pick as RB', 'RB', draft_level=np.array([2.]), **pick)]
+    held, taxi, _ = masks(ps, Limits(2, 1, 0))
+    assert held[0, 0].tolist() == [True, True, False, False, True]
+    assert taxi[0, 0].tolist() == [False, False, False, False, True]
+    assert masks([gone(p) if p.rookie_round else p for p in ps], Limits(2, 1, 0))[0][0, 0, 2]
+
+
+def test_one_qb_protects_flex_starter_ahead_of_third_qb():
+    ps = [player(str(j), 'QB', v) for j, v in enumerate([20, 16, 15])]
+    ps += [player('wr1', level=12), player('wr2', level=9)]
+    held, _, _ = masks(ps, Limits(4, 0, 0), slots=('QB', 'WR', 'FLEX'))
+    assert held[0, 0].tolist() == [True, True, False, True, True]
+
+
+def test_taxi_promotion_covers_superflex_and_never_returns_to_taxi():
+    ps = [player('qb', 'QB', 20), player('qb2', 'QB', 16), player('reserve', level=5),
+          player('qb3', 'QB', 14, taxi_eligible=True)]
+    weeks = [[1]*4, [1, 0, 1, 1], [1]*4]
+    held, parked, _ = masks(ps, Limits(3, 1, 0), weeks, slots=('QB', 'SUPER_FLEX'))
+    assert parked[0, :, 3].tolist() == [True, False, False]
+    assert held[0, :, 2].tolist() == [True, False, False]
+
+
+def test_no_sacrificing_better_depth_for_a_bye_and_ir_room_expires_on_return():
+    ps = [player('wr', level=15), player('rb', 'RB', 12), player('backup', 'RB', 11),
+          player('young', level=5, taxi_eligible=True)]
+    weeks = [[0, 1, 1, 1]]*4 + [[1]*4]
+    held, parked, _ = masks(ps, Limits(3, 1, 1), weeks, slots=('WR', 'RB'), byes={'NYG': {3}})
+    # No cut for a short absence. Two misses now permit promotion. A bye
+    # cannot clear the IR status. Once he returns only three can stay.
+    assert parked[0, :, 3].tolist() == [True, False, False, False, False]
+    assert held[0].sum(1).tolist() == [4, 4, 4, 4, 3]
+    assert held[0, :, 2].all()
+    assert not held[0, -1, 3]
+
+
+def test_season_loss_of_a_productive_veteran_does_not_make_a_free_slot():
+    ps = [player('star', level=15, p_lost=.05), player('wire', team='WAIVER', level=4)]
+    rules = settings(Limits(1, 0, 1), [1, 2, 3])
+    held, _, claims = roster_masks(ps, parse_slots(['WR']), rules, sim._base_levels(ps, 0, 1),
+                                    np.array([[True, False]]), np.array([[[False, True]]*3]))
+    assert held[0, :, 0].all()
+    assert claims[0, :, 1].tolist() == [False, True, True]
+    assert masks([gone(ps[0]), ps[1]], rules.roster_limits)[2][0, 0, 1]
+
+
+def test_crowded_rosters_never_gain_unfunded_spots_or_revive_a_cut_player():
+    rng = np.random.default_rng(17)
+    for sf in [False, True]:
+        positions = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX']
+        positions += ['FLEX', 'SUPER_FLEX'] if sf else ['K', 'DEF']
+        limits = Limits(20 if sf else 21, 5, 2)
+        ps = [player(str(i), pos, 20 - .3*i, taxi_eligible=i >= 20)
+              for i, pos in enumerate(positions[:6]*5 + ['K', 'DEF'])]
+        ps += [player('wire' + q, q, 5, 'WAIVER') for q in sim.model.SUPPORTED]
+        weeks = list(range(1, 18))
+        s = settings(limits, weeks)
+        active = rng.random((60, 17, len(ps))) > .24
+        base = sim._base_levels(ps, 0, 60)
+        held, taxi, claims = roster_masks(ps, parse_slots(positions), s, base, np.zeros_like(base, bool), active)
+        regular = held & ~taxi
+        out = np.zeros_like(held)
+        out[:, 1:] = regular[:, 1:] & ~active[:, 1:] & ~active[:, :-1]
+        assert (taxi.sum(2) <= limits.taxi).all()
+        assert not (taxi & ~np.array([p.taxi_eligible for p in ps])).any()
+        assert not (claims & (held | ~active)).any()
+        assert ((regular | claims).sum(2) <= limits.active + np.minimum(limits.reserve, out.sum(2))).all()
+        assert not (taxi[:, 1:] & ~taxi[:, :-1]).any()
+        assert not (held[:, 1:] & ~held[:, :-1]).any()

@@ -1,8 +1,6 @@
 # MaxPF project status
 
-**January 2, 2027 · research · [Trading and waiver incentives](fit/MOVEMENT.md).** Keep the current before-trades forecast. The simulation moved existing players using patterns from earlier leagues. This widened the 2026 spread but increased team error on average. Late waiver differences were small. No changes to either league's defaults, prices or site.
-
-**January 2, 2027 · draft · [Lineups and rookie picks](fit/ROOKIE_LIFT.md).** Next season now updates starters weekly and reports both starter points and MaxPF with and without the rookie draft. Kept the published roster rules, opponent order and scoring scale. Cuts and alternative draft order remain experiments. Corrected WR eligibility. The [hub reader](https://github.com/colinpating/vibe-projects-hub/pull/110) can land first. No published forecasts or prices changed.
+**January 2, 2027 · draft · [Next season](fit/ROSTER_POLICY.md).** Enforce league limits after the draft. Taxi counts toward MaxPF. A manager needs space to promote or claim a player. [Weekly starters and net rookie gains](fit/ROOKIE_LIFT.md) remain in both reports. The [hub reader](https://github.com/colinpating/vibe-projects-hub/pull/110) can land first. No changes to the published data, prices or sealed forecasts.
 
 **January 2, 2027 · draft · [Rookie refresh and Dynasty Desk](tools/ROOKIE_SYNC.md).** The weekly job, pick pricing and archive use the same prospect checkout with either folder spelling or an explicit `PROSPECT_ROOT`. The guide pairs both draft boards with pick prices before the hub release. No forecast, simulation or published data changed.
 

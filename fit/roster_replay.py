@@ -27,7 +27,7 @@ def paired_players(L, slots, board, inputs, seed, me=None, own=None):
         players, _, _ = ns.build(league, slots, board, seed=seed, inputs=inputs, me=me, own=own)
         out.append({p.pid: p for p in players})
     union = out[0] | out[1]
-    return [[ps[k] if k in ps else replace(p, draws=np.zeros_like(p.draws))
+    return [[ps[k] if k in ps else replace(p, draws=np.zeros_like(p.draws), draft_level=None)
              for k, p in union.items()] for ps in out]
 
 

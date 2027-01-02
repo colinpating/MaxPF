@@ -37,6 +37,8 @@ class Player:
                              # (model.miss_spread; None: the fitted prior's worth, e.g. own_miss's with his record
                              # added; 0: a fixed rate, e.g. next season's, which nextmodel fits to a share of games)
     taxi_eligible: bool = False
+    draft_level: object = None  # selected rookie's preseason level before the no-games draw
+    rookie_round: int = 0
 
 
 @dataclass
@@ -271,10 +273,9 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
         scores = true[:, None, :] * WM[None] * _scatter(players, rng, (n, W, len(players)), season.pool) * act
         for k, i, v in FX:                       # games already final in a week under way: what they scored
             scores[:, k, i] = v
-        if season.learn_starters:
-            expected = weekly_expectations(players, base, scores, act) * WM[None]
-        else:
-            expected = base[:, None, :] * WM[None] * act
+        if season.learn_starters or season.roster_limits:
+            learned = weekly_expectations(players, base, scores, act) * WM[None]
+        expected = learned if season.learn_starters else base[:, None, :] * WM[None] * act
         for t in range(T):
             c = team_cols[t]
             if not len(c):
@@ -283,7 +284,8 @@ def simulate(players, teams, slots: Slots, season: Season, n_sims=5000, seed=Non
             starts = None
             if season.roster_limits:
                 held, taxi, claims = roster_masks([players[j] for j in c], slots, season,
-                                                   base[:, c], lost[:, c], act[..., c])
+                                                  base[:, c], lost[:, c], act[..., c],
+                                                  expected=learned[..., c], offset=s0)
                 sc *= held | claims
                 ex *= (held & ~taxi) | claims
                 starts = sc * ~taxi

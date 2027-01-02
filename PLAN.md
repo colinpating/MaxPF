@@ -58,8 +58,7 @@ In season, banked weeks come straight from Sleeper (Max PF, wins, points for); o
   (`colinpating/NFL-prospect-model`).
 - Free agents' landing spots are unknown in November, so their ranges widen rather than guessing. Rerun after free
   agency, the NFL draft, the rookie draft and the schedule release.
-- The [roster experiment](fit/ROSTER_REPLAY.md) applies cuts, taxi eligibility and waiver limits before scoring.
-  Keep all four waiver options. The [trade and waiver replay](fit/MOVEMENT.md) did not justify predicting future trades or removing access for rebuilding teams.
+- Apply [league limits](fit/ROSTER_POLICY.md) after the rookie draft. Taxi counts for MaxPF. Require room for promotions and waivers. The [trade and waiver replay](fit/MOVEMENT.md) did not justify predicting future trades or removing access for rebuilding teams.
 - [Weekly lineup decisions](fit/ROOKIE_LIFT.md) use earlier simulated games. Export starter PF and MaxPF with
   and without drafted rookies, the signed differences, MaxPF ranges and each team's odds for every draft slot.
 

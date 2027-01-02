@@ -10,6 +10,8 @@ Value an extra player by what he adds over the alternative. Use the [money-weigh
 
 Use both leagues. Super Dynasty has superflex and the 2028 TE rules in every modeled year, including 2027. A TE catch scores 1.00, other catches 0.50. Die Nasty starts one QB and scores all catches at 0.50. Match the actual roster, scoring and schedule for league simulations.
 
+Start with what a real dynasty manager can do and has an incentive to do. Keep league rules fixed even when breaking one improves a backtest. Trace a crowded roster through the draft, cutdown, a bye, an injury and a return. Who loses a spot? Would we really cut that player or leave that starter on taxi? Check those decisions against actual managers. If an unrealistic assumption hides a scoring miss, fix the assumption and diagnose the miss separately.
+
 ## How to judge an idea
 
 Give the challenger its strongest honest test. Ask what football mechanism it captures, what else could explain the pattern, and which awkward player or trade might disprove it. Tune on earlier data. Compare against live on the same later players, seasons, peers and draws with information available at the time. Keep a record of where we've already looked in [the holdout ledger](fit/HOLDOUTS.md).

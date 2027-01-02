@@ -70,7 +70,8 @@ def owned_value(L, slot, me, season, vals):
 
 def gone(p):
     """The same player with no games (the column stays, so everyone else's random draws stay put)."""
-    return Player(**{**p.__dict__, 'level': 0.0, 'p_lost': 1.0, 'draws': None if p.draws is None else np.zeros_like(p.draws)})
+    return Player(**{**p.__dict__, 'level': 0.0, 'p_lost': 1.0, 'draft_level': None,
+                     'draws': None if p.draws is None else np.zeros_like(p.draws)})
 
 
 PRIZES = (0, 3700, 1250, 500)

@@ -1,5 +1,7 @@
 # From a winter roster to next year's points
 
+> The [roster policy replay](ROSTER_POLICY.md) supersedes the roster choice below. For the earlier experiment use commit `c1527fe`.
+
 January 2, 2027 · Draft. [Replay](roster_replay.py) · [League inputs](roster_history.py) · [Rookie order test](draft_order/README.md)
 
 **Keep the published roster rules.** See [weekly starter decisions and rookie effects](ROOKIE_LIFT.md) for the selected settings. Cuts and fewer waiver options reduce the advantage of accumulating picks. They also pull Super Dynasty further below the scoring we saw. [The follow-up](#why-super-dynasty-ran-low) traces most of the winter miss to running backs. [Other active leagues](PEER_REPLAY.md) also ran low in 2026. Updating starter choices during the season helps independently of the scoring level.

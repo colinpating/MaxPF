@@ -1,5 +1,7 @@
 # What do lineup decisions and draft picks add?
 
+> The [roster policy replay](ROSTER_POLICY.md) supersedes the roster choice below. For the earlier experiment use commit `c1527fe`.
+
 January 2, 2027 · [Earlier peer study](PEER_REPLAY.md) · [Local roster experiments](ROSTER_REPLAY.md)
 
 **Use weekly lineup updates. Keep the existing player scoring scale, waiver options and shuffled consensus.** Show starter points and MaxPF before and after the draft. Starter decisions improved average scoring. The forecast still compresses the difference between strong and weak teams. Team-level rookie estimates are especially uncertain for managers with many picks.
