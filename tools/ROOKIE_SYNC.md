@@ -1,23 +1,42 @@
-# Refresh the pre-draft board between weekly runs
+# Refresh the pre-draft board and Dynasty Desk prices
 
-Set PROSPECT_ROOT to a freshly built prospect checkout and PAGES_ROOT to the public site checkout. Use the same roster run that produced the current prices. Run from MaxPF.
+Start from the rebuilt prospect checkout. For a list change, update its mocks and late rookie prices first.
+Run from MaxPF. The [resolver](prospect_path.py) recognizes either `nfl-prospect-model` or
+`NFL-prospect-model` beside MaxPF. Export `PROSPECT_ROOT` to choose between two distinct
+checkouts or use a different location.
 
 ```sh
-python -I fit/ktc/sync_rookies.py "$PROSPECT_ROOT" "$PAGES_ROOT/maxpf/data/latest.json"
-python -I tools/copy_redux.py "$PAGES_ROOT"
+PROSPECT_ROOT=$(python3 -I tools/prospect_path.py)
+export PROSPECT_ROOT
+PAGES_ROOT=$(cd ../vibe-projects-hub && pwd)
 ```
 
-The first command exports the four positions and the mock lists, checks both draft orders,
-then prices all 60 slots per format. It holds NFL player rows, roster ownership, the market
-snapshot and later drafts fixed. It reruns the price comparisons, keeps the existing
-personnel reviews, rebuilds both trade reports and the page, and records the release.
-A new watchlist candidate without a full review or a change of signal direction requires
-a weekly refresh. Commit the three CSV inputs in `data/`, the updated `current/` files and
-the new archive record together. Stage the matching public prospect boards in the hub
-before the second command. The copier checks the simulator input files, projected NFL picks,
-dollar prices and dynasty rank against both boards. It includes a `draftSync` digest of
-the public comparison and slot prices in each values file.
+## Rebuild once
 
-The weekly refresh imports the latest forecasts automatically. To check the inputs alone,
-run `python -I tools/rookie_sync.py "$PROSPECT_ROOT"`. A separate pick run compares
-the data files with a new export and stops on any mismatch.
+- **Weekly:** [refresh.sh](../fit/ktc/refresh.sh) already imports the forecasts and consensus lists
+  and prices the picks against the hub's latest rosters. Follow the [weekly review](../fit/ktc/REVIEW.md).
+- **Between runs:** use the same roster run that produced the current prices and run
+  `python3 -I fit/ktc/sync_rookies.py "$PROSPECT_ROOT" "$PAGES_ROOT/maxpf/data/latest.json"`.
+  This exports all four positions, checks both orders, prices 60 slots per format, rebuilds the trade
+  reports and records the release. NFL player rows, ownership, market quotes and later drafts stay fixed.
+  Use the weekly refresh if those change or a new trade signal needs a full review.
+
+## Check and release together
+
+These checks can also run alone. With one sibling checkout the read-only command `python3 -I tools/rookie_sync.py` finds it automatically. They compare the three CSVs with a fresh export in a temporary directory,
+then check NFL slots, payout prices, annual contributions, rates and ranked consensus rows in both leagues.
+
+```sh
+python3 -I tools/rookie_sync.py "$PROSPECT_ROOT"
+python3 -I "$PROSPECT_ROOT/tools/check_maxpf_board.py" . 2027
+```
+
+Review the changed CSVs in `data/`, `fit/ktc/current/` and the new `fit/ktc/archive/` entry together.
+Keep the archive in MaxPF. Follow the [hub release procedure](https://github.com/colinpating/vibe-projects-hub/blob/main/README.md#refresh-ownership)
+to build the matching public prospect boards and companion files **before** running
+`python3 -I tools/copy_redux.py "$PAGES_ROOT"`. The copier checks the simulator inputs,
+NFL picks, dollar prices and consensus orders. It binds each board to its slot prices with `draftSync`.
+
+Run `(cd "$PAGES_ROOT" && python3 -I tools/check_desk.py)` and review both leagues on the Desk.
+Even the prospect-only check requires matching price files. Land the sources first and release
+both sets of hub files in one commit.

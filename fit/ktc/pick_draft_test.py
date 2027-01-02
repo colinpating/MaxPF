@@ -20,15 +20,17 @@ usage: python3 pick_draft_test.py <latest.json> > pick_draft_test.txt   (needs /
 import json
 import re
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, '/home/claude/maxpf/fit'); sys.path.insert(0, '/home/claude/maxpf/fit/ktc')
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 import pick_values as pv
 from history import weekly
 
-PM = '/home/claude/nfl-prospect-model'
+PM = pv.PROSPECT_ROOT
 norm = lambda s: re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv|v)\b\.?', '', str(s).lower()))
 D = pv.DISC
 N = 48
@@ -188,7 +190,7 @@ def main():
     P = pd.read_parquet('/tmp/nfl/raw/players.parquet').drop_duplicates('gsis_id')
     DP = pd.read_csv(f'{PM}/data/nfl/draft_picks.csv', low_memory=False).dropna(subset=['gsis_id']).drop_duplicates('gsis_id').set_index('gsis_id').position
     P['position'] = P.gsis_id.map(DP).fillna(P.position).replace({'FB': 'RB'})
-    FR = pd.read_csv('/home/claude/maxpf/fit/ktc/rookie_ranks_2021-2025.csv')
+    FR = pd.read_csv(HERE / 'rookie_ranks_2021-2025.csv')
     Rs = {k: pv.rebuilt_drafts(d, P, pv.LEAGUES[k], FR[FR.league == k], k) for k in ('sf', '1qb')}
     part3(Rs, FR, M, E)
     # the page's values as pick_values.py now builds them

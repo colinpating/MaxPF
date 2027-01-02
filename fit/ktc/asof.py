@@ -13,9 +13,10 @@ import pandas as pd
 
 K = Path(__file__).resolve().parent
 ROOT = K.parents[1]
-sys.path.insert(0, str(K))
+sys.path[:0] = [str(K), str(ROOT)]
 import price_rows
 from one_method import LV, RULE
+from tools.prospect_path import source_dir
 
 
 def digest(path):
@@ -102,7 +103,7 @@ def pick_model_hash():
 
 def pick_inputs():
     # The slot simulation reads older prospect prices too. Do not store the source rows.
-    source = Path(os.environ.get("PROSPECT_ROOT", ROOT.parent / "nfl-prospect-model"))
+    source = source_dir()
     files = [source / "outputs" / f"{p}_players.json" for p in ("qb", "rb", "wr", "te")]
     files.append(source / "data/nfl/draft_picks.csv")
     return fingerprint({p.name: digest(p) for p in files})

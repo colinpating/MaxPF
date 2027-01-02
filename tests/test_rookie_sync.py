@@ -1,12 +1,17 @@
 """Rookie prices, projected NFL picks and dynasty order come from the same release."""
 from copy import deepcopy
 import json
+from pathlib import Path
 import shutil
+import subprocess
+import sys
 
 import pandas as pd
 import pytest
 
+from fit.ktc import asof
 from fit.ktc.sync_rookies import check_fixed
+from tools import prospect_path
 from tools import rookie_sync as sync
 from tools.copy_redux import slots
 
@@ -103,11 +108,61 @@ def test_weekly_context_does_not_overwrite_during_adhoc_runs(tmp_path):
     assert not weekly_output(tmp_path / 'other' / output.name, recent)
 
 
-def test_sibling_checkout_or_explicit_path(tmp_path, monkeypatch):
-    monkeypatch.setattr(sync, 'ROOT', tmp_path / 'engine')
+@pytest.mark.parametrize('name', ['NFL-prospect-model', 'nfl-prospect-model', 'custom checkout'])
+def test_weekly_job_pricing_and_archive_use_one_source(tmp_path, monkeypatch, name):
+    engine = tmp_path / 'MaxPF'
+    tools = engine / 'tools'
+    tools.mkdir(parents=True)
+    script = shutil.copy(prospect_path.__file__, tools)
+    monkeypatch.setattr(prospect_path, 'ROOT', engine)
+    monkeypatch.chdir(engine)
     monkeypatch.delenv('PROSPECT_ROOT', raising=False)
-    alternate = tmp_path / 'NFL-prospect-model'
-    alternate.mkdir()
-    assert sync.source_dir() == alternate
+    if name == 'custom checkout':
+        # The shell changes directories. A relative override must be resolved first.
+        (tmp_path / 'nfl-prospect-model').mkdir()
+        monkeypatch.setenv('PROSPECT_ROOT', '../custom checkout')
+    source = tmp_path / name
+    files = [source / 'outputs' / f'{p}_players.json' for p in ('qb', 'rb', 'wr', 'te')]
+    files.append(source / 'data/nfl/draft_picks.csv')
+    for file in files:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(file.name)
+    selected = Path(subprocess.check_output([sys.executable, '-I', script], text=True).strip())
+    assert selected.is_absolute() and selected.samefile(source)
+    assert sync.source_dir() == selected
+    assert asof.pick_inputs() == asof.fingerprint({f.name: asof.digest(f) for f in files})
+
+
+def test_invalid_override_does_not_fall_back_to_a_different_board(tmp_path, monkeypatch):
+    monkeypatch.setattr(prospect_path, 'ROOT', tmp_path / 'MaxPF')
+    (tmp_path / 'NFL-prospect-model').mkdir()
+    monkeypatch.setenv('PROSPECT_ROOT', str(tmp_path / 'missing'))
+    assert sync.source_dir() == tmp_path / 'missing'
+
+
+def test_cli_can_auto_detect_only_for_reads(tmp_path, monkeypatch):
     monkeypatch.setenv('PROSPECT_ROOT', str(tmp_path))
-    assert sync.source_dir() == tmp_path
+    seen = []
+    monkeypatch.setattr(sync, 'sync', lambda source, write: seen.append((source, write)))
+    sync.main([])
+    with pytest.raises(SystemExit, match='2'):
+        sync.main(['--write'])
+    explicit = tmp_path / 'explicit'
+    sync.main(['--write', str(explicit)])
+    assert seen == [(tmp_path, False), (explicit, True)]
+
+
+def test_multiple_distinct_checkouts_require_an_explicit_choice(tmp_path, monkeypatch):
+    monkeypatch.setattr(prospect_path, 'ROOT', tmp_path / 'MaxPF')
+    monkeypatch.delenv('PROSPECT_ROOT', raising=False)
+    upper = tmp_path / 'NFL-prospect-model'
+    lower = tmp_path / 'nfl-prospect-model'
+    upper.mkdir()
+    if lower.exists():  # Both spellings already refer to one checkout.
+        assert sync.source_dir().samefile(upper)
+        return
+    lower.mkdir()
+    with pytest.raises(ValueError, match='PROSPECT_ROOT'):
+        sync.source_dir()
+    monkeypatch.setenv('PROSPECT_ROOT', str(lower))
+    assert sync.source_dir() == lower

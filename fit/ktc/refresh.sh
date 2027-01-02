@@ -6,11 +6,11 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 K=$REPO/fit/ktc
 W=/tmp/nfl/ktc                  # work folder: the scripts read and write their files here
 SRC=/tmp/nfl/src                # other repos' files: the hub's rosters, the KTC scrape (data only, never run)
-PROS=${PROSPECT_ROOT:-$(dirname "$REPO")/nfl-prospect-model}
+PROS=$(python3 -I "$REPO/tools/prospect_path.py")
 export PROSPECT_ROOT="$PROS"
 log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
-[ -d "$PROS/outputs" ] || { echo "Missing sibling prospect outputs"; exit 2; }
+[ -d "$PROS/outputs" ] || { echo "Missing $PROS/outputs. Set PROSPECT_ROOT to the built prospect checkout." >&2; exit 2; }
 mkdir -p "$W" "$SRC" "$K/current"
 cd "$W"
 rm -f "$W/previous_roster_titles.json"

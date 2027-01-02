@@ -12,7 +12,10 @@ import pandas as pd
 from engine import PATH, ROOT
 from score import FIT, data
 
-private = ROOT.parents[1] / "nfl-prospect-model"
+sys.path.insert(0, str(ROOT.parent))
+from tools.prospect_path import source_dir
+
+private = source_dir()
 sys.path.insert(0, str(private / "explore/level_check"))
 import pick_values as pv
 import refit as rr
